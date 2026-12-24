@@ -3,453 +3,411 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>RetinaPulse Clinical — Live BCI Signal Desk Workbench</title>
+  <title>RetinaPulse Clinical · workbench for our light safety checks · untested idea</title>
+  <meta name="description" content="A working model of the safety software RetinaPulse Clinical would build first. Our own rough calculations; nothing is built, measured or tested." />
   <style>
     :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      --paper: #f4ede1; --card: #fbf8f2; --sand: #ece3d3; --espresso: #2a1f19; --ink: #211a16;
+      --mute: #54493f; --line: #dccfba; --line-strong: #b9a98f; --rust: #9b4019; --rust-wash: #f6e9dc;
+      --on-dark: #f4ede1; --on-dark-mute: #cdbfad; --bar-line: #4a3a30; --hatch: #7d7268; --hatch-ground: #efe7da;
+      --font-display: "Source Serif 4", "Iowan Old Style", Charter, "Bitstream Charter", Georgia, serif;
+      --font-ui: Inter, "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       color-scheme: light;
     }
     [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
+      --paper: #0f0b09; --card: #1a1411; --sand: #221a16; --espresso: #060403; --ink: #f1e6d6;
+      --mute: #cdbfad; --line: #3b3029; --line-strong: #5a4a3e; --rust: #c8622f; --rust-wash: #33200f;
+      --on-dark: #f1e6d6; --on-dark-mute: #ab9d8b; --bar-line: #3b3029; --hatch: #9a8d7e; --hatch-ground: #1f1813;
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
+    html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--font-display); font-size: 17px; line-height: 1.55; overflow-x: clip; }
+    a { color: var(--ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .bar { background: var(--espresso); color: var(--on-dark); border-bottom: 1px solid var(--bar-line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 20px; }
+    .bar__home { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-dark); text-decoration: none; }
+    .mark { display: block; width: 216px; height: 36px; font-family: var(--font-display); font-size: 16px; }
+    .bar__tools { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sd-chip { min-height: 44px; padding: 6px 12px; background: transparent; color: var(--on-dark); border: 1px solid var(--on-dark-mute); border-radius: 4px; font-family: var(--font-ui); font-size: 14px; font-weight: 600; cursor: pointer; }
+    .where { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 6px 20px; border-bottom: 1px solid var(--line); background: var(--sand); font-family: var(--font-ui); font-size: 15px; }
+    .where__k { color: var(--mute); }
+    .where__links { display: flex; flex-wrap: wrap; gap: 0 16px; margin-left: auto; }
+    .where__links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 56px; }
+    .kicker { margin: 0 0 6px; font-family: var(--font-ui); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+    h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.2; color: var(--ink); }
+    h1 { font-size: clamp(28px, 3.4vw, 40px); margin: 0 0 12px; max-width: 26ch; }
+    h2 { font-size: 23px; margin: 0 0 8px; }
+    h3 { font-size: 19px; margin: 0 0 6px; }
+    p { margin: 0 0 12px; max-width: 68ch; }
+    .lede { font-size: 19px; }
+    .note { font-family: var(--font-ui); font-size: 15px; color: var(--mute); }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+    .pill, .sd-state { display: inline-flex; align-items: center; min-height: 32px; padding: 3px 12px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); font-family: var(--font-ui); font-size: 14px; font-weight: 600; }
+    .pill--open, .sd-state--waiting { border-style: dashed; color: var(--mute); background: var(--sand); }
+    .sd-state--conflict { border: 3px double var(--ink); background: var(--sand); }
+    .panel { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 8px; padding: 20px; margin: 0 0 20px; min-width: 0; }
+    .panel.is-conflict, .card.conflict { border: 3px double var(--ink); background: var(--sand); }
+    .panel__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; align-items: start; }
+    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); font-family: var(--font-ui); font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; }
+    .sd-btn-primary { background: var(--ink); color: var(--card); }
+    .sd-btn-fail { border-style: dashed; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .sd-boundary { border: 1.5px dashed var(--line-strong); background: var(--sand); border-radius: 8px; padding: 14px 18px; margin: 20px 0; font-family: var(--font-ui); font-size: 15px; }
     @media print {
-      .sd-bar, .no-print { display: none !important; }
+      .bar, .where, .no-print { display: none !important; }
       html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
+      .panel, .card, .slide { break-inside: avoid; }
     }
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px 20px 48px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
-    .grid > *, .card, .hk-pm-panel { min-width: 0; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; }
-    .card.conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .card h2, .card h3 { font-family: Fraunces, Georgia, serif; font-size: 20px; margin: 0 0 8px; }
-    textarea { width: 100%; min-height: 96px; background: var(--page); color: var(--ink); border: 1px solid var(--control-border); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 13px; }
-    canvas { width: 100%; height: 190px; background: var(--sand); border: 1px solid var(--line); border-radius: 4px; display: block; margin: 10px 0; }
-    pre { background: var(--sand); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 12px; max-height: 220px; overflow: auto; }
-    .hitl-row { border: 1.5px dashed var(--control-border); border-radius: 4px; padding: 10px; margin-top: 8px; background: var(--page); font-size: 13.5px; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
-    :focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
-    .wb-title { margin: 0 0 14px; font-family: Fraunces, Georgia, serif; font-size: clamp(24px, 2.6vw, 32px); font-weight: 600; line-height: 1.2; color: var(--ink); }
-
-    /* House-Style Step Strip & Counts Row */
-    .hk-where{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-height:48px;padding:6px 20px;border-bottom:1px solid var(--line);background:var(--page);font-family:system-ui,-apple-system,sans-serif;font-size:13.5px}
-    .hk-where__k{font-family:ui-monospace,monospace;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-    .hk-where__links{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
-    .hk-where__links a{color:var(--rust-dark);text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:13px}
-    .hk-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:1px;margin:0 0 18px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-    .hk-counts>div{padding:14px 16px;background:var(--paper);min-width:0}
-    .hk-counts dt{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-    .hk-counts dd{margin:4px 0 0}
-    .hk-counts b{display:block;font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:400;line-height:1.15;color:var(--ink)}
-    .hk-counts dd span{font-family:system-ui,-apple-system,sans-serif;font-size:12.5px;color:var(--muted)}
-    .hk-counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(125,114,104,.22) 6px 7.25px),var(--paper)}
-    .hk-counts>div[data-state=notrun] b{font-style:italic;color:var(--muted)}
-    .hk-pm-panel{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:8px;padding:18px 20px;margin-top:18px}
-    .hk-pm-rows{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
-    .hk-pm-rows li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-family:system-ui,-apple-system,sans-serif;font-size:14px}
-    .hk-pm-rows li:last-child{border-bottom:0}
-    .hk-disc{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--page);display:inline-flex;align-items:center;justify-content:center;font:600 12px/1 ui-monospace,monospace}
-
+    .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1px; margin: 0 0 24px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .counts > div { padding: 14px 16px; background: var(--card); min-width: 0; }
+    .counts dt { font-family: var(--font-ui); font-size: 14px; color: var(--mute); }
+    .counts dd { margin: 4px 0 0; }
+    .counts b { display: block; font-size: 21px; font-weight: 600; line-height: 1.2; }
+    .counts dd span { display: block; font-family: var(--font-ui); font-size: 14px; color: var(--mute); margin-top: 4px; }
+    .counts > div[data-state="notrun"] { background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--hatch) 22%, transparent) 6px 7.25px), var(--card); }
+    .field { display: block; margin: 0 0 14px; font-family: var(--font-ui); font-size: 15px; }
+    .field__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-weight: 600; }
+    .field__help { display: block; color: var(--mute); font-weight: 400; font-size: 14px; }
+    input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--ink); }
+    input[type="number"] { width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 10px; background: var(--paper); color: var(--ink); border: 1.5px solid var(--line-strong); border-radius: 4px; font-family: var(--font-mono); font-size: 16px; }
+    .meter { margin: 0 0 14px; font-family: var(--font-ui); font-size: 15px; }
+    .meter__track { position: relative; height: 22px; margin-top: 6px; background: var(--paper); border: 1px solid var(--line-strong); border-radius: 3px; overflow: hidden; }
+    .meter__fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
+    .meter__fill.is-over { background: repeating-linear-gradient(135deg, var(--ink) 0 4px, var(--line-strong) 4px 8px); }
+    .meter__limit { position: absolute; top: -2px; bottom: -2px; width: 0; border-left: 2px dashed var(--ink); }
+    .said { margin: 12px 0; padding: 12px 14px; border-left: 4px solid var(--ink); background: var(--paper); font-size: 18px; }
+    .said span { display: block; font-family: var(--font-ui); font-size: 14px; color: var(--mute); }
+    canvas, .figure-svg { display: block; width: 100%; height: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; }
+    .pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .sd-pin { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border-radius: 4px; border: 1.5px solid var(--line-strong); background: var(--card); color: var(--ink); font-family: var(--font-ui); font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; }
+    .sd-pin[aria-pressed="true"] { border: 2px solid var(--ink); background: var(--sand); }
+    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--ink); font-family: var(--font-mono); font-size: 14px; }
+    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--ink); color: var(--card); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; margin-bottom: 20px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 8px; padding: 20px; min-width: 0; }
+    .out { margin-top: 10px; font-family: var(--font-ui); font-size: 15px; }
+    .out p { margin: 0 0 8px; }
+    details { margin-top: 8px; }
+    summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-family: var(--font-ui); font-size: 15px; font-weight: 600; }
+    pre { margin: 6px 0 0; background: var(--sand); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: var(--font-mono); font-size: 14px; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+    .hitl-row { border: 1.5px dashed var(--line-strong); border-radius: 4px; padding: 12px; margin-top: 8px; background: var(--paper); font-family: var(--font-ui); font-size: 15px; }
+    .terms { margin: 10px 0 0; padding: 0; list-style: none; font-family: var(--font-ui); font-size: 15px; color: var(--mute); }
+    .terms li { padding: 4px 0; }
+    .terms b { color: var(--ink); }
+    .steps-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .steps-track span { height: 10px; border: 1.5px solid var(--ink); border-radius: 2px; background: var(--paper); }
+    .steps-track span.is-on { background: var(--ink); }
+    .step-card { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
+    .step-card .if { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-strong); font-family: var(--font-ui); font-size: 15px; }
+    .money { font-family: var(--font-ui); font-size: 15px; }
+    .money b { font-family: var(--font-mono); }
+    .bars { display: grid; gap: 10px; margin: 12px 0; font-family: var(--font-ui); font-size: 15px; }
+    .bars__row { display: grid; gap: 4px; }
+    .bars__bar { height: 26px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--ink); }
+    .bars__bar.is-unknown { background: repeating-linear-gradient(135deg, var(--hatch-ground) 0 5px, var(--hatch) 5px 6.5px); border-style: dashed; }
+    .stages { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; font-family: var(--font-ui); font-size: 15px; }
+    .stages li { padding: 12px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--card); }
+    .stages li.is-open { border-style: dashed; background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--hatch) 18%, transparent) 6px 7.25px), var(--card); color: var(--mute); }
+    .rows { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); font-family: var(--font-ui); font-size: 15px; }
+    .rows li { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+    .files { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-family: var(--font-ui); font-size: 15px; }
+    .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .err { padding: 12px; border: 1.5px dashed var(--ink); border-radius: 4px; background: var(--sand); }
+    .confirm { margin-top: 8px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); }
+    .files a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print">
-    <a class="sd-brand" href="/">RetinaPulse Clinical <em>Workbench</em></a>
-    <nav class="sd-nav">
-      <a href="/">Landing</a>
-      <a href="/app" aria-current="page">Workbench</a>
-      <a href="/deck">10-Slide Deck</a>
-      <a href="/dossier">Printable Dossier</a>
-      <a href="/api/dataroom.zip">14-Doc Data Room</a>
-      <a href="/api/regulatory/receipt.zip">Signed .zip</a>
-    </nav>
-    <div class="sd-tools">
-      <button type="button" class="sd-chip" data-sd-jargon>Plain words</button>
+  <header class="bar no-print">
+    <a class="bar__home" href="/" aria-label="RetinaPulse Clinical, studio overview">
+      <svg class="mark" viewBox="0 0 240 40" role="img" aria-label="RetinaPulse Clinical mark: light from a glasses lens passes the retina and lands on a small chip at the back of the eye"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 12.6C4.4 16.4 4.5 23.1 5.6 27.5"/><path d="M8.6 13.4L30.4 19.1" stroke-dasharray="2.6 3.1"/><path d="M8.9 20.2L30.6 20.3" stroke-dasharray="2.6 3.1"/><path d="M8.4 27.1L30.3 21.6" stroke-dasharray="2.6 3.1"/><path d="M23.8 6.6C32.6 12.1 33.4 27.4 24.3 33.6"/><path d="M27.6 3.9C40.1 10.6 40.4 29.8 28.2 36.4"/></g><path d="M32.1 17.3L35.6 17.9L35.2 23.1L31.8 22.6Z" fill="currentColor"/><text x="48" y="26.5" fill="currentColor"><tspan font-weight="700">RetinaPulse</tspan><tspan dx="5" font-weight="400">Clinical</tspan></text></svg>
+    </a>
+    <div class="bar__tools">
+      <button type="button" class="sd-chip" data-sd-jargon>Show technical names</button>
       <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
       <button type="button" class="sd-chip" data-sd-print>Print</button>
     </div>
   </header>
-  <!-- HK_HOUSE_STRIP -->
-  <nav class="hk-where no-print" aria-label="Startup navigation">
-    <span class="hk-where__k">You are at</span>
-    <strong>RetinaPulse Clinical · Live Workbench</strong>
-    <div class="hk-where__links">
-      <a href="/docs/startups/retinapulse-clinical.html">Overview Page</a>
-      <a href="/docs/decks/retinapulse-clinical.html">8-Slide Deck</a>
-      <a href="/docs/memos/retinapulse-clinical.html">Diligence Memo</a>
-      <a href="/explore.html">All 60 Ideas</a>
+  <nav class="where no-print" aria-label="RetinaPulse Clinical pages">
+    <span class="where__k">You are at</span>
+    <strong>RetinaPulse Clinical · workbench</strong>
+    <div class="where__links">
+      <a href="/startups/retinapulse-clinical.html">Idea page</a>
+      <a href="/memos/retinapulse-clinical.html">Our notes on this idea</a>
+      <a href="/decks/retinapulse-clinical.html">Slide show</a>
     </div>
   </nav>
+
   <main class="wrap">
-    <h1 class="wb-title">RetinaPulse Clinical &mdash; Subretinal Photovoltaic Workbench</h1>
-    <dl class="hk-counts" aria-label="RetinaPulse Clinical key profile">
-      <div><dt>Approach</dt><dd><b>Subretinal Photovoltaic Implant</b><span>Class III; planned route CE Mark / FDA HDE -&gt; PMA, not filed</span></dd></div>
-      <div><dt>Surgical access</dt><dd><b>74 / 100</b><span>subretinal macular space (23G vitrectomy)</span></dd></div>
-      <div><dt>Signal sharpness</dt><dd><b>71 / 100</b><span>estimated recording clarity</span></dd></div>
-      <div data-state="notrun"><dt>Tests in people</dt><dd><b>None</b><span>in-silico studio model; not FDA-cleared</span></dd></div>
+    <p class="kicker">Our idea, not a company · eye implant</p>
+    <h1>Try the safety checks we would build first</h1>
+    <p class="lede">RetinaPulse Clinical is our idea for a chip under the retina, powered by light from camera glasses. Too much light can heat the retina. So our first build would be safety software, not the chip.</p>
+    <p>This workbench runs our own rough computer model of that software. Every number on it is our calculation, not measured. No chip or glasses exist.</p>
+    <p>Who would use it: the low-vision therapist who sets up the glasses, and the engineer who checks the software. Patients would not use this page.</p>
+    <ul class="pills" aria-label="Where this idea stands">
+      <li class="pill pill--open">Untested idea</li>
+      <li class="pill pill--open">Nothing built</li>
+      <li class="pill pill--open">Not approved</li>
+    </ul>
+
+    <dl class="counts" aria-label="RetinaPulse Clinical at a glance">
+      <div><dt>What it is</dt><dd><b>A chip under the retina</b><span>powered only by light from glasses; no wire or battery in the eye</span></dd></div>
+      <div><dt>Who the chip is for</dt><dd><b>People who lost central vision</b><span>from advanced age-related macular degeneration (AMD) or retinitis pigmentosa</span></dd></div>
+      <div><dt>Closest real chip</dt><dd><b>PRIMA, by Science Corp</b><span>tried in people with dry AMD; not ours. Sources are on the idea page</span></dd></div>
+      <div data-state="notrun"><dt>Tests of our chip</dt><dd><b>None</b><span>no animal or person has tried any part of our idea</span></dd></div>
     </dl>
-    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for retinal: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Retinal Cutaway</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
+
+    <!-- Signature simulator: the light is the power -->
+    <section class="panel" id="rp-sim" aria-labelledby="rp-sim-h">
+      <div class="panel__head">
+        <div>
+          <p class="kicker">Working model, not built</p>
+          <h2 id="rp-sim-h">The light is the power: try it</h2>
+        </div>
+        <span class="sd-state sd-state--ok" id="rp-pill" role="status">SAFE IN OUR MODEL</span>
       </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive retinal cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Smart glasses IR projector</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Clear eye vitreous path</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Inner retinal nerve network</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>2 mm solar pixel wafer</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Support choroid blood layer</span></button></div>
+      <p>The same light carries the picture and powers the chip. Stronger light gives each pixel more power, but can heat the retina. Smaller pixels show finer detail, but each one catches less light.</p>
+      <div class="split">
+        <div>
+          <label class="field" for="rp-ir">
+            <span class="field__top"><span>Light strength from the glasses</span><span id="rp-ir-lbl">3.5 mW/mm²</span></span>
+            <span class="field__help">mW/mm² means milliwatts per square millimetre: how much light lands on each tiny patch.</span>
+            <input type="range" id="rp-ir" min="0.5" max="20" step="0.5" value="3.5" />
+          </label>
+          <label class="field" for="rp-duty">
+            <span class="field__top"><span>Share of time the light is on</span><span id="rp-duty-lbl">15%</span></span>
+            <span class="field__help">The light comes in short pulses of 4 thousandths of a second.</span>
+            <input type="range" id="rp-duty" min="5" max="60" step="5" value="15" />
+          </label>
+          <label class="field" for="rp-px">
+            <span class="field__top"><span>Space between chip pixels</span><span id="rp-px-lbl">70 µm</span></span>
+            <span class="field__help">µm means micrometres, thousandths of a millimetre.</span>
+            <input type="range" id="rp-px" min="35" max="140" step="5" value="70" />
+          </label>
+          <div class="btn-row">
+            <button type="button" class="sd-btn" id="rp-ex-safe">Example: reading setting</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="rp-ex-fail">Example: too much light</button>
+            <button type="button" class="sd-btn" id="rp-send">Send these values to card 1</button>
+          </div>
+          <p class="note">This model keeps each pulse at 4 thousandths of a second. Card 1 lets you change pulse length too.</p>
         </div>
         <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
+          <div class="meter">
+            <div id="rp-avg-txt">Average light on the retina: 0.53 mW/mm², our limit 2.0 mW/mm²</div>
+            <div class="meter__track" aria-hidden="true"><div class="meter__fill" id="rp-avg-bar"></div><div class="meter__limit" id="rp-avg-lim"></div></div>
+          </div>
+          <div class="meter">
+            <div id="rp-k-txt">Charge check: 1.33, our limit 1.85 (a score with no unit)</div>
+            <div class="meter__track" aria-hidden="true"><div class="meter__fill" id="rp-k-bar"></div><div class="meter__limit" id="rp-k-lim"></div></div>
+          </div>
+          <p class="said" id="rp-said" aria-live="polite"><span>The glasses would say</span>"Your chip is getting light."</p>
+          <canvas id="rp-letter" width="300" height="300" style="max-width:300px;" role="img" aria-label="Teaching picture: the letter E drawn with one dot per chip pixel"></canvas>
+          <p class="note" id="rp-room" style="margin-top:8px;"></p>
+        </div>
+      </div>
+      <p class="note">This model shows what the glasses would do on their own, moment to moment. Card 1 below sends one setting to the same check on our server, as a therapist would before saving it. Our calculation, not measured. The dashed line on each bar is our model's limit. The real light limit for our glasses is not known yet, and nor is how warm the retina gets. The charge check uses the Shannon formula, a common rule for how much electric charge per pulse tissue can take. It gives one score; lower is gentler.</p>
+      <p class="note"><b>Where our limits come from.</b> The light limit of 2.0 mW/mm² is our placeholder. The server's reply names it "ansi_ocular_mpe_mw_mm2", after ANSI, the US laser eye-safety standard, but we have not checked 2.0 against that standard. The charge limit of 1.85 (the Shannon "k" score) is also our assumption. It assumes each pixel's electrode covers 20% of the pixel, about 980 µm² at 70 µm spacing, and a pulse of 4 thousandths of a second.</p>
+    </section>
+
+    <section class="panel" data-sd-cutaway data-sd-selected-layer="4" aria-labelledby="cut-h" data-sd-fail-msg="Our design: if anything fails, light and pulses stop. This is a design goal; nothing is built or tested.">
+      <div class="panel__head">
+        <div>
+          <p class="kicker">Teaching picture</p>
+          <h2 id="cut-h">The light path, layer by layer</h2>
+        </div>
+        <span class="sd-state sd-state--ok" data-sd-cutaway-badge>SAFE IN OUR MODEL</span>
+      </div>
+      <div class="split">
+        <div>
+          <svg class="figure-svg" viewBox="0 0 540 300" role="img" aria-label="Five layers lifted apart: camera glasses, the clear jelly of the eye, the retina, the chip under the retina, and the back of the eye" data-sd-cutaway-svg></svg>
+          <div class="pins">
+            <button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Camera glasses</span></button>
+            <button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Clear jelly of the eye</span></button>
+            <button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Retina</span></button>
+            <button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>Chip under the retina</span></button>
+            <button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Back of the eye</span></button>
+          </div>
+        </div>
+        <div>
+          <label class="field" for="cut-sep">
+            <span class="field__top"><span>Lift the layers apart</span><span data-sd-explode-val>45%</span></span>
+            <input type="range" id="cut-sep" min="0" max="100" value="45" data-sd-explode />
           </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <div data-sd-cutaway-info class="step-card" style="margin-bottom:12px;"></div>
+          <p data-sd-cutaway-msg style="font-family:var(--font-ui);font-size:15px;font-weight:600;">Every layer is inside our model's limits. Not measured.</p>
+          <div class="btn-row">
             <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
+            <button type="button" class="sd-btn" data-sd-reset-safe>Back to normal</button>
           </div>
         </div>
       </div>
     </section>
+
     <div class="grid">
-      <div class="card" id="phys-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <h2 style="margin:0;" data-plain="1. Device Safety Check" data-tech="1. Pre-Flight Biophysical Safety Gate">1. Device Safety Check</h2>
-          <span id="phys-pill" class="sd-state sd-state--verified">READY</span>
+      <section class="card" id="phys-card" aria-labelledby="phys-h">
+        <div class="panel__head">
+          <h2 id="phys-h" data-plain="1. Check one glasses setting" data-tech="1. Light and charge safety gate">1. Check one glasses setting</h2>
+          <span id="phys-pill" class="sd-state sd-state--waiting" role="status">READY</span>
         </div>
-        <canvas id="cortex-canvas" width="440" height="190" role="img" aria-label="Macular OCT retinal target safety visualization"></canvas>
-        <p style="font-size:13px;color:var(--muted);margin:6px 0;" data-plain="Edit device settings or test an unsafe value:" data-tech="Edit modality parameters (JSON) or test hard-block:">Edit device settings or test an unsafe value:</p>
-        <textarea id="phys-params" aria-label="Retinal photovoltaic physics parameters JSON">{
-  "nir_irradiance_mw_mm2": 3.5,
-  "duty_cycle_pct": 15.0,
-  "pulse_width_ms": 4.0,
-  "pixel_pitch_um": 100.0
-}</textarea>
+        <canvas id="cortex-canvas" width="440" height="190" role="img" aria-label="Side view of the back of the eye: light from the glasses lens reaches the chip under the retina"></canvas>
+        <p class="note" style="margin-top:10px;">The same check as the model at the top, run on our server, as a therapist would before saving a setting. It starts with the same values. Type a setting, then press the first button.</p>
+        <label class="field" for="ph-irr"><span class="field__top">Light strength (mW/mm²)</span><input type="number" id="ph-irr" value="3.5" step="0.1" min="0.1" inputmode="decimal" /></label>
+        <label class="field" for="ph-duty"><span class="field__top">Share of time the light is on (%)</span><input type="number" id="ph-duty" value="15" step="1" min="1" max="100" inputmode="decimal" /></label>
+        <label class="field" for="ph-pulse"><span class="field__top">Length of each pulse (thousandths of a second)</span><input type="number" id="ph-pulse" value="4" step="0.5" min="0.1" inputmode="decimal" /></label>
+        <label class="field" for="ph-pitch"><span class="field__top">Space between chip pixels (µm)</span><input type="number" id="ph-pitch" value="70" step="5" min="5" inputmode="decimal" /></label>
         <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="runPhysics(false)">Evaluate Parameters</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="runPhysics(true)">Test Unsafe Hard-Block</button>
+          <button type="button" class="sd-btn sd-btn-primary" onclick="runPhysics(false)"><span data-plain="Check this setting" data-tech="Evaluate parameters">Check this setting</span><span class="vh"> (technical name: evaluate parameters)</span></button>
+          <button type="button" class="sd-btn sd-btn-fail" onclick="runPhysics(true)"><span data-plain="Try a setting that is far too strong" data-tech="Test unsafe hard-block">Try a setting that is far too strong</span><span class="vh"> (technical name: test unsafe hard-block)</span></button>
         </div>
-        <pre id="out-physics">Click Evaluate to run fail-closed biophysical safety gate...</pre>
-      </div>
+        <p class="note">The second button sends far too much light. Our software refuses it, keeps the light low and adds it to the clinician sign-off list.</p>
+        <div class="out" id="out-physics"><p>No check run yet.</p></div>
+      </section>
 
-      <div class="card">
-        <h2 data-plain="2. Specialist Review Queue" data-tech="2. Clinician HITL Sign-Off Queue">2. Specialist Review Queue</h2>
-        <p style="font-size:13.5px;color:var(--muted);">Blocked safety runs and high-drift decoder holds route here for licensed human sign-off logged to the SHA-256 ledger.</p>
-        <button type="button" class="sd-btn" onclick="loadHitl()">Refresh HITL Queue</button>
-        <div id="hitl-list" style="margin-top:8px;">No pending review items yet. Trigger an unsafe block or high-drift update to test.</div>
-      </div>
+      <section class="card" aria-labelledby="hitl-h">
+        <h2 id="hitl-h" data-plain="2. Clinician sign-off list" data-tech="2. Human-in-the-loop (HITL) review queue">2. Clinician sign-off list</h2>
+        <p class="note">When our model stops a setting in card 1 or holds a large software change in card 4, it lands here. Each item says what Approve and Reject would do. You confirm before anything is saved. Each choice then goes into a hash-stamped log in our model: each entry carries a code built from the one before, so a later edit would show. It is not a checked audit system.</p>
+        <button type="button" class="sd-btn" onclick="loadHitl()">Refresh the list</button>
+        <div id="hitl-list" class="out">Nothing waiting yet. Try the far too strong setting in card 1 to add one.</div>
+      </section>
 
-      <div class="card">
-        <h2 data-plain="3. Live Brain Signal &amp; Drift Guard" data-tech="3. Live Neural Oscilloscope, Signal QC &amp; PCCP">3. Live Brain Signal &amp; Drift Guard</h2>
-        <canvas id="wave-canvas" width="440" height="120" style="height:120px;" role="img" aria-label="Simulated retinal neural waveform trace"></canvas>
+      <section class="card" aria-labelledby="sig-h">
+        <h2 id="sig-h" data-plain="3. Can the glasses trust their own light reading?" data-tech="3. Light-sensor signal QC">3. Can the glasses trust their own light reading?</h2>
+        <p class="note">Our planned glasses would carry a small sensor that measures their own light output. Our software only trusts that reading if it is steady. A jumpy reading means the glasses cannot tell how much light they send, so they would keep the light low. This card runs that check on a made-up reading.</p>
+        <canvas id="wave-canvas" width="440" height="120" role="img" aria-label="Made-up light sensor reading drawn as a line"></canvas>
         <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="simWave(false)">Simulate Clean Epoch</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="simWave(true)">Inject Artifact Burst</button>
-          <button type="button" class="sd-btn" onclick="runPCCP(1.1, 0)">PCCP Promote</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="runPCCP(4.1, 0)">High Drift (Abstain)</button>
+          <button type="button" class="sd-btn sd-btn-primary" onclick="simWave(false)"><span data-plain="Check a steady reading" data-tech="Simulate clean epoch">Check a steady reading</span><span class="vh"> (technical name: simulate clean epoch)</span></button>
+          <button type="button" class="sd-btn sd-btn-fail" onclick="simWave(true)">Add a burst of noise</button>
         </div>
-        <pre id="out-pccp">Click Simulate Clean Epoch or PCCP to inspect neural stream...</pre>
-      </div>
+        <div class="out" id="out-pccp"><p>No check run yet.</p></div>
+      </section>
 
-      <div class="card">
-        <h2 data-plain="4. FDA Paperwork &amp; Unit Economics" data-tech="4. 21 CFR 820 DHF &amp; FDA Q-Sub / Clinical SAP">4. FDA Paperwork &amp; Unit Economics</h2>
-        <p style="font-size:13.5px;color:var(--muted);">Live engineering readiness across FDA 21 CFR 812, ISO 14708-3, ISO 10993-1, IEC 62304 &amp; clinical power sizing.</p>
+      <section class="card" aria-labelledby="chg-h">
+        <h2 id="chg-h" data-plain="4. What happens when our software updates itself?" data-tech="4. Software change control (PCCP)">4. What happens when our software updates itself?</h2>
+        <p class="note">These buttons test how our software treats an update to itself. A small change is allowed. A large one waits for a clinician on the sign-off list.</p>
         <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="loadDHF()">DHF Readiness</button>
-          <button type="button" class="sd-btn" onclick="loadQSub()">FDA Q-Sub &amp; SAP</button>
-          <button type="button" class="sd-btn" onclick="loadEcon()">Unit Economics &amp; CPT</button>
-          <button type="button" class="sd-btn" onclick="loadIP()">IP / FTO White-Space</button>
-          <button type="button" class="sd-btn" onclick="loadSupply()">Cleanroom &amp; GLP CRO</button>
-          <button type="button" class="sd-btn" onclick="loadSec()">FDA 524B Cyber &amp; SBOM</button>
-          <button type="button" class="sd-btn" onclick="loadHiring()">Talent &amp; Hiring Plan</button>
+          <button type="button" class="sd-btn" onclick="runPCCP(1.1, 0)">Small software change</button>
+          <button type="button" class="sd-btn sd-btn-fail" onclick="runPCCP(4.1, 0)">Large software change</button>
         </div>
-        <pre id="out-dhf">Loading regulatory readiness...</pre>
-      </div>
+        <div class="out" id="out-change" aria-live="polite"><p>No check run yet.</p></div>
+      </section>
+
+      <section class="card" aria-labelledby="paper-h">
+        <h2 id="paper-h" data-plain="5. Paperwork drafts and example money" data-tech="5. DHF, FDA Q-Sub, SAP and CPT drafts">5. Paperwork drafts and example money</h2>
+        <p class="note">Drafts our software writes for the approval route. Nobody outside has checked them.</p>
+        <div class="btn-row">
+          <button type="button" class="sd-btn sd-btn-primary" onclick="loadDHF()"><span data-plain="Draft documents" data-tech="DHF readiness">Draft documents</span><span class="vh"> (technical name: DHF readiness)</span></button>
+          <button type="button" class="sd-btn" onclick="loadQSub()"><span data-plain="Draft FDA meeting plan" data-tech="FDA Q-Sub &amp; SAP">Draft FDA meeting plan</span><span class="vh"> (technical name: FDA Q-Sub &amp; SAP)</span></button>
+          <button type="button" class="sd-btn" onclick="loadEcon()"><span data-plain="Example money" data-tech="Unit economics &amp; CPT">Example money</span><span class="vh"> (technical name: unit economics &amp; CPT)</span></button>
+        </div>
+        <ul class="terms">
+          <li><b>DHF:</b> design history file, the record of how a device was designed and checked.</li>
+          <li><b>FDA:</b> the US Food and Drug Administration. <b>Q-Sub:</b> a request for an early meeting with it.</li>
+          <li><b>SAP:</b> statistical analysis plan, how a study's results would be counted.</li>
+          <li><b>CPT:</b> the US billing codes for medical procedures.</li>
+        </ul>
+        <div class="out" id="out-dhf"><p>Loading the paperwork count…</p></div>
+      </section>
     </div>
-    <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
-  
-    <!-- HK_BESPOKE_SIM -->
-    <section class="hk-pm-panel" id="rp-sim" aria-label="RetinaPulse Subretinal Photovoltaic Acuity and Thermal Simulator">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+
+    <section class="panel" id="w2-flow" aria-labelledby="w2-h">
+      <div class="panel__head">
         <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED RETINAL IMPLANT SIMULATOR · CENTRAL READING VISION</span>
-          <h2 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Subretinal Pixel Acuity &amp; Near-Infrared Ocular Thermal Limit</h2>
+          <p class="kicker">Our proposal, not built or tested</p>
+          <h2 id="w2-h">From first visit to every day: who does what</h2>
         </div>
-        <span class="sd-state sd-state--verified" id="rp-pill">SAFE · 20/280 ACUITY</span>
+        <button type="button" class="sd-btn no-print" id="w2-copy">Copy all four steps as text</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;align-items:start;">
-        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
-          <label style="font-weight:600;">Near-Infrared Glasses Power: <strong id="rp-ir-lbl" style="color:var(--rust);">2.4 mW/mm&sup2;</strong>
-            <input type="range" id="rp-ir" min="0.5" max="6.0" step="0.1" value="2.4" style="width:100%;margin-top:4px;" />
+      <div class="pins" role="group" aria-label="Pick a step" style="margin:0 0 14px;">
+        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Surgeon: is it suitable?</span></button>
+        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>Surgery day check</span></button>
+        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>Therapist tunes the glasses</span></button>
+        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Patient, every day</span></button>
+      </div>
+      <div class="steps-track" id="w2-track" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="step-card" aria-live="polite">
+        <p class="kicker" id="w2-kicker">Step 1 of 4 · the surgeon</p>
+        <h3 id="w2-title">Is this patient suitable?</h3>
+        <p id="w2-desc"></p>
+        <div class="if" id="w2-action"></div>
+      </div>
+      <p class="note" style="margin-top:10px;">The exact words come from our plan on the idea page. No clinic has agreed them yet.</p>
+    </section>
+
+    <section class="panel" id="w3-roi" aria-labelledby="w3-h">
+      <div class="panel__head">
+        <div>
+          <p class="kicker">Example for planning, not a forecast</p>
+          <h2 id="w3-h">What one eye surgery centre would weigh</h2>
+        </div>
+      </div>
+      <div class="pins" role="group" aria-label="Compare with" style="margin:0 0 14px;">
+        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>The closest real chip</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>Magnifiers and reading aids</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>Eye injections for dry AMD</span></button>
+      </div>
+      <div class="split">
+        <div class="step-card">
+          <p class="kicker" id="w3-kicker">Compared with the closest real chip</p>
+          <p id="w3-summary"></p>
+          <p class="note" id="w3-metrics" style="margin:0;"></p>
+        </div>
+        <div class="money">
+          <label class="field" for="w3-vol">
+            <span class="field__top"><span>Patients one centre treats</span><span id="w3-vol-lbl">24 cases / yr</span></span>
+            <span class="field__help">Cases a year at one centre. An example number, not a count.</span>
+            <input type="range" id="w3-vol" min="6" max="60" step="2" value="24" />
           </label>
-          <label style="font-weight:600;">Photovoltaic Pixel Pitch: <strong id="rp-px-lbl" style="color:var(--rust);">70 &mu;m</strong>
-            <input type="range" id="rp-px" min="35" max="140" step="5" value="70" style="width:100%;margin-top:4px;" />
-          </label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
-            <button type="button" class="sd-btn" id="rp-ex-safe">70 &mu;m Reading Mode (Safe)</button>
-            <button type="button" class="sd-btn sd-btn-fail" id="rp-ex-fail">Retinal Thermal Over-Drive Fault</button>
+          <div class="bars">
+            <div class="bars__row"><span id="w3-kit-txt">Kits at the example price: $2,280,000 a year</span><div class="bars__bar" id="w3-kit-bar"></div></div>
+            <div class="bars__row"><span>What the hospital would be paid: not known yet</span><div class="bars__bar is-unknown" id="w3-pay-bar"></div></div>
           </div>
-          <p id="rp-room" style="margin:4px 0 0;color:var(--muted);"></p>
-        </div>
-        <div>
-          <svg id="rp-svg" viewBox="0 0 420 128" role="img" aria-label="Retinal warming gauge against 2.0 C ocular safety limit" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Ophthalmology Fit:</strong> Wireless photovoltaic chip powered by near-infrared glasses—zero trans-scleral wires—targeting severe geographic atrophy (AMD) patients. <em>In-silico model only; not FDA-cleared.</em></p>
+          <p class="note" id="w3-soft">Clinic tuning software: $60,000 a year (24 patients at $2,500 each).</p>
+          <p class="note">Example prices, not live: $95,000 per kit, and $2,500 a year per patient for the tuning software. We have no customers, sales or partners.</p>
         </div>
       </div>
     </section>
-    <script>
-      (function () {
-        var irEl = document.getElementById("rp-ir"), pxEl = document.getElementById("rp-px");
-        function draw() {
-          var ir = parseFloat(irEl.value), px = parseInt(pxEl.value, 10);
-          document.getElementById("rp-ir-lbl").textContent = ir.toFixed(1) + " mW/mm²";
-          document.getElementById("rp-px-lbl").textContent = px + " µm";
-          var deg = +(ir * 0.48).toFixed(2);
-          var snellen = Math.round(px * 4.0);
-          var ok = deg <= 2.0 && ir >= 1.2;
-          var pill = document.getElementById("rp-pill");
-          pill.textContent = ok ? ("SAFE · 20/" + snellen) : (deg > 2.0 ? ("THERMAL TRIP · +" + deg + " °C") : "LOW SIGNAL");
-          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
-          document.getElementById("rp-room").innerHTML = ok
-            ? "<strong>" + (2.0 - deg).toFixed(2) + " °C ocular safety margin</strong> below the 2.0 °C retinal heating cap; geometric acuity ~<strong>20/" + snellen + "</strong> (large-print reading)."
-            : (deg > 2.0 ? "<strong>Retinal warming (+" + deg + " °C) exceeds 2.0 °C limit</strong> — glasses projector automatically throttles near-infrared duty cycle." : "<strong>Irradiance below 1.2 mW/mm²</strong> — photovoltaic pixels will not reach retinal bipolar firing threshold.");
-          var scale = function (c) { return Math.min(380, Math.round((c / 3.2) * 380)); };
-          var limX = 20 + scale(2.0);
-          document.getElementById("rp-svg").innerHTML =
-            '<defs><pattern id="rp-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
-            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#rp-h)" opacity="0.28"/>'
-            + '<rect x="20" y="34" width="' + scale(deg) + '" height="28" rx="3" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '"/>'
-            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
-            + '<text x="' + (limX - 48) + '" y="98" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">2.0 °C OCULAR LIMIT</text>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">RETINAL WARMING: +' + deg.toFixed(2) + ' °C · ACUITY: ~20/' + snellen + '</text>';
-        }
-        irEl.addEventListener("input", draw); pxEl.addEventListener("input", draw);
-        document.getElementById("rp-ex-safe").addEventListener("click", function () { irEl.value = 2.4; pxEl.value = 70; draw(); });
-        document.getElementById("rp-ex-fail").addEventListener("click", function () { irEl.value = 5.1; pxEl.value = 70; draw(); });
-        draw();
-      })();
-    </script>
 
-    <!-- HK_WAVE2_WORKFLOW -->
-    <section class="hk-pm-panel" id="w2-flow" aria-label="RetinaPulse Subretinal Vitrectomy and Low-Vision Rehab Stepper">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-        <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BESPOKE OPHTHALMOLOGY WORKFLOW · SUBRETINAL READING VISION</span>
-          <h2 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Subretinal Vitrectomy &amp; Low-Vision Reading Rehab Stepper</h2>
-        </div>
-        <button type="button" class="sd-btn no-print" id="w2-copy">Copy Retinal Rehab Card (.md)</button>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Retinal implant workflow stage selector">
-        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>OCT Macular Mapping</span></button>
-        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>23G Subretinal Seat</span></button>
-        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>IR Glasses Tuning</span></button>
-        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Reading Fluency Check</span></button>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;align-items:start;">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;">
-          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w2-kicker">STAGE 1 · OCT MAPPING</div>
-          <h3 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">Geographic Atrophy Border &amp; Inner-Retina OCT</h3>
-          <p style="margin:0 0 10px;font-size:14px;color:var(--ink);" id="w2-desc"></p>
-          <div style="font-size:13px;color:var(--muted);" id="w2-action"></div>
-        </div>
-        <div>
-          <svg id="w2-svg" viewBox="0 0 420 116" role="img" aria-label="Letter-recognition accuracy against 75 percent functional reading floor" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Operator Boundary:</strong> Subretinal placement steps and reading-rehab letter accuracy targets are illustrative ophthalmology models; not FDA-cleared.</p>
-        </div>
-      </div>
-    </section>
-    <script>
-      (function () {
-        var STAGES = [
-          { k: "STAGE 1 · PRE-OP", t: "Geographic Atrophy Border & Inner-Retina OCT", acc: 15, acuity: "Baseline <20/800", d: "Confirm intact inner nuclear / bipolar cell layer over the central 2.2 mm atrophic scotoma using spectral-domain OCT before scheduling vitrectomy.", a: "Verify central atrophy diameter >= 2.0 mm and zero active choroidal neovascularization." },
-          { k: "STAGE 2 · 45 MIN OR", t: "23-Gauge Vitrectomy & Wireless Chip Seating", acc: 40, acuity: "Post-Op Healing", d: "Create localized subretinal bleb, slide 2 x 2 mm wireless photovoltaic microchip under the macula, and flatten retina with air-fluid exchange—zero wires.", a: "Confirm flat macular re-attachment on Day-7 post-op OCT before turning on IR glasses." },
-          { k: "STAGE 3 · WK 4 TUNING", t: "Near-Infrared Glasses Contrast & Zoom Fit", acc: 78, acuity: "~20/320 Letters", d: "Fit 880 nm camera glasses and calibrate pulse width + digital zoom (1x–8x) so patient resolves high-contrast letters while keeping ocular rise <= 1.2 °C.", a: "Verify patient distinguishes E-chart orientation across 4 directions cleanly." },
-          { k: "STAGE 4 · MO 6 REHAB", t: "Independent Large-Print & Sign Reading", acc: 89, acuity: "~20/240 Functional", d: "Patient combines peripheral natural vision with central prosthetic vision to read prescription labels, street signs, and large-print books at home.", a: "Log ETDRS letter-gain score (+25 letters) for low-vision outcomes registry." }
-        ];
-        var cur = 0;
-        function render(idx) {
-          cur = idx;
-          var s = STAGES[idx];
-          document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
-            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false");
-          });
-          document.getElementById("w2-kicker").textContent = s.k + " · " + s.acuity.toUpperCase();
-          document.getElementById("w2-title").textContent = s.t;
-          document.getElementById("w2-desc").textContent = s.d;
-          document.getElementById("w2-action").innerHTML = "<strong>Ophthalmology Gate:</strong> " + s.a;
-          var scale = function (v) { return Math.min(380, Math.round((v / 100) * 380)); };
-          var limX = 20 + scale(75);
-          document.getElementById("w2-svg").innerHTML =
-            '<defs><pattern id="w2-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
-            + '<rect x="20" y="26" width="' + (limX - 20) + '" height="40" fill="url(#w2-h)" opacity="0.28"/>'
-            + '<rect x="20" y="33" width="' + scale(s.acc) + '" height="26" rx="3" fill="#2b2622"/>'
-            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="78" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
-            + '<text x="' + (limX - 68) + '" y="94" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">75% READING FLOOR</text>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">LETTER ACCURACY: ' + s.acc + '% · ACUITY: ' + s.acuity.toUpperCase() + '</text>';
-        }
-        document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
-          b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); });
-        });
-        document.getElementById("w2-copy").addEventListener("click", function () {
-          var s = STAGES[cur], btn = document.getElementById("w2-copy");
-          var md = "# RetinaPulse Clinical — Rehab Card (" + s.k + ")\n- Stage: " + s.t + "\n- Letter Accuracy: " + s.acc + "% (Floor >=75%)\n- Acuity Target: " + s.acuity + "\n- Gate: " + s.a + "\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
-          btn.textContent = "Copied Rehab Card!";
-          setTimeout(function () { btn.textContent = "Copy Retinal Rehab Card (.md)"; }, 1600);
-        });
-        render(0);
-      })();
-    </script>
-
-    <!-- HK_WAVE3_ROI -->
-    <section class="hk-pm-panel" id="w3-roi" aria-label="RetinaPulse Competitor Trade-Off and Ophthalmology Center ROI">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-        <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BUYER DILIGENCE &amp; COMPETITOR BENCHMARK · SUBRETINAL VISION</span>
-          <h2 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Restored Reading Acuity &amp; Annual Retinal-Center Value</h2>
-        </div>
-        <button type="button" class="sd-btn no-print" id="w3-copy">Copy Buyer ROI Brief (.md)</button>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Incumbent benchmark selector">
-        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>vs. Wired Epiretinal (Argus)</span></button>
-        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs. Monthly Eye Injections</span></button>
-        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs. Optical Low-Vision Aids</span></button>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;align-items:start;">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
-          <label style="font-weight:600;display:block;margin-bottom:10px;">Annual Retinal Center AMD Cases: <strong id="w3-vol-lbl" style="color:var(--rust);">24 cases / yr</strong>
-            <input type="range" id="w3-vol" min="6" max="60" step="2" value="24" style="width:100%;margin-top:6px;" />
-          </label>
-          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w3-kicker">VS. WIRED EPIRETINAL (ARGUS)</div>
-          <p style="margin:6px 0 8px;color:var(--ink);" id="w3-summary"></p>
-          <div style="font-size:12.5px;color:var(--muted);" id="w3-metrics"></div>
-        </div>
-        <div>
-          <svg id="w3-svg" viewBox="0 0 420 124" role="img" aria-label="Side-by-side ETDRS letter-reading score of RetinaPulse vs incumbent" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Diligence Boundary:</strong> ETDRS letter-gain targets and ophthalmology center economics are illustrative models; RetinaPulse Clinical is not FDA-cleared.</p>
-        </div>
-      </div>
-    </section>
-    <script>
-      (function () {
-        var CMPS = [
-          { k: "VS. WIRED EPIRETINAL (ARGUS)", inc: "Wired Epiretinal (+4 letters)", incLet: 4, ourLet: 26, delta: 16, s: "Wireless 70 µm photovoltaic subretinal pixels eliminate trans-scleral cables and deliver 5x finer central reading acuity (~20/240 vs. 20/1260).", m: "Surgical time: 45-min outpatient 23G vitrectomy vs. 3.5-hr wired implant." },
-          { k: "VS. MONTHLY EYE INJECTIONS", inc: "Complement Injections (+0 gain)", incLet: 2, ourLet: 26, delta: 21, s: "Complement drugs only slow future geographic atrophy progression by ~20%—RetinaPulse actively restores central reading vision in already-blind macula.", m: "One-time implant vs. lifetime $28k/yr recurring intravitreal injections." },
-          { k: "VS. OPTICAL LOW-VISION AIDS", inc: "Magnifier Loupes (+6 letters)", incLet: 6, ourLet: 26, delta: 12, s: "Bridges the central blind scotoma directly so patients read medication labels and street signs hands-free while keeping natural peripheral vision.", m: "Preserves natural eccentric vision alongside prosthetic central sight." }
-        ];
-        var cur = 0, volEl = document.getElementById("w3-vol");
-        function draw() {
-          var c = CMPS[cur], vol = parseInt(volEl.value, 10);
-          document.getElementById("w3-vol-lbl").textContent = vol + " cases / yr";
-          document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
-            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w3-cmp")) === cur ? "true" : "false");
-          });
-          var annualK = vol * c.delta;
-          document.getElementById("w3-kicker").textContent = c.k + " · ANNUAL CENTER VALUE: +$" + annualK.toLocaleString() + "K";
-          document.getElementById("w3-summary").textContent = c.s;
-          document.getElementById("w3-metrics").innerHTML = "<strong>Key Advantage:</strong> " + c.m;
-          var scale = function (v) { return Math.min(340, Math.round((v / 30) * 340)); };
-          document.getElementById("w3-svg").innerHTML =
-            '<defs><pattern id="w3-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">TARGET ETDRS LETTER GAIN · ' + vol + ' CASES/YR</text>'
-            + '<rect x="20" y="28" width="' + Math.max(24, scale(c.incLet)) + '" height="24" rx="3" fill="url(#w3-h)" stroke="#7d7268" stroke-width="1"/>'
-            + '<text x="' + (28 + Math.max(24, scale(c.incLet))) + '" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">' + c.inc + '</text>'
-            + '<rect x="20" y="62" width="' + scale(c.ourLet) + '" height="26" rx="3" fill="#2b2622"/>'
-            + '<text x="30" y="79" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#fbf7f0">RetinaPulse Target: +' + c.ourLet + ' ETDRS letters</text>'
-            + '<text x="20" y="108" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">ILLUSTRATIVE ANNUAL CENTER VALUE: +$' + annualK.toLocaleString() + 'K / YR</text>';
-        }
-        document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
-          b.addEventListener("click", function () { cur = Number(b.getAttribute("data-w3-cmp")); draw(); });
-        });
-        volEl.addEventListener("input", draw);
-        document.getElementById("w3-copy").addEventListener("click", function () {
-          var c = CMPS[cur], vol = parseInt(volEl.value, 10), btn = document.getElementById("w3-copy");
-          var md = "# RetinaPulse Clinical — Buyer ROI Brief (" + c.k + ")\n- Annual Cases: " + vol + "/yr\n- Target Letter Gain: +" + c.ourLet + " vs. +" + c.incLet + " (" + c.inc + ")\n- Illustrative Annual Center Value: +$" + (vol * c.delta).toLocaleString() + "k/yr\n- Summary: " + c.s + "\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
-          btn.textContent = "Copied ROI Brief!";
-          setTimeout(function () { btn.textContent = "Copy Buyer ROI Brief (.md)"; }, 1600);
-        });
-        draw();
-      })();
-    </script>
-
-    <!-- HK_PM_READINESS -->
-    <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:20px;">Product Management &amp; Clinical Readiness Ledger</h2>
-        <button type="button" class="sd-btn no-print" id="hkCopyPmBtn">Copy PM Brief (.md)</button>
-      </div>
-      <svg viewBox="0 0 720 64" role="img" aria-label="Three-stage maturity bar: Stage 1 in-silico model complete, Stage 2 bench and animal not run, Stage 3 human trial not run" style="width:100%;height:auto;margin:12px 0 4px;display:block;">
-        <defs><pattern id="pm-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>
-        <rect x="0" y="18" width="232" height="32" rx="4" fill="#2b2622"/><text x="12" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#fbf7f0">1. IN-SILICO MODEL (BUILT)</text>
-        <rect x="242" y="18" width="232" height="32" rx="4" fill="url(#pm-h)" stroke="#8f7d69" stroke-dasharray="4 3"/><text x="254" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#2b2622">2. BENCH / ANIMAL (NOT RUN)</text>
-        <rect x="484" y="18" width="236" height="32" rx="4" fill="url(#pm-h)" stroke="#8f7d69" stroke-dasharray="4 3"/><text x="496" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#2b2622">3. HUMAN TRIAL / FDA (NOT RUN)</text>
-      </svg>
-      <ol class="hk-pm-rows">
-        <li><span class="hk-disc">1</span><div><strong>Target Buyer:</strong> Academic Retinal Surgery Centers &amp; Low-Vision Institutes</div></li>
-        <li><span class="hk-disc">2</span><div><strong>Illustrative Revenue Model:</strong> Illustrative model: $95k retinal microchip and camera-glasses kit plus $2,500/year vision-tuning clinic software plan.</div></li>
-        <li><span class="hk-disc">3</span><div><strong>Distribution Channels:</strong> Academic eye surgery institutes (example channel only; none contacted); Retinal disease patient registries (example channel only; none contacted); Insurers that pay for rare-disease devices (example channel only; none contacted)</div></li>
+    <section class="panel" aria-labelledby="pm-h">
+      <h2 id="pm-h">Where this idea stands</h2>
+      <ol class="stages">
+        <li><strong>1. Rough computer models</strong><br />On this page. Nobody outside has checked them.</li>
+        <li class="is-open"><strong>2. Bench and animal tests</strong><br />Not started.</li>
+        <li class="is-open"><strong>3. Tests in people and approval</strong><br />Not started. A chip in the eye is in the FDA's highest-risk group, Class III.</li>
       </ol>
+      <ul class="rows">
+        <li><strong>Who would buy it:</strong> university eye surgery centres and low-vision clinics.</li>
+        <li><strong>Example prices, not live:</strong> $95,000 per kit of chip and glasses, and $2,500 a year per patient for clinic tuning software.</li>
+        <li><strong>The wait:</strong> the kit is years away; our example is 54 months before any sale. Our safety software may come first. That choice is still open.</li>
+        <li><strong>Contact:</strong> there is no team or contact for this idea yet. Reading our notes is the next step.</li>
+      </ul>
     </section>
-    <script>
-      (function(){
-        var b = document.getElementById("hkCopyPmBtn");
-        if (!b) return;
-        b.addEventListener("click", function(){
-          var md = "# RetinaPulse Clinical — PM & Clinical Readiness Brief\n\n- Buyer: Academic Retinal Surgery Centers & Low-Vision Institutes\n- Model: Illustrative model: $95k retinal microchip and camera-glasses kit plus $2,500/year vision-tuning clinic software plan.\n- Channels: Academic eye surgery institutes (example channel only; none contacted); Retinal disease patient registries (example channel only; none contacted); Insurers that pay for rare-disease devices (example channel only; none contacted)\n- Status: In-silico engineering model only (not tested in humans, not FDA-cleared).\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function(){});
-          b.textContent = "Copied PM Brief!";
-          setTimeout(function(){ b.textContent = "Copy PM Brief (.md)"; }, 1800);
-        });
-      })();
-    </script>
+
+    <aside class="sd-boundary"><strong>What this page does not show.</strong> Everything here is our own rough computer model, not measured. No chip or glasses exist, and no animal or person has tried any part of our idea. Nothing here is approved by the FDA. We plan device companies and raise money for them, so we are not a neutral judge of this one.</aside>
+
+    <section aria-labelledby="files-h" class="no-print">
+      <h2 id="files-h">Files from this workbench</h2>
+      <ul class="files">
+        <li><a href="/dossier">A printable record of the checks above</a></li>
+        <li><a href="/api/dataroom.zip">All draft documents, as one .zip file</a></li>
+        <li><a href="/api/regulatory/receipt.zip">A .zip receipt with a hash stamp, so a later change would show (our model, not a checked audit trail)</a></li>
+        <li><a href="/deck">The short studio slide show</a></li>
+      </ul>
+    </section>
   </main>
+
   <script>
     (function () {
       var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 2 mm", "plain": "Smart glasses IR projector", "tech": "880 nm Near-IR Optical Link", "why": "Enforces ocular ANSI Z136.1 MPE corneal irradiance limits."}, {"n": "2", "depth": "2 - 18 mm", "plain": "Clear eye vitreous path", "tech": "Intraocular Optical Corridor", "why": "Delivers pulsed IR power cleanly to the subretinal chip."}, {"n": "3", "depth": "18 - 20 mm", "plain": "Inner retinal nerve network", "tech": "Bipolar & Ganglion Layers", "why": "Receives gentle biphasic photovoltaic current pulses."}, {"n": "4", "depth": "20 - 21 mm", "plain": "2 mm solar pixel wafer", "tech": "Subretinal Photovoltaic Array", "why": "Operates wirelessly from IR light without trans-scleral cables."}, {"n": "5", "depth": "21 - 24 mm", "plain": "Support choroid blood layer", "tech": "RPE / Choroid Thermal Sink", "why": "Dissipates optical heat so retinal delta-T stays <= 1.5 C."}];
+      var LAYERS = [
+        { n: "1", plain: "Camera glasses", tech: "Near-infrared projector glasses", role: "the light is the power", why: "A small camera films the scene. The glasses send it as near-infrared light, just beyond what eyes can see. Our software would keep that light under a limit (planned)." },
+        { n: "2", plain: "Clear jelly of the eye", tech: "Vitreous", role: "the light passes through", why: "The light crosses the clear jelly that fills the eye. Nothing is placed here." },
+        { n: "3", plain: "Retina", tech: "Inner retina (bipolar cells)", role: "the eye's thin inner layer", why: "Disease killed its light-sensing cells. Other cells may still respond to pulses, as a similar chip suggests." },
+        { n: "4", plain: "Chip under the retina", tech: "Subretinal photovoltaic array", role: "runs on that light alone", why: "It turns light into small electric pulses. No wire or battery goes into the eye. Its size and pixel count are not known yet." },
+        { n: "5", plain: "Back of the eye", tech: "Choroid and retinal pigment layer", role: "the wall the chip rests on", why: "A layer rich in blood that carries heat away. How warm the retina gets is not known yet." }
+      ];
       function getTheme() {
         try {
           var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
@@ -466,7 +424,7 @@
       }
       function setJargon(isTech) {
         techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
+        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Show everyday names" : "Show technical names"; });
         document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
           el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
         });
@@ -476,15 +434,20 @@
         var info = root.querySelector("[data-sd-cutaway-info]");
         var slider = root.querySelector("[data-sd-explode]");
         var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
+        var sep = (Number(slider ? slider.value : 45) / 100) * 22;
         if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
+          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--line-strong)" stroke-width="1"/></pattern></defs>'];
+          var ys = [];
+          LAYERS.forEach(function (L, idx) { ys.push(Math.min(250, 40 + idx * 34 + idx * sep)); });
+          // dashed light rays from the glasses to the chip
+          out.push('<path d="M200 ' + (ys[0] + 8) + 'L200 ' + (ys[3] + 4) + 'M240 ' + (ys[0] + 4) + 'L240 ' + (ys[3]) + 'M280 ' + (ys[0]) + 'L280 ' + (ys[3] - 4) + '" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>');
           LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
+            var y = ys[idx];
+            var n = Number(L.n), active = n === sel, chip = n === 4;
+            var fill = active ? "var(--sand)" : (idx % 2 === 0 ? "var(--card)" : "var(--paper)");
+            var stroke = chip ? "var(--rust)" : "var(--ink)";
+            var w = active ? 3 : 1.5;
+            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + w + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.2"/><line x1="392" y1="' + (y + 10) + '" x2="440" y2="' + (y + 10) + '" stroke="var(--ink)" stroke-width="1.4"/><circle cx="466" cy="' + (y + 10) + '" r="22" fill="' + (active ? "var(--ink)" : "var(--card)") + '" stroke="var(--ink)" stroke-width="2"/><text x="466" y="' + (y + 19) + '" text-anchor="middle" font-size="25" font-weight="700" font-family="var(--font-ui)" fill="' + (active ? "var(--card)" : "var(--ink)") + '">' + n + '</text></g>');
           });
           svg.innerHTML = out.join("");
           svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
@@ -494,7 +457,7 @@
         root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
         if (info) {
           var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
+          info.innerHTML = '<p class="kicker">Layer ' + picked.n + ' · ' + picked.role + '</p><h3 data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</h3><p style="margin:0;font-family:var(--font-ui);font-size:15px;">' + picked.why + '</p>';
         }
       }
       setTheme(getTheme());
@@ -519,75 +482,250 @@
         var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
         if (fb) fb.addEventListener("click", function () {
           root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
+          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.innerHTML = "FAILURE: LIGHT AND PULSES STOP<span hidden>state code CONFLICT</span>"; }
+          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg");
         });
         if (rb) rb.addEventListener("click", function () {
           root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
+          if (badge) { badge.className = "sd-state sd-state--ok"; badge.textContent = "SAFE IN OUR MODEL"; }
+          if (msg) msg.textContent = "Every layer is inside our model's limits. Not measured.";
         });
       });
     })();
+  </script>
+
+  <script>
+    /* Signature simulator. Same formulas as our server-side check (light limit 2.0, charge limit 1.85). */
+    (function () {
+      var LIGHT_LIMIT = 2.0, K_LIMIT = 1.85, PULSE_MS = 4.0, CHIP_MM = 2.0;
+      var irEl = document.getElementById("rp-ir"), dutyEl = document.getElementById("rp-duty"), pxEl = document.getElementById("rp-px");
+      function model(ir, duty, px) {
+        var avg = ir * duty / 100;
+        var areaMm2 = Math.pow(px / 1000, 2);
+        var currentUa = ir * areaMm2 * 0.60 * 0.35 * 1000;
+        var chargeUc = currentUa * PULSE_MS * 1000 * 1e-6;
+        var density = chargeUc / (areaMm2 * 0.20 * 1e-2);
+        var k = Math.log10(Math.max(density, 1e-12)) + Math.log10(Math.max(chargeUc, 1e-12));
+        return { avg: avg, k: k };
+      }
+      function drawLetter(n) {
+        var c = document.getElementById("rp-letter"), ctx = c.getContext("2d");
+        var cs = getComputedStyle(document.documentElement);
+        var ink = cs.getPropertyValue("--ink").trim() || "#211a16", paper = cs.getPropertyValue("--paper").trim() || "#f4ede1";
+        var off = document.createElement("canvas"); off.width = n; off.height = n;
+        var o = off.getContext("2d");
+        o.fillStyle = "#fff"; o.fillRect(0, 0, n, n);
+        o.fillStyle = "#000";
+        var u = n / 5;
+        o.fillRect(u * 1.2, u * 0.9, u * 0.8, u * 3.2);
+        o.fillRect(u * 1.2, u * 0.9, u * 2.6, u * 0.7);
+        o.fillRect(u * 1.2, u * 2.15, u * 2.2, u * 0.7);
+        o.fillRect(u * 1.2, u * 3.4, u * 2.6, u * 0.7);
+        var d = o.getImageData(0, 0, n, n).data;
+        ctx.fillStyle = paper; ctx.fillRect(0, 0, c.width, c.height);
+        var cell = c.width / n;
+        ctx.fillStyle = ink;
+        for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+          var v = d[(y * n + x) * 4];
+          if (v < 128) { ctx.beginPath(); ctx.arc(x * cell + cell / 2, y * cell + cell / 2, Math.max(0.8, cell * 0.38), 0, Math.PI * 2); ctx.fill(); }
+        }
+      }
+      function setMeter(barId, limId, value, limit, max) {
+        var bar = document.getElementById(barId), lim = document.getElementById(limId);
+        bar.style.width = Math.min(100, (value / max) * 100) + "%";
+        bar.className = "meter__fill" + (value > limit ? " is-over" : "");
+        lim.style.left = (limit / max) * 100 + "%";
+      }
+      function draw() {
+        var ir = parseFloat(irEl.value), duty = parseFloat(dutyEl.value), px = parseInt(pxEl.value, 10);
+        document.getElementById("rp-ir-lbl").textContent = ir.toFixed(1) + " mW/mm²";
+        document.getElementById("rp-duty-lbl").textContent = duty + "%";
+        document.getElementById("rp-px-lbl").textContent = px + " µm";
+        var m = model(ir, duty, px);
+        var hot = m.avg > LIGHT_LIMIT, charge = m.k > K_LIMIT, ok = !hot && !charge;
+        var pill = document.getElementById("rp-pill");
+        pill.textContent = ok ? "SAFE IN OUR MODEL" : (hot ? "THERMAL TRIP: SETTING REFUSED" : "CHARGE STOP: SETTING REFUSED");
+        pill.className = "sd-state " + (ok ? "sd-state--ok" : "sd-state--conflict");
+        document.getElementById("rp-avg-txt").textContent = "Average light on the retina: " + m.avg.toFixed(2) + " mW/mm\u00b2, our limit " + LIGHT_LIMIT.toFixed(1) + " mW/mm\u00b2";
+        document.getElementById("rp-k-txt").textContent = "Charge check: " + m.k.toFixed(2) + ", our limit " + K_LIMIT.toFixed(2) + " (a score with no unit)";
+        setMeter("rp-avg-bar", "rp-avg-lim", m.avg, LIGHT_LIMIT, 6);
+        setMeter("rp-k-bar", "rp-k-lim", Math.max(0, m.k), K_LIMIT, 3);
+        var said = ok ? "\u201cYour chip is getting light.\u201d" : "\u201cThat setting is too strong, so I kept the light low.\u201d";
+        document.getElementById("rp-said").innerHTML = "<span>The glasses would say</span>" + said;
+        var n = Math.floor(CHIP_MM * 1000 / px);
+        drawLetter(n);
+        var why = ok ? "Both checks are under our limits." : (hot ? "Too much light on average could heat the retina. Our software refuses this setting and keeps the light low." : "Too much charge in each pulse. Our software refuses this setting and keeps the light low.");
+        document.getElementById("rp-room").textContent = why + " On an example 2 mm chip, these pixels give " + n + " by " + n + " dots, as in the letter above. The real chip size is not known yet. Teaching picture, not what a patient would see.";
+      }
+      [irEl, dutyEl, pxEl].forEach(function (el) { el.addEventListener("input", draw); });
+      document.getElementById("rp-ex-safe").addEventListener("click", function () { irEl.value = 3.5; dutyEl.value = 15; pxEl.value = 70; draw(); });
+      document.getElementById("rp-ex-fail").addEventListener("click", function () { irEl.value = 20; dutyEl.value = 15; pxEl.value = 70; draw(); });
+      document.getElementById("rp-send").addEventListener("click", function () {
+        document.getElementById("ph-irr").value = irEl.value;
+        document.getElementById("ph-duty").value = dutyEl.value;
+        document.getElementById("ph-pulse").value = PULSE_MS;
+        document.getElementById("ph-pitch").value = pxEl.value;
+        var card = document.getElementById("phys-card");
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("ph-irr").focus({ preventScroll: true });
+      });
+      window.rpRedraw = draw;
+      draw();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var STAGES = [
+        { who: "the surgeon", t: "Is this patient suitable?", d: "The surgeon looks at eye scans, a checklist and reasons to stop. One action: mark the patient suitable or not.", a: "If not suitable: the surgeon picks a reason and tells the patient in person. The referring eye doctor gets a letter. No chip is booked." },
+        { who: "the theatre nurse", t: "Does this chip match this patient?", d: "On surgery day the nurse scans the chip box and the patient's wristband. One action: confirm the match.", a: "If they do not match, the screen says: \u201cStop. This chip does not match this patient.\u201d Surgery cannot be marked as started until it is fixed." },
+        { who: "the low-vision therapist", t: "First tuning visit", d: "The therapist sees a live view of what the camera sends and saves the settings. Then they lock how far the patient may change brightness at home.", a: "If a setting is too strong, the screen says: \u201cThis is above the safe light limit.\u201d It shows the highest allowed value, and save stays off." },
+        { who: "the patient", t: "Every day at home, sitting down", d: "Off the charger, press the round button to start. A short press on the square button switches the reading setting. Holding it for 1 second or more changes brightness. The ridged button is help.", a: "Eye emergency words: \u201cIf your eye hurts, looks red, you see flashes, or your sight suddenly gets worse, take the glasses off. Call [number your clinic sets] now, day or night.\u201d" }
+      ];
+      var cur = 0;
+      function render(idx) {
+        cur = idx;
+        var s = STAGES[idx];
+        document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+          b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false");
+        });
+        document.querySelectorAll("#w2-track span").forEach(function (sp, i) { sp.className = i <= idx ? "is-on" : ""; });
+        document.getElementById("w2-kicker").textContent = "Step " + (idx + 1) + " of 4 · " + s.who;
+        document.getElementById("w2-title").textContent = s.t;
+        document.getElementById("w2-desc").textContent = s.d;
+        document.getElementById("w2-action").textContent = s.a;
+      }
+      document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+        b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); });
+      });
+      document.getElementById("w2-copy").addEventListener("click", function () {
+        var btn = document.getElementById("w2-copy");
+        var txt = "RetinaPulse Clinical: who does what (our proposal, not built or tested)\n\n" + STAGES.map(function (s, i) { return (i + 1) + ". " + s.t + " (" + s.who + ")\n" + s.d + "\n" + s.a; }).join("\n\n") + "\n";
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function () {});
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy all four steps as text"; }, 1600);
+      });
+      render(0);
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var KIT = 95000, SOFT = 2500;
+      var CMPS = [
+        { k: "Compared with the closest real chip", s: "Science Corp's PRIMA chip is also wireless and powered by light. It has been tried in people with dry AMD; ours has not.", m: "Science Corp could be a rival, or a customer for our safety software. That choice is still open." },
+        { k: "Compared with magnifiers and reading aids", s: "Magnifiers and video readers enlarge print for the side vision that is left. They need no surgery.", m: "Our idea aims to bring back some central vision. Whether it helps anyone see is not known yet." },
+        { k: "Compared with eye injections for dry AMD", s: "Injections for dry AMD aim to slow the loss of sight. No drug grows the lost light-sensing cells back.", m: "Our chip would be for people who have already lost that central vision." }
+      ];
+      var cur = 0, volEl = document.getElementById("w3-vol");
+      function money(v) { return "$" + v.toLocaleString("en-US"); }
+      function draw() {
+        var c = CMPS[cur], vol = parseInt(volEl.value, 10);
+        document.getElementById("w3-vol-lbl").textContent = vol + " cases / yr";
+        document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+          b.setAttribute("aria-pressed", Number(b.getAttribute("data-w3-cmp")) === cur ? "true" : "false");
+        });
+        document.getElementById("w3-kicker").textContent = c.k;
+        document.getElementById("w3-summary").textContent = c.s;
+        document.getElementById("w3-metrics").textContent = c.m;
+        document.getElementById("w3-kit-txt").textContent = "Kits at the example price: " + money(vol * KIT) + " a year";
+        document.getElementById("w3-kit-bar").style.width = Math.max(6, (vol / 60) * 100) + "%";
+        document.getElementById("w3-soft").textContent = "Clinic tuning software: " + money(vol * SOFT) + " a year (" + vol + " patients at " + money(SOFT) + " each).";
+      }
+      document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+        b.addEventListener("click", function () { cur = Number(b.getAttribute("data-w3-cmp")); draw(); });
+      });
+      volEl.addEventListener("input", draw);
+      draw();
+    })();
+  </script>
+
+  <script>
     var lastSafeState = null, lastSamples = null, lastWaveOk = true;
     function getCols() {
       var cs = getComputedStyle(document.documentElement);
       return {
-        ink: cs.getPropertyValue('--ink').trim() || '#2b2622',
-        muted: cs.getPropertyValue('--muted').trim() || '#5a5047',
-        line: cs.getPropertyValue('--control-border').trim() || '#8f7d69',
-        rust: cs.getPropertyValue('--rust').trim() || '#9a4a22',
-        hold: cs.getPropertyValue('--hold').trim() || '#8b2e1f'
+        ink: cs.getPropertyValue('--ink').trim() || '#211a16',
+        mute: cs.getPropertyValue('--mute').trim() || '#54493f',
+        line: cs.getPropertyValue('--line-strong').trim() || '#b9a98f',
+        paper: cs.getPropertyValue('--paper').trim() || '#f4ede1'
       };
     }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+    function rawBlock(label, data) {
+      return '<details><summary>' + esc(label) + '</summary><pre>' + esc(JSON.stringify(data, null, 2)) + '</pre></details>';
+    }
+    /* Side view of the back of the eye, drawn like the mark: lens, rays, retina, chip. */
     function drawCortex(safeState) {
       lastSafeState = safeState;
       var c = document.getElementById('cortex-canvas'), ctx = c.getContext('2d'), cols = getCols();
       ctx.clearRect(0, 0, c.width, c.height);
-      var color = safeState === null ? cols.ink : (safeState ? cols.rust : cols.hold);
-      ctx.strokeStyle = cols.line; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(220, 95, 130, 74, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(220, 22); ctx.lineTo(220, 168); ctx.stroke();
-      var tx = 165, ty = 78;
-      for (var r = 14; r <= 42; r += 14) {
-        ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2);
-        ctx.strokeStyle = color; ctx.globalAlpha = 0.55 - r * 0.008; ctx.stroke();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = cols.ink; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(40, 50); ctx.quadraticCurveTo(34, 95, 42, 140); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(300, 22); ctx.bezierCurveTo(372, 60, 372, 130, 300, 170); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(320, 10); ctx.bezierCurveTo(410, 55, 410, 135, 320, 182); ctx.stroke();
+      ctx.fillStyle = cols.ink; ctx.fillRect(340, 82, 16, 26);
+      ctx.lineWidth = 2.5;
+      if (safeState === false) { ctx.setLineDash([2, 14]); ctx.strokeStyle = cols.line; } else { ctx.setLineDash([10, 10]); }
+      [[58, 58], [58, 95], [58, 132]].forEach(function (p) { ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(338, 95); ctx.stroke(); });
+      ctx.setLineDash([]);
+      if (safeState === false) {
+        ctx.strokeStyle = cols.ink; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(180, 70); ctx.lineTo(180, 120); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(196, 70); ctx.lineTo(196, 120); ctx.stroke();
       }
-      ctx.globalAlpha = 1.0; ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = cols.ink; ctx.font = '12px monospace';
-      ctx.fillText('Macular OCT Target · Modality: retinal', 14, 20);
-      ctx.fillStyle = color;
-      ctx.fillText(safeState === null ? 'STATUS: STANDBY' : (safeState ? 'GATE: SAFE (WITHIN LIMITS)' : 'CONFLICT: HARD-BLOCKED -> HITL'), 14, 178);
     }
     window.onSdThemeChange = function () {
       drawCortex(lastSafeState);
       if (lastSamples) drawWave(lastSamples, lastWaveOk);
+      if (window.rpRedraw) window.rpRedraw();
     };
     drawCortex(null);
 
+    function num(id) { return parseFloat(document.getElementById(id).value); }
+    /* Every call to our server goes through here, so a failed call always shows a plain error. */
+    /* Callers pass fetch('/api/...') itself, so the studio gateway can still rewrite the path. */
+    async function getJson(request) {
+      var r = await request;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }
+    function showError(boxId, retry) {
+      var box = document.getElementById(boxId);
+      box.innerHTML = '<div class="err" role="alert"><p>We could not reach our model\u2019s server, so nothing was checked or saved.</p><button type="button" class="sd-btn">Try again</button></div>';
+      box.querySelector('button').addEventListener('click', retry);
+    }
     async function runPhysics(unsafe) {
-      var payload = {};
+      var payload;
       if (unsafe) {
-        payload = { nir_irradiance_mw_mm2: 25.0, duty_cycle_pct: 60.0, pulse_width_ms: 8.0, pixel_pitch_um: 100.0 };
+        payload = { nir_irradiance_mw_mm2: 25.0, duty_cycle_pct: 60.0, pulse_width_ms: 8.0, pixel_pitch_um: 70.0 };
       } else {
-        try {
-          payload = JSON.parse(document.getElementById('phys-params').value);
-        } catch (e) {
-          document.getElementById('out-physics').textContent = JSON.stringify({ error: 'invalid_json', detail: String(e) }, null, 2);
-          return;
-        }
+        payload = { nir_irradiance_mw_mm2: num('ph-irr'), duty_cycle_pct: num('ph-duty'), pulse_width_ms: num('ph-pulse'), pixel_pitch_um: num('ph-pitch') };
+        var bad = Object.keys(payload).some(function (k) { return !isFinite(payload[k]) || payload[k] <= 0; });
+        if (bad) { document.getElementById('out-physics').innerHTML = '<p>Please put a number above zero in each box.</p>'; return; }
       }
-      var r = await fetch('/api/physics/evaluate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
-      var data = await r.json();
-      var safe = data.result && data.result.safe === true;
+      var data;
+      try {
+        data = await getJson(fetch('/api/physics/evaluate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) }));
+      } catch (e) { showError('out-physics', function () { runPhysics(unsafe); }); return; }
+      var res = data.result || {};
+      var safe = res.safe === true;
       var pill = document.getElementById('phys-pill');
-      var card = document.getElementById('phys-card');
-      pill.textContent = safe ? 'SAFE · VERIFIED' : 'CONFLICT · BLOCKED';
-      pill.className = 'sd-state ' + (safe ? 'sd-state--verified' : 'sd-state--conflict');
-      if (card) card.className = safe ? 'card' : 'card conflict';
+      pill.textContent = safe ? 'SAFE IN OUR MODEL' : 'BLOCKED: SETTING REFUSED';
+      pill.className = 'sd-state ' + (safe ? 'sd-state--ok' : 'sd-state--conflict');
+      document.getElementById('phys-card').className = safe ? 'card' : 'card conflict';
       drawCortex(safe);
-      document.getElementById('out-physics').textContent = JSON.stringify(data, null, 2);
+      var html = '';
+      if (typeof res.avg_retinal_irradiance_mw_mm2 === 'number') {
+        html += '<p>Average light on the retina: <b>' + esc(res.avg_retinal_irradiance_mw_mm2) + ' mW/mm\u00b2</b>, our limit ' + esc(res.ansi_ocular_mpe_mw_mm2) + ' mW/mm\u00b2.</p>';
+        html += '<p>Charge check: <b>' + esc(res.shannon_k) + '</b>, our limit 1.85 (a score with no unit).</p>';
+        html += '<p class="note">Both limits are our assumptions. In the reply below, "ansi_ocular_mpe_mw_mm2" holds our 2.0 placeholder, not a figure checked against the ANSI standard.</p>';
+      }
+      html += safe ? '<p>Both are under our limits. Our calculation, not measured.</p>'
+                   : '<p>Our software refuses this setting, keeps the light low and adds it to the clinician sign-off list. The glasses would say: \u201cThat setting is too strong, so I kept the light low.\u201d</p>';
+      html += rawBlock('The model\u2019s full reply', data);
+      document.getElementById('out-physics').innerHTML = html;
       loadHitl();
     }
 
@@ -596,47 +734,116 @@
       var c = document.getElementById('wave-canvas'); if (!c) return;
       var ctx = c.getContext('2d'), cols = getCols();
       ctx.clearRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = passed ? cols.rust : cols.hold;
-      ctx.lineWidth = 2; ctx.beginPath();
+      ctx.strokeStyle = cols.ink; ctx.lineWidth = 2;
+      ctx.setLineDash(passed ? [] : [6, 4]);
+      ctx.beginPath();
       var maxv = Math.max(1.5, ...samples.map(Math.abs));
       samples.forEach(function (v, i) {
         var x = (i / Math.max(1, samples.length - 1)) * c.width;
         var y = c.height / 2 - (v / maxv) * (c.height * 0.42);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
-      ctx.stroke();
+      ctx.stroke(); ctx.setLineDash([]);
     }
 
     async function simWave(injectArtifact) {
-      var r = await fetch('/api/signals/simulate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ inject_artifact: injectArtifact }) });
-      var data = await r.json();
-      drawWave(data.samples || [], data.qc && data.qc.passed);
-      document.getElementById('out-pccp').textContent = JSON.stringify({ snr_db: data.estimated_snr_db, spikes: data.spike_count, qc: data.qc, edge_latency: data.edge_latency }, null, 2);
+      var data;
+      try {
+        data = await getJson(fetch('/api/signals/simulate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ inject_artifact: injectArtifact }) }));
+      } catch (e) { showError('out-pccp', function () { simWave(injectArtifact); }); return; }
+      var passed = !!(data.qc && data.qc.passed);
+      drawWave(data.samples || [], passed);
+      var html = passed ? '<p>Steady reading: our check trusts it, so the glasses could keep using the chosen setting.</p>'
+                        : '<p>Jumpy reading: our check does not trust it, so the glasses would keep the light low until the reading is steady again.</p>';
+      html += '<p class="note">Our calculation on a made-up reading. No sensor or glasses exist.</p>';
+      html += rawBlock('The model\u2019s figures', { snr_db: data.estimated_snr_db, qc: data.qc, edge_latency: data.edge_latency });
+      document.getElementById('out-pccp').innerHTML = html;
     }
     async function runPCCP(drift, reg) {
-      var r = await fetch('/api/decoders/pccp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ drift_zscore: drift, safety_regressions: reg }) });
-      document.getElementById('out-pccp').textContent = JSON.stringify(await r.json(), null, 2);
+      var data;
+      try {
+        data = await getJson(fetch('/api/decoders/pccp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ drift_zscore: drift, safety_regressions: reg }) }));
+      } catch (e) { showError('out-change', function () { runPCCP(drift, reg); }); return; }
+      var hold = data.abstain_live_actuation === true || data.verdict !== 'promote';
+      var html = hold ? '<p>Large change: our software holds this update for a clinician to check. It is now on the sign-off list.</p>'
+                      : '<p>Small change: our software would allow this update. It stays inside our draft plan for software changes, which nobody outside has checked.</p>';
+      html += rawBlock('The model\u2019s full reply', data);
+      document.getElementById('out-change').innerHTML = html;
       loadHitl();
     }
+    function kindOf(t) {
+      t = String(t || '');
+      if (/physics/i.test(t)) return 'physics';
+      if (/pccp/i.test(t)) return 'pccp';
+      if (/dsmb|halt/i.test(t)) return 'study';
+      return 'other';
+    }
+    var PLAIN_TITLE = { physics: 'Our model stopped a glasses setting', pccp: 'A software change is waiting for a check', study: 'A study stop rule was triggered' };
+    var WHAT_IT_DOES = {
+      physics: 'Approve: you agree with the stop, and the setting stays refused. Reject: you mark the stop as wrong, for an engineer to look at; the setting still stays refused. Neither choice lets light above our limit through.',
+      pccp: 'Approve: this software change may go ahead in our model. Reject: the change is dropped and the current software stays.',
+      study: 'This comes from our server\u2019s made-up early study run, which this page does not start. Approve: you agree the study pauses. Reject: you mark the pause for the study safety board to look at; the study stays paused until they decide.',
+      other: 'Approve or Reject records your choice in the hash-stamped log. In our model it changes no setting.'
+    };
+    var hitlItems = {};
     async function loadHitl() {
-      var r = await fetch('/api/hitl');
-      var data = await r.json();
+      var data;
+      try { data = await getJson(fetch('/api/hitl')); }
+      catch (e) { showError('hitl-list', loadHitl); return; }
       var items = data.items || [];
       var box = document.getElementById('hitl-list');
-      if (!items.length) { box.innerHTML = '<p style="font-size:13px;color:var(--muted);">Queue empty.</p>'; return; }
-      box.innerHTML = items.slice(0, 6).map(function (it) { return '<div class="hitl-row"><div><strong>' + it.title + '</strong> <span class="sd-state sd-state--waiting">' + it.status + '</span></div><div style="color:var(--muted);margin:4px 0;">' + it.summary + '</div>' + (it.status === 'pending' ? '<div class="btn-row"><button type="button" class="sd-btn sd-btn-primary" onclick="decideHitl(\'' + it.item_id + '\',\'approved\')">Approve</button><button type="button" class="sd-btn sd-btn-fail" onclick="decideHitl(\'' + it.item_id + '\',\'rejected\')">Reject</button></div>' : '') + '</div>'; }).join('');
+      if (!items.length) { box.innerHTML = '<p>Nothing waiting.</p>'; return; }
+      hitlItems = {};
+      box.innerHTML = items.slice(0, 6).map(function (it, idx) {
+        var k = kindOf(it.title);
+        hitlItems[idx] = it.item_id;
+        var st = it.status === 'pending' ? 'waiting' : it.status;
+        return '<div class="hitl-row" data-hitl-idx="' + idx + '"><div><strong>' + esc(PLAIN_TITLE[k] || it.title) + '</strong> <span class="sd-state sd-state--waiting">' + esc(st) + '</span></div>'
+          + (it.status === 'pending' ? '<p style="margin:6px 0 0;">' + esc(WHAT_IT_DOES[k]) + '</p>' : '')
+          + '<details><summary>The model\u2019s reason</summary><p style="margin:4px 0;">' + esc(it.summary) + '</p></details>'
+          + (it.status === 'pending' ? '<div class="btn-row"><button type="button" class="sd-btn sd-btn-primary" data-hitl-ask="approved">Approve</button><button type="button" class="sd-btn sd-btn-fail" data-hitl-ask="rejected">Reject</button></div><div class="hitl-confirm"></div>' : '')
+          + '</div>';
+      }).join('');
+      box.querySelectorAll('[data-hitl-ask]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var row = btn.closest('.hitl-row'), status = btn.getAttribute('data-hitl-ask');
+          var word = status === 'approved' ? 'Approve' : 'Reject';
+          var slot = row.querySelector('.hitl-confirm');
+          slot.innerHTML = '<div class="confirm" role="alertdialog" aria-label="Confirm your choice"><p style="margin:0 0 6px;">Save \u201c' + word + '\u201d for this item? It goes into the hash-stamped log in our model, and this page cannot undo it.</p>'
+            + '<div class="btn-row" style="margin:0;"><button type="button" class="sd-btn sd-btn-primary" data-hitl-yes>Yes, save \u201c' + word + '\u201d</button><button type="button" class="sd-btn" data-hitl-no>Cancel</button></div></div>';
+          slot.querySelector('[data-hitl-yes]').addEventListener('click', function () { decideHitl(hitlItems[row.getAttribute('data-hitl-idx')], status); });
+          slot.querySelector('[data-hitl-no]').addEventListener('click', function () { slot.innerHTML = ''; btn.focus(); });
+          slot.querySelector('[data-hitl-yes]').focus();
+        });
+      });
     }
     async function decideHitl(id, status) {
-      await fetch('/api/hitl/decide', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ item_id: id, status: status, note: 'Signed via Signal Desk Workbench' }) });
+      try {
+        await getJson(fetch('/api/hitl/decide', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ item_id: id, status: status, note: 'Signed in the RetinaPulse Clinical workbench' }) }));
+      } catch (e) { showError('hitl-list', loadHitl); return; }
       loadHitl();
     }
-    async function loadDHF() { var r = await fetch('/api/regulatory/dhf'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadQSub() { var r = await fetch('/api/regulatory/qsub'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadEcon() { var r = await fetch('/api/economics/model'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadIP() { var r = await fetch('/api/ip/fto'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadSupply() { var r = await fetch('/api/ops/supply-chain'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadSec() { var r = await fetch('/api/security/524b'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadHiring() { var r = await fetch('/api/org/hiring-plan'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
+    function showDhf(html) { document.getElementById('out-dhf').innerHTML = html; }
+    async function loadDHF() {
+      var data;
+      try { data = await getJson(fetch('/api/regulatory/dhf')); } catch (e) { showError('out-dhf', loadDHF); return; }
+      showDhf('<p><b>' + esc(data.completed_artifacts_count) + ' of ' + esc(data.required_artifacts_count) + '</b> planned documents have a first draft. These are drafts in this software. Nobody outside has checked them.</p>' + rawBlock('The full list', data));
+    }
+    async function loadQSub() {
+      var data;
+      try { data = await getJson(fetch('/api/regulatory/qsub')); } catch (e) { showError('out-dhf', loadQSub); return; }
+      showDhf('<p>A draft plan for a first FDA meeting and a study. It is a draft from our model and needs review by experts.</p>'
+        + '<p class="note">The draft names Stargardt disease. The idea page names AMD and retinitis pigmentosa, and which disease comes first is still open. This draft will be redone once the first disease is chosen, so do not rely on its disease or study numbers yet.</p>'
+        + rawBlock('The full draft', data));
+    }
+    async function loadEcon() {
+      var data;
+      try { data = await getJson(fetch('/api/economics/model')); } catch (e) { showError('out-dhf', loadEcon); return; }
+      var shown = { evidence_tier: data.evidence_tier, payer_pathway: data.payer_pathway, note: 'Sales, profit and timing figures are left out: we have no customers or sales, and any such figure would only be an example.' };
+      showDhf('<p>How hospitals might be paid is not known yet. The draft names a US billing code route, not checked here.</p>'
+        + '<p class="note">Example prices, not live: $95,000 per kit, and $2,500 a year per patient for clinic tuning software.</p>'
+        + rawBlock('The draft route', shown));
+    }
     loadDHF();
     loadHitl();
   </script>

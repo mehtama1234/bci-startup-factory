@@ -58,7 +58,7 @@ STARTUP_META: Dict[str, Any] = {
     "name": 'NeuroShield RNS',
     "modality": 'closed_loop_rns',
     "device_class": 'Class III (21 CFR 812 IDE / PMA)',
-    "indication": "Drug-resistant focal epilepsy & adaptive Parkinson's beta-band closed-loop neuromodulation",
+    "indication": "Adults with focal epilepsy that drugs do not control (seizures start in one part of the brain)",
     "nfm_id": 'CBraMod',
     "standards": ['FDA 21 CFR 812 (IDE / PMA)', 'ASTM F2182 (3T MRI RF Lead-Tip Heating <= 2.0 C)', 'ASTM F2052 (Magnetic Deflection <= 45 deg)', 'IEC 62304 Class C'],
     "completed_dhf_artifacts": ['q_sub_pre_sub_minutes', 'biophysical_safety_verification', 'pccp_decoder_protocol', 'cybersecurity_sbom_524b'],
@@ -276,7 +276,7 @@ def build_app() -> FactoryAppServer:
         return 200, {
             **STARTUP_META,
             "nfm_profile": NFM_CATALOG.get(STARTUP_META["nfm_id"], {}),
-            "truth_notice": "All physics, decoder, and DHF outputs are in-silico / draft verifications — not FDA-cleared clinical claims.",
+            "truth_notice": "All physics, detector and paperwork outputs are our computer-model drafts, not measured. Not tested in people. Not allowed for sale by the FDA.",
         }
 
     def api_physics(body: Dict[str, Any], ctx: Any, _q: Any):

@@ -1,223 +1,242 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SteerDBS Neuro — NeuroForge OS BCI Startup</title>
+  <title>SteerDBS Neuro · Studio front page for our untested idea</title>
+  <meta name="description" content="SteerDBS Neuro is our untested idea for a deep brain stimulation lead whose clinic software would block any setting that crosses a safety line. Nothing is built." />
   <style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+    :root {
+      --paper: #f4ede1; --card: #fbf8f2; --sand: #ece3d3; --espresso: #2a1f19;
+      --ink: #211a16; --mute: #54493f; --quiet: #6b5f54; --line: #dccfba; --line-strong: #b9a98f;
+      --rust: #9b4019; --on-dark: #f4ede1; --on-bar-mute: #cdbfad; --bar-line: #4a3a30;
+      --hatch-line: #7d7268; --hatch-ground: #efe7da;
+      --font-display: "Source Serif 4", "Iowan Old Style", Charter, "Palatino Linotype", Georgia, serif;
+      --font-read: "Source Serif 4", "Iowan Old Style", Charter, Georgia, serif;
+      --font-ui: Inter, "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       color-scheme: light;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
     * { box-sizing: border-box; }
-    :focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
+    html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--font-read); font-size: 17px; line-height: 1.6; overflow-x: clip; overflow-wrap: break-word; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    a { color: var(--ink); text-underline-offset: 3px; }
+    .hk-skip { position: absolute; left: 8px; top: -60px; z-index: 50; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 6px; font-family: var(--font-ui); font-size: 15px; }
+    .hk-skip:focus { top: 8px; }
+    .sd-bar { background: var(--espresso); color: var(--on-dark); border-bottom: 1px solid var(--bar-line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 6px 16px; }
+    .sd-brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-dark); text-decoration: none; }
+    .hk-mark { display: block; color: currentColor; overflow: visible; }
+    .hk-mark text { font-family: var(--font-display); font-size: 21px; fill: currentColor; }
+    .hk-mark .hk-mark__tag { font-family: var(--font-mono); font-size: 14px; letter-spacing: .16em; }
+    .sd-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--on-dark); text-decoration: none; font-family: var(--font-ui); font-size: 15px; }
+    .sd-nav a:hover, .sd-nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 5px; }
+    .sd-chip { min-height: 44px; min-width: 44px; padding: 0 12px; background: transparent; color: var(--on-dark); border: 1px solid var(--bar-line); border-radius: 6px; font-family: var(--font-ui); font-size: 15px; cursor: pointer; }
+    .hk-where { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; padding: 6px 16px; border-bottom: 1px solid var(--line); background: var(--sand); font-family: var(--font-ui); font-size: 15px; }
+    .hk-where__k { font-family: var(--font-mono); font-size: 14px; letter-spacing: .12em; color: var(--mute); }
+    .hk-where__links { display: flex; flex-wrap: wrap; gap: 0 6px; margin-left: auto; }
+    .hk-where__links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; color: var(--ink); font-size: 15px; }
+    .sd-state { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 6px; font-family: var(--font-mono); font-size: 14px; font-weight: 600; letter-spacing: .04em; white-space: normal; }
+    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); }
+    .sd-state--waiting { border: 1.5px dashed var(--hatch-line); background: var(--sand); color: var(--mute); }
+    .sd-state--conflict { border: 3px double var(--ink); color: var(--ink); background: repeating-linear-gradient(135deg, var(--hatch-ground) 0 6px, rgba(125,114,104,.32) 6px 7.5px); }
+    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 6px; border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); font-family: var(--font-ui); font-size: 15px; font-weight: 600; line-height: 1.3; cursor: pointer; text-decoration: none; text-align: center; }
+    .sd-btn:hover { background: var(--sand); }
+    .sd-btn-primary { background: var(--ink); color: var(--card); }
+    .sd-btn-primary:hover { background: var(--espresso); }
+    .sd-btn-fail { border-style: dashed; border-width: 2px; }
+    .sd-pin { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border-radius: 6px; border: 1.5px solid var(--hatch-line); background: var(--card); color: var(--ink); font-family: var(--font-ui); font-size: 15px; cursor: pointer; text-align: left; }
+    .sd-pin[aria-pressed="true"] { border: 2px solid var(--ink); background: var(--sand); font-weight: 600; }
+    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1.5px solid var(--ink); color: var(--ink); font-family: var(--font-mono); font-size: 14px; }
+    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--ink); color: var(--card); }
+    .sd-boundary { border: 1.5px dashed var(--hatch-line); background: var(--sand); color: var(--ink); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-family: var(--font-ui); font-size: 15px; }
+    .kicker { display: block; font-family: var(--font-mono); font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+    .label { display: inline-block; font-family: var(--font-mono); font-size: 14px; color: var(--mute); border-top: 1px solid var(--line); padding-top: 4px; margin-top: 8px; }
+    .note { font-family: var(--font-ui); font-size: 15px; color: var(--mute); }
     @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
+      .sd-bar, .hk-where, .no-print { display: none !important; }
+      html, body { background: #ffffff !important; }
     }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 24px 20px 56px; }
-    .hero { background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: 6px; padding: 24px; margin-bottom: 18px; }
-    .badge { display: inline-block; padding: 3px 10px; border-radius: 4px; background: var(--sand); border: 1px solid var(--line); color: var(--rust); font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; margin-right: 6px; margin-bottom: 6px; }
-    .hero h1 { font-family: Fraunces, Georgia, serif; font-size: clamp(28px, 3.2vw, 40px); font-weight: 600; margin: 10px 0 8px; color: var(--ink); }
-    .hero p { font-size: 16.5px; color: var(--muted); max-width: 72ch; margin: 0 0 16px; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 56px; }
+    h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: -.01em; color: var(--ink); line-height: 1.2; }
+    h1 { font-size: clamp(32px, 2.2rem + 1.2vw, 46px); margin: 8px 0 12px; }
+    h2 { font-size: clamp(24px, 1.3rem + .9vw, 30px); margin: 2px 0 0; }
+    h3 { font-size: 21px; margin: 0 0 8px; }
+    .lede { font-size: 20px; max-width: 62ch; margin: 0 0 12px; }
+    .panel, .sd-cutaway { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 20px; margin-top: 24px; }
+    .sd-cutaway.is-conflict { border: 3px double var(--ink); }
+    .panel.is-conflict { border: 3px double var(--ink); }
+    .screen-words { margin-top: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; font-family: var(--font-ui); font-size: 15px; }
+    .screen-words p { margin: 0 0 8px; }
+    .screen-words p:last-child { margin-bottom: 0; }
+    .quote { font-family: var(--font-read); font-size: 18px; }
+    .sd-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sd-head p { margin: 6px 0 0; max-width: 62ch; }
+    .split, .sd-cutaway-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; align-items: start; }
+    .split > *, .sd-cutaway-grid > *, .grid > * { min-width: 0; }
+    .fig { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+    .sd-pins { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .row-label { display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-ui); font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; min-height: 44px; margin: 0 0 12px; accent-color: #211a16; }
+    .info { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; font-family: var(--font-ui); font-size: 15px; }
+    .msg { margin: 0 0 12px; font-family: var(--font-ui); font-size: 15px; font-weight: 600; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .hero { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: 6px; padding: 24px; }
+    .state { list-style: none; margin: 14px 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; font-family: var(--font-ui); font-size: 15px; }
+    .state li { border: 1.5px dashed var(--hatch-line); border-radius: 6px; padding: 10px 12px; background: var(--paper); }
+    .state b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 19px; }
     .cta { display: flex; gap: 10px; flex-wrap: wrap; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; margin-bottom: 18px; }
-    .grid > *, .sd-cutaway-grid > * { min-width: 0; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-top: 2px solid var(--ink); border-radius: 6px; padding: 18px; }
-    .card h2, .card h3 { font-family: Fraunces, Georgia, serif; margin: 0 0 8px; font-size: 19px; color: var(--ink); }
-      input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-top: 24px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-top: 2px solid var(--ink); border-radius: 6px; padding: 18px; font-family: var(--font-ui); font-size: 15px; }
+    .card p { margin: 0; }
   </style>
 </head>
 <body>
-<!-- SD_PLAIN_GUIDE_START -->
-<details class="sd-plain-guide no-print" style="margin:10px auto 14px;max-width:1120px;padding:10px 14px;border:1px solid #d5cab9;border-left:4px solid #9a4a22;border-radius:6px;background:#fbf7f0;color:#2b2622;font-family:system-ui,-apple-system,sans-serif;"><summary style="cursor:pointer;font-weight:700;font-size:13.5px;color:#2b2622;">Key Clinical &amp; Engineering Terms (6 terms defined) &mdash; <a href="/glossary" style="color:#9a4a22;">Full BCI Glossary &rarr;</a></summary><div style="margin-top:8px;padding-top:8px;border-top:1px solid #e4dac9;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px 14px;"><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">PMA:</strong> FDA Premarket Approval — full multi-center human trial approval for permanent Class III implants (~5-7 yrs).</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">IDE:</strong> Investigational Device Exemption (21 CFR 812) — FDA permission to begin human trials of an unapproved implant.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">PCCP:</strong> Predetermined Change Control Plan — FDA-approved safety guardrails for updating decoder software.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">DHF:</strong> Design History File — auditable proof that a medical device was engineered and tested safely.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">AFE:</strong> Analog Front-End — ultra-low-power custom chip that amplifies whisper-quiet brain signals cleanly.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">DBS:</strong> Deep Brain Stimulation — steady or adaptive electrical pulses to deep brain targets for Parkinson&#x27;s or tremor.</div></div></details>
-<!-- SD_PLAIN_GUIDE_END -->
-
-  <header class="sd-bar no-print">
-    <a class="sd-brand" href="/">SteerDBS Neuro <em>Signal Desk</em></a>
-    <nav class="sd-nav">
-      <a href="/" aria-current="page">Overview</a>
-      <a href="/app">Live Workbench</a>
-      <a href="/deck">10-Slide Deck</a>
-      <a href="/dossier">Printable Dossier</a>
+  <a class="hk-skip" href="#main">Skip to the page</a>
+  <header class="sd-bar">
+    <a class="sd-brand" href="/startups/steerdbs-neuro.html" aria-label="SteerDBS Neuro idea page"><svg class="hk-mark" width="216" height="40" viewBox="0 0 216 40" role="img" aria-label="SteerDBS Neuro mark: a lead with one segment switched on, its pulses leaning right, away from a dashed safety line on the left"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 5.2 C 3.9 12, 3.3 20.4, 3.8 27.6 S 3.5 33.4, 3.7 35.6" stroke-width="1.2" stroke-dasharray="1.6 2.6"/><path d="M11.2 1.8 C 11.4 10.4, 10.9 21.6, 11.3 30.2 C 11.5 35.6, 13 37.8, 14.6 37.9 C 16.3 38, 17.6 35.8, 17.7 30.4 C 18 21.4, 17.6 10.2, 17.9 1.6" stroke-width="1.5"/><path d="M11.1 12.6 C 13.2 13.1, 15.6 13, 17.8 12.4M11.2 26.4 C 13.4 26.9, 15.6 26.8, 17.7 26.2" stroke-width="1.1"/><path d="M14.5 13.2 C 14.6 17, 14.4 22, 14.6 26.6" stroke-width=".9"/><path d="M22.4 16.4 C 23.8 18.3, 23.9 21.4, 22.5 23.4" stroke-width="1.4"/><path d="M26.6 13.6 C 29.3 17, 29.4 22.6, 26.8 26" stroke-width="1.2"/><path d="M31.1 10.9 C 35 15.8, 35.1 23.9, 31.3 28.8" stroke-width="1" stroke-dasharray="2.2 2.4"/></g><g fill="currentColor"><path d="M15.4 16.4 C 16.4 16.2, 17.6 16.3, 18.5 16.6 L 18.4 23.6 C 17.5 23.8, 16.4 23.8, 15.4 23.6 Z"/></g><text x="46" y="26">SteerDBS<tspan class="hk-mark__tag" dx="7">NEURO</tspan></text></svg></a>
+    <nav class="sd-nav" aria-label="SteerDBS Neuro pages">
+      <a href="/startups/steerdbs-neuro.html">Idea page</a>
+      <a href="/memos/steerdbs-neuro.html">Full plan</a>
+      <a href="/decks/steerdbs-neuro.html">Slide show</a>
+      <a href="/app">Workbench</a>
     </nav>
-    <div class="sd-tools">
-      <button type="button" class="sd-chip" data-sd-jargon>Plain words</button>
-      <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
-      <button type="button" class="sd-chip" data-sd-print>Print</button>
-    </div>
   </header>
-  <main class="wrap">
-    <section class="hero">
-      <span class="badge" data-plain="Approach: directional_dbs" data-tech="Modality: directional_dbs">Approach: directional_dbs</span>
-      <span class="badge" data-plain="Path: Class III (21 CFR 812 IDE / PMA)" data-tech="Regulatory: Class III (21 CFR 812 IDE / PMA)">Path: Class III (21 CFR 812 IDE / PMA)</span>
-      <span class="badge" data-plain="Model: CBraMod" data-tech="NFM: CBraMod">Model: CBraMod</span>
-      <h1>SteerDBS Neuro</h1>
-      <p>8-contact directional segmented DBS current-steering platform with real-time VTA sweet-spot lock and internal-capsule side-effect avoidance.</p>
+  <nav class="hk-where" aria-label="Where you are">
+    <span class="hk-where__k">You are at</span>
+    <strong>SteerDBS Neuro · studio front page</strong>
+    <div class="hk-where__links">
+      <a href="/" aria-current="page">Studio front page</a>
+      <a href="/deck">Studio slides</a>
+      <a href="/dossier">Printable record</a>
+    </div>
+  </nav>
+  <main class="wrap" id="main">
+    <section class="hero" aria-labelledby="top-h">
+      <span class="kicker">An untested idea by NeuroForge OS</span>
+      <h1 id="top-h">SteerDBS Neuro</h1>
+      <p class="lede">A planned brain lead, chest unit and tablet that lean pulses toward the target, and refuse any setting that crosses a safety line.</p>
+      <p style="max-width:64ch;margin:0;">For people with Parkinson&#8217;s disease or tremor who already qualify for deep brain stimulation (DBS), and the clinic teams who tune it. Steering itself is not new. What we think is new: tablet software that draws a safety line and blocks settings that cross it, plus a separate hardware cut-off.</p>
+      <ul class="state" aria-label="Where it stands">
+        <li><b>Nothing built</b>No lead, chest unit or software exists yet.</li>
+        <li><b>Not tested in people</b>Never tried in anyone.</li>
+        <li><b>Not approved</b>The US regulator (FDA) has not allowed it for sale. Nothing filed.</li>
+      </ul>
       <div class="cta">
-        <a class="sd-btn sd-btn-primary" href="/app">Open Live BCI Workbench</a>
-        <a class="sd-btn" href="/deck">View 10-Slide Investor &amp; FDA Deck</a>
-        <a class="sd-btn" href="/dossier">Printable Signed Dossier</a>
-        <a class="sd-btn" href="/api/regulatory/receipt.zip">Download Signed .zip Receipt</a>
+        <a class="sd-btn sd-btn-primary" href="/app">Try the tuning screen</a>
+        <a class="sd-btn" href="/startups/steerdbs-neuro.html">Read the idea page</a>
+        <a class="sd-btn" href="/memos/steerdbs-neuro.html">Read the full plan</a>
+        <a class="sd-btn" href="/decks/steerdbs-neuro.html">See the slide show</a>
       </div>
     </section>
 
-    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for Directional DBS: hardware interlock halted output." aria-label="SteerDBS Neuro Interactive Directional DBS Cutaway">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">SteerDBS Neuro · Interactive Directional DBS Cutaway</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
+    <section class="sd-cutaway" id="parts" data-sd-cutaway data-sd-selected-layer="4" aria-labelledby="parts-h">
+      <div class="sd-head">
+        <div>
+          <span class="kicker">The planned parts · from skin to target</span>
+          <h2 id="parts-h">What would sit where</h2>
+        </div>
+        <span class="sd-state sd-state--waiting" data-sd-cutaway-badge>PLANNED · NOT BUILT</span>
       </div>
       <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive Directional DBS anatomical cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Scalp &amp; subcutaneous lead tunnel</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Cranial burr-hole locking cap</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Stereotactic lead shaft</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>8-contact directional lead tip</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>STN / GPi target &amp; capsule margin</span></button></div>
+        <div class="fig">
+          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 470 280" role="img" aria-label="Five planned layers, from the scalp down to the target area, stacked like slices. The chosen layer is outlined and its number is in colour." data-sd-cutaway-svg></svg>
+          <div class="sd-pins" role="group" aria-label="Pick a layer"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Scalp and the wire under the skin</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Cap at the skull opening</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Lead shaft</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>8-contact directional lead tip</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Target area and nerve pathway</span></button></div>
+          <span class="label">Teaching picture. Layer sizes are not to scale.</span>
         </div>
         <div>
-          <label for="sd-explode-slider" style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input id="sd-explode-slider" type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
+          <label for="sd-explode-slider" class="row-label"><span>Spread the layers apart</span><span data-sd-explode-val>45%</span></label>
+          <input id="sd-explode-slider" type="range" min="0" max="100" value="45" data-sd-explode />
+          <div data-sd-cutaway-info class="info" aria-live="polite"></div>
+          <p data-sd-cutaway-msg class="msg">These are planned parts. None of them is built yet.</p>
         </div>
       </div>
     </section>
+
     <div class="grid">
-      <div class="card"><h2 data-plain="What makes this device unique" data-tech="20% Custom Domain Moat">What makes this device unique</h2><p style="margin:0;color:var(--muted);">Multiple Independent Current Control (MICC) across 8 segmented contacts locking &gt;=82% VTA inside STN/GPi while holding internal-capsule spillover &lt;=4.5% for a 2.4 mA therapeutic window.</p></div>
-      <div class="card"><h2 data-plain="Automatic Safety Gate" data-tech="Fail-Closed Physics Gate">Automatic Safety Gate</h2><p style="margin:0;color:var(--muted);">Every stimulation, acoustic, optical, thermal, or DNA check runs deterministic safety verification before execution.</p></div>
-      <div class="card"><h2 data-plain="Audit Log &amp; Human Review" data-tech="FDA PCCP &amp; 21 CFR 820 DHF">Audit Log &amp; Human Review</h2><p style="margin:0;color:var(--muted);">Shadow-mode decoder checks, safe abstention on drift, clinician sign-off, and tamper-evident SHA-256 receipts.</p></div>
+      <div class="card"><h2 style="font-size:22px;margin:0 0 8px;">The safety line</h2><p>The clinic tablet would draw a line in front of the nerve pathway for speech and muscles. A setting that reaches it cannot be sent. The screen says why.</p></div>
+      <div class="card"><h2 style="font-size:22px;margin:0 0 8px;">The cut-off behind it</h2><p>A separate hardware cut-off would stop the pulses if the software fails. It is not designed, built or tested yet.</p></div>
+      <div class="card"><h2 style="font-size:22px;margin:0 0 8px;">What nobody has shown</h2><p>Whether it helps anyone. Whether our tissue model matches real tissue. How it compares with steerable leads already on sale.</p></div>
     </div>
-    <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> Physics calculations, decoder benchmarks, and DHF drafts shown here are <em>in-silico</em> engineering verifications — not FDA clearance or clinical trial efficacy claims.</aside>
+    <section class="panel" id="sd-remote" aria-labelledby="remote-h">
+      <div class="sd-head">
+        <div>
+          <span class="kicker">The cut-off behind the safety line · our design proposal</span>
+          <h2 id="remote-h">If the software fails: the home remote&#8217;s screen</h2>
+          <p>A separate hardware cut-off would stop the pulses if the software fails. The patient&#8217;s small remote at home would then show these words. The cut-off is not designed, built or tested yet.</p>
+        </div>
+        <span class="sd-state sd-state--waiting" id="sd-remote-badge" aria-live="polite">PLANNED · NOT BUILT</span>
+      </div>
+      <div class="screen-words" id="sd-remote-screen" aria-live="polite"></div>
+      <div class="btn-row">
+        <button type="button" class="sd-btn sd-btn-fail" id="sd-remote-fault">Show a software fault on the remote</button>
+        <button type="button" class="sd-btn" id="sd-remote-reset">Back to normal</button>
+      </div>
+      <span class="label">Teaching picture of planned words. [Clinic number] marks where a real number would go.</span>
+    </section>
+    <aside class="sd-boundary"><strong>What this page does not show.</strong> Nothing here is measured. The drawings are teaching pictures, and the studio checks are our calculation, not measured. For patients and carers: you cannot get this device or join a test of it. Ask your own DBS team about today&#8217;s options.</aside>
   </main>
   <script>
     (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 5 mm", "plain": "Scalp & subcutaneous lead tunnel", "tech": "Scalp & Tunneled Extension Lead", "why": "Routes low-profile silicone extension to subclavicular IPG with strain relief."}, {"n": "2", "depth": "5 - 12 mm", "plain": "Cranial burr-hole locking cap", "tech": "14 mm Titanium Burr-Hole Anchor", "why": "Locks the stereotactic DBS lead flush to the skull to prevent axial migration."}, {"n": "3", "depth": "12 - 58 mm", "plain": "Stereotactic lead shaft", "tech": "Transcortical Polyurethane Shaft", "why": "Maintains sub-millimeter targeting accuracy along a vessel-sparing trajectory."}, {"n": "4", "depth": "58 - 72 mm", "plain": "8-contact directional lead tip", "tech": "1-3-3-1 Segmented MICC Electrode", "why": "Steers current across 120-degree arcs with MICC imbalance <= 1.0%."}, {"n": "5", "depth": "72 - 78 mm", "plain": "STN / GPi target & capsule margin", "tech": "Motor STN / Internal Capsule Boundary", "why": "Locks >= 70% VTA inside target while holding capsular spillover <= 10%."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
+      var LAYERS = [
+        { n: 1, name: "Scalp and the wire under the skin", why: "A thin wire would run under the skin from the head to the chest unit. The chest unit holds the pulse maker and battery." },
+        { n: 2, name: "Cap at the skull opening", why: "A cap would hold the lead still where it enters the skull through a small hole." },
+        { n: 3, name: "Lead shaft", why: "The lead is the thin wire that reaches deep into the brain. The surgeon plans its path on a scan before surgery." },
+        { n: 4, name: "8-contact directional lead tip", why: "Eight metal contacts would sit near the tip. Some are split into segments facing different ways, so the pulses can lean one way." },
+        { n: 5, name: "Target area and nerve pathway", why: "The target area is where pulses should go. Beside it runs a nerve pathway for speech and muscles. The tablet would draw a safety line in front of it." }
+      ];
+      function render(root) {
         var svg = root.querySelector("[data-sd-cutaway-svg]");
         var info = root.querySelector("[data-sd-cutaway-info]");
         var slider = root.querySelector("[data-sd-explode]");
         var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
         var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
+        var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="#7d7268" stroke-width="1" opacity="0.5"/></pattern></defs>'];
+        LAYERS.forEach(function (L, idx) {
+          var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
+          var active = L.n === sel;
+          var fill = active ? "#ece3d3" : (idx % 2 === 0 ? "#fbf8f2" : "#efe7da");
+          out.push('<g data-layer-pick="' + L.n + '" style="cursor:pointer;">'
+            + '<polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="#211a16" stroke-width="' + (active ? 2.6 : 1.3) + '"/>'
+            + '<polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="#211a16" stroke-width="1.1"/>'
+            + '<line x1="392" y1="' + (y + 10) + '" x2="420" y2="' + (y + 10) + '" stroke="#211a16" stroke-width="1.3"/>'
+            + '<circle cx="440" cy="' + (y + 10) + '" r="19" fill="' + (active ? "#9b4019" : "#fbf8f2") + '" stroke="' + (active ? "#9b4019" : "#211a16") + '" stroke-width="1.5"/>'
+            + '<text x="440" y="' + (y + 18) + '" text-anchor="middle" font-size="24" font-family="ui-monospace,monospace" fill="' + (active ? "#fbf8f2" : "#211a16") + '">' + L.n + '</text></g>');
+        });
+        svg.innerHTML = out.join("");
+        svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
+          g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); render(root); });
+        });
         root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
+        var picked = LAYERS[sel - 1] || LAYERS[3];
+        info.innerHTML = "<strong>Layer " + picked.n + ": " + picked.name + "</strong><br>" + picked.why;
       }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
       document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
+        render(root);
         var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
+        sl.addEventListener("input", function () { root.querySelector("[data-sd-explode-val]").textContent = sl.value + "%"; render(root); });
         root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
+          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); render(root); });
         });
       });
+      var remote = document.getElementById("sd-remote");
+      if (remote) {
+        var rBadge = document.getElementById("sd-remote-badge"), rScreen = document.getElementById("sd-remote-screen");
+        var NORMAL = "<p><strong>Home remote screen:</strong> Main setting on.</p><p>Buttons: Main, Backup, Status.</p>";
+        var FAULT = "<p><strong>Home remote screen:</strong></p><p class=\"quote\">\u201cPaused for safety. Call your clinic: [clinic number]. Out of hours: [on-call number]. Your shaking or stiffness may come back. Do not drive.\u201d</p><p>Behind these words, the planned hardware cut-off would have stopped the pulses. It is not built or tested yet.</p>";
+        rScreen.innerHTML = NORMAL;
+        document.getElementById("sd-remote-fault").addEventListener("click", function () {
+          remote.classList.add("is-conflict");
+          rBadge.className = "sd-state sd-state--conflict"; rBadge.textContent = "PAUSED FOR SAFETY";
+          rScreen.innerHTML = FAULT;
+        });
+        document.getElementById("sd-remote-reset").addEventListener("click", function () {
+          remote.classList.remove("is-conflict");
+          rBadge.className = "sd-state sd-state--waiting"; rBadge.textContent = "PLANNED · NOT BUILT";
+          rScreen.innerHTML = NORMAL;
+        });
+      }
+      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
     })();
   </script>
 </body>

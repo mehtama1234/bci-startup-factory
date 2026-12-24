@@ -63,7 +63,7 @@ STARTUP_META: Dict[str, Any] = {
     "indication": 'Recurrent glioblastoma & neurodegenerative AAV gene-therapy targeted Blood-Brain Barrier opening',
     "nfm_id": 'CBraMod',
     "standards": ['FDA 21 CFR 812 (IDE / Drug-Device Combo)', 'IEC 60601-2-62 (High Intensity Therapeutic Ultrasound)', 'ISO 14971 (Risk Management)', 'IEC 62304 Class C'],
-    "completed_dhf_artifacts": ['q_sub_pre_sub_minutes', 'biophysical_safety_verification', 'pccp_decoder_protocol', 'cybersecurity_sbom_524b'],
+    "completed_dhf_artifacts": [],  # none: no Q-Sub meeting held, no safety check run
     "default_physics_params": {'mechanical_index_mi': 0.55, 'microbubble_dose_ul_kg': 10.0, 'pcd_broadband_emission_db': 1.8, 'sonication_duration_s': 120.0, 'expected_reclosure_hours': 12.0},
 }
 
@@ -316,7 +316,7 @@ def build_app() -> FactoryAppServer:
         return 200, {
             **STARTUP_META,
             "nfm_profile": NFM_CATALOG.get(STARTUP_META["nfm_id"], {}),
-            "truth_notice": "All physics, decoder, and DHF outputs are in-silico / draft verifications — not FDA-cleared clinical claims.",
+            "truth_notice": "All physics, decoder, and DHF outputs are computer-model drafts (our calculation, not measured) and not FDA cleared or approved.",
         }
 
     def api_physics(body: Dict[str, Any], ctx: Any, _q: Any):
@@ -744,10 +744,10 @@ def build_app() -> FactoryAppServer:
   <pre>{json.dumps({"physics": physics, "benchmark": bench}, indent=2)}</pre>
   <h2>3. Unit Economics, CPT Reimbursement &amp; NeuroForge OS Acceleration</h2>
   <p><strong>Payer Pathway:</strong> {econ['payer_pathway']}<br/>
-     <strong>Gross Margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Annual Break-Even:</strong> {econ['unit_economics']['annual_breakeven_units']} units<br/>
-     <strong>FIH Runway Acceleration:</strong> Saves ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months vs. building from scratch.</p>
+     <strong>Example for planning, not a forecast. Gross Margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Annual Break-Even:</strong> {econ['unit_economics']['annual_breakeven_units']} units<br/>
+     <strong>Example for planning, not a forecast:</strong> a template model guesses ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months saved before a first test in people. Our calculation, not measured.</p>
   <h2>4. Cryptographic Audit Ledger Provenance</h2>
-  <p>SHA-256 Chain Verified: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
+  <p>SHA-256 chain check passed: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
   </main>
   <script>
     var tech = false;

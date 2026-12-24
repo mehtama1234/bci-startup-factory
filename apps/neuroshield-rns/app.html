@@ -3,454 +3,437 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroShield RNS — Live BCI Signal Desk Workbench</title>
+  <title>NeuroShield RNS · Workbench for our untested seizure-implant idea</title>
+  <meta name="description" content="Workbench for NeuroShield RNS, our untested idea: a skull implant that would listen for weeks, then answer a seizure with a short pulse as it starts." />
   <style>
     :root, [data-theme="research-light"] {
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      --control-border: #8f7d69; --ink: #2b2622; --muted: #574d44;
+      --rust: #9a4a22; --espresso: #3a2e26; --on-espresso: #f3ede2; --peach: #e8cfae;
+      --hold: #3a2e26; --hold-wash: #efe5d6;
+      --selected-fill: #efe3d1; --selected-line: #2b2622;
       color-scheme: light;
     }
     [data-theme="research-dark"], [data-theme="dark"] {
       --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
       --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
+      --rust: #e3b98f; --espresso: #2a211b; --on-espresso: #f3ede2; --peach: #e8cfae;
+      --hold: #f3ece1; --hold-wash: #4a3a30;
+      --selected-fill: #5a4638; --selected-line: #f3ece1;
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", "Source Serif Pro", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: clip; }
+    a { color: var(--ink); text-underline-offset: 3px; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .ui { font-family: "Inter Tight", "Helvetica Neue", Arial, system-ui, sans-serif; }
+    .sd-bar { position: sticky; top: 0; z-index: 40; min-height: 52px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
     .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
+    .sd-brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 18px; font-weight: 600; flex-shrink: 0; }
+    .sd-brand .mono { font-size: 14px; letter-spacing: .12em; font-weight: 500; }
+    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); font-size: 16px; }
+    .sd-nav { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #eadfce; text-decoration: none; font-family: "Inter Tight", "Helvetica Neue", Arial, system-ui, sans-serif; font-size: 14px; font-weight: 600; }
     .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
     .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
+    .sd-chip { min-height: 44px; padding: 4px 12px; background: transparent; color: var(--peach); border: 1px solid #6a594b; border-radius: 4px; font-family: "Inter Tight", "Helvetica Neue", Arial, system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .hk-where { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; min-height: 52px; padding: 4px 20px; border-bottom: 1px solid var(--line); background: var(--page); font-family: "Inter Tight", "Helvetica Neue", Arial, system-ui, sans-serif; font-size: 14px; }
+    .hk-where__k { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .hk-where__links { display: flex; gap: 0 14px; flex-wrap: wrap; }
+    .hk-where__links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; font-size: 14px; }
+    .hk-mark { display: block; color: var(--ink); overflow: visible; margin: 0 0 10px; }
+    .hk-mark text { font-family: Fraunces, Georgia, serif; font-size: 19px; fill: currentColor; }
+    .hk-mark .hk-mark__tag { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; letter-spacing: .14em; }
+    .kicker { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+    .sd-state { display: inline-flex; align-items: center; min-height: 32px; padding: 3px 10px; border-radius: 4px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; font-weight: 700; white-space: normal; }
     .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
     .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
+    .sd-state--conflict { border: 4px double var(--hold); background: var(--hold-wash); color: var(--hold); }
+    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "Inter Tight", "Helvetica Neue", Arial, system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; text-align: left; }
+    .sd-btn-primary { background: var(--ink); color: var(--page); border-color: var(--ink); }
+    .sd-btn-fail { background: var(--paper); color: var(--ink); border: 3px double var(--ink); }
+    .sd-pin { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "Inter Tight", "Helvetica Neue", Arial, system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; }
+    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2.5px; }
+    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; }
+    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; margin: 0 0 18px; }
+    .sd-cutaway.is-conflict { border: 4px double var(--hold); background: var(--hold-wash); }
     .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
+    .sd-cutaway-grid > * { min-width: 0; }
     @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
     .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
+    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--ink); border-radius: 6px; padding: 14px 16px; margin-top: 18px; font-size: 16px; }
+    .hk-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 1px; margin: 0 0 18px; padding: 0; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .hk-counts > div { padding: 14px 16px; background: var(--paper); }
+    .hk-counts dt { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .hk-counts dd { margin: 4px 0 0; }
+    .hk-counts b { display: block; font-family: Fraunces, Georgia, serif; font-size: 24px; font-weight: 400; line-height: 1.2; color: var(--ink); }
+    .hk-counts dd span { display: block; font-family: "Inter Tight", "Helvetica Neue", Arial, system-ui, sans-serif; font-size: 14px; color: var(--muted); }
+    .hk-counts > div[data-state=notrun] { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(125,114,104,.18) 6px 7.25px), var(--paper); }
+    .hk-counts > div[data-state=notrun] b { font-style: italic; }
+    .hk-label { display: inline-block; margin-top: 6px; padding: 1px 8px; border: 1px solid var(--control-border); border-radius: 999px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; color: var(--ink); background: var(--page); }
+    .hk-pm-panel { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 8px; padding: 18px 20px; margin-top: 18px; }
+    .hk-pm-panel h2, .sd-cutaway h2, .sec-h { margin: 2px 0 6px; font-family: Fraunces, Georgia, serif; font-size: 23px; font-weight: 600; line-height: 1.25; }
+    .hk-pm-rows { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); }
+    .hk-pm-rows li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 16px; }
+    .hk-pm-rows li:last-child { border-bottom: 0; }
+    .hk-pm-rows li[data-state=notrun] .hk-disc { background: transparent; color: var(--ink); border: 1.5px dashed var(--ink); }
+    .hk-disc { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--page); display: inline-flex; align-items: center; justify-content: center; font: 600 14px/1 "JetBrains Mono", ui-monospace, monospace; }
+    .note { font-size: 15px; color: var(--muted); margin: 8px 0 0; }
+    .row-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    details.fold { margin-top: 12px; border-top: 1px solid var(--line); }
+    details.fold > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-family: "Inter Tight", "Helvetica Neue", Arial, system-ui, sans-serif; font-weight: 600; font-size: 15px; }
     @media print {
-      .sd-bar, .no-print { display: none !important; }
+      .sd-bar, .hk-where, .no-print { display: none !important; }
       html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
+      .sd-cutaway, .card, .slide, .hk-pm-panel { break-inside: avoid; border-color: #3a2e26 !important; }
     }
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px 20px 48px; }
-    .wb-title { font-family: Fraunces, Georgia, serif; font-size: clamp(24px, 2.8vw, 32px); font-weight: 600; margin: 0 0 14px; color: var(--ink); line-height: 1.2; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; min-width: 0; }
-    .sd-cutaway-grid > *, .hk-pm-panel > div > * { min-width: 0; }
-    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
-    .card.conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .card h3 { font-family: Fraunces, Georgia, serif; font-size: 20px; margin: 0 0 8px; }
-    textarea { width: 100%; min-height: 96px; background: var(--page); color: var(--ink); border: 1px solid var(--control-border); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 13px; }
-    canvas { width: 100%; height: 190px; background: var(--sand); border: 1px solid var(--line); border-radius: 4px; display: block; margin: 10px 0; }
-    pre { background: var(--sand); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 12px; max-height: 220px; overflow: auto; }
-    .hitl-row { border: 1.5px dashed var(--control-border); border-radius: 4px; padding: 10px; margin-top: 8px; background: var(--page); font-size: 13.5px; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-      input[type="range"] { accent-color: var(--rust, #9a4a22); }
-  
-    /* House-Style Step Strip & Counts Row */
-    .hk-where{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-height:48px;padding:6px 20px;border-bottom:1px solid var(--line);background:var(--page);font-family:system-ui,-apple-system,sans-serif;font-size:13.5px}
-    .hk-where__k{font-family:ui-monospace,monospace;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-    .hk-where__links{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
-    .hk-where__links a{color:var(--rust-dark);text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:13px}
-    .hk-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:1px;margin:0 0 18px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-    .hk-counts>div{padding:14px 16px;background:var(--paper)}
-    .hk-counts dt{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-    .hk-counts dd{margin:4px 0 0}
-    .hk-counts b{display:block;font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:400;line-height:1.15;color:var(--ink)}
-    .hk-counts dd span{font-family:system-ui,-apple-system,sans-serif;font-size:12.5px;color:var(--muted)}
-    .hk-counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(125,114,104,.22) 6px 7.25px),var(--paper)}
-    .hk-counts>div[data-state=notrun] b{font-style:italic;color:var(--muted)}
-    .hk-pm-panel{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:8px;padding:18px 20px;margin-top:18px}
-    .hk-pm-rows{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
-    .hk-pm-rows li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-family:system-ui,-apple-system,sans-serif;font-size:14px}
-    .hk-pm-rows li:last-child{border-bottom:0}
-    .hk-disc{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--page);display:inline-flex;align-items:center;justify-content:center;font:600 12px/1 ui-monospace,monospace}
 
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 22px 20px 56px; }
+    .wb-title { font-family: Fraunces, Georgia, serif; font-size: clamp(27px, 3vw, 38px); font-weight: 600; margin: 0 0 10px; line-height: 1.2; max-width: 30ch; }
+    .wb-title em { font-weight: 400; }
+    .lede { font-size: 18px; max-width: 68ch; margin: 0 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; min-width: 0; }
+    .card.conflict { border: 4px double var(--hold); background: var(--hold-wash); }
+    .card h3 { font-family: Fraunces, Georgia, serif; font-size: 21px; margin: 0 0 6px; line-height: 1.25; }
+    canvas { width: 100%; height: 130px; background: var(--sand); border: 1px solid var(--line); border-radius: 4px; display: block; margin: 10px 0; }
+    pre { background: var(--sand); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; line-height: 1.45; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+    .out-sum { margin: 10px 0 6px; font-size: 16px; }
+    .hitl-row { border: 1.5px dashed var(--control-border); border-radius: 4px; padding: 10px; margin-top: 8px; background: var(--page); font-size: 15px; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px 14px; margin-top: 8px; }
+    .fields label { display: flex; flex-direction: column; gap: 4px; font-family: "Inter Tight", "Helvetica Neue", Arial, system-ui, sans-serif; font-size: 15px; font-weight: 600; }
+    .fields input { min-height: 44px; padding: 6px 10px; border: 1.5px solid var(--control-border); border-radius: 4px; background: var(--page); color: var(--ink); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 16px; }
+    .checks { list-style: none; margin: 12px 0 0; padding: 0; }
+    .checks li { padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 15px; }
+    .checks .bar { position: relative; height: 12px; margin-top: 6px; background: var(--sand); border: 1px solid var(--line); border-radius: 3px; }
+    .checks .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); border-radius: 2px; }
+    .checks .bar b { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--ink); }
+    .checks li[data-ok="false"] .bar i { background: repeating-linear-gradient(135deg, var(--ink) 0 4px, transparent 4px 7px); }
+    .week-days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; color: var(--muted); margin-top: 4px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 15px; color: var(--muted); }
+    .tally { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin: 12px 0 0; }
+    .tally > div { background: var(--page); padding: 10px 12px; }
+    .tally dt { font-family: "Inter Tight", "Helvetica Neue", Arial, system-ui, sans-serif; font-size: 14px; color: var(--muted); }
+    .tally dd { margin: 2px 0 0; font-family: Fraunces, Georgia, serif; font-size: 24px; }
+    .steps3 { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+    .steps3 li { border: 1.5px solid var(--ink); border-radius: 6px; padding: 10px 12px; font-size: 15px; background: var(--page); }
+    .steps3 li[data-state=notrun] { border-style: dashed; background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(125,114,104,.16) 6px 7.25px), var(--page); }
+    .fail-line { margin: 10px 0 6px; font-size: 16px; font-weight: 600; }
+    .fail-line .sd-btn { margin-left: 8px; }
+    .start-note { margin: 8px 0 0; font-size: 15px; font-weight: 600; }
+    .raw-toggle { margin-top: 10px; }
+    pre.raw[data-folded] { max-height: 0; margin: 0; padding: 0 10px; border-width: 0; overflow: hidden; }
+    .next-step { margin: 16px 0 0; max-width: 72ch; font-size: 17px; }
+    .gauge { width: 100%; height: auto; display: block; background: var(--page); border: 1px solid var(--line); border-radius: 6px; }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print">
-    <a class="sd-brand" href="/">NeuroShield RNS <em>Workbench</em></a>
-    <nav class="sd-nav" aria-label="Primary navigation">
-      <a href="/">Landing</a>
+  <header class="sd-bar no-print">
+    <a class="sd-brand" href="/"><svg width="48" height="40" viewBox="0 0 48 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 23.8 c 1.7 -1.5, 3.3 -1.7, 4.9 -.2 s 3.2 1.6, 4.8 .1 s 3.1 -1.4, 4.6 .3" stroke-width="1.5"/><path d="M15.9 24 L17.6 15.2 L19.3 31.6 L21.2 9.4 L23.1 35.2 L24.8 17.8 L25.9 23.4" stroke-width="1.9"/><path d="M31.6 23.6 c 1.5 -.9, 2.9 -1, 4.3 -.1 s 2.9 .9, 4.3 0 s 2.8 -.7, 4.2 .1" stroke-width="1.5"/><path d="M1.8 4.6 h 22.6" stroke-width="1.1" stroke-dasharray="1.2 2.6"/></g><g fill="currentColor"><rect x="27.6" y="13.4" width="2.4" height="20.4" rx=".6"/></g></svg><span>NeuroShield <span class="mono">RNS</span></span> <em>workbench</em></a>
+    <nav class="sd-nav" aria-label="Studio pages">
+      <a href="/">Overview</a>
       <a href="/app" aria-current="page">Workbench</a>
-      <a href="/deck">10-Slide Deck</a>
-      <a href="/dossier">Printable Dossier</a>
-      <a href="/api/dataroom.zip">14-Doc Data Room</a>
-      <a href="/api/regulatory/receipt.zip">Signed .zip</a>
+      <a href="/deck">Studio slides</a>
+      <a href="/dossier">Printable file</a>
+      <a href="/api/dataroom.zip">Files (.zip)</a>
     </nav>
     <div class="sd-tools">
-      <button type="button" class="sd-chip" data-sd-jargon>Plain words</button>
       <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
       <button type="button" class="sd-chip" data-sd-print>Print</button>
     </div>
   </header>
-  <!-- HK_HOUSE_STRIP -->
-  <nav class="hk-where no-print" aria-label="Startup navigation">
-    <span class="hk-where__k">You are at</span>
-    <strong>NeuroShield RNS · Live Workbench</strong>
+  <nav class="hk-where no-print" aria-label="NeuroShield RNS public pages">
+    <span class="hk-where__k">Also read</span>
     <div class="hk-where__links">
-      <a href="/docs/startups/neuroshield-rns.html">Overview Page</a>
-      <a href="/docs/decks/neuroshield-rns.html">8-Slide Deck</a>
-      <a href="/docs/memos/neuroshield-rns.html">Diligence Memo</a>
-      <a href="/explore.html">All 60 Ideas</a>
+      <a href="/startups/neuroshield-rns.html">The idea page</a>
+      <a href="/memos/neuroshield-rns.html">The full notes</a>
+      <a href="/decks/neuroshield-rns.html">The slide show</a>
+      <a href="/explore.html">All our ideas</a>
     </div>
   </nav>
   <main class="wrap">
-    <h1 class="wb-title">NeuroShield RNS · Live Signal Desk Workbench</h1>
-    <dl class="hk-counts" aria-label="NeuroShield RNS key profile">
-      <div><dt>Approach</dt><dd><b>3T MRI-Safe Closed-Loop Responsive Neurostimulator</b><span>Class III, planned IDE then PMA route (21 CFR 812 / 814), not filed</span></dd></div>
-      <div><dt>Surgical depth</dt><dd><b>80 / 100</b><span>higher means deeper inside skull</span></dd></div>
-      <div><dt>Signal sharpness</dt><dd><b>70 / 100</b><span>estimated recording clarity</span></dd></div>
-      <div data-state="notrun"><dt>Tests in people</dt><dd><b>None</b><span>in-silico studio model; not FDA-cleared</span></dd></div>
+    <svg class="hk-mark" width="220" height="40" viewBox="0 0 220 40" role="img" aria-label="NeuroShield RNS mark: a calm brain trace, a short burst of sharp spikes as a seizure starts, one small pulse, then the trace calm again"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 23.8 c 1.7 -1.5, 3.3 -1.7, 4.9 -.2 s 3.2 1.6, 4.8 .1 s 3.1 -1.4, 4.6 .3" stroke-width="1.3"/><path d="M15.9 24 L17.6 15.2 L19.3 31.6 L21.2 9.4 L23.1 35.2 L24.8 17.8 L25.9 23.4" stroke-width="1.7"/><path d="M31.6 23.6 c 1.5 -.9, 2.9 -1, 4.3 -.1 s 2.9 .9, 4.3 0 s 2.8 -.7, 4.2 .1" stroke-width="1.3"/><path d="M1.8 4.6 h 22.6" stroke-width="1" stroke-dasharray="1.2 2.6"/></g><g fill="currentColor"><rect x="27.6" y="13.4" width="2.4" height="20.4" rx=".6"/></g><text x="56" y="26">NeuroShield<tspan class="hk-mark__tag" dx="7">RNS</tspan></text></svg>
+    <p class="kicker">Our idea, not a product · studio workbench</p>
+    <h1 class="wb-title">NeuroShield RNS workbench: <em>set the detector on a made-up listening week, then check it with our model.</em></h1>
+    <p class="lede">The implant would spend its first weeks only listening. The epilepsy doctor reads what it logged, beside the patient's diary, before any pulse is allowed. This page lets you try that step.</p>
+    <dl class="hk-counts" aria-label="Where this idea stands">
+      <div><dt>Stage</dt><dd><b>Untested idea on paper</b><span>a made-up working name</span></dd></div>
+      <div><dt>Built</dt><dd><b>Nothing yet</b><span>only the computer model behind this page</span></dd></div>
+      <div data-state="notrun"><dt>Tested in people</dt><dd><b>Not yet</b><span>and not in animals</span></dd></div>
+      <div><dt>Allowed for sale by the FDA, the US regulator</dt><dd><b>No</b><span>nothing has been filed</span></dd></div>
     </dl>
-    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for closed_loop_rns: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive closed_loop_rns Cutaway</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
+    <dl class="hk-counts" aria-label="Three results from our computer model, each with what it rests on">
+      <div><dt>Time to spot a seizure</dt><dd><b>62 ms</b><span>62 thousandths of a second. Not run on real brain recordings; false alarm rate unknown.</span><span class="hk-label">Our calculation</span></dd></div>
+      <div><dt>Heating near the leads in a 3 T scanner</dt><dd><b>Under 0.5 °C</b><span>Toy formula, guessed scale factor: scan energy times lead length. Not a model of heating at the lead tip. Not run to ASTM F2182, the standard lab test for this.</span><span class="hk-label">Our calculation</span></dd></div>
+      <div><dt>Battery life</dt><dd><b>10 years</b><span>From a planned 1,200 mAh battery and a guessed power use. It does not yet count false alarm pulses, and that rate is not known.</span><span class="hk-label">Our calculation</span></dd></div>
+    </dl>
+
+    <!-- HK_BESPOKE_WEEK -->
+    <section class="hk-pm-panel" id="nw" aria-labelledby="nw-h">
+      <div class="row-head">
+        <div>
+          <p class="kicker">Teaching picture · made-up week, no data, no implant</p>
+          <h2 id="nw-h">Set how sharp a burst must be before the implant logs it</h2>
+        </div>
+        <span class="sd-state sd-state--verified" id="nw-pill" aria-live="polite">READY CHECK CAN OPEN</span>
+      </div>
+      <p style="margin:4px 0 0;max-width:70ch;">One listen-only week, Monday to Sunday. Pulses stay off all week. The setting only changes what the implant logs for the doctor to read.</p>
+      <p class="start-note" style="max-width:70ch;">Four diary entries cannot give a catch rate. Diaries also miss seizures, often at night. So "4 of 4" below is a count, not a measured result.</p>
+      <div style="margin-top:12px;">
+        <svg id="nw-svg" class="gauge" viewBox="0 0 700 170" role="img" aria-label="A made-up listening week: a calm brain trace with 23 short bursts of different sharpness. Four have a diary entry above them. A dashed line shows the logging setting; bursts that reach it are logged."></svg>
+        <div class="week-days" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        <ul class="legend">
+          <li>Diamond: a diary entry naming a seizure</li>
+          <li>Filled dot: logged</li>
+          <li>Dashed ring: diary seizure not logged</li>
+          <li>Dotted top line: listening only, pulses off</li>
+        </ul>
+      </div>
+      <div style="margin-top:12px;">
+        <label class="ui" for="nw-thr" style="display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:16px;">
+          <span>How sharp a burst must be to be logged</span><strong id="nw-thr-lbl" style="white-space:nowrap;">5 of 9</strong>
+        </label>
+        <input type="range" id="nw-thr" min="1" max="9" step="1" value="5" />
+        <div class="btn-row">
+          <button type="button" class="sd-btn" data-nw-set="2">Very touchy (2)</button>
+          <button type="button" class="sd-btn" data-nw-set="4">Middle (4)</button>
+          <button type="button" class="sd-btn" data-nw-set="8">Very strict (8)</button>
+        </div>
+        <p class="note" style="margin-top:8px;">The 1-to-9 scale is made up for this picture. It stands in for real detector settings, such as amplitude (how tall a wave is) or line length (how busy the trace is). It is not a planned programming setting.</p>
+      </div>
+      <dl class="tally" aria-live="polite">
+        <div><dt>Logged this week</dt><dd id="nw-logged">8</dd></div>
+        <div><dt>Diary seizures logged</dt><dd id="nw-caught">4 of 4</dd></div>
+        <div><dt>Logged with no diary entry</dt><dd id="nw-extra">4</dd></div>
+        <div><dt>False alarms a day, at most</dt><dd id="nw-rate">0.6</dd></div>
+      </dl>
+      <p class="out-sum" id="nw-words"></p>
+      <div class="btn-row">
+        <button type="button" class="sd-btn sd-btn-primary" id="nw-check">Check this setting with our model</button>
+      </div>
+      <p class="out-sum" id="nw-result" aria-live="polite">Not checked yet. The check sends these numbers to the same model the device checks below use.</p>
+      <p class="note">"At most" assumes every logged event with no diary entry is a false alarm. Some could be seizures nobody noticed. The model's limits, 92 in 100 seizures caught and 2 false alarms a day, are our own, not set by doctors or the FDA.</p>
+    </section>
+
+    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" aria-labelledby="cut-h">
+      <div class="row-head">
+        <div>
+          <p class="kicker">Teaching picture · planned, not built</p>
+          <h2 id="cut-h">Where each part would sit</h2>
+        </div>
+        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>DRAWING ONLY · NOTHING READ · SAFETY NOT TESTED</span>
       </div>
       <div class="sd-cutaway-grid">
         <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive closed_loop_rns cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; wireless power coil</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Flush skull bone titanium pocket</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Protective fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>Hair-thin flexible threads</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Movement nerve layer</span></button></div>
+          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 520 316" role="img" aria-label="Five layers drawn apart, top to bottom: scalp, implant in the skull, brain covering and fluid, brain-surface strip, deeper lead" data-sd-cutaway-svg></svg>
+          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Scalp</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Implant in the skull</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Brain covering and fluid</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>Brain-surface strip</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Deeper lead</span></button></div>
         </div>
         <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
+          <label class="ui" style="display:flex;justify-content:space-between;font-weight:600;font-size:15px;">
+            <span>Spread the layers apart</span><span data-sd-explode-val>45%</span>
           </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode aria-label="Explode layer separation" style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
+          <input type="range" min="0" max="100" value="45" data-sd-explode aria-label="Spread the layers apart" />
+          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin:10px 0 12px;font-size:16px;"></div>
+          <p data-sd-cutaway-msg style="margin:0 0 10px;font-size:16px;font-weight:600;"></p>
+          <div class="btn-row">
+            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure: a strip contact reads wrong</button>
+            <button type="button" class="sd-btn" data-sd-reset-safe>Reset</button>
           </div>
+          <p class="note">The strip (4) has the one coloured outline. It is the part that would listen for weeks before any pulse.</p>
         </div>
       </div>
     </section>
+
+    <h2 class="sec-h" style="margin-top:26px;">The model checks behind this page</h2>
+    <p style="margin:0 0 12px;max-width:72ch;">Each button asks our computer model. Every answer is our calculation, not measured. A short summary comes first; the raw reply is folded under it.</p>
     <div class="grid">
       <div class="card" id="phys-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <h3 style="margin:0;" data-plain="1. Device Safety Check" data-tech="1. Pre-Flight Biophysical Safety Gate">1. Device Safety Check</h3>
-          <span id="phys-pill" class="sd-state sd-state--verified">READY</span>
+        <div class="row-head">
+          <h3>1. Device check against our limits</h3>
+          <span id="phys-pill" class="sd-state sd-state--waiting" aria-live="polite">NOT RUN</span>
         </div>
-        <canvas id="cortex-canvas" width="440" height="190" role="img" aria-label="MNI-152 cortical target safety status visualization"></canvas>
-        <p style="font-size:13px;color:var(--muted);margin:6px 0;" data-plain="Edit device settings or test an unsafe value:" data-tech="Edit modality parameters (JSON) or test hard-block:">Edit device settings or test an unsafe value:</p>
-        <textarea id="phys-params" aria-label="Closed-loop RNS physics parameters JSON">{
-  "detection_latency_ms": 62.0,
-  "seizure_sensitivity_pct": 95.4,
-  "false_stim_per_day": 0.8,
-  "battery_capacity_mah": 1200.0,
-  "quiescent_current_ua": 9.5,
-  "stim_avg_current_ua": 4.2
-}</textarea>
+        <p style="margin:0;font-size:15px;">Change a number, then check it. The model refuses any setting outside its limits and sends it to the review queue.</p>
+        <p class="start-note">Made-up starting values, not results. Nothing has been measured.</p>
+        <div class="fields">
+          <label>Time to spot a seizure (ms)<input id="pp-lat" type="number" step="1" value="62" inputmode="decimal" /></label>
+          <label>Seizures caught, out of 100<input id="pp-sens" type="number" step="0.1" value="95.4" inputmode="decimal" /></label>
+          <label>False alarms a day<input id="pp-fa" type="number" step="0.1" value="0.8" inputmode="decimal" /></label>
+          <label>Battery size (mAh, milliamp-hours)<input id="pp-bat" type="number" step="10" value="1200" inputmode="decimal" /></label>
+          <label>Power used at rest (µA, millionths of an amp)<input id="pp-rest" type="number" step="0.1" value="9.5" inputmode="decimal" /></label>
+          <label>Power used by pulses (µA, on average)<input id="pp-pulse" type="number" step="0.1" value="4.2" inputmode="decimal" /></label>
+        </div>
         <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="runPhysics(false)">Evaluate Parameters</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="runPhysics(true)">Test Unsafe Hard-Block</button>
+          <button type="button" class="sd-btn sd-btn-primary" onclick="runPhysics(false)" aria-label="Check these numbers with our model (evaluate parameters)">Check these numbers with our model</button>
+          <button type="button" class="sd-btn sd-btn-fail" onclick="runPhysics(true)" aria-label="Try settings past our limits (test unsafe hard-block)">Try settings past our limits</button>
         </div>
-        <pre id="out-physics">Click Evaluate to run fail-closed biophysical safety gate...</pre>
+        <ul class="checks" id="phys-rows" aria-live="polite"></ul>
+        <p class="out-sum" id="phys-sum" aria-live="polite">Not checked yet. Press "Check these numbers with our model".</p>
+        <button type="button" class="sd-btn raw-toggle" aria-expanded="false" aria-controls="out-physics">Show the model's raw reply</button><pre id="out-physics" class="raw" data-folded inert>Nothing yet.</pre>
       </div>
 
       <div class="card">
-        <h3 data-plain="2. Specialist Review Queue" data-tech="2. Clinician HITL Sign-Off Queue">2. Specialist Review Queue</h3>
-        <p style="font-size:13.5px;color:var(--muted);">Blocked safety runs and high-drift decoder holds route here for licensed human sign-off logged to the SHA-256 ledger.</p>
-        <button type="button" class="sd-btn" onclick="loadHitl()">Refresh HITL Queue</button>
-        <div id="hitl-list" style="margin-top:8px;">No pending review items yet. Trigger an unsafe block or high-drift update to test.</div>
+        <h3>2. The review queue</h3>
+        <p style="margin:0;font-size:15px;">Blocked settings and held detector updates wait here for a person to decide. Each decision goes into a log that shows any later change. This is a demo queue; no real doctor signs here.</p>
+        <div class="btn-row"><button type="button" class="sd-btn" onclick="loadHitl()">Refresh the queue</button></div>
+        <div id="hitl-list" style="margin-top:8px;font-size:15px;" aria-live="polite">Nothing waiting yet. Try a blocked setting to see one arrive.</div>
       </div>
 
       <div class="card">
-        <h3 data-plain="3. Live Brain Signal &amp; Drift Guard" data-tech="3. Live Neural Oscilloscope, Signal QC &amp; PCCP">3. Live Brain Signal &amp; Drift Guard</h3>
-        <canvas id="wave-canvas" width="440" height="120" style="height:120px;" role="img" aria-label="Simulated closed-loop neural waveform oscilloscope"></canvas>
+        <h3>3. A few seconds of made-up brain signal</h3>
+        <canvas id="wave-canvas" width="440" height="130" role="img" aria-label="A made-up brain signal trace from our model"></canvas>
         <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="simWave(false)">Simulate Clean Epoch</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="simWave(true)">Inject Artifact Burst</button>
-          <button type="button" class="sd-btn" onclick="runPCCP(1.1, 0)">PCCP Promote</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="runPCCP(4.1, 0)">High Drift (Abstain)</button>
+          <button type="button" class="sd-btn sd-btn-primary" onclick="simWave(false)" aria-label="Listen to a calm stretch (simulate clean epoch)">Listen to a calm stretch</button>
+          <button type="button" class="sd-btn sd-btn-fail" onclick="simWave(true)">Listen to a stretch with noise</button>
+          <button type="button" class="sd-btn" onclick="runPCCP(1.1, 0)">Try a small detector update</button>
+          <button type="button" class="sd-btn sd-btn-fail" onclick="runPCCP(4.1, 0)">Try an update that drifts</button>
         </div>
-        <pre id="out-pccp">Click Simulate Clean Epoch or PCCP to inspect neural stream...</pre>
+        <p class="note">Detector updates would follow a change plan agreed with the FDA in advance, called a PCCP. None is agreed.</p>
+        <p class="out-sum" id="sig-sum" aria-live="polite">Not run yet. Press "Listen to a calm stretch".</p>
+        <button type="button" class="sd-btn raw-toggle" aria-expanded="false" aria-controls="out-pccp">Show the model's raw reply</button><pre id="out-pccp" class="raw" data-folded inert>Nothing yet.</pre>
       </div>
 
       <div class="card">
-        <h3 data-plain="4. FDA Paperwork &amp; Unit Economics" data-tech="4. 21 CFR 820 DHF &amp; FDA Q-Sub / Clinical SAP">4. FDA Paperwork &amp; Unit Economics</h3>
-        <p style="font-size:13.5px;color:var(--muted);">Live engineering readiness across FDA 21 CFR 812, ISO 14708-3, ISO 10993-1, IEC 62304 &amp; clinical power sizing.</p>
+        <h3>4. Paperwork drafts and example money</h3>
+        <p style="margin:0;font-size:15px;">Drafts from our model, cut to the lines about this implant. Nothing has been sent to anyone.</p>
+        <p class="note" style="margin:6px 0 0;">Patent, maker and hiring drafts are not written for epilepsy yet, so they are left out.</p>
         <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="loadDHF()">DHF Readiness</button>
-          <button type="button" class="sd-btn" onclick="loadQSub()">FDA Q-Sub &amp; SAP</button>
-          <button type="button" class="sd-btn" onclick="loadEcon()">Unit Economics &amp; CPT</button>
-          <button type="button" class="sd-btn" onclick="loadIP()">IP / FTO White-Space</button>
-          <button type="button" class="sd-btn" onclick="loadSupply()">Cleanroom &amp; GLP CRO</button>
-          <button type="button" class="sd-btn" onclick="loadSec()">FDA 524B Cyber &amp; SBOM</button>
-          <button type="button" class="sd-btn" onclick="loadHiring()">Talent &amp; Hiring Plan</button>
+          <button type="button" class="sd-btn sd-btn-primary" onclick="loadDHF()" aria-label="How complete the design file draft is (DHF readiness)">How complete the design file draft is</button>
+          <button type="button" class="sd-btn" onclick="loadQSub()" aria-label="FDA meeting and trial plan drafts (FDA Q-Sub &amp; SAP)">FDA meeting and trial plan drafts</button>
+          <button type="button" class="sd-btn" onclick="loadEcon()" aria-label="Example money per implant (unit economics &amp; CPT)">Example money per implant</button>
+          <button type="button" class="sd-btn" onclick="loadSec()">Security plan</button>
         </div>
-        <pre id="out-dhf">Loading regulatory readiness...</pre>
+        <p class="out-sum" id="dhf-sum" aria-live="polite">Loading the design file draft...</p>
+        <button type="button" class="sd-btn raw-toggle" aria-expanded="false" aria-controls="out-dhf" data-show="Show the draft lines" data-hide="Hide the draft lines">Show the draft lines</button><pre id="out-dhf" class="raw" data-folded inert>Nothing yet.</pre>
       </div>
     </div>
-    <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
-  
+
     <!-- HK_BESPOKE_SIM -->
-    <section class="hk-pm-panel" id="ns-sim" aria-label="NeuroShield 3T MRI Tip Heating and Closed-Loop Epilepsy Simulator">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+    <section class="hk-pm-panel" id="ns-sim" aria-labelledby="ns-h">
+      <div class="row-head">
         <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED MRI SAFETY SIMULATOR · 3T HOSPITAL SCANNER COMPATIBLE</span>
-          <h2 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">3T MRI Lead-Tip RF Heating &amp; Closed-Loop Seizure Response</h2>
+          <p class="kicker">Scanner heating · our calculation, not measured</p>
+          <h2 id="ns-h">Would the leads warm up in a strong MRI scanner?</h2>
         </div>
-        <span class="sd-state sd-state--verified" id="ns-pill">3T MRI SAFE (&le; 2.0 &deg;C)</span>
+        <span class="sd-state sd-state--verified" id="ns-pill" aria-live="polite">OUR TOY SUM: UNDER OUR 0.5 °C LINE · +0.40 °C · NOT A 3T MRI SAFETY RESULT</span>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;align-items:start;">
-        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
-          <label style="font-weight:600;">3T MRI Scanner Whole-Body SAR: <strong id="ns-sar-lbl" style="color:var(--rust);">2.0 W/kg</strong>
-            <input type="range" id="ns-sar" min="0.5" max="4.0" step="0.1" value="2.0" style="width:100%;margin-top:4px;" />
-          </label>
-          <label style="font-weight:600;">Subcutaneous Lead Length: <strong id="ns-len-lbl" style="color:var(--rust);">14 cm</strong>
-            <input type="range" id="ns-len" min="8" max="28" step="1" value="14" style="width:100%;margin-top:4px;" />
-          </label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
-            <button type="button" class="sd-btn" id="ns-ex-safe">RF-Choked 14 cm Lead (Safe)</button>
-            <button type="button" class="sd-btn sd-btn-fail" id="ns-ex-fail">Long Unshielded Lead Fault</button>
+      <p style="margin:4px 0 12px;max-width:72ch;">MRI means magnetic resonance imaging. A 3 T (3 tesla) scanner is a strong kind common in hospitals. Its radio waves can warm metal leads near the brain. Our design line is a rise under 0.5 °C.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;align-items:start;">
+        <div class="ui" style="display:flex;flex-direction:column;gap:10px;font-size:15px;">
+          <label for="ns-sar" style="font-weight:600;">Radio energy the scan puts into the body (SAR, watts per kilogram): <strong id="ns-sar-lbl">2.0 W/kg</strong></label>
+          <input type="range" id="ns-sar" min="0.5" max="4.0" step="0.1" value="2.0" />
+          <label for="ns-len" style="font-weight:600;">Length of lead under the skin: <strong id="ns-len-lbl">14 cm</strong></label>
+          <input type="range" id="ns-len" min="8" max="28" step="1" value="14" />
+          <div class="btn-row">
+            <button type="button" class="sd-btn" id="ns-ex-safe">Short lead, normal scan</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="ns-ex-fail">Long lead, high-energy scan</button>
           </div>
-          <p id="ns-room" style="margin:4px 0 0;color:var(--muted);"></p>
         </div>
         <div>
-          <svg id="ns-svg" viewBox="0 0 420 128" role="img" aria-label="3T MRI electrode tip warming gauge against 2.0 C safety ceiling" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Epilepsy Center Advantage:</strong> Lets epilepsy patients receive routine 3T hospital MRI scans without device removal, while delivering closed-loop seizure interruption in &lt; 110 ms. <em>In-silico model only; not FDA-cleared.</em></p>
+          <svg id="ns-svg" class="gauge" viewBox="0 0 420 90" role="img" aria-label="Bar showing the modelled warming near the lead tip against our 0.5 degree line"></svg>
+          <p class="out-sum" id="ns-room" aria-live="polite"></p>
+          <p class="note">A toy formula from our notes: scan energy times lead length, times a scale factor we guessed. It is not a model of heating at the lead tip. It is not run to ASTM F2182, and no lead has been built. <strong>Public record:</strong> NeuroPace's implant is labelled MR Conditional for 1.5 T scanners only. MR Conditional means scans are allowed only under set conditions. The FDA approved that label on 9 March 2020. Source: <a href="https://www.businesswire.com/news/home/20200309005306/en/" rel="noopener">NeuroPace's news release of 9 March 2020</a>.</p>
         </div>
       </div>
     </section>
-    <script>
-      (function () {
-        var sarEl = document.getElementById("ns-sar"), lenEl = document.getElementById("ns-len");
-        function draw() {
-          var sar = parseFloat(sarEl.value), len = parseInt(lenEl.value, 10);
-          document.getElementById("ns-sar-lbl").textContent = sar.toFixed(1) + " W/kg";
-          document.getElementById("ns-len-lbl").textContent = len + " cm";
-          var tipC = +(sar * (len / 14) * 0.62).toFixed(2);
-          var ok = tipC <= 2.0 && sar <= 3.2;
-          var pill = document.getElementById("ns-pill");
-          pill.textContent = ok ? ("3T MRI SAFE · " + tipC.toFixed(2) + " °C") : ("TIP OVERHEAT · " + tipC.toFixed(2) + " °C");
-          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
-          document.getElementById("ns-room").innerHTML = ok
-            ? "<strong>" + (2.0 - tipC).toFixed(2) + " °C thermal margin left</strong> under 3T MRI RF exposure (RF chokes suppress antenna resonance along the " + len + " cm lead)."
-            : "<strong>Crossed 2.0 °C / 3.2 W/kg MRI safety limit</strong> — scanner must drop into low-SAR mode or abort 3T imaging.";
-          var scale = function (c) { return Math.min(380, Math.round((c / 3.6) * 380)); };
-          var limX = 20 + scale(2.0);
-          document.getElementById("ns-svg").innerHTML =
-            '<defs><pattern id="ns-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
-            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#ns-h)" opacity="0.28"/>'
-            + '<rect x="20" y="34" width="' + scale(tipC) + '" height="28" rx="3" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '"/>'
-            + '<line x1="' + limX + '" y1="16" x2="' + limX + '" y2="82" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
-            + '<text x="' + (limX - 42) + '" y="98" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">2.0 °C TIP HEAT LIMIT</text>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">3T MRI TIP WARMING: +' + tipC.toFixed(2) + ' °C · SAR: ' + sar.toFixed(1) + ' W/kg</text>';
-        }
-        sarEl.addEventListener("input", draw); lenEl.addEventListener("input", draw);
-        document.getElementById("ns-ex-safe").addEventListener("click", function () { sarEl.value = 2.0; lenEl.value = 14; draw(); });
-        document.getElementById("ns-ex-fail").addEventListener("click", function () { sarEl.value = 3.4; lenEl.value = 24; draw(); });
-        draw();
-      })();
-    </script>
 
     <!-- HK_WAVE2_WORKFLOW -->
-    <section class="hk-pm-panel" id="w2-flow" aria-label="NeuroShield 3T MRI Scan Readiness and Lead-Conditioning Checklist">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+    <section class="hk-pm-panel" id="w2-flow" aria-labelledby="w2-h">
+      <div class="row-head">
         <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BESPOKE RADIOLOGY WORKFLOW · 3T MRI-CONDITIONAL RNS</span>
-          <h2 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">3T MRI Scan Readiness &amp; Lead-RF Conditioning Stepper</h2>
+          <p class="kicker">For scanner staff at night · our planned steps</p>
+          <h2 id="w2-h">Four steps before and after a scan</h2>
         </div>
-        <button type="button" class="sd-btn no-print" id="w2-copy">Copy Radiology Scan Card (.md)</button>
+        <button type="button" class="sd-btn no-print" id="w2-copy">Copy this step as text</button>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="MRI scan readiness stage selector">
-        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Lead Impedance Pre-Check</span></button>
-        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>MRI-Safe Mode Lock</span></button>
-        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>3T B1+rms Scan Run</span></button>
-        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Post-Scan Therapy Resume</span></button>
+      <div class="btn-row" style="margin-bottom:14px;" role="group" aria-label="Pick a scan step">
+        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Lead check</span></button>
+        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>Scan mode on</span></button>
+        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>The scan</span></button>
+        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>After the scan</span></button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;align-items:start;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:start;">
         <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;">
-          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w2-kicker">STAGE 1 · PRE-SCAN</div>
-          <h3 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">Electrode Continuity &amp; Open-Lead Screen</h3>
-          <p style="margin:0 0 10px;font-size:14px;color:var(--ink);" id="w2-desc"></p>
-          <div style="font-size:13px;color:var(--muted);" id="w2-action"></div>
+          <p class="kicker" id="w2-kicker">STEP 1 · BEFORE THE SCAN</p>
+          <h3 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:20px;" id="w2-title">Lead check before the scan</h3>
+          <p style="margin:0 0 10px;" id="w2-desc"></p>
+          <p style="margin:0;font-size:15px;" id="w2-action"></p>
         </div>
         <div>
-          <svg id="w2-svg" viewBox="0 0 420 116" role="img" aria-label="MRI B1+rms field exposure against 2.0 uT conditional limit" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Operator Boundary:</strong> 3T MRI-conditional B1+rms targets and lead-conditioning steps are illustrative ISO/TS 10974 workflows; not FDA-cleared.</p>
+          <svg id="w2-svg" class="gauge" viewBox="0 0 420 80" role="img" aria-label="Bar showing scanner radio power for this step against our planned cap"></svg>
+          <p class="out-sum" id="w2-power"></p>
+          <p class="note">Our planned steps, not tried in any scanner. Real scan rules would come from tests the FDA asks for.</p>
         </div>
       </div>
     </section>
-    <script>
-      (function () {
-        var STAGES = [
-          { k: "STAGE 1 · PRE-SCAN", t: "Electrode Continuity & Open-Lead Screen", b1: 0.0, mode: "Telemetry Check", d: "Interrogate implanted stimulator before entering Zone IV to verify zero fractured leads (impedance < 3,000 Ω) that could act as RF antennas.", a: "Abort MRI immediately if any lead shows open-circuit or short-circuit fault." },
-          { k: "STAGE 2 · SAFE MODE", t: "One-Tap MRI-Conditional Lock & RF Filter", b1: 0.2, mode: "MRI-Safe Locked", d: "Suspend responsive seizure stimulation and engage integrated high-impedance RF chokes so induced 128 MHz currents stay below 1.2 °C tip rise.", a: "Confirm verified MRI-Safe confirmation banner on clinician tablet." },
-          { k: "STAGE 3 · 3T SCAN", t: "3T Head/Body Acquisition Under B1+rms Cap", b1: 1.6, mode: "Active 3T Scan", d: "Run standard clinical 3T T1/T2/FLAIR sequences with scanner fixed at B1+rms <= 1.6 µT (20% margin below 2.0 µT limit) and max 30 min active RF.", a: "Log scanner B1+rms readout and patient comfort check every 10 minutes." },
-          { k: "STAGE 4 · RESUME", t: "Post-Scan Lead Check & Seizure Guard On", b1: 0.0, mode: "Therapy Restored", d: "Exit MRI-Safe mode outside Zone IV, confirm unchanged electrode impedance, and re-arm closed-loop seizure detection before patient discharge.", a: "Archive MRI session receipt into patient epilepsy chart." }
-        ];
-        var cur = 0;
-        function render(idx) {
-          cur = idx;
-          var s = STAGES[idx];
-          document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
-            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false");
-          });
-          document.getElementById("w2-kicker").textContent = s.k + " · " + s.mode.toUpperCase();
-          document.getElementById("w2-title").textContent = s.t;
-          document.getElementById("w2-desc").textContent = s.d;
-          document.getElementById("w2-action").innerHTML = "<strong>Radiology Gate:</strong> " + s.a;
-          var scale = function (v) { return Math.min(380, Math.round((v / 3.2) * 380)); };
-          var limX = 20 + scale(2.0);
-          document.getElementById("w2-svg").innerHTML =
-            '<defs><pattern id="w2-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
-            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="40" fill="url(#w2-h)" opacity="0.28"/>'
-            + '<rect x="20" y="33" width="' + Math.max(12, scale(s.b1)) + '" height="26" rx="3" fill="#2b2622"/>'
-            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="78" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
-            + '<text x="' + (limX - 64) + '" y="94" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">2.0 µT B1+rms LIMIT</text>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">SCANNER B1+RMS: ' + s.b1.toFixed(1) + ' µT · MODE: ' + s.mode.toUpperCase() + '</text>';
-        }
-        document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
-          b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); });
-        });
-        document.getElementById("w2-copy").addEventListener("click", function () {
-          var s = STAGES[cur], btn = document.getElementById("w2-copy");
-          var md = "# NeuroShield RNS — 3T MRI Scan Card (" + s.k + ")\n- Stage: " + s.t + "\n- Scanner B1+rms: " + s.b1.toFixed(1) + " uT (Limit <=2.0 uT)\n- Mode: " + s.mode + "\n- Gate: " + s.a + "\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
-          btn.textContent = "Copied Scan Card!";
-          setTimeout(function () { btn.textContent = "Copy Radiology Scan Card (.md)"; }, 1600);
-        });
-        render(0);
-      })();
-    </script>
 
     <!-- HK_WAVE3_ROI -->
-    <section class="hk-pm-panel" id="w3-roi" aria-label="NeuroShield Competitor Trade-Off and Epilepsy Center ROI Comparison">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+    <section class="hk-pm-panel" id="w3-roi" aria-labelledby="w3-h">
+      <div class="row-head">
         <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BUYER DILIGENCE &amp; COMPETITOR BENCHMARK · 3T MRI-SAFE RNS</span>
-          <h2 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">3T MRI Compatibility Trade-Off &amp; Annual Center Value</h2>
+          <p class="kicker">What a centre would weigh · gaps named</p>
+          <h2 id="w3-h">How it would compare, with a planning sum</h2>
         </div>
-        <button type="button" class="sd-btn no-print" id="w3-copy">Copy Buyer ROI Brief (.md)</button>
+        <button type="button" class="sd-btn no-print" id="w3-copy">Copy as text</button>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Incumbent benchmark selector">
-        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>vs. Legacy 1.5T-Only RNS</span></button>
-        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs. Open Temporal Resection</span></button>
-        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs. Refractory Drug Therapy</span></button>
+      <div class="btn-row" style="margin-bottom:14px;" role="group" aria-label="Pick what to compare with">
+        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>vs NeuroPace's approved implant</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs surgery to remove the seizure area</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs drugs alone</span></button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;align-items:start;">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
-          <label style="font-weight:600;display:block;margin-bottom:10px;">Annual Level-4 Epilepsy RNS Cases: <strong id="w3-vol-lbl" style="color:var(--rust);">20 cases / yr</strong>
-            <input type="range" id="w3-vol" min="4" max="60" step="2" value="20" style="width:100%;margin-top:6px;" />
-          </label>
-          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w3-kicker">VS. LEGACY 1.5T-ONLY RNS</div>
-          <p style="margin:6px 0 8px;color:var(--ink);" id="w3-summary"></p>
-          <div style="font-size:12.5px;color:var(--muted);" id="w3-metrics"></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;">
+          <p style="margin:0 0 8px;" id="w3-summary"></p>
+          <p style="margin:0;font-size:15px;" id="w3-metrics"></p>
         </div>
         <div>
-          <svg id="w3-svg" viewBox="0 0 420 124" role="img" aria-label="Side-by-side MRI field compatibility of NeuroShield vs incumbent benchmark" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Diligence Boundary:</strong> 3T MRI-conditional workflow savings and epilepsy-center economics are illustrative models; NeuroShield RNS is not FDA-cleared.</p>
+          <label class="ui" for="w3-vol" style="display:block;font-weight:600;font-size:15px;">Implant operations at one specialist epilepsy centre, cases a year (yr): <strong id="w3-vol-lbl">20 cases / yr</strong></label>
+          <input type="range" id="w3-vol" min="4" max="60" step="2" value="20" />
+          <p class="kicker" id="w3-kicker" style="margin-top:8px;"></p>
+          <svg id="w3-svg" class="gauge" viewBox="0 0 420 50" role="img" aria-label="Bar showing the example spend with us against the largest sum the slider allows"></svg>
+          <p class="note"><strong>Example for planning, not a forecast.</strong> The sum is what one centre might pay us in a year: cases times a made-up figure per case ($14K, $18K or $27K). It is not a saving for the centre and not a benefit to patients. No source backs these figures. No sale can come before full approval.</p>
         </div>
       </div>
     </section>
-    <script>
-      (function () {
-        var CMPS = [
-          { k: "VS. LEGACY 1.5T-ONLY RNS", inc: "Legacy 1.5T-Limited RNS", incT: 1.5, ourT: 3.0, delta: 14, s: "Integrated RF-choked leads unlock full-body 3T MRI without surgical explant—eliminating the #1 reason epilepsy centers hesitate to implant younger patients.", m: "Radiology retention: 100% of modern 3T hospital scanners supported." },
-          { k: "VS. OPEN TEMPORAL RESECTION", inc: "Irreversible Resection (0T n/a)", incT: 1.0, ourT: 3.0, delta: 18, s: "Reversible closed-loop seizure interruption for bilateral or eloquent-cortex foci where tissue removal would cause permanent memory or speech loss.", m: "Preserves verbal memory while suppressing > 70% of ictal events." },
-          { k: "VS. REFRACTORY DRUG THERAPY", inc: "3+ Failed Anti-Seizure Drugs", incT: 0.5, ourT: 3.0, delta: 27, s: "Cuts emergency-department status epilepticus admissions and SUDEP risk in drug-resistant patients after >= 2 failed medications.", m: "Payer offset: ~$27k/yr avoided ER & ICU admission spend per patient." }
-        ];
-        var cur = 0, volEl = document.getElementById("w3-vol");
-        function draw() {
-          var c = CMPS[cur], vol = parseInt(volEl.value, 10);
-          document.getElementById("w3-vol-lbl").textContent = vol + " cases / yr";
-          document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
-            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w3-cmp")) === cur ? "true" : "false");
-          });
-          var annualK = vol * c.delta;
-          document.getElementById("w3-kicker").textContent = c.k + " · ANNUAL CENTER VALUE: +$" + annualK.toLocaleString() + "K";
-          document.getElementById("w3-summary").textContent = c.s;
-          document.getElementById("w3-metrics").innerHTML = "<strong>Key Advantage:</strong> " + c.m;
-          var scale = function (v) { return Math.min(340, Math.round((v / 3.5) * 340)); };
-          document.getElementById("w3-svg").innerHTML =
-            '<defs><pattern id="w3-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">MRI SCANNER FIELD RATING (TESLA) · ' + vol + ' CASES/YR</text>'
-            + '<rect x="20" y="28" width="' + Math.max(24, scale(c.incT)) + '" height="24" rx="3" fill="url(#w3-h)" stroke="#7d7268" stroke-width="1"/>'
-            + '<text x="' + (28 + Math.max(24, scale(c.incT))) + '" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">' + c.inc + '</text>'
-            + '<rect x="20" y="62" width="' + scale(c.ourT) + '" height="26" rx="3" fill="#2b2622"/>'
-            + '<text x="30" y="79" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#fbf7f0">NeuroShield RNS: 3.0 T Conditional</text>'
-            + '<text x="20" y="108" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">ILLUSTRATIVE ANNUAL CENTER VALUE: +$' + annualK.toLocaleString() + 'K / YR</text>';
-        }
-        document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
-          b.addEventListener("click", function () { cur = Number(b.getAttribute("data-w3-cmp")); draw(); });
-        });
-        volEl.addEventListener("input", draw);
-        document.getElementById("w3-copy").addEventListener("click", function () {
-          var c = CMPS[cur], vol = parseInt(volEl.value, 10), btn = document.getElementById("w3-copy");
-          var md = "# NeuroShield RNS — Buyer ROI Brief (" + c.k + ")\n- Annual Cases: " + vol + "/yr\n- MRI Field Target: 3.0 T vs. " + c.inc + "\n- Illustrative Annual Center Value: +$" + (vol * c.delta).toLocaleString() + "k/yr\n- Summary: " + c.s + "\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
-          btn.textContent = "Copied ROI Brief!";
-          setTimeout(function () { btn.textContent = "Copy Buyer ROI Brief (.md)"; }, 1600);
-        });
-        draw();
-      })();
-    </script>
 
     <!-- HK_PM_READINESS -->
-    <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:20px;">Product Management &amp; Clinical Readiness Ledger</h2>
-        <button type="button" class="sd-btn no-print" id="hkCopyPmBtn">Copy PM Brief (.md)</button>
+    <section class="hk-pm-panel" aria-labelledby="pm-h">
+      <div class="row-head">
+        <h2 id="pm-h">Who would buy it, and example prices</h2>
+        <button type="button" class="sd-btn no-print" id="hkCopyPmBtn">Copy as text</button>
       </div>
-      <svg viewBox="0 0 720 64" role="img" aria-label="Three-stage maturity bar: Stage 1 in-silico model complete, Stage 2 bench and animal not run, Stage 3 human trial not run" style="width:100%;height:auto;margin:12px 0 4px;display:block;">
-        <defs><pattern id="pm-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>
-        <rect x="0" y="18" width="232" height="32" rx="4" fill="#2b2622"/><text x="12" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#fbf7f0">1. IN-SILICO MODEL (BUILT)</text>
-        <rect x="242" y="18" width="232" height="32" rx="4" fill="url(#pm-h)" stroke="#8f7d69" stroke-dasharray="4 3"/><text x="254" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#2b2622">2. BENCH / ANIMAL (NOT RUN)</text>
-        <rect x="484" y="18" width="236" height="32" rx="4" fill="url(#pm-h)" stroke="#8f7d69" stroke-dasharray="4 3"/><text x="496" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#2b2622">3. HUMAN TRIAL / FDA (NOT RUN)</text>
-      </svg>
+      <ol class="steps3" aria-label="How far the idea has come">
+        <li><strong>1. Computer model</strong><br />Exists: the checks on this page.</li>
+        <li data-state="notrun"><strong>2. Bench and animal tests</strong><br />Not run.</li>
+        <li data-state="notrun"><strong>3. Tests in people, then FDA review</strong><br />Not run.</li>
+      </ol>
       <ol class="hk-pm-rows">
-        <li><span class="hk-disc">1</span><div><strong>Target Buyer:</strong> Level-4 Comprehensive Epilepsy Centers</div></li>
-        <li><span class="hk-disc">2</span><div><strong>Illustrative Revenue Model:</strong> Illustrative model: $42k implantable neurostimulator system plus $1,200/year clinician cloud programming and review license.</div></li>
-        <li><span class="hk-disc">3</span><div><strong>Distribution Channels:</strong> NAEC Level-4 Comprehensive Epilepsy Centers; Epileptologists and functional neurosurgeons; Patient education groups such as the Epilepsy Foundation (example channel only; no relationship)</div></li>
+        <li><span class="hk-disc">1</span><div><strong>Buyer:</strong> Level 4 epilepsy centres in the US. These are the most specialised kind, as graded by the National Association of Epilepsy Centers.</div></li>
+        <li><span class="hk-disc">2</span><div><strong>Example prices:</strong> system $42,000; review software $1,200 a year per clinician. Example price, not live. No sales.</div></li>
+        <li data-state="notrun"><span class="hk-disc">3</span><div><strong>How it would reach them:</strong> through epilepsy doctors and brain surgeons at those centres. None approached. No contact route yet.</div></li>
       </ol>
     </section>
-    <script>
-      (function(){
-        var b = document.getElementById("hkCopyPmBtn");
-        if (!b) return;
-        b.addEventListener("click", function(){
-          var md = "# NeuroShield RNS — PM & Clinical Readiness Brief\n\n- Buyer: Level-4 Comprehensive Epilepsy Centers\n- Model: Illustrative model: $42k implantable neurostimulator system plus $1,200/year clinician cloud programming and review license.\n- Channels: NAEC Level-4 Comprehensive Epilepsy Centers; Epileptologists and functional neurosurgeons; Patient education groups such as the Epilepsy Foundation (example channel only; no relationship)\n- Status: In-silico engineering model only (not tested in humans, not FDA-cleared).\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function(){});
-          b.textContent = "Copied PM Brief!";
-          setTimeout(function(){ b.textContent = "Copy PM Brief (.md)"; }, 1800);
-        });
-      })();
-    </script>
+
+    <aside class="sd-boundary"><strong>What this page does not show.</strong> Every number here is our calculation or a teaching picture. Nothing is built or measured. Not tested in people. Not allowed for sale by the FDA. The name is made up, and there is no team contact yet. We plan and fund brain-device companies, so we are not neutral. For the whole argument, read <a href="/startups/neuroshield-rns.html">the idea page</a>, <a href="/memos/neuroshield-rns.html">the full notes</a> or <a href="/decks/neuroshield-rns.html">the slide show</a>.</aside>
+    <p class="next-step"><strong>The next real step:</strong> run the detector on public brain recordings and count its false alarms, before anything is built.</p>
   </main>
   <script>
     (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & wireless power coil", "tech": "Scalp & Inductive Telemetry", "why": "Keeps skin warming below 2.0 C while powering the implant."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Flush skull bone titanium pocket", "tech": "Grade 23 Ti Pedestal & 22nm ASIC", "why": "Recesses electronics inside cranial bone with helium-tight seal."}, {"n": "3", "depth": "11 - 14 mm", "plain": "Protective fluid cushion", "tech": "Dura & CSF Bioheat Buffer", "why": "Absorbs brain motion and spreads chip heat safely."}, {"n": "4", "depth": "14 - 16 mm", "plain": "Hair-thin flexible threads", "tech": "Polyimide / SIROF Micro-Threads", "why": "Keeps Shannon k <= 1.85 so electrical pulses never harm cells."}, {"n": "5", "depth": "16 - 18 mm", "plain": "Movement nerve layer", "tech": "Layer V Motor Cortex (M1)", "why": "Maintains >= 180 um clearance from cortical blood vessels."}];
+      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme";
+      var LAYERS = [
+        { n: 1, name: "Scalp", note: "Closed over the implant after the one operation. Nothing would poke through the skin." },
+        { n: 2, name: "Implant in the skull", note: "A sealed metal case set into the bone. It would hold the battery, the seizure detector and the pulse maker. Not built." },
+        { n: 3, name: "Brain covering and fluid", note: "A tough layer and a thin cushion of fluid. The strip would lie just under this covering." },
+        { n: 4, name: "Brain-surface strip", note: "Listens first, pulses later. Its contacts would be graphene, a sheet of carbon one atom thick, full of tiny pores. Not tested." },
+        { n: 5, name: "Deeper lead", note: "A thin lead that reaches below the surface, toward where seizures may start. The epilepsy team would choose the spot." }
+      ];
+      var OK_BADGE = "DRAWING ONLY · NOTHING READ · SAFETY NOT TESTED";
+      var OK_MSG = "A drawing only. No part is read or checked here, because nothing is built. The button shows what the implant would do if one strip contact read wrong.";
+      var FAIL_BADGE = "CONFLICT · PULSES HELD OFF";
+      var FAIL_MSG = "A strip contact reads out of range. The implant would hold pulses off and keep listening. The doctor sees it at the next review.";
       function getTheme() {
         try {
           var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
@@ -465,28 +448,28 @@
         document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
         if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
       }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
       function renderCutaway(root) {
         var svg = root.querySelector("[data-sd-cutaway-svg]");
         var info = root.querySelector("[data-sd-cutaway-info]");
         var slider = root.querySelector("[data-sd-explode]");
         var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
+        var sep = (Number(slider ? slider.value : 45) / 100) * 22;
         if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
+          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.5"/></pattern></defs>'];
           LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
+            var y = 40 + idx * 34 + idx * sep;
+            var active = L.n === sel, strip = L.n === 4;
             var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
+            var stroke = strip ? "var(--rust)" : "var(--ink)";
+            var sw = active ? 3.2 : (strip ? 2.2 : 1.4);
+            out.push('<g data-layer-pick="' + L.n + '" style="cursor:pointer;">'
+              + '<polygon points="40,' + y + ' 330,' + (y - 18) + ' 410,' + (y + 8) + ' 120,' + (y + 26) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>'
+              + '<polygon points="40,' + y + ' 120,' + (y + 26) + ' 120,' + (y + 36) + ' 40,' + (y + 10) + '" fill="url(#sdH)" stroke="var(--ink)" stroke-width="1.1"/>'
+              + '<line x1="410" y1="' + (y + 10) + '" x2="446" y2="' + (y + 10) + '" stroke="var(--ink)" stroke-width="1.4"/>'
+              + '<circle cx="474" cy="' + (y + 10) + '" r="25" fill="' + (active ? "var(--paper)" : "var(--espresso)") + '" stroke="var(--ink)" stroke-width="' + (active ? 3 : 1.5) + '"/>'
+              + '<text x="474" y="' + (y + 20) + '" text-anchor="middle" font-size="30" font-weight="700" font-family="monospace" fill="' + (active ? "var(--ink)" : "var(--on-espresso)") + '">' + L.n + '</text></g>');
           });
+          svg.setAttribute("viewBox", "0 0 520 " + Math.round(80 + 4 * 34 + 4 * sep + 50));
           svg.innerHTML = out.join("");
           svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
             g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
@@ -494,8 +477,8 @@
         }
         root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
         if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
+          var picked = LAYERS.filter(function (l) { return l.n === sel; })[0] || LAYERS[0];
+          info.innerHTML = "<strong>" + picked.n + ". " + picked.name + "</strong><div style=\"margin-top:4px;\">" + picked.note + "</div>";
         }
       }
       setTheme(getTheme());
@@ -505,7 +488,6 @@
           setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
         });
       });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
       document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
       document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
         renderCutaway(root);
@@ -518,130 +500,456 @@
         });
         var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
         var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
+        if (badge) badge.textContent = OK_BADGE;
+        if (msg) msg.textContent = OK_MSG;
         if (fb) fb.addEventListener("click", function () {
           root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
+          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = FAIL_BADGE; }
+          if (msg) msg.textContent = FAIL_MSG;
         });
         if (rb) rb.addEventListener("click", function () {
           root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
+          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = OK_BADGE; }
+          if (msg) msg.textContent = OK_MSG;
         });
       });
     })();
-    var lastSafeState = null, lastSamples = null, lastWaveOk = true;
+
+  </script>
+  <script>
+    /* ---------- Shared helpers ---------- */
+    document.querySelectorAll('.raw-toggle').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var pre = document.getElementById(b.getAttribute('aria-controls'));
+        var open = b.getAttribute('aria-expanded') !== 'true';
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
+        b.textContent = open ? (b.getAttribute('data-hide') || 'Hide the model\'s raw reply') : (b.getAttribute('data-show') || 'Show the model\'s raw reply');
+        if (open) { pre.removeAttribute('data-folded'); pre.removeAttribute('inert'); }
+        else { pre.setAttribute('data-folded', ''); pre.setAttribute('inert', ''); }
+      });
+    });
     function getCols() {
       var cs = getComputedStyle(document.documentElement);
-      return {
-        ink: cs.getPropertyValue('--ink').trim() || '#2b2622',
-        muted: cs.getPropertyValue('--muted').trim() || '#5a5047',
-        line: cs.getPropertyValue('--control-border').trim() || '#8f7d69',
-        rust: cs.getPropertyValue('--rust').trim() || '#9a4a22',
-        hold: cs.getPropertyValue('--hold').trim() || '#8b2e1f'
-      };
+      return { ink: cs.getPropertyValue('--ink').trim() || '#2b2622', muted: cs.getPropertyValue('--muted').trim() || '#574d44', line: cs.getPropertyValue('--control-border').trim() || '#8f7d69' };
     }
-    function drawCortex(safeState) {
-      lastSafeState = safeState;
-      var c = document.getElementById('cortex-canvas'), ctx = c.getContext('2d'), cols = getCols();
-      ctx.clearRect(0, 0, c.width, c.height);
-      var color = safeState === null ? cols.ink : (safeState ? cols.rust : cols.hold);
-      ctx.strokeStyle = cols.line; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(220, 95, 130, 74, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(220, 22); ctx.lineTo(220, 168); ctx.stroke();
-      var tx = 165, ty = 78;
-      for (var r = 14; r <= 42; r += 14) {
-        ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2);
-        ctx.strokeStyle = color; ctx.globalAlpha = 0.55 - r * 0.008; ctx.stroke();
+    /* Say "Copied" only when the clipboard write works. */
+    function copyText(md, btn, label) {
+      function done(ok) {
+        btn.textContent = ok ? 'Copied' : 'Copy did not work';
+        setTimeout(function () { btn.textContent = label; }, ok ? 1600 : 2600);
       }
-      ctx.globalAlpha = 1.0; ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = cols.ink; ctx.font = '12px monospace';
-      ctx.fillText('MNI-152 Target · Modality: closed_loop_rns', 14, 20);
-      ctx.fillStyle = color;
-      ctx.fillText(safeState === null ? 'STATUS: STANDBY' : (safeState ? 'GATE: SAFE (WITHIN LIMITS)' : 'CONFLICT: HARD-BLOCKED -> HITL'), 14, 178);
+      if (!navigator.clipboard || !navigator.clipboard.writeText) { done(false); return; }
+      navigator.clipboard.writeText(md).then(function () { done(true); }, function () { done(false); });
     }
-    window.onSdThemeChange = function () {
-      drawCortex(lastSafeState);
-      if (lastSamples) drawWave(lastSamples, lastWaveOk);
+    async function getJson(req) {
+      var r = await req;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }
+    function failLine(el, retry) {
+      el.innerHTML = '';
+      el.classList.add('fail-line');
+      el.appendChild(document.createTextNode('The model did not answer. Nothing was checked.'));
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'sd-btn'; b.textContent = 'Try again';
+      b.addEventListener('click', function () { el.classList.remove('fail-line'); retry(); });
+      el.appendChild(b);
+    }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    var PLAIN = {
+      DETECTION_TOO_SLOW: 'too slow to spot a seizure (our limit: 100 ms)',
+      SENSITIVITY_LOW: 'catches too few seizures (our limit: 92 in 100)',
+      FALSE_STIM_EXCESSIVE: 'too many false alarms (our limit: 2 a day)',
+      BATTERY_LIFE_SHORT: 'battery would not last 8 years'
     };
-    drawCortex(null);
+    function plainReasons(list) {
+      return (list || []).map(function (v) {
+        var code = String(v).split(':')[0].trim();
+        return PLAIN[code] || String(v);
+      });
+    }
+    function plainSummary(s) {
+      var out = String(s || '');
+      Object.keys(PLAIN).forEach(function (k) { out = out.replace(new RegExp(k + ':[^;]*', 'g'), PLAIN[k]); });
+      return out;
+    }
 
+    /* ---------- Signature: one made-up listening week ---------- */
+    (function () {
+      /* [day 0-6, place in day 0-1, sharpness 1-9, diary entry?] Teaching picture, not data. */
+      var EV = [
+        [0, .15, 2, 0], [0, .55, 9, 1], [0, .8, 4, 0],
+        [1, .1, 1, 0], [1, .35, 3, 0], [1, .6, 5, 0], [1, .85, 2, 0],
+        [2, .3, 8, 1], [2, .6, 1, 0], [2, .85, 3, 0],
+        [3, .2, 4, 0], [3, .45, 7, 0], [3, .7, 2, 0], [3, .9, 1, 0],
+        [4, .25, 3, 0], [4, .45, 6, 0], [4, .7, 5, 1],
+        [5, .15, 2, 0], [5, .4, 5, 0], [5, .65, 4, 0], [5, .9, 1, 0],
+        [6, .4, 7, 1], [6, .75, 3, 0]
+      ];
+      var DIARY = EV.filter(function (e) { return e[3]; }).length;
+      var BASE = 98;
+      var thr = document.getElementById('nw-thr');
+      var last = null;
+      function h(s) { return 10 + s * 7; }
+      function tally(t) {
+        var logged = 0, caught = 0, extra = 0;
+        EV.forEach(function (e) { if (e[2] >= t) { logged++; if (e[3]) caught++; else extra++; } });
+        return { logged: logged, caught: caught, extra: extra, rate: extra / 7, sens: Math.round((caught / DIARY) * 1000) / 10 };
+      }
+      function draw() {
+        var t = parseInt(thr.value, 10), r = tally(t), c = getCols();
+        last = { t: t, r: r };
+        var svg = ['<path d="M20 8 H680" stroke="' + c.ink + '" stroke-width="1.6" stroke-dasharray="2 5" fill="none"/>'];
+        for (var d = 1; d < 7; d++) svg.push('<path d="M' + (20 + d * 94.3) + ' 26 V160" stroke="' + c.line + '" stroke-width="1" opacity=".5"/>');
+        var calm = 'M20 ' + BASE;
+        for (var x = 24; x <= 680; x += 4) calm += ' L' + x + ' ' + (BASE + Math.sin(x / 9) * 2.2 + Math.sin(x / 23) * 1.4).toFixed(1);
+        svg.push('<path d="' + calm + '" stroke="' + c.muted + '" stroke-width="1.3" fill="none"/>');
+        var ty = BASE - h(t - 0.5);
+        svg.push('<path d="M20 ' + ty.toFixed(1) + ' H680" stroke="' + c.ink + '" stroke-width="2" stroke-dasharray="8 5" fill="none"/>');
+        EV.forEach(function (e) {
+          var cx = 20 + (e[0] + e[1]) * 94.3, hh = h(e[2]), on = e[2] >= t;
+          svg.push('<path d="M' + (cx - 6) + ' ' + BASE + ' L' + (cx - 3) + ' ' + (BASE - hh * .55) + ' L' + cx + ' ' + (BASE - hh) + ' L' + (cx + 3) + ' ' + (BASE + hh * .45) + ' L' + (cx + 6) + ' ' + BASE + '" stroke="' + (on ? c.ink : c.muted) + '" stroke-width="' + (on ? 2 : 1.3) + '" fill="none" stroke-linejoin="round"/>');
+          if (e[3]) svg.push('<path d="M' + cx + ' 14 L' + (cx + 6) + ' 20 L' + cx + ' 26 L' + (cx - 6) + ' 20 Z" stroke="' + c.ink + '" stroke-width="1.6" fill="none"/>');
+          if (on) svg.push('<circle cx="' + cx + '" cy="152" r="6" fill="' + c.ink + '"/>');
+          else if (e[3]) svg.push('<circle cx="' + cx + '" cy="152" r="7" fill="none" stroke="' + c.ink + '" stroke-width="2" stroke-dasharray="3 2.5"/>');
+        });
+        document.getElementById('nw-svg').innerHTML = svg.join('');
+        document.getElementById('nw-thr-lbl').textContent = t + ' of 9';
+        document.getElementById('nw-logged').textContent = r.logged;
+        document.getElementById('nw-caught').textContent = r.caught + ' of ' + DIARY;
+        document.getElementById('nw-extra').textContent = r.extra;
+        document.getElementById('nw-rate').textContent = r.rate.toFixed(1);
+        var clash = [];
+        if (r.caught < DIARY) clash.push('it misses ' + (DIARY - r.caught) + ' of ' + DIARY + ' diary seizures');
+        if (r.rate > 2) clash.push('it could mean ' + r.rate.toFixed(1) + ' false alarms a day, over our limit of 2');
+        var pill = document.getElementById('nw-pill');
+        var words = document.getElementById('nw-words');
+        if (clash.length) {
+          pill.textContent = 'NOT READY YET';
+          pill.className = 'sd-state sd-state--conflict';
+          words.textContent = 'Not ready yet: ' + clash.join(', and ') + '. The doctor would look again before the ready check. Pulses are still off.';
+        } else {
+          pill.textContent = 'READY CHECK CAN OPEN';
+          pill.className = 'sd-state sd-state--verified';
+          words.textContent = 'Every diary seizure is logged, and false alarms stay at or under our limit. That is ' + r.caught + ' of ' + DIARY + ' diary entries, too few to give a catch rate. The doctor could open the ready check. Pulses stay off until the doctor turns them on.';
+        }
+        document.getElementById('nw-result').textContent = 'Not checked yet for setting ' + t + '. The check sends these numbers to our model.';
+      }
+      thr.addEventListener('input', draw);
+      document.querySelectorAll('[data-nw-set]').forEach(function (b) {
+        b.addEventListener('click', function () { thr.value = b.getAttribute('data-nw-set'); draw(); });
+      });
+      document.getElementById('nw-check').addEventListener('click', async function () {
+        var r = last.r, out = document.getElementById('nw-result');
+        out.textContent = 'Checking with our model...';
+        try {
+          var payload = { detection_latency_ms: 62.0, seizure_sensitivity_pct: r.sens, false_stim_per_day: Math.round(r.rate * 100) / 100, battery_capacity_mah: 1200.0, quiescent_current_ua: 9.5, stim_avg_current_ua: 4.2 };
+          var res = await fetch('/api/physics/evaluate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var data = await res.json();
+          var rs = data.result || {};
+          if (rs.safe === true) {
+            out.textContent = 'Our model says setting ' + last.t + ' is inside its limits. It read ' + r.caught + ' of ' + DIARY + ' diary seizures as ' + r.sens + ' in 100 caught. That is not a real catch rate: ' + DIARY + ' entries are too few, and diaries miss seizures. At most ' + r.rate.toFixed(1) + ' false alarms a day. Battery ' + Number(rs.projected_battery_longevity_years).toFixed(1) + ' years, our calculation; it does not yet count false alarm pulses.';
+          } else {
+            out.textContent = 'Our model blocks setting ' + last.t + ': ' + plainReasons(rs.violations || rs.reasons).join('; ') + '. It went to the review queue below.';
+          }
+          loadHitl();
+        } catch (e) {
+          out.textContent = 'The model did not answer. Nothing was checked. Press the check button to try again.';
+        }
+      });
+      window.__nwRedraw = draw;
+      draw();
+    })();
+
+    /* ---------- 1. Device check ---------- */
+    var FIELDS = [
+      ['pp-lat', 'detection_latency_ms'], ['pp-sens', 'seizure_sensitivity_pct'], ['pp-fa', 'false_stim_per_day'],
+      ['pp-bat', 'battery_capacity_mah'], ['pp-rest', 'quiescent_current_ua'], ['pp-pulse', 'stim_avg_current_ua']
+    ];
+    var UNSAFE = { detection_latency_ms: 220.0, seizure_sensitivity_pct: 78.5, false_stim_per_day: 6.5, battery_capacity_mah: 600.0, quiescent_current_ua: 45.0, stim_avg_current_ua: 18.0 };
+    function renderChecks(rs) {
+      var rows = [
+        { k: 'Time to spot a seizure', v: rs.detection_latency_ms, unit: ' ms', lim: 100, max: 250, ok: rs.detection_latency_ms <= 100, limTxt: 'limit 100 ms or less' },
+        { k: 'Seizures caught, out of 100', v: rs.seizure_sensitivity_pct, unit: '', lim: 92, max: 100, ok: rs.seizure_sensitivity_pct >= 92, limTxt: 'limit 92 or more' },
+        { k: 'False alarms a day', v: rs.false_stim_per_day, unit: '', lim: 2, max: 8, ok: rs.false_stim_per_day <= 2, limTxt: 'limit 2 or fewer' },
+        { k: 'Battery life', v: rs.projected_battery_longevity_years, unit: ' years', lim: 8, max: 14, ok: rs.projected_battery_longevity_years >= 8, limTxt: 'limit 8 years or more' }
+      ];
+      document.getElementById('phys-rows').innerHTML = rows.map(function (r) {
+        var w = Math.max(2, Math.min(100, (Number(r.v) / r.max) * 100)), l = Math.min(100, (r.lim / r.max) * 100);
+        return '<li data-ok="' + r.ok + '"><strong>' + r.k + ': ' + esc(r.v) + r.unit + '</strong> · ' + r.limTxt + ' · ' + (r.ok ? 'inside' : '<strong>outside</strong>') + '<div class="bar" aria-hidden="true"><i style="width:' + w + '%"></i><b style="left:' + l + '%"></b></div></li>';
+      }).join('');
+    }
     async function runPhysics(unsafe) {
       var payload = {};
       if (unsafe) {
-        payload = {
-          detection_latency_ms: 220.0,
-          seizure_sensitivity_pct: 78.5,
-          false_stim_per_day: 6.5,
-          battery_capacity_mah: 600.0,
-          quiescent_current_ua: 45.0,
-          stim_avg_current_ua: 18.0
-        };
+        payload = Object.assign({}, UNSAFE);
+        FIELDS.forEach(function (f) { document.getElementById(f[0]).value = UNSAFE[f[1]]; });
       } else {
-        try { payload = JSON.parse(document.getElementById('phys-params').value); } catch (e) { payload = {}; }
+        FIELDS.forEach(function (f) {
+          var v = parseFloat(document.getElementById(f[0]).value);
+          if (isFinite(v)) payload[f[1]] = v;
+        });
       }
-      var r = await fetch('/api/physics/evaluate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
-      var data = await r.json();
-      var safe = data.result && data.result.safe === true;
-      var pill = document.getElementById('phys-pill');
-      var card = document.getElementById('phys-card');
-      pill.textContent = safe ? 'SAFE · VERIFIED' : 'CONFLICT · BLOCKED';
-      pill.className = 'sd-state ' + (safe ? 'sd-state--verified' : 'sd-state--conflict');
-      if (card) card.className = safe ? 'card' : 'card conflict';
-      drawCortex(safe);
-      document.getElementById('out-physics').textContent = JSON.stringify(data, null, 2);
-      loadHitl();
+      var pill = document.getElementById('phys-pill'), sum = document.getElementById('phys-sum');
+      sum.textContent = 'Checking with our model...';
+      try {
+        var data = await getJson(fetch('/api/physics/evaluate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }));
+        var safe = data.result && data.result.safe === true;
+        pill.textContent = safe ? 'INSIDE OUR LIMITS · SAFETY NOT TESTED' : 'BLOCKED · OUTSIDE OUR LIMITS';
+        pill.className = 'sd-state ' + (safe ? 'sd-state--verified' : 'sd-state--conflict');
+        document.getElementById('phys-card').className = safe ? 'card' : 'card conflict';
+        if (data.result) renderChecks(data.result);
+        sum.textContent = safe
+          ? 'Inside our own limits, in our calculation. Not measured, and the limits are ours, not set by doctors or the FDA.'
+          : 'Blocked: ' + plainReasons(data.result && (data.result.violations || data.result.reasons)).join('; ') + '. It went to the review queue.';
+        document.getElementById('out-physics').textContent = JSON.stringify(data, null, 2);
+        loadHitl();
+      } catch (e) {
+        pill.textContent = 'NOT RUN';
+        pill.className = 'sd-state sd-state--waiting';
+        failLine(sum, function () { runPhysics(unsafe); });
+      }
     }
 
+    /* ---------- 3. Signal and detector updates ---------- */
+    var lastSamples = null, lastWaveOk = true;
     function drawWave(samples, passed) {
       lastSamples = samples; lastWaveOk = passed;
       var c = document.getElementById('wave-canvas'); if (!c) return;
       var ctx = c.getContext('2d'), cols = getCols();
       ctx.clearRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = passed ? cols.rust : cols.hold;
-      ctx.lineWidth = 2; ctx.beginPath();
-      var maxv = Math.max(1.5, ...samples.map(Math.abs));
+      ctx.strokeStyle = cols.ink; ctx.lineWidth = 2;
+      ctx.setLineDash(passed ? [] : [5, 3]);
+      ctx.beginPath();
+      var maxv = Math.max(1.5, Math.max.apply(null, samples.map(Math.abs)));
       samples.forEach(function (v, i) {
         var x = (i / Math.max(1, samples.length - 1)) * c.width;
         var y = c.height / 2 - (v / maxv) * (c.height * 0.42);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
-      ctx.stroke();
+      ctx.stroke(); ctx.setLineDash([]);
     }
-
+    window.onSdThemeChange = function () {
+      if (lastSamples) drawWave(lastSamples, lastWaveOk);
+      if (window.__nwRedraw) window.__nwRedraw();
+    };
     async function simWave(injectArtifact) {
-      var r = await fetch('/api/signals/simulate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ inject_artifact: injectArtifact }) });
-      var data = await r.json();
-      drawWave(data.samples || [], data.qc && data.qc.passed);
+      var sum = document.getElementById('sig-sum');
+      sum.classList.remove('fail-line');
+      sum.textContent = 'Asking our model...';
+      try {
+        var data = await getJson(fetch('/api/signals/simulate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ inject_artifact: injectArtifact }) }));
+      } catch (e) { failLine(sum, function () { simWave(injectArtifact); }); return; }
+      var ok = !!(data.qc && data.qc.passed);
+      drawWave(data.samples || [], ok);
+      document.getElementById('sig-sum').textContent = ok
+        ? 'Calm made-up stretch. Signal stands out from noise by ' + data.estimated_snr_db + ' dB (decibels; higher is clearer). Quality check passed.'
+        : 'Noisy stretch. Quality check failed: ' + plainSummary((data.qc && data.qc.reasons || []).join('; ')) + '. The implant would not trust it, so it would log nothing and pulse nothing.';
       document.getElementById('out-pccp').textContent = JSON.stringify({ snr_db: data.estimated_snr_db, spikes: data.spike_count, qc: data.qc, edge_latency: data.edge_latency }, null, 2);
     }
     async function runPCCP(drift, reg) {
-      var r = await fetch('/api/decoders/pccp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ drift_zscore: drift, safety_regressions: reg }) });
-      document.getElementById('out-pccp').textContent = JSON.stringify(await r.json(), null, 2);
+      var sum = document.getElementById('sig-sum');
+      sum.classList.remove('fail-line');
+      sum.textContent = 'Asking our model...';
+      try {
+        var data = await getJson(fetch('/api/decoders/pccp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ drift_zscore: drift, safety_regressions: reg }) }));
+      } catch (e) { failLine(sum, function () { runPCCP(drift, reg); }); return; }
+      document.getElementById('sig-sum').textContent = data.abstain_live_actuation
+        ? 'Held. The detector\'s readings drifted too far from before. The implant would keep its old settings, and the update waits in the review queue.'
+        : 'Allowed by our change rule. A person would still sign it off before it reached an implant.';
+      document.getElementById('out-pccp').textContent = JSON.stringify(data, null, 2);
       loadHitl();
     }
+
+    /* ---------- 2. Review queue ---------- */
     async function loadHitl() {
-      var r = await fetch('/api/hitl');
-      var data = await r.json();
-      var items = data.items || [];
       var box = document.getElementById('hitl-list');
-      if (!items.length) { box.innerHTML = '<p style="font-size:13px;color:var(--muted);">Queue empty.</p>'; return; }
-      box.innerHTML = items.slice(0, 6).map(function (it) { return '<div class="hitl-row"><div><strong>' + it.title + '</strong> <span class="sd-state sd-state--waiting">' + it.status + '</span></div><div style="color:var(--muted);margin:4px 0;">' + it.summary + '</div>' + (it.status === 'pending' ? '<div class="btn-row"><button type="button" class="sd-btn sd-btn-primary" onclick="decideHitl(\'' + it.item_id + '\',\'approved\')">Approve</button><button type="button" class="sd-btn sd-btn-fail" onclick="decideHitl(\'' + it.item_id + '\',\'rejected\')">Reject</button></div>' : '') + '</div>'; }).join('');
+      try {
+        var data = await getJson(fetch('/api/hitl'));
+      } catch (e) { box.innerHTML = '<p style="margin:0;"></p>'; failLine(box.firstChild, loadHitl); return; }
+      var items = data.items || [];
+      if (!items.length) { box.innerHTML = '<p style="margin:0;">Nothing waiting.</p>'; return; }
+      box.innerHTML = items.slice(0, 6).map(function (it) {
+        return '<div class="hitl-row"><div><strong>' + esc(it.title) + '</strong> <span class="sd-state sd-state--waiting">' + esc(it.status) + '</span></div>'
+          + '<div style="margin:4px 0;">' + esc(plainSummary(it.summary)) + '</div>'
+          + (it.status === 'pending' ? '<div class="btn-row"><button type="button" class="sd-btn" onclick="decideHitl(\'' + esc(it.item_id) + '\',\'approved\')">Approve</button><button type="button" class="sd-btn sd-btn-fail" onclick="decideHitl(\'' + esc(it.item_id) + '\',\'rejected\')">Reject</button></div>' : '')
+          + '</div>';
+      }).join('');
     }
     async function decideHitl(id, status) {
-      await fetch('/api/hitl/decide', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ item_id: id, status: status, note: 'Signed via Signal Desk Workbench' }) });
+      try {
+        await getJson(fetch('/api/hitl/decide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item_id: id, status: status, note: 'Decided on the NeuroShield RNS workbench (demo)' }) }));
+      } catch (e) {
+        var box = document.getElementById('hitl-list'), p = document.createElement('p');
+        p.style.margin = '0 0 8px';
+        box.insertBefore(p, box.firstChild);
+        failLine(p, function () { decideHitl(id, status); });
+        return;
+      }
       loadHitl();
     }
-    async function loadDHF() { var r = await fetch('/api/regulatory/dhf'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadQSub() { var r = await fetch('/api/regulatory/qsub'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadEcon() { var r = await fetch('/api/economics/model'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadIP() { var r = await fetch('/api/ip/fto'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadSupply() { var r = await fetch('/api/ops/supply-chain'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadSec() { var r = await fetch('/api/security/524b'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadHiring() { var r = await fetch('/api/org/hiring-plan'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
+
+    /* ---------- 4. Paperwork drafts ---------- */
+    var NOTES = {
+      dhf: 'Design history file (DHF): the record of how a device was designed. A draft count only; nothing is filed.',
+      qsub: 'Q-Sub: a meeting request to the FDA before filing. SAP: the plan for counting trial results. Only the lines about this implant are shown. The main benefit goal for epilepsy is not written yet.',
+      econ: 'Example for planning, not a forecast. Every money figure is made up by our model. CPT codes are the US billing codes for a procedure. No prices are agreed and there are no sales.',
+      sec: 'Security plan for FDA section 524B, the US rule on medical device security. It is our own checklist; the FDA has not seen it.'
+    };
+    /* Keep only the lines that are about this implant; the rest of each draft is shared template text. */
+    function pick(o, keys) { var r = {}; (keys || []).forEach(function (k) { if (o && o[k] !== undefined) r[k] = o[k]; }); return r; }
+    var KEEP = {
+      dhf: function (d) { return d; },
+      qsub: function (d) {
+        var r = pick(d, ['disclaimer', 'device_name', 'device_class', 'indication', 'study_design']);
+        r.endpoints = pick(d.endpoints, ['primary_safety']);
+        Object.assign(r, pick(d, ['statistical_power', 'dsmb_stopping_rule', 'reimbursement_cpt_pathway']));
+        return r;
+      },
+      econ: function (d) {
+        var r = pick(d, ['evidence_tier', 'payer_pathway']);
+        r.unit_economics = pick(d.unit_economics, ['hardware_cogs_usd', 'reimbursement_asp_usd', 'annual_saas_monitoring_usd']);
+        return r;
+      },
+      sec: function (d) {
+        var r = pick(d, ['device_name', 'evidence_tier', 'telemetry_link', 'encryption_cipher', 'hardware_kill_switch', 'signed_ota_rollback_protection']);
+        r.stride_top_threats = (d.stride_top_threats || []).slice(0, 2);
+        return r;
+      }
+    };
+    var RETRY = {};
+    async function showDraft(req, key) {
+      var sum = document.getElementById('dhf-sum');
+      sum.classList.remove('fail-line');
+      try {
+        var data = await getJson(req);
+      } catch (e) { failLine(sum, RETRY[key]); return; }
+      sum.textContent = NOTES[key];
+      document.getElementById('out-dhf').textContent = JSON.stringify((KEEP[key] || KEEP.dhf)(data || {}), null, 2);
+    }
+    /* Each fetch keeps a literal '/api/' path so the gateway can add its /neuroshield-rns prefix. */
+    async function loadDHF() { await showDraft(fetch('/api/regulatory/dhf'), 'dhf'); }
+    async function loadQSub() { await showDraft(fetch('/api/regulatory/qsub'), 'qsub'); }
+    async function loadEcon() { await showDraft(fetch('/api/economics/model'), 'econ'); }
+    async function loadSec() { await showDraft(fetch('/api/security/524b'), 'sec'); }
+    RETRY = { dhf: loadDHF, qsub: loadQSub, econ: loadEcon, sec: loadSec };
+
+    /* ---------- Scanner heating ---------- */
+    (function () {
+      var sarEl = document.getElementById('ns-sar'), lenEl = document.getElementById('ns-len');
+      var LINE = 0.5, MAX = 1.8;
+      function draw() {
+        var sar = parseFloat(sarEl.value), len = parseInt(lenEl.value, 10), c = getCols();
+        document.getElementById('ns-sar-lbl').textContent = sar.toFixed(1) + ' W/kg';
+        document.getElementById('ns-len-lbl').textContent = len + ' cm';
+        var tipC = +(sar * (len / 14) * 0.2).toFixed(2);
+        var ok = tipC < LINE;
+        var pill = document.getElementById('ns-pill');
+        pill.textContent = ok ? ('OUR TOY SUM: UNDER OUR 0.5 °C LINE · +' + tipC.toFixed(2) + ' °C · NOT A 3T MRI SAFETY RESULT') : ('OUR TOY SUM: OVER OUR 0.5 °C LINE · TIP OVERHEAT · +' + tipC.toFixed(2) + ' °C');
+        pill.className = 'sd-state ' + (ok ? 'sd-state--verified' : 'sd-state--conflict');
+        document.getElementById('ns-room').innerHTML = ok
+          ? '<strong>+' + tipC.toFixed(2) + ' °C</strong>, ' + (LINE - tipC).toFixed(2) + ' °C under our 0.5 °C line, in a toy sum. A real answer needs lab tests on a built lead.'
+          : '<strong>+' + tipC.toFixed(2) + ' °C</strong>, over our 0.5 °C line. Staff would pick a lower-energy scan, or not scan. When in doubt, do less.';
+        var sx = function (v) { return 20 + Math.min(380, Math.round((v / MAX) * 380)); };
+        var lim = sx(LINE);
+        document.getElementById('ns-svg').innerHTML =
+          '<defs><pattern id="ns-h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="' + c.line + '" stroke-width="1.2"/></pattern></defs>'
+          + '<rect x="' + lim + '" y="18" width="' + (400 - lim) + '" height="54" fill="url(#ns-h)" opacity=".6"/>'
+          + '<rect x="20" y="28" width="' + Math.max(4, sx(tipC) - 20) + '" height="34" rx="3" fill="' + (ok ? c.ink : 'none') + '" stroke="' + c.ink + '" stroke-width="' + (ok ? 0 : 3) + '"/>'
+          + '<line x1="' + lim + '" y1="8" x2="' + lim + '" y2="82" stroke="' + c.ink + '" stroke-width="2.5" stroke-dasharray="6 4"/>';
+      }
+      sarEl.addEventListener('input', draw); lenEl.addEventListener('input', draw);
+      document.getElementById('ns-ex-safe').addEventListener('click', function () { sarEl.value = 2.0; lenEl.value = 14; draw(); });
+      document.getElementById('ns-ex-fail').addEventListener('click', function () { sarEl.value = 3.4; lenEl.value = 24; draw(); });
+      draw();
+    })();
+
+    /* ---------- Four scan steps ---------- */
+    (function () {
+      var STAGES = [
+        { k: 'STEP 1 · BEFORE THE SCAN', t: 'Lead check before the scan', p: 0, mode: 'Listening', d: 'Scanner staff read the implant with the clinician screen. A broken lead could warm up like an aerial, so a lead that reads out of range stops the scan.', a: 'If any lead reads out of range: no scan tonight. The epilepsy team is told.' },
+        { k: 'STEP 2 · SCAN MODE', t: 'Scan mode on: pulses off', p: 0, mode: 'Pulses off', d: 'The doctor sets scan mode ahead of time. In our plan it sends no pulses at all while it is on.', a: 'The screen must say "Scan mode on" before the patient goes in.' },
+        { k: 'STEP 3 · THE SCAN', t: 'The scan, at lower radio power', p: 80, mode: 'Scanning', d: 'Staff run the scan with the radio power held under our planned cap. The cap is a planning number, not a tested one.', a: 'Staff note the power reading and check on the patient during the scan.' },
+        { k: 'STEP 4 · AFTER THE SCAN', t: 'Post-Scan check: listening comes back first', p: 0, mode: 'Listening, then pulses as set', d: 'Staff leave scan mode and read the leads again. The implant goes back to listening. Pulses return only as the doctor last set them.', a: 'Any change in a lead reading: pulses stay off until the epilepsy doctor looks.' }
+      ];
+      var cur = 0;
+      function render(idx) {
+        cur = idx;
+        var s = STAGES[idx], c = getCols();
+        document.querySelectorAll('#w2-flow [data-w2-step]').forEach(function (b) {
+          b.setAttribute('aria-pressed', Number(b.getAttribute('data-w2-step')) === idx ? 'true' : 'false');
+        });
+        document.getElementById('w2-kicker').textContent = s.k + ' · ' + s.mode.toUpperCase();
+        document.getElementById('w2-title').textContent = s.t;
+        document.getElementById('w2-desc').textContent = s.d;
+        document.getElementById('w2-action').innerHTML = '<strong>Stop rule:</strong> ' + esc(s.a);
+        document.getElementById('w2-power').textContent = 'Scanner radio power in this step: ' + (s.p ? s.p + '% of our planned cap.' : 'none.');
+        var w = Math.round(s.p / 100 * 300);
+        document.getElementById('w2-svg').innerHTML =
+          '<rect x="20" y="22" width="300" height="36" rx="3" fill="none" stroke="' + c.line + '" stroke-width="1.2"/>'
+          + (w ? '<rect x="20" y="22" width="' + w + '" height="36" rx="3" fill="' + c.ink + '"/>' : '')
+          + '<line x1="320" y1="10" x2="320" y2="70" stroke="' + c.ink + '" stroke-width="2.5" stroke-dasharray="6 4"/>';
+      }
+      document.querySelectorAll('#w2-flow [data-w2-step]').forEach(function (b) {
+        b.addEventListener('click', function () { render(Number(b.getAttribute('data-w2-step'))); });
+      });
+      document.getElementById('w2-copy').addEventListener('click', function () {
+        var s = STAGES[cur], btn = document.getElementById('w2-copy');
+        var md = '# NeuroShield RNS: planned scan step (untested)\n- ' + s.k + ': ' + s.t + '\n- ' + s.d + '\n- Stop rule: ' + s.a + '\n';
+        copyText(md, btn, 'Copy this step as text');
+      });
+      render(0);
+    })();
+
+    /* ---------- Compare, with a planning sum ---------- */
+    (function () {
+      var CMPS = [
+        { k: 'VS NEUROPACE', delta: 14, s: 'NeuroPace, a real company, sells an approved implant that already listens and pulses this way. Public record: it is labelled MR Conditional for 1.5 T scanners only, approved by the FDA on 9 March 2020. Source: NeuroPace\'s news release of that day. Ours would aim for 3 T under set conditions.', m: 'Not known yet: whether ours could ever reach that, or whether 3 T scans are reason enough for doctors to switch. The difference may never exist.' },
+        { k: 'VS SURGERY', delta: 18, s: 'Surgery removes the small brain area where seizures start, and cannot be undone. An implant leaves the brain in place, but needs a battery and regular reviews.', m: 'Not known yet: which patients would choose which. No comparison has been run.' },
+        { k: 'VS DRUGS ALONE', delta: 27, s: 'Drugs stay the first treatment. This idea is for adults whose seizures keep coming despite drugs. The implant would add to drugs, not replace them.', m: 'Not known yet: how much it would help anyone. Our implant is untested.' }
+      ];
+      var cur = 0, volEl = document.getElementById('w3-vol');
+      function draw() {
+        var c = CMPS[cur], vol = parseInt(volEl.value, 10), cols = getCols();
+        document.getElementById('w3-vol-lbl').textContent = vol + ' cases / yr';
+        document.querySelectorAll('#w3-roi [data-w3-cmp]').forEach(function (b) {
+          b.setAttribute('aria-pressed', Number(b.getAttribute('data-w3-cmp')) === cur ? 'true' : 'false');
+        });
+        var sumK = vol * c.delta;
+        document.getElementById('w3-kicker').textContent = c.k + ' · EXAMPLE SPEND WITH US $' + sumK.toLocaleString('en-US') + 'K A YEAR · NOT A FORECAST, NOT A SAVING';
+        document.getElementById('w3-summary').textContent = c.s;
+        document.getElementById('w3-metrics').innerHTML = '<strong>Gap:</strong> ' + esc(c.m);
+        var w = Math.max(4, Math.round(sumK / (60 * 27) * 380));
+        document.getElementById('w3-svg').innerHTML =
+          '<rect x="20" y="10" width="380" height="30" rx="3" fill="none" stroke="' + cols.line + '" stroke-width="1.2" stroke-dasharray="4 3"/>'
+          + '<rect x="20" y="10" width="' + w + '" height="30" rx="3" fill="' + cols.ink + '"/>';
+      }
+      document.querySelectorAll('#w3-roi [data-w3-cmp]').forEach(function (b) {
+        b.addEventListener('click', function () { cur = Number(b.getAttribute('data-w3-cmp')); draw(); });
+      });
+      volEl.addEventListener('input', draw);
+      document.getElementById('w3-copy').addEventListener('click', function () {
+        var c = CMPS[cur], vol = parseInt(volEl.value, 10), btn = document.getElementById('w3-copy');
+        var md = '# NeuroShield RNS: comparison note (untested idea)\n- ' + c.s + '\n- Gap: ' + c.m + '\n- Example spend with us: ' + vol + ' cases a year x a made-up $' + c.delta + 'K = $' + (vol * c.delta).toLocaleString('en-US') + 'K. What one centre might pay us, not a saving or a patient benefit. Example for planning, not a forecast.\n';
+        copyText(md, btn, 'Copy as text');
+      });
+      draw();
+    })();
+
+    /* ---------- Buyer note copy ---------- */
+    (function () {
+      var b = document.getElementById('hkCopyPmBtn');
+      if (!b) return;
+      b.addEventListener('click', function () {
+        var md = '# NeuroShield RNS: buyer note (untested idea, made-up name)\n\n- Buyer: Level 4 epilepsy centres in the US\n- Example prices: system $42,000; review software $1,200 a year per clinician. Example price, not live. No sales.\n- Reach: epilepsy doctors and brain surgeons. None approached; no contact route yet.\n- Status: computer model only. Not tested in people. Not allowed for sale by the FDA.\n';
+        copyText(md, b, 'Copy as text');
+      });
+    })();
+
     loadDHF();
     loadHitl();
+    simWave(false);
   </script>
 </body>
 </html>

@@ -1,226 +1,172 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VenoLink Stent-16 — NeuroForge OS BCI Startup</title>
+  <title>VenoLink Stent-16 · Our untested brain vein implant idea</title>
+  <meta name="description" content="VenoLink Stent-16 is our untested idea for a brain implant placed through a vein, with no skull opening planned for the stent. Nothing is built or tested." />
   <style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
-      color-scheme: light;
-    }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
+    :root {
+      --paper: #f4ede1; --card: #fbf8f2; --sand: #ece3d3; --espresso: #2a1f19;
+      --ink: #211a16; --mute: #54493f; --line: #dccfba; --hatch: #7d7268; --rust: #9b4019;
+      --on-dark: #f4ede1; --on-dark-mute: #cdbfad;
+      --font-display: "Source Serif 4", "Iowan Old Style", Charter, Georgia, serif;
+      --font-ui: Inter, "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 24px 20px 56px; }
-    .hero { background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: 6px; padding: 24px; margin-bottom: 18px; }
-    .badge { display: inline-block; padding: 3px 10px; border-radius: 4px; background: var(--sand); border: 1px solid var(--line); color: var(--rust); font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; margin-right: 6px; margin-bottom: 6px; }
-    .hero h1 { font-family: Fraunces, Georgia, serif; font-size: clamp(28px, 3.2vw, 40px); font-weight: 600; margin: 10px 0 8px; color: var(--ink); }
-    .hero p { font-size: 16.5px; color: var(--muted); max-width: 72ch; margin: 0 0 16px; }
-    .cta { display: flex; gap: 10px; flex-wrap: wrap; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-top: 2px solid var(--ink); border-radius: 6px; padding: 18px; }
-    .card h3 { font-family: Fraunces, Georgia, serif; margin: 0 0 8px; font-size: 19px; color: var(--ink); }
-      input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--font-display); font-size: 18px; line-height: 1.55; overflow-x: clip; }
+    a { color: var(--ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .bar { background: var(--espresso); color: var(--on-dark); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 6px 20px; }
+    .bar__brand { display: inline-flex; align-items: center; min-height: 48px; color: var(--on-dark); text-decoration: none; font-family: var(--font-ui); font-size: 16px; font-weight: 600; }
+    .bar nav { display: flex; flex-wrap: wrap; gap: 0 4px; }
+    .bar nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--on-dark); font-family: var(--font-ui); font-size: 15px; font-weight: 600; text-decoration: none; }
+    .bar nav a:hover { text-decoration: underline; }
+    .bar :focus-visible { outline-color: var(--on-dark); }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 56px; }
+    .mark { display: block; color: var(--ink); overflow: visible; }
+    .mark text { font-family: var(--font-display); font-size: 21px; fill: currentColor; }
+    .mark .mark__tag { font-family: var(--font-mono); font-size: 14px; letter-spacing: .12em; }
+    .kicker { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0 6px; font-family: var(--font-mono); font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+    h1 { font-weight: 500; font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3rem); line-height: 1.12; margin: 4px 0 14px; max-width: 22ch; }
+    h1 em { font-style: italic; }
+    h2 { font-weight: 500; font-size: clamp(1.4rem, 1.2rem + .8vw, 1.9rem); line-height: 1.2; margin: 0 0 8px; }
+    p { max-width: 64ch; }
+    .lede { font-size: 20px; }
+    .note { font-family: var(--font-ui); font-size: 15px; color: var(--mute); }
+    .label { display: inline-block; font-family: var(--font-mono); font-size: 14px; border: 1px solid var(--ink); border-radius: 999px; padding: 1px 10px; background: var(--card); }
+    .status { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 18px 0; }
+    .status > div { background: var(--card); padding: 12px 16px; }
+    .status dt { font-family: var(--font-mono); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+    .status dd { margin: 2px 0 0; font-family: var(--font-ui); font-size: 16px; font-weight: 600; }
+    .status > div[data-state="gap"] { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(125,114,104,.22) 6px 7.25px), var(--card); }
+    .asks { list-style: none; margin: 0 0 20px; padding: 0; font-family: var(--font-ui); font-size: 16px; }
+    .asks li { padding: 8px 0; border-bottom: 1px dashed var(--line); }
+    .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 0; }
+    .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 18px; border: 1.5px solid var(--ink); border-radius: 4px; font-family: var(--font-ui); font-size: 16px; font-weight: 600; text-decoration: none; background: var(--card); color: var(--ink); }
+    .btn:hover { background: var(--sand); }
+    .btn--main { background: var(--espresso); border-color: var(--espresso); color: var(--on-dark); }
+    .btn--main:hover { background: #3a2e26; }
+    section { margin: 40px 0 0; }
+    .sheet { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 8px; padding: 22px; }
+    .steps { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+    .steps li { font-family: var(--font-ui); font-size: 16px; }
+    .steps b { display: block; font-family: var(--font-display); font-size: 19px; font-weight: 600; margin-bottom: 2px; }
+    .disc { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ink); font-family: var(--font-mono); font-size: 14px; margin-bottom: 6px; }
+    .drawing { display: block; width: 100%; height: auto; margin: 16px 0 0; }
+    .figcap { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin: 8px 0 0; font-family: var(--font-ui); font-size: 15px; color: var(--mute); }
+    .figcap b { font-family: var(--font-mono); font-size: 14px; color: var(--ink); letter-spacing: .08em; }
+    .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 4px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-family: var(--font-ui); font-size: 15px; }
+    .legend b { font-family: var(--font-mono); font-size: 14px; margin-right: 6px; }
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 14px 0; }
+    .facts > div { background: var(--card); padding: 14px 16px; }
+    .facts dt { font-family: var(--font-ui); font-size: 15px; color: var(--mute); }
+    .facts dd { margin: 2px 0 0; font-size: 30px; line-height: 1.15; }
+    .facts dd small { display: block; font-family: var(--font-ui); font-size: 15px; color: var(--mute); }
+    .facts > div[data-state="gap"] { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(125,114,104,.22) 6px 7.25px), var(--card); }
+    .open { list-style: none; margin: 10px 0 0; padding: 0; font-family: var(--font-ui); font-size: 16px; }
+    .open li { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+    .open b { display: block; }
+    svg .ln { fill: none; stroke: var(--ink); stroke-width: 2; }
+    svg .thin { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+    svg .ghost { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 6 5; }
+    svg .route { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 2 6; stroke-linecap: round; }
+    svg .tex { fill: url(#lnHatch); stroke: var(--ink); stroke-width: 1.2; }
+    svg .ground { fill: var(--sand); stroke: var(--ink); stroke-width: 1.5; }
+    svg .focus { fill: var(--rust); stroke: var(--ink); stroke-width: 1.2; }
+    svg .solid { fill: var(--ink); }
+    footer { border-top: 1px solid var(--line); padding: 18px 20px 30px; font-family: var(--font-ui); font-size: 15px; color: var(--mute); max-width: 1040px; margin: 0 auto; }
+    @media (max-width: 520px) { .bar { padding: 6px 16px; } .wrap { padding: 22px 16px 48px; } .sheet { padding: 16px; } }
   </style>
 </head>
 <body>
-<!-- SD_PLAIN_GUIDE_START -->
-<details class="sd-plain-guide no-print" style="margin:10px auto 14px;max-width:1120px;padding:10px 14px;border:1px solid #d5cab9;border-left:4px solid #9a4a22;border-radius:6px;background:#fbf7f0;color:#2b2622;font-family:system-ui,-apple-system,sans-serif;"><summary style="cursor:pointer;font-weight:700;font-size:13.5px;color:#2b2622;">Key Regulatory &amp; Device Terms (5 terms defined) &mdash; <a href="/glossary" style="color:#9a4a22;">Full Glossary &rarr;</a></summary><div style="margin-top:8px;padding-top:8px;border-top:1px solid #e4dac9;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 14px;"><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">PMA:</strong> FDA Premarket Approval — full multi-center human trial approval for permanent Class III implants (~5-7 yrs).</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">IDE:</strong> Investigational Device Exemption (21 CFR 812) — FDA permission to begin human trials of an unapproved implant.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">PCCP:</strong> Predetermined Change Control Plan — FDA-approved safety guardrails for updating decoder software.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">DHF:</strong> Design History File — auditable proof that a medical device was engineered and tested safely.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">AFE:</strong> Analog Front-End — ultra-low-power custom chip that amplifies whisper-quiet brain signals cleanly.</div></div></details>
-<!-- SD_PLAIN_GUIDE_END -->
-
-  <header class="sd-bar no-print">
-    <a class="sd-brand" href="/">VenoLink Stent-16 <em>Signal Desk</em></a>
-    <nav class="sd-nav">
-      <a href="/" aria-current="page">Overview</a>
-      <a href="/app">Live Workbench</a>
-      <a href="/deck">10-Slide Deck</a>
-      <a href="/dossier">Printable Dossier</a>
+  <header class="bar">
+    <a class="bar__brand" href="/startups/venolink-stent.html">VenoLink Stent-16</a>
+    <nav aria-label="VenoLink Stent-16 pages">
+      <a href="/app">Workbench</a>
+      <a href="/startups/venolink-stent.html">Idea page</a>
+      <a href="/memos/venolink-stent.html">Full notes (memo)</a>
+      <a href="/decks/venolink-stent.html">Slide show</a>
     </nav>
-    <div class="sd-tools">
-      <button type="button" class="sd-chip" data-sd-jargon>Plain words</button>
-      <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
-      <button type="button" class="sd-chip" data-sd-print>Print</button>
-    </div>
   </header>
   <main class="wrap">
-    <section class="hero">
-      <span class="badge" data-plain="Approach: endovascular" data-tech="Modality: endovascular">Approach: endovascular</span>
-      <span class="badge" data-plain="Path: Class III (21 CFR 812 IDE / PMA)" data-tech="Regulatory: Class III (21 CFR 812 IDE / PMA)">Path: Class III (21 CFR 812 IDE / PMA)</span>
-      <span class="badge" data-plain="Model: CBraMod" data-tech="NFM: CBraMod">Model: CBraMod</span>
-      <h1>VenoLink Stent-16</h1>
-      <p>No-craniotomy endovascular superior sagittal sinus stent-electrode BCI with venous patency &amp; DAPT safety gates.</p>
-      <div class="cta">
-        <a class="sd-btn sd-btn-primary" href="/app">Open Live BCI Workbench</a>
-        <a class="sd-btn" href="/deck">View 10-Slide Investor &amp; FDA Deck</a>
-        <a class="sd-btn" href="/dossier">Printable Signed Dossier</a>
-        <a class="sd-btn" href="/api/regulatory/receipt.zip">Download Signed .zip Receipt</a>
+    <svg class="mark" width="236" height="40" viewBox="0 0 236 40" role="img" aria-label="VenoLink Stent-16 mark: a criss-cross stent with three contact dots lining the walls of a vein, with blood still flowing through the middle"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 12.9 C 8.6 11.3, 14.8 10.8, 21.2 11.4 S 33.6 13.1, 41.6 11.8" stroke-width="1.7"/><path d="M2.2 27.4 C 8.9 25.8, 15.1 25.3, 21.4 25.9 S 33.8 27.6, 41.8 26.3" stroke-width="1.7"/><path d="M11.6 11.8 L16.1 25.6 L20.7 11.3 L25.3 25.9 L29.9 12.2" stroke-width="1.1"/><path d="M11.6 25.7 L16.1 11.4 L20.7 25.8 L25.3 11.6 L29.9 26.4" stroke-width="1.1"/><path d="M3.4 19.4 L8.6 19.2 M33.2 19.3 L40.6 19" stroke-width="1.2" stroke-dasharray="1.2 2.6"/></g><g fill="currentColor"><circle cx="13.9" cy="18.7" r="1.7"/><circle cx="18.4" cy="18.5" r="1.7"/><circle cx="27.6" cy="18.9" r="1.7"/></g><text x="52" y="26">VenoLink<tspan class="mark__tag" dx="7">Stent-16</tspan></text></svg>
+    <p class="kicker"><span>Our idea, not a company</span><span>Brain vein implant</span><span>Working name; 16 is a placeholder</span></p>
+    <h1>A brain implant that would travel up a neck vein, <em>so no skull opening is planned for the stent.</em></h1>
+    <p class="lede">For people with severe paralysis, for example from ALS, who can no longer use a keyboard or phone. ALS is a disease that slowly stops nerves from moving muscles.</p>
+    <dl class="status" aria-label="Where VenoLink Stent-16 stands">
+      <div><dt>Stage</dt><dd>Untested idea, nothing built</dd></div>
+      <div data-state="gap"><dt>Animal or human tests</dt><dd>None</dd></div>
+      <div><dt>Approved by the FDA</dt><dd>No (US Food and Drug Administration)</dd></div>
+      <div data-state="gap"><dt>Contact address</dt><dd>Not set up yet</dd></div>
+      <div><dt>Our stake</dt><dd>We plan and fund device companies, so not neutral</dd></div>
+    </dl>
+    <ul class="asks">
+      <li><b>Who we want:</b> a lab that tests prototypes in model veins, and a stroke catheter lab to advise us.</li>
+      <li><b>What we would ask of you:</b> a test lab would quote for and run blockage and clot-risk tests on our prototypes. A catheter lab would let us watch two stroke procedures, with permission, and try our screen mock-up.</li>
+      <li><b>Next step:</b> months 0 to 3, review published vein recordings and get quotes from makers.</li>
+    </ul>
+    <div class="cta">
+      <a class="btn btn--main" href="/app">Try the vein-fill check</a>
+      <a class="btn" href="/startups/venolink-stent.html">Read the idea page</a>
+      <a class="btn" href="/memos/venolink-stent.html">Read the full notes</a>
+    </div>
+
+    <section aria-labelledby="route-h">
+      <div class="sheet">
+        <h2 id="route-h">The route: up a neck vein, into a brain vein, out to a home computer</h2>
+        <p class="note">All planned, none built.</p>
+        <svg class="drawing" viewBox="0 0 640 230" role="img" aria-label="The planned route: a catheter enters a neck vein and travels up to a large vein on top of the brain, where the stent-electrode rests. An unchosen electronics unit is drawn dashed. A home computer turns signals into clicks.">
+          <defs><pattern id="lnHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#efe7da"/><line x1="0" y1="0" x2="0" y2="6" stroke="#7d7268" stroke-width="1.3"/></pattern></defs>
+          <path class="ground" d="M150 120 C 150 50, 230 18, 320 18 C 410 18, 490 50, 490 120 Z"/>
+          <path class="thin" d="M200 95 C 240 80, 280 100, 320 86 S 400 92, 440 82"/>
+          <path class="ln" d="M170 64 C 220 30, 420 30, 470 64"/>
+          <path class="ln" d="M176 74 C 224 42, 416 42, 464 74"/>
+          <path class="focus" d="M286 34.5 C 300 32.5, 340 32.5, 354 34.5 L 352 44 C 338 42.3, 302 42.3, 288 44 Z"/>
+          <path class="route" d="M80 214 L80 150 C 80 110, 130 90, 172 70 C 210 50, 250 42, 288 40"/>
+          <rect class="ghost" x="40" y="160" width="80" height="44"/>
+          <rect class="ln" x="530" y="150" width="76" height="50"/>
+          <path class="ln" d="M520 210 L616 210"/>
+          <path class="route" d="M354 40 C 440 60, 520 100, 560 146"/>
+        </svg>
+        <ul class="legend">
+          <li><b>Shaded dome:</b> brain tissue, the movement area</li>
+          <li><b>Two curved lines:</b> the large brain vein along the top</li>
+          <li><b>In colour:</b> the stent-electrode, a mesh with contacts</li>
+          <li><b>Dotted line:</b> the catheter route, in through a neck vein</li>
+          <li><b>Dashed box:</b> electronics and power, not chosen yet</li>
+          <li><b>Box on the right:</b> home computer, turning signals into clicks</li>
+        </ul>
+        <p class="figcap"><b>FIG. 1</b><span>No skull opening is planned for the stent. The part in colour is the idea. The dashed box is a gap, not a part.</span><span class="label">Teaching picture</span></p>
+        <ol class="steps">
+          <li><span class="disc">1</span><b>A doctor places the stent through a neck vein</b>In a catheter lab, guided by live X-ray. A stent is a small mesh tube; this one carries metal contacts.</li>
+          <li><span class="disc">2</span><b>It rests in a large vein on top of the brain</b>It sits above the movement area and picks up signals through the vein wall.</li>
+          <li><span class="disc">3</span><b>The patient clicks by trying to move</b>A care team tunes the home decoder. It turns brain signals into clicks and simple commands.</li>
+        </ol>
       </div>
     </section>
 
-    <figure style="margin:0 0 18px;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden;">
-      <img src="/assets/venolink_stent_25d.jpg" alt="VenoLink Stent-16 2.5D architectural cutaway of endovascular nitinol stent-electrode array in the superior sagittal sinus" style="width:100%;display:block;max-height:420px;object-fit:cover;" />
-      <figcaption style="padding:11px 16px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);"><strong>Plate IV — Endovascular Architecture:</strong> 16-channel Pt-Ir nitinol stent-electrode deployed transvenously into the superior sagittal sinus (zero open craniotomy, &le;25% lumen obstruction gate, 180-day DAPT endothelialization).</figcaption>
-    </figure>
-    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for endovascular: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">VenoLink Stent-16 · Interactive endovascular Cutaway</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive endovascular cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Jugular entry catheter path</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Chest wireless telemetry unit</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Superior sagittal sinus wall</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>Self-expanding nitinol stent</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Adjacent motor cortex</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
-        </div>
-      </div>
+    <section aria-labelledby="trade-h">
+      <h2 id="trade-h">The trade: no skull opening, but the vein must stay open</h2>
+      <p>A device in a vein must not cause blood clots or block the vein. It must also read clear signals through the vein wall.</p>
+      <dl class="facts">
+        <div><dt>Vein-fill target (our model)</dt><dd>25% or less<small>Share of the vein the stent may fill. Our calculation: a model target, not measured.</small></dd></div>
+        <div><dt>Blood-thinner period</dt><dd>180 days<small>Assumed: two blood thinners taken together. An assumption, not a calculation.</small></dd></div>
+        <div data-state="gap"><dt>Tested in people</dt><dd>Not yet<small>No test in people has been done or started.</small></dd></div>
+      </dl>
+      <div class="cta"><a class="btn btn--main" href="/app">Open the workbench</a><a class="btn" href="/deck">See the short version in eight slides</a></div>
     </section>
-    <div class="grid">
-      <div class="card"><h3 data-plain="What makes this device unique" data-tech="20% Custom Domain Moat">What makes this device unique</h3><p style="margin:0;color:var(--muted);">Minimally invasive transvenous cath-lab deployment via jugular vein into the superior sagittal sinus with &lt;=25% lumen obstruction, 180-day DAPT endothelialization tracking, and zero open craniotomy.</p></div>
-      <div class="card"><h3 data-plain="Automatic Safety Gate" data-tech="Fail-Closed Physics Gate">Automatic Safety Gate</h3><p style="margin:0;color:var(--muted);">Every stimulation, acoustic, optical, thermal, or DNA check runs deterministic safety verification before execution.</p></div>
-      <div class="card"><h3 data-plain="Audit Log &amp; Human Review" data-tech="FDA PCCP &amp; 21 CFR 820 DHF">Audit Log &amp; Human Review</h3><p style="margin:0;color:var(--muted);">Shadow-mode decoder checks, safe abstention on drift, clinician sign-off, and tamper-evident SHA-256 receipts.</p></div>
-    </div>
-    <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> Physics calculations, decoder benchmarks, and DHF drafts shown here are <em>in-silico</em> engineering verifications — not FDA clearance or clinical trial efficacy claims.</aside>
+
+    <section aria-labelledby="open-h">
+      <h2 id="open-h">Three choices about the implant we have not made</h2>
+      <ul class="open">
+        <li><b>Where do the electronics sit?</b>In the chest, under the scalp, or powered from outside the body.</li>
+        <li><b>How many contacts?</b>The 16 in our working name is a placeholder. The number is not confirmed.</li>
+        <li><b>Whole implant, or safety checks only?</b>Or offer the checks to makers already in this field.</li>
+      </ul>
+    </section>
   </main>
-  <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 2 mm", "plain": "Jugular entry catheter path", "tech": "Transvenous Delivery Sheath", "why": "Avoids open craniotomy via standard cath-lab venous access."}, {"n": "2", "depth": "2 - 6 mm", "plain": "Chest wireless telemetry unit", "tech": "Subclavicular Inductive Hub", "why": "Keeps implant heating <= 2.0 C and links transvenous lead."}, {"n": "3", "depth": "6 - 10 mm", "plain": "Superior sagittal sinus wall", "tech": "Dural Venous Sinus Lumen", "why": "Maintains <= 25% lumen obstruction for safe blood drainage."}, {"n": "4", "depth": "10 - 12 mm", "plain": "Self-expanding nitinol stent", "tech": "16-Ch PtIr Stent-Electrode", "why": "Endothelializes safely under 180-day DAPT blood-thinner protocol."}, {"n": "5", "depth": "12 - 16 mm", "plain": "Adjacent motor cortex", "tech": "Paramedian M1 Recording Zone", "why": "Captures motor intent across the thin venous wall."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
-  </script>
+  <footer>VenoLink Stent-16 is a made-up working name for one of our untested ideas, by NeuroForge OS. It is a plan on paper. The FDA has not allowed it for sale.</footer>
 </body>
 </html>

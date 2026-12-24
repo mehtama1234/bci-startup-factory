@@ -1,642 +1,754 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SpikeLink OS — Live BCI Signal Desk Workbench</title>
+  <title>SpikeLink OS · Workbench: try the safety checks in our model</title>
   <style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+    :root {
+      --paper: #f4ede1; --card: #fbf8f2; --sand: #ece3d3; --espresso: #2a1f19;
+      --ink: #211a16; --mute: #54493f; --quiet: #6b5f54; --line: #dccfba; --line-strong: #b9a98f;
+      --rust: #9b4019; --hatch-line: #7d7268; --hatch-ground: #efe7da;
+      --on-dark: #f4ede1; --on-dark-mute: #cdbfad; --bar-line: #4a3a30;
+      --font-display: "Source Serif 4", "Iowan Old Style", Charter, Georgia, serif;
+      --font-ui: Inter, "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       color-scheme: light;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px 20px 48px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; min-width: 0; }
-    .card.conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .card h3 { font-family: Fraunces, Georgia, serif; font-size: 20px; margin: 0 0 8px; }
-    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
-    textarea { width: 100%; min-height: 96px; background: var(--page); color: var(--ink); border: 1px solid var(--control-border); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 13px; }
-    canvas { width: 100%; height: 190px; background: var(--sand); border: 1px solid var(--line); border-radius: 4px; display: block; margin: 10px 0; }
-    pre { background: var(--sand); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 12px; max-height: 220px; overflow: auto; }
-    .hitl-row { border: 1.5px dashed var(--control-border); border-radius: 4px; padding: 10px; margin-top: 8px; background: var(--page); font-size: 13.5px; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-      input[type="range"] { accent-color: var(--rust, #9a4a22); }
-  
-    /* House-Style Step Strip & Counts Row */
-    .hk-where{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-height:48px;padding:6px 20px;border-bottom:1px solid var(--line);background:var(--page);font-family:system-ui,-apple-system,sans-serif;font-size:13.5px}
-    .hk-where__k{font-family:ui-monospace,monospace;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-    .hk-where__links{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
-    .hk-where__links a{color:var(--rust-dark);text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:13px}
-    .hk-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:1px;margin:0 0 18px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-    .hk-counts>div{padding:14px 16px;background:var(--paper)}
-    .hk-counts dt{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-    .hk-counts dd{margin:4px 0 0}
-    .hk-counts b{display:block;font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:400;line-height:1.15;color:var(--ink)}
-    .hk-counts dd span{font-family:system-ui,-apple-system,sans-serif;font-size:12.5px;color:var(--muted)}
-    .hk-counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(125,114,104,.22) 6px 7.25px),var(--paper)}
-    .hk-counts>div[data-state=notrun] b{font-style:italic;color:var(--muted)}
-    .hk-pm-panel{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:8px;padding:18px 20px;margin-top:18px}
-    .hk-pm-rows{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
-    .hk-pm-rows li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-family:system-ui,-apple-system,sans-serif;font-size:14px}
-    .hk-pm-rows li:last-child{border-bottom:0}
-    .hk-disc{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--page);display:inline-flex;align-items:center;justify-content:center;font:600 12px/1 ui-monospace,monospace}
+    html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--font-display); font-size: 16px; line-height: 1.55; overflow-x: clip; }
+    a { color: var(--ink); text-underline-offset: 3px; }
+    a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .skip { position: absolute; left: 8px; top: -60px; z-index: 50; background: var(--card); color: var(--ink); padding: 10px 14px; min-height: 44px; display: inline-flex; align-items: center; font-family: var(--font-ui); font-size: 16px; border: 2px solid var(--ink); border-radius: 4px; }
+    .skip:focus { top: 8px; }
 
+    /* App bar: espresso, wraps on small screens instead of scrolling sideways */
+    .bar { background: var(--espresso); color: var(--on-dark); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 4px 16px; border-bottom: 1px solid var(--bar-line); }
+    .bar-brand { color: var(--on-dark); display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-family: var(--font-ui); font-size: 16px; }
+    .bar-nav { display: flex; flex-wrap: wrap; gap: 0 4px; flex: 1 1 auto; }
+    .bar-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--on-dark-mute); font-family: var(--font-ui); font-size: 15px; font-weight: 600; text-decoration: none; }
+    .bar-nav a:hover, .bar-nav a[aria-current="page"] { color: var(--on-dark); text-decoration: underline; text-underline-offset: 5px; }
+    .bar a:focus-visible, .bar button:focus-visible { outline-color: var(--on-dark); }
+    .sd-chip { min-height: 44px; padding: 6px 14px; background: transparent; color: var(--on-dark); border: 1px solid var(--on-dark-mute); border-radius: 4px; font-family: var(--font-ui); font-size: 15px; font-weight: 600; cursor: pointer; }
+    .mark { display: block; width: 11em; height: auto; }
+    .mark--hero { width: 15em; max-width: 100%; color: var(--ink); }
+    .mark--plate { width: 10.5em; color: var(--ink); margin: 0 auto 6px; }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 20px 56px; }
+    section { margin: 0 0 22px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 8px; padding: 20px; }
+    .kicker { font-family: var(--font-mono); font-size: 14px; letter-spacing: .06em; color: var(--mute); margin: 0 0 6px; }
+    h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 4vw, 42px); line-height: 1.12; margin: 10px 0 10px; letter-spacing: -.01em; }
+    h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(22px, 2.6vw, 28px); line-height: 1.2; margin: 0 0 8px; }
+    h3 { font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 1.25; margin: 0 0 8px; }
+    p { margin: 0 0 10px; max-width: 70ch; }
+    .lead { font-size: 20px; line-height: 1.45; max-width: 60ch; }
+    .small { font-family: var(--font-ui); font-size: 15px; color: var(--mute); }
+    .ui { font-family: var(--font-ui); }
+    .tag { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; border: 1.5px solid var(--ink); border-radius: 999px; font-family: var(--font-ui); font-size: 14px; font-weight: 600; background: var(--card); }
+    .tag--hatch { border-style: dashed; color: var(--mute); background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(125,114,104,.20) 6px 7.25px), var(--card); }
+    .label { display: inline-flex; align-items: center; padding: 1px 9px; border: 1px solid var(--line-strong); border-radius: 999px; font-family: var(--font-ui); font-size: 14px; font-weight: 600; background: var(--sand); color: var(--ink); margin-right: 6px; white-space: nowrap; }
+
+    .hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+    .state { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .state > div { background: var(--card); padding: 12px 14px; }
+    .state dt { font-family: var(--font-ui); font-size: 14px; color: var(--mute); }
+    .state dd { margin: 2px 0 0; font-size: 19px; font-weight: 600; }
+    .state > div[data-state="notrun"] { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(125,114,104,.18) 6px 7.25px), var(--card); }
+    .legend { list-style: none; margin: 12px 0 0; padding: 0; font-family: var(--font-ui); font-size: 15px; }
+    .legend li { padding: 6px 0; border-top: 1px dashed var(--line); }
+
+    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); font-family: var(--font-ui); font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; }
+    .sd-btn-primary { background: var(--espresso); color: var(--on-dark); border-color: var(--espresso); }
+    .sd-btn-fail { background: var(--card); color: var(--ink); border: 3px double var(--ink); }
+    .sd-btn[disabled] { opacity: .55; cursor: not-allowed; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .sd-pin { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border-radius: 4px; border: 1.5px solid var(--line-strong); background: var(--card); color: var(--ink); font-family: var(--font-ui); font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; }
+    .sd-pin[aria-pressed="true"] { border: 2px solid var(--ink); background: var(--sand); }
+    .sd-pin[aria-pressed="true"]::after { content: "selected"; font-size: 14px; font-weight: 400; color: var(--mute); }
+    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; flex: 0 0 26px; border-radius: 50%; background: var(--espresso); color: var(--on-dark); font-family: var(--font-mono); font-size: 14px; }
+    .sd-state { display: inline-flex; align-items: center; min-height: 32px; padding: 3px 12px; border-radius: 4px; font-family: var(--font-mono); font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+    .sd-state--ok { border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); }
+    .sd-state--waiting { border: 1.5px dashed var(--hatch-line); background: var(--sand); color: var(--mute); }
+    .sd-state--stop { border: 3px double var(--ink); background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(125,114,104,.22) 6px 7.25px), var(--card); color: var(--ink); }
+
+    /* Safety-stop rehearsal */
+    .sim-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 12px; }
+    @media (max-width: 860px) { .sim-grid { grid-template-columns: 1fr; } }
+    .readout { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 4px 0 6px; }
+    .readout b { font-family: var(--font-display); font-weight: 300; font-size: 52px; line-height: 1; letter-spacing: -.02em; }
+    .gauge { display: block; width: 100%; height: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; }
+    .key { list-style: none; padding: 0; margin: 8px 0 0; font-family: var(--font-ui); font-size: 15px; color: var(--mute); }
+    .key li { padding: 2px 0; }
+    .msg { font-family: var(--font-ui); font-size: 16px; min-height: 48px; margin: 10px 0 0; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; }
+    .plate { background: var(--card); border: 1.5px solid var(--line-strong); border-radius: 12px; padding: 14px; text-align: center; box-shadow: 0 1px 0 rgba(42,31,25,.05), 0 18px 36px -24px rgba(42,31,25,.38); }
+    .plate-cap { font-family: var(--font-ui); font-size: 14px; color: var(--mute); margin: 0 0 8px; text-align: left; }
+    .plate-word { font-family: var(--font-display); font-weight: 300; font-size: 44px; line-height: 1; margin: 6px 0 8px; }
+    .plate-main { font-size: 19px; margin: 0 auto 6px; }
+    .plate-more { font-family: var(--font-ui); font-size: 15px; color: var(--mute); margin: 0 auto; }
+    .team-screen { margin-top: 12px; padding: 12px 14px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); font-family: var(--font-mono); font-size: 14px; }
+    .check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 12px 4px 8px; border: 1.5px solid var(--line-strong); border-radius: 4px; background: var(--card); font-family: var(--font-ui); font-size: 15px; font-weight: 600; cursor: pointer; }
+    .check input { width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
+
+    /* Parts A to F */
+    .parts { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 10px; }
+    .parts li { background: var(--card); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 10px 12px; font-family: var(--font-ui); font-size: 15px; }
+    .parts li b { display: block; font-family: var(--font-display); font-size: 18px; }
+    .parts li[data-state="notrun"] { border-style: dashed; color: var(--mute); background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(125,114,104,.18) 6px 7.25px), var(--card); }
+    .parts li[data-focus] { border: 2px solid var(--ink); }
+    .parts .k { font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
+
+    /* Server cards */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-top: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 8px; padding: 18px; min-width: 0; }
+    .card.is-stop { border: 3px double var(--ink); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .card-top h3 { margin: 0; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 10px; margin: 10px 0 4px; }
+    .fields label { display: flex; flex-direction: column; gap: 4px; font-family: var(--font-ui); font-size: 15px; font-weight: 600; }
+    .fields label span { font-weight: 400; color: var(--mute); font-size: 14px; }
+    .fields input[type="number"] { min-height: 44px; padding: 6px 10px; border: 1.5px solid var(--line-strong); border-radius: 4px; background: var(--paper); color: var(--ink); font-family: var(--font-mono); font-size: 16px; width: 100%; }
+    .out { font-family: var(--font-ui); font-size: 15px; margin-top: 8px; }
+    .out ul { margin: 6px 0; padding-left: 20px; }
+    .out li { margin: 3px 0; }
+    details { margin-top: 8px; }
+    summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-family: var(--font-ui); font-size: 15px; font-weight: 600; }
+    pre { background: var(--sand); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 10px; margin: 6px 0 0; font-family: var(--font-mono); font-size: 14px; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+    canvas { width: 100%; height: 120px; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; display: block; margin: 10px 0; }
+    .vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .fail-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border: 1.5px dashed var(--hatch-line); border-radius: 4px; background: var(--sand); }
+    .fail-line p { margin: 0; }
+    fieldset.stim { margin: 10px 0 4px; padding: 10px 12px 12px; border: 1.5px dashed var(--hatch-line); border-radius: 6px; background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(125,114,104,.12) 6px 7.25px), var(--paper); min-width: 0; }
+    fieldset.stim legend { font-family: var(--font-ui); font-size: 15px; font-weight: 600; padding: 0 6px; }
+    fieldset.stim .fields { margin-top: 6px; }
+    .hitl-row { border: 1.5px dashed var(--hatch-line); border-radius: 4px; padding: 10px; margin-top: 8px; background: var(--paper); font-family: var(--font-ui); font-size: 15px; }
+
+    /* Steps, money, gates */
+    .steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; align-items: start; }
+    .sheet { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 14px; }
+    input[type="range"] { width: 100%; height: 44px; margin: 4px 0 0; accent-color: var(--ink); }
+    .rows { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); }
+    .rows li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); font-family: var(--font-ui); font-size: 15px; }
+    .rows li:last-child { border-bottom: 0; }
+    .disc { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--paper); display: inline-flex; align-items: center; justify-content: center; font: 600 14px/1 var(--font-mono); }
+    .boundary { border: 1.5px dashed var(--hatch-line); background: var(--sand); border-radius: 8px; padding: 14px 18px; font-family: var(--font-ui); font-size: 15px; }
+    @media print {
+      .bar, .no-print, .skip { display: none !important; }
+      html, body { background: #ffffff !important; }
+      .panel, .card { break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print">
-    <a class="sd-brand" href="/">SpikeLink OS <em>Workbench</em></a>
-    <nav class="sd-nav">
-      <a href="/">Landing</a>
+  <a class="skip" href="#main">Skip to the page</a>
+  <header class="bar no-print">
+    <a class="bar-brand" href="/">
+      <svg class="mark" viewBox="0 0 170 28" role="img" aria-label="SpikeLink OS"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17.2c1.6-.6 2.8.5 4.3 0 .9-.3 1.4.2 2 .1L10 4.6l2.3 18.1 1.8-5.6c1.4-.4 2.4.6 3.6.1l1.5-.1 1.5-8.3 2 11.6 1.5-3.4c.9-.2 1.4.2 2.1-.1"/><path d="M30.6 4.4c-.2 6.8.3 13.6-.1 20.4"/><path d="M27.6 4.6c2-.4 4.1-.3 6 .1M27.4 24.9c2.1.2 4.2-.1 6.2.2"/></g><text x="40" y="19.5" fill="currentColor" font-weight="600" font-size="16" font-family="Inter, Helvetica, Arial, sans-serif">SpikeLink<tspan font-weight="400" fill-opacity=".7"> OS</tspan></text></svg>
+    </a>
+    <nav class="bar-nav" aria-label="SpikeLink OS pages">
+      <a href="/startups/spikelink-os.html">Idea page</a>
+      <a href="/memos/spikelink-os.html">Full notes (memo)</a>
+      <a href="/decks/spikelink-os.html">Slide show</a>
       <a href="/app" aria-current="page">Workbench</a>
-      <a href="/deck">10-Slide Deck</a>
-      <a href="/dossier">Printable Dossier</a>
-      <a href="/api/dataroom.zip">14-Doc Data Room</a>
-      <a href="/api/regulatory/receipt.zip">Signed .zip</a>
     </nav>
-    <div class="sd-tools">
-      <button type="button" class="sd-chip" data-sd-jargon>Plain words</button>
-      <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
-      <button type="button" class="sd-chip" data-sd-print>Print</button>
-    </div>
+    <button type="button" class="sd-chip" data-sd-print>Print</button>
   </header>
-  <!-- HK_HOUSE_STRIP -->
-  <nav class="hk-where no-print" aria-label="Startup navigation">
-    <span class="hk-where__k">You are at</span>
-    <strong>SpikeLink OS · Live Workbench</strong>
-    <div class="hk-where__links">
-      <a href="/docs/startups/spikelink-os.html">Overview Page</a>
-      <a href="/docs/decks/spikelink-os.html">8-Slide Deck</a>
-      <a href="/docs/memos/spikelink-os.html">Diligence Memo</a>
-      <a href="/explore.html">All 60 Ideas</a>
-    </div>
-  </nav>
-  <main class="wrap">
-    <h1 style="margin:0 0 12px;font-family:Fraunces,Georgia,serif;font-size:clamp(22px,2.4vw,30px);font-weight:600;color:var(--ink);">SpikeLink OS — Intracortical BCI Workbench</h1>
-    <dl class="hk-counts" aria-label="SpikeLink OS key profile">
-      <div><dt>Approach</dt><dd><b>Intracortical Spike BCI</b><span>Class III (21 CFR 812 IDE / PMA)</span></dd></div>
-      <div><dt>Surgical depth</dt><dd><b>90 / 100</b><span>higher means deeper inside skull</span></dd></div>
-      <div><dt>Signal sharpness</dt><dd><b>95 / 100</b><span>estimated recording clarity</span></dd></div>
-      <div data-state="notrun"><dt>Tests in people</dt><dd><b>None</b><span>in-silico studio model; not FDA-cleared</span></dd></div>
-    </dl>
-    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for intracortical: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive intracortical Cutaway</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
+
+  <main id="main" class="wrap">
+    <section class="panel hero" aria-labelledby="hero-h">
+      <div>
+        <svg class="mark mark--hero" viewBox="0 0 170 28" role="img" aria-label="SpikeLink OS mark: a line of brain spikes that ends in a typing cursor"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17.2c1.6-.6 2.8.5 4.3 0 .9-.3 1.4.2 2 .1L10 4.6l2.3 18.1 1.8-5.6c1.4-.4 2.4.6 3.6.1l1.5-.1 1.5-8.3 2 11.6 1.5-3.4c.9-.2 1.4.2 2.1-.1"/><path d="M30.6 4.4c-.2 6.8.3 13.6-.1 20.4"/><path d="M27.6 4.6c2-.4 4.1-.3 6 .1M27.4 24.9c2.1.2 4.2-.1 6.2.2"/></g><text x="40" y="19.5" fill="currentColor" font-weight="600" font-size="16" font-family="Source Serif 4, Georgia, serif">SpikeLink<tspan font-weight="400" fill-opacity=".7"> OS</tspan></text></svg>
+        <p class="kicker" style="margin-top:12px;">Workbench · our idea, not a product <span class="tag tag--hatch" style="margin-left:6px;">Untested</span></p>
+        <h1 id="hero-h">Try the safety checks of SpikeLink OS in our software model</h1>
+        <p class="lead">SpikeLink OS: a typing implant plan for people with paralysis. It would stop itself for some faults, such as running too warm.</p>
+        <p>This workbench runs our own model on a server. No device, bench model or person sits behind it.</p>
+        <p class="small">We plan brain-device companies and raise money for them, so we are not a neutral judge.</p>
+        <p class="ui" style="font-size:16px;">Read first: <a href="/startups/spikelink-os.html">the idea page</a>, <a href="/memos/spikelink-os.html">the full notes (memo)</a> or <a href="/decks/spikelink-os.html">the slide show</a>.</p>
       </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive intracortical cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; wireless power coil</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Flush skull bone titanium pocket</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Protective fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>Hair-thin flexible threads</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Movement nerve layer</span></button></div>
-        </div>
-        <div>
-          <label for="sd-explode-slider" style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input id="sd-explode-slider" type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
-        </div>
+      <div>
+        <dl class="state" aria-label="Where SpikeLink OS stands">
+          <div><dt>Stage</dt><dd>untested idea on paper</dd></div>
+          <div data-state="notrun"><dt>Built</dt><dd>nothing yet, apart from this model</dd></div>
+          <div data-state="notrun"><dt>Tested in people</dt><dd>not yet</dd></div>
+          <div data-state="notrun"><dt>Cleared or approved by the US regulator (FDA)</dt><dd>no</dd></div>
+        </dl>
+        <ul class="legend" aria-label="Where each number comes from">
+          <li><span class="label">Public record</span>from a public source, such as a published study</li>
+          <li><span class="label">Our calculation</span>our own model, never measured in a person</li>
+          <li><span class="label">Teaching picture</span>a drawing or example numbers, not real sales</li>
+          <li><span class="label">Our reading</span>our own summary, not checked against a source</li>
+        </ul>
       </div>
     </section>
-    <div class="grid">
-      <div class="card" id="phys-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <h3 style="margin:0;" data-plain="1. Device Safety Check" data-tech="1. Pre-Flight Biophysical Safety Gate">1. Device Safety Check</h3>
-          <span id="phys-pill" class="sd-state sd-state--verified">READY</span>
-        </div>
-        <canvas id="cortex-canvas" width="440" height="190" role="img" aria-label="MNI-152 cortical safety target visualization"></canvas>
-        <p style="font-size:13px;color:var(--muted);margin:6px 0;" data-plain="Edit device settings or test an unsafe value:" data-tech="Edit modality parameters (JSON) or test hard-block:">Edit device settings or test an unsafe value:</p>
-        <textarea id="phys-params" aria-label="Biophysical safety parameters JSON">{
-  "current_ua": 30.0,
-  "pulse_width_us": 200.0,
-  "electrode_area_um2": 1200.0,
-  "material": "SIROF",
-  "biphasic_balanced": true,
-  "asic_power_mw": 22.0,
-  "rf_wireless_loss_mw": 8.0,
-  "housing_surface_area_cm2": 4.5
-}</textarea>
-        <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="runPhysics(false)">Evaluate Parameters</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="runPhysics(true)">Test Unsafe Hard-Block</button>
-        </div>
-        <pre id="out-physics">Click Evaluate to run fail-closed biophysical safety gate...</pre>
-      </div>
 
-      <div class="card">
-        <h3 data-plain="2. Specialist Review Queue" data-tech="2. Clinician HITL Sign-Off Queue">2. Specialist Review Queue</h3>
-        <p style="font-size:13.5px;color:var(--muted);">Blocked safety runs and high-drift decoder holds route here for licensed human sign-off logged to the SHA-256 ledger.</p>
-        <button type="button" class="sd-btn" onclick="loadHitl()">Refresh HITL Queue</button>
-        <div id="hitl-list" style="margin-top:8px;">No pending review items yet. Trigger an unsafe block or high-drift update to test.</div>
-      </div>
-
-      <div class="card">
-        <h3 data-plain="3. Live Brain Signal &amp; Drift Guard" data-tech="3. Live Neural Oscilloscope, Signal QC &amp; PCCP">3. Live Brain Signal &amp; Drift Guard</h3>
-        <canvas id="wave-canvas" width="440" height="120" style="height:120px;" role="img" aria-label="Simulated neural waveform oscilloscope"></canvas>
-        <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="simWave(false)">Simulate Clean Epoch</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="simWave(true)">Inject Artifact Burst</button>
-          <button type="button" class="sd-btn" onclick="runPCCP(1.1, 0)">PCCP Promote</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="runPCCP(4.1, 0)">High Drift (Abstain)</button>
-        </div>
-        <pre id="out-pccp">Click Simulate Clean Epoch or PCCP to inspect neural stream...</pre>
-      </div>
-
-      <div class="card">
-        <h3 data-plain="4. FDA Paperwork &amp; Unit Economics" data-tech="4. 21 CFR 820 DHF &amp; FDA Q-Sub / Clinical SAP">4. FDA Paperwork &amp; Unit Economics</h3>
-        <p style="font-size:13.5px;color:var(--muted);">Live engineering readiness across FDA 21 CFR 812, ISO 14708-3, ISO 10993-1, IEC 62304 &amp; clinical power sizing.</p>
-        <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="loadDHF()">DHF Readiness</button>
-          <button type="button" class="sd-btn" onclick="loadQSub()">FDA Q-Sub &amp; SAP</button>
-          <button type="button" class="sd-btn" onclick="loadEcon()">Unit Economics &amp; CPT</button>
-          <button type="button" class="sd-btn" onclick="loadIP()">IP / FTO White-Space</button>
-          <button type="button" class="sd-btn" onclick="loadSupply()">Cleanroom &amp; GLP CRO</button>
-          <button type="button" class="sd-btn" onclick="loadSec()">FDA 524B Cyber &amp; SBOM</button>
-          <button type="button" class="sd-btn" onclick="loadHiring()">Talent &amp; Hiring Plan</button>
-        </div>
-        <pre id="out-dhf">Loading regulatory readiness...</pre>
-      </div>
-    </div>
-    <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
-  
-    <!-- HK_BESPOKE_SIM -->
-    <section class="hk-pm-panel" id="sl-sim" aria-label="SpikeLink 1024-Channel Thermal and Compression Simulator">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+    <!-- Signature rehearsal: warm the implant until check 3 stops it -->
+    <section class="panel" id="sl-sim" aria-labelledby="sl-h">
+      <div class="card-top">
         <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED HARDWARE SIMULATOR · ISO 14708-3</span>
-          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">1,024-Channel Brain Heat &amp; On-Chip Compression Margin</h3>
+          <p class="kicker">Safety-stop rehearsal · our design, not built</p>
+          <h2 id="sl-h">Warm the implant until check 3 stops it</h2>
         </div>
-        <span class="sd-state sd-state--verified" id="sl-pill">WITHIN 2.0 &deg;C LIMIT</span>
+        <span class="sd-state sd-state--ok" id="sl-pill" aria-live="polite">SAFETY STOP READY · DEVICE ON</span>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;align-items:start;">
-        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
-          <label style="font-weight:600;">Active Recording Channels: <strong id="sl-ch-lbl" style="color:var(--rust);">1,024 ch</strong>
-            <input type="range" id="sl-ch" min="64" max="2048" step="64" value="1024" style="width:100%;margin-top:4px;" />
-          </label>
-          <label style="font-weight:600;">On-Chip Spike Compression: <strong id="sl-cmp-lbl" style="color:var(--rust);">18&times;</strong>
-            <input type="range" id="sl-cmp" min="1" max="24" step="1" value="18" style="width:100%;margin-top:4px;" />
-          </label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
-            <button type="button" class="sd-btn" id="sl-ex-safe">SpikeLink-1024 Safe (18&times;)</button>
-            <button type="button" class="sd-btn sd-btn-fail" id="sl-ex-fail">Raw Wireless Fault (1&times;)</button>
+      <p>Check 3 of our 8 watches how warm the implant's surface runs. It would stop the device at 1.8 °C above body heat, before the 2.0 °C limit in ISO 14708-1.</p>
+      <p class="small"><span class="label">Public record</span>ISO 14708-1, a standard for active implants, limits how far the outer surface may warm above body heat: 2.0 °C (source not checked here).</p>
+      <p>In our design, once off, the device would add no more heat. It would stay off, even once it cools. Only the research team could restart it, in person, with a second person confirming.</p>
+      <div class="sim-grid">
+        <div>
+          <div class="readout"><b id="sl-temp">1.2 °C</b><span class="ui">surface above body heat</span></div>
+          <svg id="sl-svg" class="gauge" viewBox="0 0 400 74" role="img" aria-label="Surface 1.2 °C above body heat. Check 3 stops at 1.8 °C. The limit is 2.0 °C."></svg>
+          <ul class="key">
+            <li>Hatched bar: how warm the surface is now.</li>
+            <li>Dashed line: check 3 stops here, at 1.8 °C.</li>
+            <li>Thick line: the 2.0 °C limit.</li>
+          </ul>
+          <div class="btn-row">
+            <button type="button" class="sd-btn" id="sl-warm">Warm it by 0.1 °C</button>
+            <button type="button" class="sd-btn" id="sl-cool">Cool it by 0.1 °C</button>
           </div>
-          <p id="sl-room" style="margin:4px 0 0;color:var(--muted);"></p>
+          <div class="btn-row">
+            <button type="button" class="sd-btn sd-btn-fail" id="sl-ex-fail">Warm it to the stop point</button>
+            <button type="button" class="sd-btn" id="sl-ex-safe">Start over at 1.2 °C</button>
+          </div>
+          <h3 style="margin-top:14px;">Then try to restart it</h3>
+          <div class="btn-row" role="group" aria-label="Who tries to restart the device">
+            <button type="button" class="sd-pin" data-sl-role="team" aria-pressed="true">Research team</button>
+            <button type="button" class="sd-pin" data-sl-role="nurse" aria-pressed="false">Night nurse</button>
+          </div>
+          <div class="btn-row">
+            <label class="check"><input type="checkbox" id="sl-confirm" /> A second person confirms</label>
+            <button type="button" class="sd-btn sd-btn-primary" id="sl-restart">Restart the device</button>
+          </div>
+          <p class="msg" id="sl-msg" aria-live="polite">Nothing to restart yet. The device is on.</p>
         </div>
         <div>
-          <svg id="sl-svg" viewBox="0 0 420 128" role="img" aria-label="SpikeLink thermal power gauge against 35 mW limit" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Caregiver &amp; OR Check:</strong> Keeps coin housing under 2.0 &deg;C during 12-hour daily home speech use without external cooling. <em>In-silico model only; 5-year glial scar drift has not been measured in people.</em></p>
+          <div class="plate" aria-live="polite">
+            <p class="plate-cap">Patient screen at the bedside</p>
+            <svg class="mark mark--plate" viewBox="0 0 170 28" role="img" aria-label="SpikeLink OS"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17.2c1.6-.6 2.8.5 4.3 0 .9-.3 1.4.2 2 .1L10 4.6l2.3 18.1 1.8-5.6c1.4-.4 2.4.6 3.6.1l1.5-.1 1.5-8.3 2 11.6 1.5-3.4c.9-.2 1.4.2 2.1-.1"/><path d="M30.6 4.4c-.2 6.8.3 13.6-.1 20.4"/><path d="M27.6 4.6c2-.4 4.1-.3 6 .1M27.4 24.9c2.1.2 4.2-.1 6.2.2"/></g><text x="40" y="19.5" fill="currentColor" font-weight="600" font-size="16" font-family="Source Serif 4, Georgia, serif">SpikeLink<tspan font-weight="400" fill-opacity=".7"> OS</tspan></text></svg>
+            <p class="plate-word" id="sl-word">Ready</p>
+            <p class="plate-main" id="sl-main">Pick Start on the backup board.</p>
+            <p class="plate-more" id="sl-more" hidden></p>
+          </div>
+          <div class="team-screen">
+            <div style="font-family:var(--font-ui);font-weight:600;margin-bottom:4px;">Research team screen</div>
+            <div id="sl-team" aria-live="polite">Device on. Implant surface 1.2 °C above body heat. Check 3 stops at 1.8 °C.</div>
+          </div>
+          <p class="small" style="margin-top:12px;"><span class="label">Teaching picture</span>Example numbers and our proposed words. No device, bench model or person sits behind this rehearsal. Check 3 has not been tested.</p>
         </div>
       </div>
     </section>
     <script>
       (function () {
-        var chEl = document.getElementById("sl-ch"), cmpEl = document.getElementById("sl-cmp");
-        function draw() {
-          var ch = parseInt(chEl.value, 10), cmp = parseInt(cmpEl.value, 10);
-          document.getElementById("sl-ch-lbl").textContent = ch.toLocaleString() + " ch";
-          document.getElementById("sl-cmp-lbl").textContent = cmp + "×";
-          var afe = ch * 0.009, dsp = ch * 0.006, rf = Math.min(95, (ch * 0.092) / cmp);
-          var tot = +(afe + dsp + rf).toFixed(1);
-          var deg = +(tot * 0.055).toFixed(2);
-          var ok = tot <= 35.0 && deg <= 2.0;
-          var pill = document.getElementById("sl-pill");
-          pill.textContent = ok ? ("SAFE · " + deg.toFixed(2) + " °C") : ("TRIPPED · " + deg.toFixed(2) + " °C");
-          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
-          document.getElementById("sl-room").innerHTML = ok
-            ? "<strong>" + (35 - tot).toFixed(1) + " mW of headroom left</strong> below the 35 mW (2.0 °C) safety ceiling (" + afe.toFixed(1) + " mW AFE + " + dsp.toFixed(1) + " mW DSP + " + rf.toFixed(1) + " mW RF)."
-            : "<strong>Crossed ceiling by " + (tot - 35).toFixed(1) + " mW</strong> — hardware thermal interlock halts radio transmission before skull warming exceeds 2.0 °C.";
-          var scale = function (mw) { return Math.min(380, Math.round((mw / 90) * 380)); };
-          var limX = 20 + scale(35);
-          document.getElementById("sl-svg").innerHTML =
-            '<defs><pattern id="sl-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
-            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#sl-h)" opacity="0.28"/>'
-            + '<rect x="20" y="34" width="' + scale(afe) + '" height="28" fill="#2b2622"/>'
-            + '<rect x="' + (20 + scale(afe)) + '" y="34" width="' + scale(dsp) + '" height="28" fill="#6e3214"/>'
-            + '<rect x="' + (20 + scale(afe + dsp)) + '" y="34" width="' + scale(rf) + '" height="28" fill="' + (ok ? '#9a4a22' : '#8b2e1f') + '"/>'
-            + '<line x1="' + limX + '" y1="16" x2="' + limX + '" y2="82" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
-            + '<text x="' + (limX - 38) + '" y="98" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">35 mW / 2.0 °C LIMIT</text>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">TOTAL: ' + tot + ' mW (' + deg.toFixed(2) + ' °C) · AFE + DSP + RF</text>';
+        var STOP = 1.8, LIMIT = 2.0, START = 1.2;
+        var st = { t: START, on: true, role: "team", checked: false };
+        var $ = function (id) { return document.getElementById(id); };
+        var confirmEl = $("sl-confirm");
+        function f(t) { return t.toFixed(1) + " °C"; }
+        function x(t) { return 20 + Math.round((Math.min(t, 2.4) / 2.4) * 360); }
+        function draw(message) {
+          var pill = $("sl-pill");
+          if (st.on) { pill.textContent = "SAFETY STOP READY · DEVICE ON"; pill.className = "sd-state sd-state--ok"; }
+          else { pill.textContent = "TRIPPED · DEVICE OFF"; pill.className = "sd-state sd-state--stop"; }
+          $("sl-temp").textContent = f(st.t);
+          $("sl-word").textContent = st.on ? "Ready" : "Paused";
+          $("sl-main").textContent = !st.on ? "Paused for safety. You did nothing wrong."
+            : st.checked ? "Your team checked this today. Pick Start on the backup board." : "Pick Start on the backup board.";
+          var more = !st.on ? "A sound is playing to call your carer. Use the backup board. The device stays off until your team checks it in person."
+            : st.checked ? "Daily start: this screen shows \u201cReady\u201d or \u201cNeeds a short practice first\u201d. For a short practice, follow the moving dot, or pick Skip on the backup board." : "";
+          $("sl-more").textContent = more; $("sl-more").hidden = !more;
+          $("sl-team").textContent = st.on
+            ? "Device on. Implant surface " + f(st.t) + " above body heat. Check 3 stops at 1.8 °C."
+            : "Stopped by check 3 of 8: implant surface 1.8 °C above body heat. This check stops at 1.8 °C, before the 2.0 °C limit. Device is off. Surface now " + f(st.t) + ".";
+          var sx = x(STOP), lx = x(LIMIT), cx = x(st.t);
+          $("sl-svg").innerHTML =
+            '<defs><pattern id="sl-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#efe7da"/><line x1="0" y1="0" x2="0" y2="6" stroke="#211a16" stroke-width="1.6"/></pattern></defs>'
+            + '<line x1="20" y1="56" x2="380" y2="56" stroke="#b9a98f" stroke-width="1.5"/>'
+            + '<rect x="20" y="26" width="' + Math.max(0, cx - 20) + '" height="26" fill="url(#sl-hatch)" stroke="#211a16" stroke-width="1.5"/>'
+            + '<line x1="' + sx + '" y1="10" x2="' + sx + '" y2="66" stroke="#9b4019" stroke-width="3" stroke-dasharray="6 4"/>'
+            + '<line x1="' + lx + '" y1="10" x2="' + lx + '" y2="66" stroke="#211a16" stroke-width="5"/>';
+          $("sl-svg").setAttribute("aria-label", "Surface " + f(st.t) + " above body heat. Check 3 stops at 1.8 °C. The limit is 2.0 °C. Device " + (st.on ? "on." : "off."));
+          document.querySelectorAll("[data-sl-role]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-sl-role") === st.role ? "true" : "false"); });
+          if (message) $("sl-msg").textContent = message;
         }
-        chEl.addEventListener("input", draw); cmpEl.addEventListener("input", draw);
-        document.getElementById("sl-ex-safe").addEventListener("click", function () { chEl.value = 1024; cmpEl.value = 18; draw(); });
-        document.getElementById("sl-ex-fail").addEventListener("click", function () { chEl.value = 1024; cmpEl.value = 1; draw(); });
+        function warm() {
+          if (!st.on) { draw("The device is off, so it adds no more heat. The surface stays at " + f(st.t) + "."); return; }
+          st.t = Math.round((st.t + 0.1) * 10) / 10;
+          if (st.t >= STOP) { st.t = STOP; st.on = false; st.checked = false; confirmEl.checked = false; draw("Check 3 stopped the device at 1.8 °C, before the 2.0 °C limit. Now try to restart it."); return; }
+          draw("Warmer: " + f(st.t) + ". Check 3 stops at 1.8 °C.");
+        }
+        function cool() {
+          st.t = Math.max(0.5, Math.round((st.t - 0.1) * 10) / 10);
+          draw(st.on ? "Cooler: " + f(st.t) + "." : "Cooler: " + f(st.t) + ". The device stays off. Cooling does not switch it back on.");
+        }
+        function restart() {
+          if (st.on) { draw("Nothing to restart yet. The device is on."); return; }
+          if (st.role === "nurse") { draw("Refused. A night nurse is ward staff, not research team, and may not restart it. Leave it off and call the research team."); return; }
+          if (!confirmEl.checked) { draw("Refused. A second person must confirm, in person."); return; }
+          if (st.t >= STOP) { draw("Refused. The surface must be under the stop point, 1.8 °C. Cool it first."); return; }
+          st.on = true; st.checked = true; draw("Restarted by the research team, in person, with a second person confirming. The patient screen now shows the daily start.");
+        }
+        $("sl-warm").addEventListener("click", warm);
+        $("sl-cool").addEventListener("click", cool);
+        $("sl-restart").addEventListener("click", restart);
+        $("sl-ex-fail").addEventListener("click", function () {
+          if (st.on) { st.t = Math.max(st.t, 1.7); }
+          warm();
+        });
+        $("sl-ex-safe").addEventListener("click", function () {
+          st = { t: START, on: true, role: "team", checked: false }; confirmEl.checked = false;
+          draw("Started over. The device is on at 1.2 °C.");
+        });
+        document.querySelectorAll("[data-sl-role]").forEach(function (b) {
+          b.addEventListener("click", function () { st.role = b.getAttribute("data-sl-role"); draw(); });
+        });
         draw();
       })();
     </script>
 
-    <!-- HK_WAVE2_WORKFLOW -->
-    <section class="hk-pm-panel" id="w2-flow" aria-label="SpikeLink 5-Year Longitudinal Implant Calibration and Drift Planner">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-        <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BESPOKE CLINICAL WORKFLOW · LONGITUDINAL IMPLANT OPS</span>
-          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">5-Year Cortical Drift &amp; Recalibration Protocol Planner</h3>
+    <section class="panel" aria-labelledby="parts-h">
+      <p class="kicker">One signal, from wire to word · parts A to F</p>
+      <h2 id="parts-h">One place to stop a command: the safety checks</h2>
+      <p>In our design, every command would pass the safety checks, which would stop the device for some faults. Others may already have similar checks.</p>
+      <ol class="parts">
+        <li><span class="k">A</span><b>Brain tissue</b>hair-thin wires</li>
+        <li><span class="k">B</span><b>Sealed housing</b>holds the chips</li>
+        <li data-state="notrun"><span class="k">C</span><b>Link out of the head</b>not chosen yet; a gap, not a part</li>
+        <li><span class="k">D</span><b>Decoder</b>software that turns signals into commands</li>
+        <li data-focus><span class="k">E</span><b>Safety checks</b>every command would pass here</li>
+        <li><span class="k">F</span><b>Screen</b>words or a cursor</li>
+      </ol>
+      <p class="small" style="margin-top:10px;"><span class="label">Teaching picture</span>The drawing on the idea page shows the same six parts.</p>
+    </section>
+
+    <section aria-labelledby="srv-h">
+      <p class="kicker">Ask the server · our calculation, not measured</p>
+      <h2 id="srv-h">What our server works out, one button at a time</h2>
+      <p>Each button asks our software model a question. Answers come back as plain notes, with the server's raw reply underneath.</p>
+      <div class="grid">
+        <div class="card" id="phys-card">
+          <div class="card-top">
+            <h3>1. Check how warm the housing would run</h3>
+            <span id="phys-pill" class="sd-state sd-state--waiting" aria-live="polite">NOT CHECKED YET</span>
+          </div>
+          <p class="small">SpikeLink OS would only read brain signals. The server works out how warm its housing would run, against two heat limits.</p>
+          <div class="fields">
+            <label for="p-asic">Chip power, mW <span>thousandths of a watt</span><input id="p-asic" type="number" step="any" value="22" /></label>
+            <label for="p-rf">Power lost in the radio, mW <span>thousandths of a watt</span><input id="p-rf" type="number" step="any" value="8" /></label>
+            <label for="p-area">Housing surface, cm² <span>square centimetres</span><input id="p-area" type="number" step="any" value="4.5" /></label>
+          </div>
+          <details class="stim-fold">
+          <summary>Settings for implants that send pulses (not this one)</summary>
+          <fieldset class="stim">
+            <legend>Shared with our other implant ideas</legend>
+            <p class="small" style="margin:0;">SpikeLink OS would never send pulses into the brain. The server's check is shared with our ideas that would, so these boxes stay here, out of the way.</p>
+            <div class="fields">
+              <label for="p-cur">Current per pulse, µA <span>millionths of an amp</span><input id="p-cur" type="number" step="any" value="30" /></label>
+              <label for="p-pw">Pulse length, µs <span>millionths of a second</span><input id="p-pw" type="number" step="any" value="200" /></label>
+              <label for="p-tip">Wire tip area, µm² <span>square micrometres</span><input id="p-tip" type="number" step="any" value="1200" /></label>
+            </div>
+            <label class="check" style="margin-top:6px;"><input type="checkbox" id="p-bal" checked /> Pulses are balanced (push and pull the same charge)</label>
+          </fieldset>
+          </details>
+          <div class="btn-row">
+            <button type="button" class="sd-btn sd-btn-primary" onclick="runPhysics(false)">Check these settings<span class="vh"> (evaluate parameters)</span></button>
+            <button type="button" class="sd-btn sd-btn-fail" onclick="runPhysics(true)">Try settings that break the limits<span class="vh"> (test unsafe hard-block)</span></button>
+            <button type="button" class="sd-btn" onclick="resetPhysics()">Put back the first settings</button>
+          </div>
+          <p class="small">Settings that break a heat limit are refused outright and sent to a person for review.</p>
+          <div id="out-physics" class="out" aria-live="polite">Pick "Check these settings" to run the calculation.</div>
         </div>
-        <button type="button" class="sd-btn no-print" id="w2-copy">Copy Clinical Protocol (.md)</button>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Post-implant milestone selector">
-        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Day 1 · Post-Op Lock</span></button>
-        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>Month 6 · Gliosis Settling</span></button>
-        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>Year 2 · Home Auto-Align</span></button>
-        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Year 5 · Chronic Endurance</span></button>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;align-items:start;">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;">
-          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w2-kicker">DAY 1 POST-OP</div>
-          <h4 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">Baseline Impedance &amp; Spike-Sort Map</h4>
-          <p style="margin:0 0 10px;font-size:14px;color:var(--ink);" id="w2-desc"></p>
-          <div style="font-size:13px;color:var(--muted);" id="w2-action"></div>
+
+        <div class="card">
+          <h3>2. Waiting for a person to review</h3>
+          <p class="small">Refused settings and held decoder updates wait here for a person. Each choice goes into the server's log. In our design, each log entry would be linked to the one before, so a changed entry would show.</p>
+          <button type="button" class="sd-btn" onclick="loadHitl()">Refresh the review list</button>
+          <div id="hitl-list" class="out" aria-live="polite">Nothing waiting yet. Try settings that break the limits, or a large drift.</div>
+          <p class="small" style="margin-top:10px;">Rehearsal only: no device, no patient, no real reviewer.</p>
         </div>
-        <div>
-          <svg id="w2-svg" viewBox="0 0 420 116" role="img" aria-label="Active channel retention across 5-year post-implant horizon" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Operator Boundary:</strong> Projected active-channel retention and calibration cadence are illustrative pre-clinical planning targets; not derived from human trial data.</p>
+
+        <div class="card">
+          <h3>3. A made-up brain signal, and decoder updates</h3>
+          <canvas id="wave-canvas" width="440" height="120" role="img" aria-label="Made-up brain signal: no signal drawn yet"></canvas>
+          <p class="small">A signal slice is a short stretch of signal, here 120 made-up points. In our design, the decoder could adapt as signals slowly change. It would stay inside limits agreed with the FDA in advance.</p>
+          <div class="btn-row">
+            <button type="button" class="sd-btn sd-btn-primary" onclick="simWave(false)">Make a clean signal slice<span class="vh"> (simulate clean epoch)</span></button>
+            <button type="button" class="sd-btn sd-btn-fail" onclick="simWave(true)">Add a noise burst</button>
+            <button type="button" class="sd-btn" onclick="runPCCP(1.1, 0)">Small drift: try an update</button>
+            <button type="button" class="sd-btn sd-btn-fail" onclick="runPCCP(4.1, 0)">Large drift: try an update</button>
+          </div>
+          <div id="out-pccp" class="out" aria-live="polite">Pick "Make a clean signal slice" to draw a signal.</div>
+        </div>
+
+        <div class="card">
+          <h3>4. Paperwork drafts</h3>
+          <p class="small">Drafts from our software. None has been sent to the FDA or checked by anyone outside.</p>
+          <div class="btn-row" role="group" aria-label="Which draft to show">
+            <button type="button" class="sd-pin" data-dhf-tab="dhf" aria-pressed="true" onclick="loadDHF()">Show the design checklist<span class="vh"> (DHF readiness)</span></button>
+            <button type="button" class="sd-pin" data-dhf-tab="qsub" aria-pressed="false" onclick="loadQSub()">Show the FDA meeting questions<span class="vh"> (FDA Q-Sub &amp; SAP)</span></button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="sd-btn" data-dhf-tab="econ" aria-pressed="false" onclick="loadEcon()">Other money figures, from a shared model<span class="vh"> (unit economics &amp; CPT)</span></button>
+          </div>
+          <div id="out-dhf" class="out" aria-live="polite">Loading the checklist…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="w2-flow" aria-labelledby="w2-h">
+      <p class="kicker">From one operation to typing · planned, not built</p>
+      <h2 id="w2-h">Four steps from the backup board to typing by trying to move</h2>
+      <div class="steps" role="group" aria-label="Pick a step">
+        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Backup board first</span></button>
+        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>One operation</span></button>
+        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>Tuning with the team</span></button>
+        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Typing by trying to move</span></button>
+      </div>
+      <div class="two">
+        <div class="sheet" aria-live="polite">
+          <p class="kicker" id="w2-kicker">Step 1 of 4</p>
+          <h3 id="w2-title">Set up the backup board first</h3>
+          <p id="w2-desc"></p>
+          <p class="small" id="w2-who"></p>
+        </div>
+        <div class="sheet">
+          <p class="kicker">Not known yet</p>
+          <p id="w2-gap"></p>
+          <p class="small"><span class="label">Teaching picture</span>Our plan in words. Nobody has tried these steps.</p>
         </div>
       </div>
     </section>
     <script>
       (function () {
-        var STAGES = [
-          { k: "DAY 1 · POST-OP", t: "Baseline Impedance & Spike-Sort Map", ch: 96, imp: "68 kΩ", mode: "In-Clinic Baseline (18 min)", d: "Verify 1,024 thread contacts post-closure, map single-unit thresholds, and lock baseline thermal envelope below +1.0 °C.", a: "Next gate: Confirm zero open-circuit shanks before discharging patient to home receiver kit." },
-          { k: "MONTH 6 · GLIOSIS SETTLING", t: "Chronic Tissue Adaptation & Manifold Alignment", ch: 89, imp: "112 kΩ", mode: "Home Auto-Align (4 min/wk)", d: "Mild microglial encapsulation shifts spike amplitudes; unsupervised latent-manifold alignment preserves cursor & speech speed without technician visit.", a: "Next gate: Flag any channel > 400 kΩ for automatic exclusion from decoder weights." },
-          { k: "YEAR 2 · HOME AUTO-ALIGN", t: "Steady-State Daily Home Use & PCCP Guardrails", ch: 84, imp: "138 kΩ", mode: "Zero-Touch PCCP Drift Lock", d: "Stable electrode-tissue interface supports 8+ hr/day home communication; FDA PCCP guardrails block unsafe decoder updates if drift exceeds 2.5 sigma.", a: "Next gate: Annual remote hermeticity & battery-cycle telemetry check." },
-          { k: "YEAR 5 · CHRONIC ENDURANCE", t: "Long-Term Explant-Free Durability Audit", ch: 78, imp: "165 kΩ", mode: "Quarterly Telemetry Review", d: "78% usable channels remain above the 70% functional floor—sustaining 60+ WPM speech/cursor control without revision surgery.", a: "Next gate: Schedule external battery/charger refresh and 5-year MRI-conditional safety review." }
+        var STEPS = [
+          { t: "Set up the backup board first", d: "Before surgery, the team sets up a separate eye-gaze board beside the main screen. It needs no implant and is always on.", w: "Who acts: the research team, with the patient. The patient practises \"yes\", \"no\", \"stop\" and \"help\".", g: "What to do if the board's camera loses the eyes, or its power fails, is not designed yet." },
+          { t: "One operation", d: "A surgeon places hair-thin wires in the outer layer of the brain, and a sealed housing that holds the chips.", w: "Who acts: the surgeon and the operating team.", g: "The link out of the head and the power source are not chosen yet." },
+          { t: "Tuning with the research team", d: "After healing, the team tunes the decoder with the patient. The decoder is software that turns brain signals into commands.", w: "Who acts: the research team, with the patient.", g: "Whether our wires keep a clear signal for years is not known yet." },
+          { t: "Typing by trying to move", d: "The patient picks letters or moves a cursor. Eight automatic safety checks would stop the device, for example if the implant warms too much.", w: "Who acts: the patient and carer. After a safety stop, only the research team can restart it, in person.", g: "Whether the checks work on a bench or in an animal is not known yet." }
         ];
-        var cur = 0;
         function render(idx) {
-          cur = idx;
-          var s = STAGES[idx];
+          var s = STEPS[idx];
           document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
             b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false");
           });
-          document.getElementById("w2-kicker").textContent = s.k + " · " + s.mode;
+          document.getElementById("w2-kicker").textContent = "Step " + (idx + 1) + " of 4";
           document.getElementById("w2-title").textContent = s.t;
           document.getElementById("w2-desc").textContent = s.d;
-          document.getElementById("w2-action").innerHTML = "<strong>Clinic Action:</strong> " + s.a + " · Median Impedance: <strong>" + s.imp + "</strong>";
-          var scale = function (v) { return Math.round((v / 100) * 380); };
-          var limX = 20 + scale(70);
-          document.getElementById("w2-svg").innerHTML =
-            '<defs><pattern id="w2-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
-            + '<rect x="20" y="26" width="' + (limX - 20) + '" height="40" fill="url(#w2-h)" opacity="0.28"/>'
-            + '<rect x="20" y="33" width="' + scale(s.ch) + '" height="26" rx="3" fill="#2b2622"/>'
-            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="78" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
-            + '<text x="' + (limX - 64) + '" y="94" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">70% USABLE FLOOR</text>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">ACTIVE CHANNELS: ' + s.ch + '% · IMPEDANCE: ' + s.imp + '</text>';
+          document.getElementById("w2-who").textContent = s.w;
+          document.getElementById("w2-gap").textContent = s.g;
         }
         document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
           b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); });
-        });
-        document.getElementById("w2-copy").addEventListener("click", function () {
-          var s = STAGES[cur], btn = document.getElementById("w2-copy");
-          var md = "# SpikeLink OS — Longitudinal Protocol (" + s.k + ")\n- Stage: " + s.t + "\n- Active Channels: " + s.ch + "% (Floor >=70%)\n- Median Impedance: " + s.imp + "\n- Calibration Mode: " + s.mode + "\n- Action: " + s.a + "\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
-          btn.textContent = "Copied Protocol!";
-          setTimeout(function () { btn.textContent = "Copy Clinical Protocol (.md)"; }, 1600);
         });
         render(0);
       })();
     </script>
 
-    <!-- HK_WAVE3_ROI -->
-    <section class="hk-pm-panel" id="w3-roi" aria-label="SpikeLink Competitor Trade-Off and Center ROI Comparison">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-        <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BUYER DILIGENCE &amp; COMPETITOR BENCHMARK · INTRACORTICAL BCI</span>
-          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Head-to-Head Modality Trade-Off &amp; Annual Center ROI</h3>
-        </div>
-        <button type="button" class="sd-btn no-print" id="w3-copy">Copy Buyer ROI Brief (.md)</button>
+    <section class="panel" id="w3-roi" aria-labelledby="w3-h">
+      <p class="kicker">Example money · example for planning, not a forecast</p>
+      <h2 id="w3-h">What one hospital would spend a year, at our example prices</h2>
+      <p>Pick an example kit price and a number of implant operations a year. No hospital has agreed to any price.</p>
+      <div class="steps" role="group" aria-label="Pick an example kit price">
+        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>Low: $45,000 a kit</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>Midpoint: $55,000 a kit</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>High: $65,000 a kit</span></button>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Incumbent benchmark selector">
-        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>vs. Wired Utah Array</span></button>
-        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs. Gen-1 Wireless Threads</span></button>
-        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs. Eye-Gaze Tablet (SoC)</span></button>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;align-items:start;">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
-          <label style="font-weight:600;display:block;margin-bottom:10px;">Annual Center Implant Cases: <strong id="w3-vol-lbl" style="color:var(--rust);">18 cases / yr</strong>
-            <input type="range" id="w3-vol" min="4" max="60" step="2" value="18" style="width:100%;margin-top:6px;" />
+      <div class="two">
+        <div class="sheet">
+          <label for="w3-vol" class="ui" style="font-weight:600;display:block;">Implant operations a year at one hospital: <strong id="w3-vol-lbl">4 cases / yr</strong>
+            <input type="range" id="w3-vol" min="2" max="60" step="2" value="4" />
           </label>
-          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w3-kicker">VS. WIRED UTAH ARRAY</div>
-          <p style="margin:6px 0 8px;color:var(--ink);" id="w3-summary"></p>
-          <div style="font-size:12.5px;color:var(--muted);" id="w3-metrics"></div>
+          <ul class="out" id="w3-lines" aria-live="polite" style="padding-left:20px;"></ul>
         </div>
-        <div>
-          <svg id="w3-svg" viewBox="0 0 420 124" role="img" aria-label="Side-by-side comparison of SpikeLink vs incumbent benchmark" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Diligence Boundary:</strong> Comparison figures reflect published academic ranges and illustrative studio unit-economics targets; SpikeLink-1024 has not been tested in humans.</p>
+        <div class="sheet">
+          <p class="small"><span class="label">Teaching picture</span>Kit prices of $45,000 to $65,000 and $600 a month for updates and support are example prices, not live. The midpoint is simple arithmetic.</p>
+          <p class="small">Kit money is not profit. The real cost to build each kit is not known yet.</p>
+          <p class="small"><span class="label">Our reading</span><span id="pay-note">Hospitals may already be paid for brain surgery with a major implant, through a Medicare payment group (a DRG, diagnosis-related group). No payment exists for SpikeLink OS itself, because it is not approved.</span> We know of no lasting Medicare payment category for brain implants of this kind. That would be the main payment hurdle. We have not checked a source for this.</p>
         </div>
       </div>
     </section>
     <script>
       (function () {
-        var CMPS = [
-          { k: "VS. WIRED UTAH ARRAY", inc: "Wired Utah Array (96 ch)", incWpm: 18, ourWpm: 62, delta: 24, s: "Eliminates transcutaneous skull pedestal infection risk and boosts communication speed 3.4x via 1,024 wireless flexible channels.", m: "Infection risk: Pedestal-free sealed housing · Home autonomy: 8+ hrs/day vs. lab-tethered." },
-          { k: "VS. GEN-1 WIRELESS THREADS", inc: "Gen-1 Wireless (Raw Stream)", incWpm: 42, ourWpm: 62, delta: 14, s: "18x on-chip spike compression cuts RF heat by 65%, avoiding thermal throttling during all-day speech decoding.", m: "Thermal headroom: +14.4 mW below 2.0 °C cap · Battery cycles: 2.1x longer per charge." },
-          { k: "VS. EYE-GAZE TABLET (SOC)", inc: "Eye-Gaze AAC (Standard)", incWpm: 11, ourWpm: 62, delta: 38, s: "Restores natural conversational cadence (62 vs. 11 WPM) for locked-in ALS patients whose oculomotor control fatigues.", m: "Caregiver savings: ~$38k/yr illustrative reduced nursing burden per patient." }
-        ];
-        var cur = 0, volEl = document.getElementById("w3-vol");
+        var PRICES = [45000, 55000, 65000], cur = 0, volEl = document.getElementById("w3-vol");
+        function usd(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
         function draw() {
-          var c = CMPS[cur], vol = parseInt(volEl.value, 10);
+          var vol = parseInt(volEl.value, 10), p = PRICES[cur];
           document.getElementById("w3-vol-lbl").textContent = vol + " cases / yr";
           document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
             b.setAttribute("aria-pressed", Number(b.getAttribute("data-w3-cmp")) === cur ? "true" : "false");
           });
-          var annualK = vol * c.delta;
-          document.getElementById("w3-kicker").textContent = c.k + " · ANNUAL CENTER VALUE: +$" + annualK.toLocaleString() + "K";
-          document.getElementById("w3-summary").textContent = c.s;
-          document.getElementById("w3-metrics").innerHTML = "<strong>Key Advantage:</strong> " + c.m;
-          var scale = function (v) { return Math.min(340, Math.round((v / 75) * 340)); };
-          document.getElementById("w3-svg").innerHTML =
-            '<defs><pattern id="w3-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">TARGET COMMUNICATION SPEED (WPM) · ' + vol + ' CASES/YR</text>'
-            + '<rect x="20" y="28" width="' + scale(c.incWpm) + '" height="24" rx="3" fill="url(#w3-h)" stroke="#7d7268" stroke-width="1"/>'
-            + '<text x="' + (28 + scale(c.incWpm)) + '" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">' + c.incWpm + ' WPM (' + c.inc + ')</text>'
-            + '<rect x="20" y="62" width="' + scale(c.ourWpm) + '" height="26" rx="3" fill="#2b2622"/>'
-            + '<text x="30" y="79" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#fbf7f0">SpikeLink-1024 Target: ' + c.ourWpm + ' WPM</text>'
-            + '<text x="20" y="108" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">ILLUSTRATIVE ANNUAL VALUE DELTA: +$' + annualK.toLocaleString() + 'K / YR</text>';
+          var kits = vol * p, support = vol * 600 * 12;
+          document.getElementById("w3-lines").innerHTML =
+            "<li>Kits: " + vol + " × " + usd(p) + " = <strong>" + usd(kits) + "</strong> a year.</li>"
+            + "<li>Updates and support: " + vol + " patients × $600 a month × 12 = <strong>" + usd(support) + "</strong> in the first year.</li>"
+            + "<li>Together: <strong>" + usd(kits + support) + "</strong> a year, before anything else the hospital pays.</li>"
+            + "<li>For scale: our example cost before any income is about $78 million and 72 months, for the whole company.</li>";
         }
         document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
           b.addEventListener("click", function () { cur = Number(b.getAttribute("data-w3-cmp")); draw(); });
         });
         volEl.addEventListener("input", draw);
-        document.getElementById("w3-copy").addEventListener("click", function () {
-          var c = CMPS[cur], vol = parseInt(volEl.value, 10), btn = document.getElementById("w3-copy");
-          var md = "# SpikeLink OS — Buyer ROI Brief (" + c.k + ")\n- Annual Cases: " + vol + "/yr\n- Target Speed: " + c.ourWpm + " WPM vs. " + c.incWpm + " WPM (" + c.inc + ")\n- Illustrative Annual Value Delta: +$" + (vol * c.delta).toLocaleString() + "k/yr\n- Summary: " + c.s + "\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
-          btn.textContent = "Copied ROI Brief!";
-          setTimeout(function () { btn.textContent = "Copy Buyer ROI Brief (.md)"; }, 1600);
-        });
         draw();
       })();
     </script>
 
-    <!-- HK_PM_READINESS -->
-    <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h3 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:20px;">Product Management &amp; Clinical Readiness Ledger</h3>
-        <button type="button" class="sd-btn no-print" id="hkCopyPmBtn">Copy PM Brief (.md)</button>
-      </div>
-      <svg viewBox="0 0 720 64" role="img" aria-label="Three-stage maturity bar: Stage 1 in-silico model complete, Stage 2 bench and animal not run, Stage 3 human trial not run" style="width:100%;height:auto;margin:12px 0 4px;display:block;">
-        <defs><pattern id="pm-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>
-        <rect x="0" y="18" width="232" height="32" rx="4" fill="#2b2622"/><text x="12" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#fbf7f0">1. IN-SILICO MODEL (BUILT)</text>
-        <rect x="242" y="18" width="232" height="32" rx="4" fill="url(#pm-h)" stroke="#8f7d69" stroke-dasharray="4 3"/><text x="254" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#2b2622">2. BENCH / ANIMAL (NOT RUN)</text>
-        <rect x="484" y="18" width="236" height="32" rx="4" fill="url(#pm-h)" stroke="#8f7d69" stroke-dasharray="4 3"/><text x="496" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#2b2622">3. HUMAN TRIAL / FDA (NOT RUN)</text>
-      </svg>
-      <ol class="hk-pm-rows">
-        <li><span class="hk-disc">1</span><div><strong>Target Buyer:</strong> Academic Neurosurgery Centers &amp; Clinical Trial Sponsors</div></li>
-        <li><span class="hk-disc">2</span><div><strong>Illustrative Revenue Model:</strong> Illustrative model: $45k-$65k per implant kit plus a $600/month hospital decoder and remote monitoring software license.</div></li>
-        <li><span class="hk-disc">3</span><div><strong>Distribution Channels:</strong> Top academic neurosurgery centers (examples only, such as MGH, Stanford, and UCSF; none contacted, no partnerships); ALS and spinal-cord injury patient advocacy foundations; Medicare NTAP reimbursement and specialty neuro-rehab payers</div></li>
+    <section class="panel" aria-labelledby="gates-h">
+      <p class="kicker">Six gates before sale · none has started</p>
+      <h2 id="gates-h">Six gates before an implant like this could be sold in the US</h2>
+      <p>Class III (our reading): the highest-risk group of medical devices.</p>
+      <ol class="rows">
+        <li><span class="disc">1</span><div><strong>Bench tests.</strong> Heat, electric charge, sealing and software safety, tested outside the body. Not started.</div></li>
+        <li><span class="disc">2</span><div><strong>Animal tests.</strong> Step 2 is the one to book early. Animal safety studies must follow an FDA lab rule, and slots take months. Not started.</div></li>
+        <li><span class="disc">3</span><div><strong>Permission to test in people.</strong> An IDE (investigational device exemption: FDA permission to test an unapproved device in people). Not started.</div></li>
+        <li><span class="disc">4</span><div><strong>A small early test in a few people.</strong> Mainly to check safety. Not started.</div></li>
+        <li><span class="disc">5</span><div><strong>A larger test at several hospitals.</strong> To show real benefit to patients. Not started.</div></li>
+        <li><span class="disc">6</span><div><strong>Full approval.</strong> A PMA (premarket approval: the FDA's full review for highest-risk devices). Not started.</div></li>
       </ol>
+      <p class="small" style="margin-top:12px;"><span class="label">Our calculation</span>A rough guess from our own planning, not from a named source or data set: about 6.5 years and $65 million for the studies alone. Real programmes vary widely. Our example for the whole company is about $78 million and 72 months before any income. Our 72 months is shorter, which may be hopeful.</p>
+      <div class="sheet" style="margin-top:14px;">
+        <p class="kicker">The first choice the owner has not made yet</p>
+        <p><strong>Whole implant, or only the safety checks?</strong> We could offer the safety checks and 14-document folder to existing implant makers instead.</p>
+        <p class="small">The 14-document folder is our list of the papers an FDA request to test in people needs. The other five open choices are on the <a href="/startups/spikelink-os.html">idea page</a>.</p>
+      </div>
     </section>
-    <script>
-      (function(){
-        var b = document.getElementById("hkCopyPmBtn");
-        if (!b) return;
-        b.addEventListener("click", function(){
-          var md = "# SpikeLink OS — PM & Clinical Readiness Brief\n\n- Buyer: Academic Neurosurgery Centers &amp; Clinical Trial Sponsors\n- Model: Illustrative model: $45k-$65k per implant kit plus a $600/month hospital decoder and remote monitoring software license.\n- Channels: Top academic neurosurgery centers (examples only, such as MGH, Stanford, and UCSF; none contacted, no partnerships); ALS and spinal-cord injury patient advocacy foundations; Medicare NTAP reimbursement and specialty neuro-rehab payers\n- Status: In-silico engineering model only (not tested in humans, not FDA-cleared).\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function(){});
-          b.textContent = "Copied PM Brief!";
-          setTimeout(function(){ b.textContent = "Copy PM Brief (.md)"; }, 1800);
-        });
-      })();
-    </script>
+
+    <aside class="boundary" aria-label="What this workbench does not show">
+      <p><strong>What this workbench does not show.</strong> Every number here is our calculation or a teaching picture. Nothing was measured on a bench, in an animal or in a person.</p>
+      <p>SpikeLink OS is not cleared or approved by the US regulator (FDA). There is no contact route yet; the owner has not decided one.</p>
+      <p style="margin:0;">More: <a href="/startups/spikelink-os.html">idea page</a> · <a href="/memos/spikelink-os.html">full notes (memo)</a> · <a href="/decks/spikelink-os.html">slide show</a> · <a href="/dossier">printable summary</a></p>
+    </aside>
   </main>
   <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & wireless power coil", "tech": "Scalp & Inductive Telemetry", "why": "Keeps skin warming below 2.0 C while powering the implant."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Flush skull bone titanium pocket", "tech": "Grade 23 Ti Pedestal & 22nm ASIC", "why": "Recesses electronics inside cranial bone with helium-tight seal."}, {"n": "3", "depth": "11 - 14 mm", "plain": "Protective fluid cushion", "tech": "Dura & CSF Bioheat Buffer", "why": "Absorbs brain motion and spreads chip heat safely."}, {"n": "4", "depth": "14 - 16 mm", "plain": "Hair-thin flexible threads", "tech": "Polyimide / SIROF Micro-Threads", "why": "Keeps Shannon k <= 1.85 so electrical pulses never harm cells."}, {"n": "5", "depth": "16 - 18 mm", "plain": "Movement nerve layer", "tech": "Layer V Motor Cortex (M1)", "why": "Maintains >= 180 um clearance from cortical blood vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
-    var lastSafeState = null, lastSamples = null, lastWaveOk = true;
-    function getCols() {
-      var cs = getComputedStyle(document.documentElement);
-      return {
-        ink: cs.getPropertyValue('--ink').trim() || '#2b2622',
-        muted: cs.getPropertyValue('--muted').trim() || '#5a5047',
-        line: cs.getPropertyValue('--control-border').trim() || '#8f7d69',
-        rust: cs.getPropertyValue('--rust').trim() || '#9a4a22',
-        hold: cs.getPropertyValue('--hold').trim() || '#8b2e1f'
-      };
-    }
-    function drawCortex(safeState) {
-      lastSafeState = safeState;
-      var c = document.getElementById('cortex-canvas'), ctx = c.getContext('2d'), cols = getCols();
-      ctx.clearRect(0, 0, c.width, c.height);
-      var color = safeState === null ? cols.ink : (safeState ? cols.rust : cols.hold);
-      ctx.strokeStyle = cols.line; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(220, 95, 130, 74, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(220, 22); ctx.lineTo(220, 168); ctx.stroke();
-      var tx = 165, ty = 78;
-      for (var r = 14; r <= 42; r += 14) {
-        ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2);
-        ctx.strokeStyle = color; ctx.globalAlpha = 0.55 - r * 0.008; ctx.stroke();
-      }
-      ctx.globalAlpha = 1.0; ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = cols.ink; ctx.font = '12px monospace';
-      ctx.fillText('MNI-152 Target · Modality: intracortical', 14, 20);
-      ctx.fillStyle = color;
-      ctx.fillText(safeState === null ? 'STATUS: STANDBY' : (safeState ? 'GATE: SAFE (WITHIN LIMITS)' : 'CONFLICT: HARD-BLOCKED -> HITL'), 14, 178);
-    }
-    window.onSdThemeChange = function () {
-      drawCortex(lastSafeState);
-      if (lastSamples) drawWave(lastSamples, lastWaveOk);
-    };
-    drawCortex(null);
+    document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
 
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+    function rawBlock(obj, title) {
+      return '<details><summary>' + esc(title || "The server's raw reply") + '</summary><pre>' + esc(JSON.stringify(obj, null, 2)) + '</pre></details>';
+    }
+    function num(v, d) { var n = Number(v); return isFinite(n) ? n.toFixed(d) : "?"; }
+
+    // Fetch helper: throws if the server does not answer, or the reply is not JSON.
+    // The fetch is written out at each call, so the gateway can rewrite its address.
+    function post(body) { return { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }; }
+    // Throws if the server does not answer, or the reply is not JSON.
+    async function askServer(request) {
+      var r = await request;
+      var data;
+      try { data = await r.json(); } catch (e) { throw new Error('no-json'); }
+      return { ok: r.ok, data: data || {} };
+    }
+    function failLine(boxId, retryJs, what) {
+      document.getElementById(boxId).innerHTML = '<div class="fail-line" role="alert"><p>' + esc(what || 'The server did not answer.') + '</p>'
+        + '<button type="button" class="sd-btn" onclick="' + retryJs + '">Try again</button></div>';
+    }
+    function waiting(boxId) { document.getElementById(boxId).innerHTML = '<p>Asking the server…</p>'; }
+
+    var PHYS_START = { "p-asic": 22, "p-rf": 8, "p-area": 4.5, "p-cur": 30, "p-pw": 200, "p-tip": 1200 };
+    // Settings that break the heat limits: too much power for the housing size.
+    var PHYS_BAD = { "p-asic": 170, "p-rf": 40, "p-area": 4.5, "p-cur": 30, "p-pw": 200, "p-tip": 1200 };
+    var CHECK3_STOP_C = 1.8;
+    function fillPhysics(vals, balanced) {
+      Object.keys(vals).forEach(function (k) { document.getElementById(k).value = vals[k]; });
+      document.getElementById("p-bal").checked = balanced;
+    }
+    function physPill(text, kind) {
+      var pill = document.getElementById("phys-pill");
+      pill.textContent = text; pill.className = "sd-state sd-state--" + kind;
+      document.getElementById("phys-card").className = kind === "stop" ? "card is-stop" : "card";
+    }
+    function resetPhysics() {
+      fillPhysics(PHYS_START, true);
+      physPill("NOT CHECKED YET", "waiting");
+      document.getElementById("out-physics").textContent = "First settings put back. Pick \"Check these settings\" to run the calculation.";
+    }
     async function runPhysics(unsafe) {
-      var payload = {};
-      if (unsafe) {
-        payload = { current_ua: 900, pulse_width_us: 800, biphasic_balanced: false, free_field_pnp_mpa: 12.0, duty_cycle_pct: 60.0, laser_power_mw_cm2: 450, dna_sequence: "ATGYNNCCGG", film_thickness_um: 65.0, nir_irradiance_mw_mm2: 25.0, channels: 8192, bias_current_ua: 15.0 };
-      } else {
-        try { payload = JSON.parse(document.getElementById('phys-params').value); } catch (e) { payload = {}; }
+      if (unsafe) fillPhysics(PHYS_BAD, true);
+      var g = function (id) { return Number(document.getElementById(id).value); };
+      var payload = {
+        asic_power_mw: g("p-asic"), rf_wireless_loss_mw: g("p-rf"), housing_surface_area_cm2: g("p-area"),
+        current_ua: g("p-cur"), pulse_width_us: g("p-pw"), electrode_area_um2: g("p-tip"),
+        biphasic_balanced: document.getElementById("p-bal").checked
+      };
+      var out = document.getElementById("out-physics");
+      waiting("out-physics");
+      var reply;
+      try { reply = await askServer(fetch('/api/physics/evaluate', post(payload))); }
+      catch (e) { physPill("NOT CHECKED", "waiting"); failLine("out-physics", "runPhysics(" + (unsafe ? "true" : "false") + ")"); return; }
+      var data = reply.data;
+      if (!reply.ok || !data.result) {
+        physPill("NOT CHECKED", "waiting");
+        out.innerHTML = "<p>The server would not check these numbers. Use positive numbers only.</p>" + rawBlock(data);
+        return;
       }
-      var r = await fetch('/api/physics/evaluate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
-      var data = await r.json();
-      var safe = data.result && data.result.safe === true;
-      var pill = document.getElementById('phys-pill');
-      var card = document.getElementById('phys-card');
-      pill.textContent = safe ? 'SAFE · VERIFIED' : 'CONFLICT · BLOCKED';
-      pill.className = 'sd-state ' + (safe ? 'sd-state--verified' : 'sd-state--conflict');
-      if (card) card.className = safe ? 'card' : 'card conflict';
-      drawCortex(safe);
-      document.getElementById('out-physics').textContent = JSON.stringify(data, null, 2);
+      var res = data.result, b = res.bioheat || {}, s = res.stimulation || {};
+      var dt = Number(b.steady_state_delta_t_c), limit = Number(b.iso_14708_3_limit_c);
+      var heatOk = b.safe === true, stimOk = s.safe === true;
+      var check3 = heatOk && isFinite(dt) && dt >= CHECK3_STOP_C;
+      var heatLine;
+      if (!heatOk) {
+        physPill("BLOCKED BY SAFETY LIMITS", "stop");
+        var crossed = [];
+        if (isFinite(dt) && dt > limit) crossed.push('the ' + num(limit, 1) + ' °C limit');
+        if (Number(b.power_flux_mw_cm2) > 40) crossed.push('the 40 mW heat limit for each square centimetre');
+        heatLine = 'This crosses ' + (crossed.length ? crossed.join(' and ') : 'a heat limit') + ', so the server refused these settings.'
+          + (isFinite(dt) && dt >= CHECK3_STOP_C ? ' Check 3 would already have stopped the device at 1.8 °C.' : '');
+      } else if (check3) {
+        physPill("CHECK 3 WOULD STOP IT · OUR CALCULATION", "stop");
+        heatLine = 'This is under the ' + num(limit, 1) + ' °C limit. But it is at or above 1.8 °C, so check 3 would stop the device.';
+      } else if (!stimOk) {
+        physPill("BLOCKED BY SAFETY LIMITS", "stop");
+        heatLine = 'Heat is under 1.8 °C, so check 3 would not stop the device. The server still refused, because of the pulse settings in the closed fold above. Those do not apply to SpikeLink OS. Pick "Put back the first settings".';
+      } else {
+        physPill("INSIDE SAFETY LIMITS · OUR CALCULATION", "ok");
+        heatLine = 'This is under 1.8 °C, where check 3 would stop the device, and under the ' + num(limit, 1) + ' °C limit.';
+      }
+      var reasons = (res.reasons || []).length ? '<p>' + res.reasons.length + ' limit(s) crossed. The server sent these settings to the review list.</p>' : '';
+      out.innerHTML = '<ul>'
+        + '<li>Surface warming: <strong>' + num(dt, 2) + ' °C</strong> above body heat. ' + heatLine + '</li>'
+        + '<li>Heat through each square centimetre of housing: <strong>' + num(b.power_flux_mw_cm2, 1) + ' mW</strong>. The server\'s limit is 40 mW.</li>'
+        + '</ul>' + reasons
+        + '<p class="small">The 2.0 °C limit is the ISO 14708-1 limit named in the rehearsal above. The raw reply calls it iso_14708_3_limit_c, a field name shared with our implant ideas that send pulses. The 40 mW limit is a setting in our server.</p>'
+        + '<p class="small"><span class="label">Our calculation</span>A formula on a server, not measured.</p>'
+        + rawBlock(data);
       loadHitl();
     }
 
-    function drawWave(samples, passed) {
-      lastSamples = samples; lastWaveOk = passed;
+    function drawWave(samples, passed, spikes) {
       var c = document.getElementById('wave-canvas'); if (!c) return;
-      var ctx = c.getContext('2d'), cols = getCols();
+      var ctx = c.getContext('2d');
       ctx.clearRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = passed ? cols.rust : cols.hold;
-      ctx.lineWidth = 2; ctx.beginPath();
+      ctx.strokeStyle = '#211a16'; ctx.lineWidth = passed ? 1.6 : 2.4;
+      if (!passed) ctx.setLineDash([5, 3]); else ctx.setLineDash([]);
+      ctx.beginPath();
       var maxv = Math.max(1.5, ...samples.map(Math.abs));
       samples.forEach(function (v, i) {
         var x = (i / Math.max(1, samples.length - 1)) * c.width;
         var y = c.height / 2 - (v / maxv) * (c.height * 0.42);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
-      ctx.stroke();
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#54493f';
+      (spikes || []).forEach(function (i) {
+        var x = (i / Math.max(1, samples.length - 1)) * c.width;
+        ctx.fillRect(x - 1, c.height - 10, 2, 8);
+      });
+      c.setAttribute('aria-label', 'Made-up brain signal of ' + samples.length + ' points, ' + (spikes || []).length + ' spikes marked below the line, quality check ' + (passed ? 'passed' : 'failed'));
     }
-
     async function simWave(injectArtifact) {
-      var r = await fetch('/api/signals/simulate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ inject_artifact: injectArtifact }) });
-      var data = await r.json();
-      drawWave(data.samples || [], data.qc && data.qc.passed);
-      document.getElementById('out-pccp').textContent = JSON.stringify({ snr_db: data.estimated_snr_db, spikes: data.spike_count, qc: data.qc, edge_latency: data.edge_latency }, null, 2);
+      var retry = "simWave(" + (injectArtifact ? "true" : "false") + ")";
+      waiting('out-pccp');
+      var reply;
+      try { reply = await askServer(fetch('/api/signals/simulate', post({ inject_artifact: injectArtifact }))); }
+      catch (e) { failLine('out-pccp', retry); return; }
+      if (!reply.ok) { failLine('out-pccp', retry, 'The server could not make a signal slice.'); return; }
+      var data = reply.data;
+      var passed = !!(data.qc && data.qc.passed), lat = data.edge_latency || {};
+      drawWave(data.samples || [], passed, data.spike_indices || []);
+      var summary = { snr_db: data.estimated_snr_db, spikes: data.spike_count, qc: data.qc, edge_latency: data.edge_latency };
+      document.getElementById('out-pccp').innerHTML = '<ul>'
+        + '<li>Spikes found: <strong>' + esc(data.spike_count) + '</strong> in ' + esc(data.n_samples) + ' made-up points. Engineers call this slice an epoch.</li>'
+        + '<li>Signal against noise: <strong>' + num(data.estimated_snr_db, 1) + ' dB</strong> (decibels; higher means spikes stand out more).</li>'
+        + '<li>Quality check: <strong>' + (passed ? 'passed' : 'failed') + '</strong>.' + (passed ? '' : ' In our design, the decoder would not act on this slice.') + '</li>'
+        + '<li>Delay in the model: <strong>' + num(lat.p95_ms, 1) + ' ms</strong> (thousandths of a second) for 95 in 100 tries. Our goal is under 15 ms.</li>'
+        + '</ul><p class="small"><span class="label">Our calculation</span>A made-up signal, not a recording.</p>'
+        + rawBlock(summary);
     }
     async function runPCCP(drift, reg) {
-      var r = await fetch('/api/decoders/pccp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ drift_zscore: drift, safety_regressions: reg }) });
-      document.getElementById('out-pccp').textContent = JSON.stringify(await r.json(), null, 2);
+      var retry = "runPCCP(" + Number(drift) + ", " + Number(reg) + ")";
+      waiting('out-pccp');
+      var reply;
+      try { reply = await askServer(fetch('/api/decoders/pccp', post({ drift_zscore: drift, safety_regressions: reg }))); }
+      catch (e) { failLine('out-pccp', retry); return; }
+      if (!reply.ok) { failLine('out-pccp', retry, 'The server could not judge this update.'); return; }
+      var data = reply.data;
+      var held = data.abstain_live_actuation || data.verdict !== 'promote';
+      document.getElementById('out-pccp').innerHTML = '<p><strong>' + (held ? 'Update held for a person to review.' : 'Update allowed.') + '</strong> '
+        + 'Drift score: ' + num(data.drift_zscore, 1) + '. It says how far today\'s signals have moved from normal.</p>'
+        + '<p>' + (held ? 'That is past the agreed limit, so the old settings stay in use.' : 'That is inside the agreed limit.') + '</p>'
+        + '<p class="small">The agreed limits would sit in a PCCP (predetermined change control plan), a plan the FDA reviews before any update. <span class="label">Our calculation</span>No decoder has run on real brain signals.</p>'
+        + rawBlock(data);
       loadHitl();
     }
+    function plainTitle(t) {
+      t = String(t || "");
+      if (/physics/i.test(t)) return "Settings refused by the limits";
+      if (/pccp/i.test(t)) return "Decoder update held";
+      return t;
+    }
+    var STATUS_WORD = { pending: "waiting", approved: "approved", rejected: "refused" };
     async function loadHitl() {
-      var r = await fetch('/api/hitl');
-      var data = await r.json();
-      var items = data.items || [];
       var box = document.getElementById('hitl-list');
-      if (!items.length) { box.innerHTML = '<p style="font-size:13px;color:var(--muted);">Queue empty.</p>'; return; }
-      box.innerHTML = items.slice(0, 6).map(function (it) { return '<div class="hitl-row"><div><strong>' + it.title + '</strong> <span class="sd-state sd-state--waiting">' + it.status + '</span></div><div style="color:var(--muted);margin:4px 0;">' + it.summary + '</div>' + (it.status === 'pending' ? '<div class="btn-row"><button type="button" class="sd-btn sd-btn-primary" onclick="decideHitl(\'' + it.item_id + '\',\'approved\')">Approve</button><button type="button" class="sd-btn sd-btn-fail" onclick="decideHitl(\'' + it.item_id + '\',\'rejected\')">Reject</button></div>' : '') + '</div>'; }).join('');
+      var reply;
+      try { reply = await askServer(fetch('/api/hitl')); }
+      catch (e) { failLine('hitl-list', 'loadHitl()', 'The server did not send the review list.'); return; }
+      if (!reply.ok) { failLine('hitl-list', 'loadHitl()', 'The server did not send the review list.'); return; }
+      var items = reply.data.items || [];
+      if (!items.length) { box.innerHTML = '<p>Nothing waiting yet. Try settings that break the limits, or a large drift.</p>'; return; }
+      box.innerHTML = items.slice(0, 6).map(function (it) {
+        return '<div class="hitl-row"><div><strong>' + esc(plainTitle(it.title)) + '</strong> <span class="sd-state sd-state--waiting">' + esc(STATUS_WORD[it.status] || it.status) + '</span></div>'
+          + '<details><summary>The server\'s reason (technical)</summary><pre>' + esc(it.summary) + '</pre></details>'
+          + (it.status === 'pending' ? '<div class="btn-row"><button type="button" class="sd-btn sd-btn-primary" onclick="decideHitl(\'' + esc(it.item_id) + '\',\'approved\')">Approve</button><button type="button" class="sd-btn sd-btn-fail" onclick="decideHitl(\'' + esc(it.item_id) + '\',\'rejected\')">Refuse</button></div>' : '')
+          + '</div>';
+      }).join('');
     }
     async function decideHitl(id, status) {
-      await fetch('/api/hitl/decide', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ item_id: id, status: status, note: 'Signed via Signal Desk Workbench' }) });
+      var reply;
+      try { reply = await askServer(fetch('/api/hitl/decide', post({ item_id: id, status: status, note: 'Rehearsal choice in the SpikeLink OS workbench' }))); }
+      catch (e) { failLine('hitl-list', 'loadHitl()', 'The server did not save that choice.'); return; }
+      if (!reply.ok) { failLine('hitl-list', 'loadHitl()', 'The server did not save that choice.'); return; }
       loadHitl();
     }
-    async function loadDHF() { var r = await fetch('/api/regulatory/dhf'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadQSub() { var r = await fetch('/api/regulatory/qsub'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadEcon() { var r = await fetch('/api/economics/model'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadIP() { var r = await fetch('/api/ip/fto'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadSupply() { var r = await fetch('/api/ops/supply-chain'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadSec() { var r = await fetch('/api/security/524b'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadHiring() { var r = await fetch('/api/org/hiring-plan'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
+
+    function pickDraft(tab) {
+      document.querySelectorAll('[data-dhf-tab]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-dhf-tab') === tab ? 'true' : 'false');
+      });
+      waiting('out-dhf');
+    }
+    async function getDraft(request, retry, what) {
+      try {
+        var reply = await askServer(request);
+        if (reply.ok) return reply.data;
+      } catch (e) { /* fall through */ }
+      failLine('out-dhf', retry, what);
+      return null;
+    }
+    async function loadDHF() {
+      pickDraft('dhf');
+      var d = await getDraft(fetch('/api/regulatory/dhf'), 'loadDHF()', 'The server did not send the checklist.'); if (!d) return;
+      document.getElementById('out-dhf').innerHTML = '<p>Our design checklist: <strong>' + esc(d.completed_artifacts_count) + ' of ' + esc(d.required_artifacts_count) + '</strong> items drafted (' + num(d.overall_readiness_pct, 1) + '%). Ready to ask the FDA to test in people: <strong>' + (d.ide_submission_ready ? 'yes' : 'no') + '</strong>.</p>'
+        + '<p class="small">This is the DHF (design history file): the record of how a device was designed and tested. </p>'
+        + '<p class="small">For the FDA request to test in people (an IDE), the 14-document folder on the idea page is the one that matters. It is the set of papers we would send. This 18-item checklist is our software\'s internal tracker for design records, which would feed several of those documents.</p>'
+        + '<p class="small"><span class="label">Our calculation</span>Drafts only. Nobody outside has reviewed them.</p>'
+        + rawBlock(d);
+    }
+    async function loadQSub() {
+      pickDraft('qsub');
+      var d = await getDraft(fetch('/api/regulatory/qsub'), 'loadQSub()', 'The server did not send the meeting questions.'); if (!d) return;
+      var n = d.statistical_power ? d.statistical_power.recommended_sample_size_n : "?";
+      document.getElementById('out-dhf').innerHTML = '<p>A draft of the questions we would ask the FDA at an early meeting (a Q-Sub, pre-submission request). Also a draft study plan (SAP, statistical analysis plan).</p>'
+        + '<p>Draft group size for a first small test: <strong>' + esc(n) + ' people</strong>. Not sent to the FDA.</p>'
+        + '<p class="small">The draft still names speech as one option. Our current plan is typing first. A statistician and a hospital review board would need to check it.</p>'
+        + '<p class="small"><span class="label">Our calculation</span>A draft from our software.</p>'
+        + rawBlock(d);
+    }
+    async function loadEcon() {
+      pickDraft('econ');
+      var d = await getDraft(fetch('/api/economics/model'), 'loadEcon()', 'The server did not send the example money.'); if (!d) return;
+      var u = d.unit_economics || {};
+      var shown = { label: "example for planning, not a forecast", payer_pathway: d.payer_pathway, unit_economics: { hardware_cogs_usd: u.hardware_cogs_usd, reimbursement_asp_usd: u.reimbursement_asp_usd, annual_saas_monitoring_usd: u.annual_saas_monitoring_usd } };
+      var usd = function (v) { return isFinite(Number(v)) ? "$" + Number(v).toLocaleString("en-US") : "?"; };
+      var pay = (document.getElementById('pay-note') || {}).textContent || '';
+      document.getElementById('out-dhf').innerHTML = '<p>Our example prices for SpikeLink OS are $45,000 to $65,000 per kit and $600 a month. See <a href="#w3-roi">what one hospital would spend</a> below. Example for planning, not a forecast.</p>'
+        + '<details><summary>Figures from a model shared with our other implant ideas</summary>'
+        + '<ul><li>Build cost per kit in the shared model: ' + usd(u.hardware_cogs_usd) + '. The real cost to build a SpikeLink OS kit is not known.</li>'
+        + '<li>Payment per implant in the shared model: ' + usd(u.reimbursement_asp_usd) + '. ' + esc(pay) + '</li>'
+        + '<li>Monitoring fee in the shared model: ' + usd(u.annual_saas_monitoring_usd) + ' a year. Nobody pays this today.</li></ul>'
+        + '<p class="small">Billing codes the model lists (CPT, the US codes doctors bill with): 61867 and 95970. They were written for other brain devices. Whether they fit is not known.</p>'
+        + '</details>'
+        + rawBlock(shown, "The figures used above");
+    }
     loadDHF();
     loadHitl();
   </script>

@@ -54,7 +54,7 @@ STARTUP_META: Dict[str, Any] = {
     "name": 'CortexFilm Studio',
     "modality": 'ecog',
     "device_class": 'Class II/III (510(k) Intraop -> IDE Chronic)',
-    "indication": 'High-density subdural cortical mapping and minimally invasive speech/motor decoding without penetrating cortex',
+    "indication": 'Planned, not tested: a thin film laid on the brain surface during epilepsy or tumour surgery, recording signals to help map speech and movement areas',
     "nfm_id": 'CBraMod',
     "standards": ['FDA_21CFR812_IDE', 'ISO_10993_1', 'IEC_62304_CLASS_C'],
     "completed_dhf_artifacts": ['q_sub_pre_sub_minutes', 'biological_evaluation_plan_bep', 'software_architecture_and_soup_bom', 'hazard_analysis_iso_14971', 'pccp_adaptive_decoder_envelope'],
@@ -587,26 +587,26 @@ def build_app() -> FactoryAppServer:
     <div><h1 style="margin:0;font-family:Fraunces,Georgia,serif;">{STARTUP_META['name']}</h1><div style="color:var(--muted);" data-plain="Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}" data-tech="Modality: {STARTUP_META['modality']} · {STARTUP_META['device_class']}">Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}</div></div>
     <button class="sd-btn no-print" onclick="window.print()">Print / Save PDF</button>
   </div>
-  <div class="notice"><strong>Truth-in-Evidence Notice:</strong> All biophysical checks, benchmarks, and FDA Q-Sub/DHF drafts in this report are <em>in-silico</em> engineering records — not FDA clearance or clinical efficacy claims.</div>
+  <div class="notice"><strong>What this report does not show:</strong> no measured result, no test in people and no approval. Every check, score and draft here is our calculation, not measured. CortexFilm Studio is an untested idea by NeuroForge OS.</div>
   <div class="kpi-grid">
-    <div class="kpi"><span data-plain="Device Safety Gate" data-tech="Physics Gate">Device Safety Gate</span><strong>{'SAFE' if physics['safe'] else 'BLOCKED'}</strong></div>
-    <div class="kpi"><span data-plain="Typing / Control Speed" data-tech="Wolpaw ITR">Typing / Control Speed</span><strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
-    <div class="kpi"><span data-plain="Repeatability Score" data-tech="Longitudinal ICC(2,1)">Repeatability Score</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
+    <div class="kpi"><span data-plain="Device Safety Gate" data-tech="Physics Gate">Device Safety Gate</span><strong>{'INSIDE OUR LIMITS' if physics['safe'] else 'BLOCKED'}</strong></div>
+    <div class="kpi"><span data-plain="Example control speed (our calculation, not measured)" data-tech="Wolpaw ITR (our calculation, not measured)">Example control speed (our calculation, not measured)</span><strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
+    <div class="kpi"><span data-plain="Repeatability score (our calculation, not measured)" data-tech="Longitudinal ICC(2,1) (our calculation, not measured)">Repeatability score (our calculation, not measured)</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
     <div class="kpi"><span data-plain="Paperwork Readiness" data-tech="DHF Readiness">Paperwork Readiness</span><strong>{dhf['overall_readiness_pct']}%</strong></div>
   </div>
   <h2>1. Clinical Study Design &amp; Statistical Power (FDA Q-Sub Draft)</h2>
   <p><strong>Indication:</strong> {STARTUP_META['indication']}<br/>
      <strong>Design:</strong> {qsub['study_design']}<br/>
-     <strong>Recommended EFS Sample Size:</strong> N = {qsub['statistical_power']['recommended_sample_size_n']} (alpha=0.05, power=80%, +20% attrition buffer)<br/>
+     <strong>Study size from our formula (our calculation, no study planned):</strong> N = {qsub['statistical_power']['recommended_sample_size_n']} (alpha=0.05, power=80%, +20% attrition buffer)<br/>
      <strong>DSMB Stopping Rule:</strong> {qsub['dsmb_stopping_rule']}</p>
   <h2>2. Biophysical Safety &amp; Benchmark Summary</h2>
   <pre>{json.dumps({"physics": physics, "benchmark": bench}, indent=2)}</pre>
   <h2>3. Unit Economics, CPT Reimbursement &amp; NeuroForge OS Acceleration</h2>
   <p><strong>Payer Pathway:</strong> {econ['payer_pathway']}<br/>
      <strong>Gross Margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Annual Break-Even:</strong> {econ['unit_economics']['annual_breakeven_units']} units<br/>
-     <strong>FIH Runway Acceleration:</strong> Saves ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months vs. building from scratch.</p>
+     <strong>Example for planning, not a forecast:</strong> our general model puts the difference at about ${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and {econ['neuroforge_acceleration']['months_accelerated']} months against building from scratch.</p>
   <h2>4. Cryptographic Audit Ledger Provenance</h2>
-  <p>SHA-256 Chain Verified: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
+  <p>Audit log chain check passes: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
   </main>
   <script>
     var tech = false;

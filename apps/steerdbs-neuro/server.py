@@ -61,7 +61,7 @@ STARTUP_META: Dict[str, Any] = {
     "name": 'SteerDBS Neuro',
     "modality": 'directional_dbs',
     "device_class": 'Class III (21 CFR 812 IDE / PMA)',
-    "indication": "Advanced Parkinson's disease, essential tremor, and refractory OCD via precision directional deep brain stimulation",
+    "indication": "Parkinson's disease or tremor, in people who already qualify for deep brain stimulation (first build: one illness and one target area, not yet chosen)",
     "nfm_id": 'CBraMod',
     "standards": ['FDA 21 CFR 812 (IDE / PMA)', 'ISO 14708-3 (Active Implantable Neurostimulators)', 'ASTM F2182 (3T MRI Conditional Safety)', 'IEC 62304 Class C'],
     "completed_dhf_artifacts": ['q_sub_pre_sub_minutes', 'biophysical_safety_verification', 'pccp_decoder_protocol', 'cybersecurity_sbom_524b'],
@@ -783,7 +783,7 @@ def build_app() -> FactoryAppServer:
      <strong>Gross Margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Annual Break-Even:</strong> {econ['unit_economics']['annual_breakeven_units']} units<br/>
      <strong>FIH Runway Acceleration:</strong> Saves ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months vs. building from scratch.</p>
   <h2>4. Cryptographic Audit Ledger Provenance</h2>
-  <p>SHA-256 Chain Verified: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
+  <p>Audit log hash chain intact: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
   </main>
   <script>
     var tech = false;

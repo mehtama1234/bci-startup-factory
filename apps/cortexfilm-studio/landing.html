@@ -1,223 +1,169 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CortexFilm Studio — NeuroForge OS BCI Startup</title>
+  <title>CortexFilm Studio · a planned film thin enough to follow the brain's folds · an untested idea by NeuroForge OS</title>
+  <meta name="description" content="CortexFilm Studio is a working name for an untested idea: a film thin enough to follow the brain's folds during surgery. Nothing is built or tested." />
   <style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
-      color-scheme: light;
+    :root {
+      --paper:#f4ede1; --card:#fbf8f2; --sand:#ece3d3; --espresso:#2a1f19;
+      --ink:#211a16; --mute:#54493f; --quiet:#6b5f54; --line:#dccfba; --line-strong:#b9a98f;
+      --on-dark:#f4ede1; --on-dark-mute:#cdbfad; --bar-line:#4a3a30; --rust:#9b4019;
+      --hatch-line:#7d7268; --hatch-ground:#efe7da;
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      --hit:44px;
+      color-scheme:light;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 24px 20px 56px; }
-    .hero { background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: 6px; padding: 24px; margin-bottom: 18px; }
-    .badge { display: inline-block; padding: 3px 10px; border-radius: 4px; background: var(--sand); border: 1px solid var(--line); color: var(--rust); font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; margin-right: 6px; margin-bottom: 6px; }
-    .hero h1 { font-family: Fraunces, Georgia, serif; font-size: clamp(28px, 3.2vw, 40px); font-weight: 600; margin: 10px 0 8px; color: var(--ink); }
-    .hero p { font-size: 16.5px; color: var(--muted); max-width: 72ch; margin: 0 0 16px; }
-    .cta { display: flex; gap: 10px; flex-wrap: wrap; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 14px; margin-bottom: 18px; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-top: 2px solid var(--ink); border-radius: 6px; padding: 18px; }
-    .card h3 { font-family: Fraunces, Georgia, serif; margin: 0 0 8px; font-size: 19px; color: var(--ink); }
-      input[type="range"] { accent-color: var(--rust, #9a4a22); }
-      a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+    * { box-sizing:border-box; }
+    html { -webkit-text-size-adjust:100%; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:400 18px/1.6 var(--font-display); overflow-wrap:break-word; }
+    a { color:inherit; text-underline-offset:4px; }
+    a:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+    .cf-skip { position:absolute; left:8px; top:-60px; z-index:50; display:inline-flex; align-items:center; min-height:var(--hit); padding:0 14px; background:var(--card); border:1.5px solid var(--ink); border-radius:6px; font:600 16px var(--font-ui); }
+    .cf-skip:focus { top:8px; }
+    .cf-bar { background:var(--espresso); color:var(--on-dark); border-bottom:1px solid var(--bar-line); }
+    .cf-bar__in { max-width:1040px; margin:0 auto; padding:6px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px; }
+    .cf-bar__home { display:inline-flex; align-items:center; min-height:var(--hit); color:var(--on-dark); line-height:0; }
+    .cf-bar__home svg { height:36px; width:auto; }
+    .cf-bar nav { display:flex; flex-wrap:wrap; gap:0 4px; }
+    .cf-bar nav a { display:inline-flex; align-items:center; min-height:var(--hit); padding:0 10px; color:var(--on-dark-mute); font:600 15px var(--font-ui); text-decoration:none; }
+    .cf-bar nav a:hover, .cf-bar nav a[aria-current="page"] { color:var(--on-dark); text-decoration:underline; }
+    .cf-bar a:focus-visible { outline-color:var(--on-dark); }
+    .cf-mark text { font:400 21px var(--font-display); }
+    .wrap { max-width:1040px; margin:0 auto; padding:28px 16px 56px; }
+    .kicker { margin:0 0 8px; font:600 14px/1.4 var(--font-mono); letter-spacing:.12em; text-transform:uppercase; color:var(--quiet); }
+    h1 { margin:0 0 12px; font:500 clamp(30px,1.4rem + 2.6vw,46px)/1.12 var(--font-display); max-width:22ch; }
+    h1 em { font-style:italic; font-weight:400; }
+    h2 { margin:0 0 8px; font:500 clamp(23px,1.1rem + 1vw,28px)/1.2 var(--font-display); }
+    h3 { margin:0 0 4px; font:600 19px/1.3 var(--font-display); }
+    .lede { margin:0 0 20px; font-size:21px; line-height:1.5; max-width:60ch; }
+    .prose { margin:0 0 12px; max-width:64ch; }
+    .note { margin:10px 0 0; font:400 15px/1.5 var(--font-ui); color:var(--mute); max-width:70ch; }
+    .label { display:inline-block; padding:1px 8px; border:1px solid var(--line-strong); border-radius:4px; font:600 14px/1.5 var(--font-ui); color:var(--mute); }
+    .counts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:1px; margin:0 0 18px; background:var(--line); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+    .counts > div { padding:14px 16px; background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(125,114,104,.2) 6px 7.25px),var(--card); }
+    .counts dt { font:600 14px/1.3 var(--font-mono); letter-spacing:.1em; text-transform:uppercase; color:var(--quiet); }
+    .counts dd { margin:4px 0 0; }
+    .counts b { display:block; font:italic 400 26px/1.2 var(--font-display); color:var(--mute); }
+    .counts span { font:400 15px/1.4 var(--font-ui); color:var(--mute); }
+    .acts { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 8px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:var(--hit); padding:8px 16px; border:1.5px solid var(--ink); border-radius:6px; background:var(--card); color:var(--ink); font:600 16px/1.2 var(--font-ui); text-decoration:none; }
+    .btn:hover { background:var(--sand); }
+    .btn--main { background:var(--ink); color:var(--card); }
+    .btn--main:hover { background:var(--espresso); }
+    .sec { background:var(--card); border:1px solid var(--line); border-top:3px solid var(--ink); border-radius:8px; padding:20px; margin-top:20px; }
+    .quote { margin:0 0 6px; padding:0 0 0 14px; border-left:3px solid var(--ink); font:italic 400 20px/1.5 var(--font-display); max-width:60ch; }
+    .fig { margin:12px 0 0; padding:12px; border:1px solid var(--line); border-radius:6px; background:var(--paper); }
+    .fig svg { display:block; width:100%; height:auto; max-width:640px; }
+    .fig-key { display:grid; gap:4px; margin:10px 0 0; padding:0; list-style:none; font:400 15px/1.45 var(--font-ui); color:var(--mute); }
+    .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:12px; margin:14px 0 0; }
+    .fact { padding:14px; border:1px solid var(--line); border-radius:6px; background:var(--paper); }
+    .fact b { display:block; font:500 28px/1.15 var(--font-display); }
+    .fact p { margin:6px 0 0; font:400 15px/1.45 var(--font-ui); color:var(--mute); }
+    .steps { list-style:none; margin:12px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:12px; }
+    .steps li { padding:14px; border:1px solid var(--line); border-radius:6px; background:var(--paper); }
+    .steps .n { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; margin-bottom:6px; border-radius:50%; background:var(--espresso); color:var(--on-dark); font:700 14px/1 var(--font-mono); }
+    .steps p { margin:0; font:400 16px/1.5 var(--font-ui); }
+    .rows { list-style:none; margin:12px 0 0; padding:0; border-top:1px solid var(--line); }
+    .rows li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; align-items:baseline; padding:10px 0; border-bottom:1px dashed var(--line); font:400 16px/1.5 var(--font-ui); }
+    .rows li > span:first-child b { font-weight:700; }
+    @media (max-width:560px) { .rows li { grid-template-columns:1fr; } }
+    .foot { margin-top:28px; padding:14px 16px; border:1.5px dashed var(--line-strong); border-radius:8px; background:var(--sand); font:400 16px/1.5 var(--font-ui); color:var(--mute); }
+    .foot strong { color:var(--ink); }
+    @media (max-width:480px) { .sec { padding:16px 12px; } }
   </style>
 </head>
 <body>
-<!-- SD_PLAIN_GUIDE_START -->
-<details class="sd-plain-guide no-print" style="margin:10px auto 14px;max-width:1120px;padding:10px 14px;border:1px solid #d5cab9;border-left:4px solid #9a4a22;border-radius:6px;background:#fbf7f0;color:#2b2622;font-family:system-ui,-apple-system,sans-serif;"><summary style="cursor:pointer;font-weight:700;font-size:13.5px;color:#2b2622;">Key Brain Device Terms (6 terms defined) &mdash; <a href="/glossary" style="color:#9a4a22;">Full Terminology Glossary &rarr;</a></summary><div style="margin-top:8px;padding-top:8px;border-top:1px solid #e4dac9;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 14px;"><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">510(k):</strong> Fastest FDA Class II clearance path (~12-18 mo) by proving a device matches a cleared predicate.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">IDE:</strong> Investigational Device Exemption (21 CFR 812) — FDA permission to begin human trials of an unapproved implant.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">PCCP:</strong> Predetermined Change Control Plan — FDA-approved safety guardrails for updating decoder software.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">DHF:</strong> Design History File — auditable proof that a medical device was engineered and tested safely.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">ECoG:</strong> Electrocorticography — an ultra-thin flexible electrode film resting on the brain surface without poking needles into tissue.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">AFE:</strong> Analog Front-End — ultra-low-power custom chip that amplifies whisper-quiet brain signals cleanly.</div></div></details>
-<!-- SD_PLAIN_GUIDE_END -->
-
-  <header class="sd-bar no-print">
-    <a class="sd-brand" href="/">CortexFilm Studio <em>Signal Desk</em></a>
-    <nav class="sd-nav">
-      <a href="/" aria-current="page">Overview</a>
-      <a href="/app">Live Workbench</a>
-      <a href="/deck">10-Slide Deck</a>
-      <a href="/dossier">Printable Dossier</a>
-    </nav>
-    <div class="sd-tools">
-      <button type="button" class="sd-chip" data-sd-jargon>Plain words</button>
-      <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
-      <button type="button" class="sd-chip" data-sd-print>Print</button>
+  <a class="cf-skip" href="#top">Skip to the page</a>
+  <header class="cf-bar">
+    <div class="cf-bar__in">
+      <a class="cf-bar__home" href="/" aria-label="CortexFilm Studio, start of this page">
+        <svg class="cf-mark" viewBox="0 0 240 48" role="img" aria-label="CortexFilm Studio"><title>CortexFilm Studio</title><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 34.5 Q10.2 19.6 17 30.3 Q23.6 40.4 31.2 30 Q38.1 19.8 45.2 28.4" stroke-width="2.4"/><path d="M3.4 29 Q10 15.2 17.1 25.1 Q24.2 35.2 31 24.8 Q37.8 14.9 45 23.2" stroke-width="1.3"/></g><g fill="currentColor"><circle cx="10" cy="21" r="1.7"/><circle cx="17.1" cy="25.1" r="1.7"/><circle cx="24" cy="30" r="1.7"/><circle cx="31" cy="24.8" r="1.7"/><circle cx="38" cy="19.6" r="1.7"/><text x="56" y="31">CortexFilm Studio</text></g></svg>
+      </a>
+      <nav aria-label="CortexFilm Studio pages">
+        <a href="/startups/cortexfilm-studio.html">Idea page</a>
+        <a href="/memos/cortexfilm-studio.html">Notes</a>
+        <a href="/decks/cortexfilm-studio.html">Slide show</a>
+        <a href="/app">Workbench</a>
+      </nav>
     </div>
   </header>
-  <main class="wrap">
-    <section class="hero">
-      <span class="badge" data-plain="Approach: ecog" data-tech="Modality: ecog">Approach: ecog</span>
-      <span class="badge" data-plain="Path: Class II/III (510(k) Intraop -&gt; IDE Chronic)" data-tech="Regulatory: Class II/III (510(k) Intraop -&gt; IDE Chronic)">Path: Class II/III (510(k) Intraop -&gt; IDE Chronic)</span>
-      <span class="badge" data-plain="Model: CBraMod" data-tech="NFM: CBraMod">Model: CBraMod</span>
-      <h1>CortexFilm Studio</h1>
-      <p>Thin-film polyimide micro-ECoG conformability physics, high-gamma Nyquist validation, and intraoperative 510(k) mapping workbench.</p>
-      <div class="cta">
-        <a class="sd-btn sd-btn-primary" href="/app">Open Live BCI Workbench</a>
-        <a class="sd-btn" href="/deck">View 10-Slide Investor &amp; FDA Deck</a>
-        <a class="sd-btn" href="/dossier">Printable Signed Dossier</a>
-        <a class="sd-btn" href="/api/regulatory/receipt.zip">Download Signed .zip Receipt</a>
+
+  <main class="wrap" id="top">
+    <p class="kicker">Our idea, not a product · Working name</p>
+    <h1>CortexFilm Studio: <em>a planned film thin enough to follow the brain&#8217;s folds.</em></h1>
+    <p class="lede">Its target thickness is thinner than a hair. It would help surgeons in epilepsy and tumour operations map speech and movement areas before they cut.</p>
+    <dl class="counts" aria-label="Where this idea stands">
+      <div><dt>Tested in people</dt><dd><b>Not yet</b><span>An untested idea</span></dd></div>
+      <div><dt>Built</dt><dd><b>Nothing</b><span>No film, cart or screen</span></dd></div>
+      <div><dt>Allowed for sale</dt><dd><b>No</b><span>Not by the US regulator (FDA) or any other</span></dd></div>
+    </dl>
+    <div class="acts">
+      <a class="btn btn--main" href="/app">Practise the film check</a>
+      <a class="btn" href="/startups/cortexfilm-studio.html">Read the idea page</a>
+      <a class="btn" href="/memos/cortexfilm-studio.html">Read the notes</a>
+      <a class="btn" href="/decks/cortexfilm-studio.html">See the slide show</a>
+    </div>
+    <p class="note">By NeuroForge OS. We design brain-device company plans and raise money for them, so we are not a neutral judge.</p>
+
+    <section class="sec" aria-labelledby="p-h">
+      <h2 id="p-h">Today's grids are thick and stiff, and the brain is folded</h2>
+      <p class="quote">"My grid is thick and stiff. I worry it presses on the brain, skips its folds, and misses the edge of a speech area."</p>
+      <p class="note">Our wording and our view, not checked; no real surgeon said this. A grid is a sheet of metal contacts on the brain.</p>
+    </section>
+
+    <section class="sec" aria-labelledby="i-h">
+      <h2 id="i-h">A film thin enough to follow the folds</h2>
+      <p class="prose">A sterile sheet of polyimide, a tough bendable plastic, carrying a grid of contact points. The aim: it settles onto the folds that a stiff grid bridges.</p>
+      <figure class="fig">
+        <svg viewBox="0 36 640 134" role="img" aria-label="A sketch: on folded brain, a thin film follows the folds on the left, while a stiff grid rests on the high points on the right and leaves gaps">
+          <defs><pattern id="ln-gap" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>
+          <path d="M10 120 Q45 60 80 110 Q115 160 150 105 Q185 55 220 110 Q255 160 290 110" fill="none" stroke="#211a16" stroke-width="5" stroke-linecap="round"/>
+          <path d="M14 108 Q45 50 80 98 Q115 146 150 93 Q185 44 220 98 Q255 146 290 98" fill="none" stroke="#9b4019" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M350 120 Q385 60 420 110 Q455 160 490 105 Q525 55 560 110 Q595 160 630 110" fill="none" stroke="#211a16" stroke-width="5" stroke-linecap="round"/>
+          <path d="M386 81 Q402 90 420 110 Q455 160 490 105 Q506 86 525 80 Z" fill="url(#ln-gap)"/>
+          <rect x="360" y="66" width="230" height="14" rx="3" fill="#ece3d3" stroke="#211a16" stroke-width="2"/>
+        </svg>
+        <ul class="fig-key">
+          <li>Left: the thin film (in colour), meant to follow the folds.</li>
+          <li>Right: the stiff grid used today, resting on the high points. The striped area is the gap under it.</li>
+          <li>Not to scale. How a real film settles is not tested. <span class="label">Teaching picture</span></li>
+        </ul>
+      </figure>
+      <div class="facts">
+        <div class="fact"><b>12 microns</b><p>Target film thickness. A micron is a thousandth of a millimetre. <span class="label">Our calculation</span></p></div>
+        <div class="fact"><b>0.4 mm</b><p>Target gap between contacts. Whether that helps find speech areas is not known yet. <span class="label">Our calculation</span></p></div>
+        <div class="fact"><b>One operation</b><p>Time in the body. Planned, not tested. Meant to come out before closing.</p></div>
       </div>
     </section>
 
-    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">CortexFilm Studio · Interactive ecog Cutaway</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
-        </div>
-      </div>
+    <section class="sec" aria-labelledby="o-h">
+      <h2 id="o-h">One operation: lay it, map and read back, count it out</h2>
+      <ol class="steps">
+        <li><span class="n">1</span><h3>Lay the film on the brain</h3><p>The surgeon lays it on the open brain, from a pack the scrub nurse checked.</p></li>
+        <li><span class="n">2</span><h3>Map, then read each mark back</h3><p>A flat cable carries signals to a cart. The signal specialist marks areas and reads each one aloud: "Mark A, speech, keep clear. Agree?"</p></li>
+        <li><span class="n">3</span><h3>Lift it off before closing</h3><p>The scrub nurse counts the film out, like a swab. It is used once, then thrown away.</p></li>
+      </ol>
+      <p class="note">Whether recording alone can show speech and movement areas is not known yet. The cart never blocks surgery: if anything fails, the team maps the usual way.</p>
+      <div class="acts" style="margin-top:14px;"><a class="btn btn--main" href="/app">Try the steps on the workbench</a></div>
     </section>
-    <div class="grid">
-      <div class="card"><h3 data-plain="What makes this device unique" data-tech="20% Custom Domain Moat">What makes this device unique</h3><p style="margin:0;color:var(--muted);">Kirchhoff plate cortical conformability + 400 um pitch high-gamma decoding powered by CBraMod criss-cross spatial-temporal transformers.</p></div>
-      <div class="card"><h3 data-plain="Automatic Safety Gate" data-tech="Fail-Closed Physics Gate">Automatic Safety Gate</h3><p style="margin:0;color:var(--muted);">Every stimulation, acoustic, optical, thermal, or DNA check runs deterministic safety verification before execution.</p></div>
-      <div class="card"><h3 data-plain="Audit Log &amp; Human Review" data-tech="FDA PCCP &amp; 21 CFR 820 DHF">Audit Log &amp; Human Review</h3><p style="margin:0;color:var(--muted);">Shadow-mode decoder checks, safe abstention on drift, clinician sign-off, and tamper-evident SHA-256 receipts.</p></div>
-    </div>
-    <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> Physics calculations, decoder benchmarks, and DHF drafts shown here are <em>in-silico</em> engineering verifications — not FDA clearance or clinical trial efficacy claims.</aside>
+
+    <section class="sec" aria-labelledby="e-h">
+      <h2 id="e-h">Grids can read speech; our film exists only on paper</h2>
+      <ul class="rows">
+        <li><span><b>Known:</b> surface grids can read speech signals. Published studies show it. One used a grid left in place long term, not a film like ours.</span><span class="label">Public record</span></li>
+        <li><span><b>Planned only:</b> 12 microns thick, contacts 0.4 mm apart. Not yet modelled, made or measured.</span><span class="label">Our calculation</span></li>
+        <li><span><b>Not known yet:</b> whether the film survives handling in surgery. No film has been made.</span><span></span></li>
+        <li><span><b>Not known yet:</b> signal quality in a real brain. No test in people.</span><span></span></li>
+        <li><span><b>Not known yet:</b> whether surgeons find it faster or clearer. No surgical team has tried it.</span><span></span></li>
+      </ul>
+      <p class="note">The sources for each fact are on the idea page.</p>
+    </section>
+
+    <aside class="foot"><strong>What this page does not show.</strong> No measured result, no test in people and no approval. CortexFilm Studio is a working name for an untested idea by NeuroForge OS. The workbench runs our own sums on made-up inputs.</aside>
   </main>
-  <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
-  </script>
 </body>
 </html>

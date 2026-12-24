@@ -322,7 +322,7 @@ def build_app() -> FactoryAppServer:
         return 200, {
             **STARTUP_META,
             "nfm_profile": NFM_CATALOG.get(STARTUP_META["nfm_id"], {}),
-            "truth_notice": "All physics, decoder, and DHF outputs are in-silico / draft verifications — not FDA-cleared clinical claims.",
+            "truth_notice": "All physics, decoder and DHF outputs are our calculation on drafts, not measured. PulseDot Neuro is untested and not FDA-cleared or approved.",
         }
 
     def api_physics(body: Dict[str, Any], ctx: Any, _q: Any):
@@ -769,10 +769,10 @@ def build_app() -> FactoryAppServer:
     <div><h1 style="margin:0;font-family:Fraunces,Georgia,serif;">{STARTUP_META['name']}</h1><div style="color:var(--muted);" data-plain="Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}" data-tech="Modality: {STARTUP_META['modality']} · {STARTUP_META['device_class']}">Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}</div></div>
     <button class="sd-btn no-print" onclick="window.print()">Print / Save PDF</button>
   </div>
-  <div class="notice"><strong>Truth-in-Evidence Notice:</strong> All biophysical checks, benchmarks, and FDA Q-Sub/DHF drafts in this report are <em>in-silico</em> engineering records — not FDA clearance or clinical efficacy claims.</div>
+  <div class="notice"><strong>What this record does not show:</strong> PulseDot Neuro is an untested idea. Nothing is built or tested in animals or people. Every check, score and FDA draft here is our calculation on templates, not measured, and not FDA clearance or approval.</div>
   <div class="kpi-grid">
-    <div class="kpi"><span data-plain="Device Safety Gate" data-tech="Physics Gate">Device Safety Gate</span><strong>{'SAFE' if physics['safe'] else 'BLOCKED'}</strong></div>
-    <div class="kpi"><span data-plain="Typing / Control Speed" data-tech="Wolpaw ITR">Typing / Control Speed</span><strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
+    <div class="kpi"><span data-plain="Device Safety Gate" data-tech="Physics Gate">Device Safety Gate</span><strong>{'Inside our lines' if physics['safe'] else 'Outside our lines'}</strong></div>
+    <div class="kpi"><span data-plain="Control speed score (our calculation, template)" data-tech="Wolpaw ITR (our calculation, template)">Control speed score (our calculation, template)</span><strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
     <div class="kpi"><span data-plain="Repeatability Score" data-tech="Longitudinal ICC(2,1)">Repeatability Score</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
     <div class="kpi"><span data-plain="Paperwork Readiness" data-tech="DHF Readiness">Paperwork Readiness</span><strong>{dhf['overall_readiness_pct']}%</strong></div>
   </div>
@@ -785,10 +785,10 @@ def build_app() -> FactoryAppServer:
   <pre>{json.dumps({"physics": physics, "benchmark": bench}, indent=2)}</pre>
   <h2>3. Unit Economics, CPT Reimbursement &amp; NeuroForge OS Acceleration</h2>
   <p><strong>Payer Pathway:</strong> {econ['payer_pathway']}<br/>
-     <strong>Gross Margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Annual Break-Even:</strong> {econ['unit_economics']['annual_breakeven_units']} units<br/>
-     <strong>FIH Runway Acceleration:</strong> Saves ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months vs. building from scratch.</p>
+     <strong>Example gross margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Example break-even:</strong> {econ['unit_economics']['annual_breakeven_units']} units a year (example for planning, not a forecast)<br/>
+     <strong>Shared-software time and cost guess (example for planning, not a forecast):</strong> ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months less than building from scratch. Our calculation, not measured.</p>
   <h2>4. Cryptographic Audit Ledger Provenance</h2>
-  <p>SHA-256 Chain Verified: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
+  <p>SHA-256 logbook chain check passed: <strong>{chain['valid']}</strong> · Entries checked: <strong>{chain.get('checked', 0)}</strong></p>
   </main>
   <script>
     var tech = false;

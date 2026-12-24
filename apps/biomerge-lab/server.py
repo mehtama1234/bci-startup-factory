@@ -699,12 +699,12 @@ def build_app() -> FactoryAppServer:
     <div><h1 style="margin:0;font-family:Fraunces,Georgia,serif;">{STARTUP_META['name']}</h1><div style="color:var(--muted);" data-plain="Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}" data-tech="Modality: {STARTUP_META['modality']} · {STARTUP_META['device_class']}">Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}</div></div>
     <button class="sd-btn no-print" onclick="window.print()">Print / Save PDF</button>
   </div>
-  <div class="notice"><strong>Truth-in-Evidence Notice:</strong> All biophysical checks, benchmarks, and FDA Q-Sub/DHF drafts in this report are <em>in-silico</em> engineering records — not FDA clearance or clinical efficacy claims.</div>
+  <div class="notice"><strong>Read this first.</strong> BioMerge Lab is an untested idea by NeuroForge OS. Nothing is built and no regulator has approved it. Every number below is our calculation from computer models, not measured. Money figures are examples for planning, not a forecast.</div>
   <div class="kpi-grid">
-    <div class="kpi"><span data-plain="Device Safety Gate" data-tech="Physics Gate">Device Safety Gate</span><strong>{'SAFE' if physics['safe'] else 'BLOCKED'}</strong></div>
-    <div class="kpi"><span data-plain="Typing / Control Speed" data-tech="Wolpaw ITR">Typing / Control Speed</span><strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
-    <div class="kpi"><span data-plain="Repeatability Score" data-tech="Longitudinal ICC(2,1)">Repeatability Score</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
-    <div class="kpi"><span data-plain="Paperwork Readiness" data-tech="DHF Readiness">Paperwork Readiness</span><strong>{dhf['overall_readiness_pct']}%</strong></div>
+    <div class="kpi"><span data-plain="Batch numbers check (our model)" data-tech="Physics gate (our model)">Batch numbers check (our model)</span><strong>{'Within our rules' if physics['safe'] else 'Held'}</strong></div>
+    <div class="kpi"><span data-plain="Control speed, our calculation" data-tech="Wolpaw ITR, our calculation">Control speed, our calculation</span><strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
+    <div class="kpi"><span data-plain="Repeatability, our calculation" data-tech="Longitudinal ICC(2,1), our calculation">Repeatability, our calculation</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
+    <div class="kpi"><span data-plain="Design record draft, our estimate" data-tech="DHF readiness, our estimate">Design record draft, our estimate</span><strong>{dhf['overall_readiness_pct']}%</strong></div>
   </div>
   <h2>1. Clinical Study Design &amp; Statistical Power (FDA Q-Sub Draft)</h2>
   <p><strong>Indication:</strong> {STARTUP_META['indication']}<br/>
@@ -716,9 +716,9 @@ def build_app() -> FactoryAppServer:
   <h2>3. Unit Economics, CPT Reimbursement &amp; NeuroForge OS Acceleration</h2>
   <p><strong>Payer Pathway:</strong> {econ['payer_pathway']}<br/>
      <strong>Gross Margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Annual Break-Even:</strong> {econ['unit_economics']['annual_breakeven_units']} units<br/>
-     <strong>FIH Runway Acceleration:</strong> Saves ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months vs. building from scratch.</p>
+     <strong>Shared tools, example for planning, not a forecast:</strong> our model puts the saving at about ${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and {econ['neuroforge_acceleration']['months_accelerated']} months against building from scratch. Nobody outside us has checked this.</p>
   <h2>4. Cryptographic Audit Ledger Provenance</h2>
-  <p>SHA-256 Chain Verified: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
+  <p>Record chain unchanged (a SHA-256 check that no past entry was edited): <strong>{chain['valid']}</strong> · Entries checked: <strong>{chain.get('checked', 0)}</strong></p>
   </main>
   <script>
     var tech = false;

@@ -663,26 +663,26 @@ def build_app() -> FactoryAppServer:
     <div><h1 style="margin:0;font-family:Fraunces,Georgia,serif;">{STARTUP_META['name']}</h1><div style="color:var(--muted);" data-plain="Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}" data-tech="Modality: {STARTUP_META['modality']} · {STARTUP_META['device_class']}">Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}</div></div>
     <button class="sd-btn no-print" onclick="window.print()">Print / Save PDF</button>
   </div>
-  <div class="notice"><strong>Truth-in-Evidence Notice:</strong> All biophysical checks, benchmarks, and FDA Q-Sub/DHF drafts in this report are <em>in-silico</em> engineering records — not FDA clearance or clinical efficacy claims.</div>
+  <div class="notice"><strong>What this record does not show:</strong> no chip, no bench test and no measured result. No FDA clearance or approval, no customers and no sales. Every number below is our calculation from a shared planning template, not measured.</div>
   <div class="kpi-grid">
-    <div class="kpi"><span data-plain="Device Safety Gate" data-tech="Physics Gate">Device Safety Gate</span><strong>{'SAFE' if physics['safe'] else 'BLOCKED'}</strong></div>
-    <div class="kpi"><span data-plain="Typing / Control Speed" data-tech="Wolpaw ITR">Typing / Control Speed</span><strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
-    <div class="kpi"><span data-plain="Repeatability Score" data-tech="Longitudinal ICC(2,1)">Repeatability Score</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
-    <div class="kpi"><span data-plain="Paperwork Readiness" data-tech="DHF Readiness">Paperwork Readiness</span><strong>{dhf['overall_readiness_pct']}%</strong></div>
+    <div class="kpi"><span data-plain="Heat check, our model" data-tech="Heat check, our model">Heat check, our model</span><strong>{'UNDER OUR LIMITS IN OUR MODEL · NOT MEASURED' if physics['safe'] else 'BLOCKED BY OUR MODEL'}</strong></div>
+    <div class="kpi"><span data-plain="Control speed, template model" data-tech="Control speed, template model">Control speed, template model</span><strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
+    <div class="kpi"><span data-plain="Repeatability, template model" data-tech="Repeatability, template model">Repeatability, template model</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
+    <div class="kpi"><span data-plain="Template checklist filled" data-tech="Template checklist filled">Template checklist filled</span><strong>{dhf['overall_readiness_pct']}%</strong></div>
   </div>
-  <h2>1. Clinical Study Design &amp; Statistical Power (FDA Q-Sub Draft)</h2>
+  <h2>1. Study design from a shared template (not a plan; any study in people would be the customer's)</h2>
   <p><strong>Indication:</strong> {STARTUP_META['indication']}<br/>
      <strong>Design:</strong> {qsub['study_design']}<br/>
      <strong>Recommended EFS Sample Size:</strong> N = {qsub['statistical_power']['recommended_sample_size_n']} (alpha=0.05, power=80%, +20% attrition buffer)<br/>
      <strong>DSMB Stopping Rule:</strong> {qsub['dsmb_stopping_rule']}</p>
-  <h2>2. Biophysical Safety &amp; Benchmark Summary</h2>
+  <h2>2. Heat and signal model outputs (our calculation, not measured)</h2>
   <pre>{json.dumps({"physics": physics, "benchmark": bench}, indent=2)}</pre>
-  <h2>3. Unit Economics, CPT Reimbursement &amp; NeuroForge OS Acceleration</h2>
+  <h2>3. Money figures from a shared template (example for planning, not a forecast)</h2>
   <p><strong>Payer Pathway:</strong> {econ['payer_pathway']}<br/>
-     <strong>Gross Margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Annual Break-Even:</strong> {econ['unit_economics']['annual_breakeven_units']} units<br/>
-     <strong>FIH Runway Acceleration:</strong> Saves ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months vs. building from scratch.</p>
-  <h2>4. Cryptographic Audit Ledger Provenance</h2>
-  <p>SHA-256 Chain Verified: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
+     <strong>Example gross margin, not a forecast:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Example yearly break-even, not a forecast:</strong> {econ['unit_economics']['annual_breakeven_units']} units<br/>
+     <strong>Template time and cost gap, example for planning, not a forecast:</strong> ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months less than building from scratch.</p>
+  <h2>4. Record chain</h2>
+  <p>Chain intact (each entry carries a fingerprint of the one before): <strong>{chain['valid']}</strong> · Entries checked: <strong>{chain.get('checked', 0)}</strong></p>
   </main>
   <script>
     var tech = false;

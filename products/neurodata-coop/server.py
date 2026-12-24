@@ -20,7 +20,7 @@ MAX_ROWS = 10_000_000
 _WRITE_LOCK = threading.Lock()
 
 PRICING = [
-    {"id": "neurodata-coop_pro", "name": "NeuroData Co-Op Team", "price_usd_mo": 799, "seats": 10, "features": ["Row-by-row CSV verification", "Interactive status strip & threshold gauge", "SHA-256 run receipt (example price, not live)"]},
+    {"id": "neurodata-coop_pro", "name": "NeuroData Co-Op Team", "price_usd_mo": 799, "seats": 10, "features": ["Row-by-row CSV verification", "Row tiles you can flip, with a gate line", "SHA-256 run receipt (example price, not live)"]},
     {"id": "neurodata-coop_ent", "name": "NeuroData Co-Op Enterprise", "price_usd_mo": 2899, "seats": 50, "features": ["Multi-site audit exports (planned)", "SSO & org isolation (planned)"]},
 ]
 

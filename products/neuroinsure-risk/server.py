@@ -21,7 +21,7 @@ MAX_ROWS = 1_000_000
 _DB_LOCK = threading.Lock()
 
 PRICING = [
-    {"id": "neuroinsure-risk_pro", "name": "NeuroInsure Risk Desk Team", "price_usd_mo": 999, "seats": 10, "features": ["Row-by-row CSV verification", "Interactive status strip & threshold gauge", "SHA-256 run receipt (example price, not live)"]},
+    {"id": "neuroinsure-risk_pro", "name": "NeuroInsure Risk Desk Team", "price_usd_mo": 999, "seats": 10, "features": ["Row-by-row CSV count against the 90% line", "Status tiles and 90% ruler", "Run number and tamper check (example price, not live)"]},
     {"id": "neuroinsure-risk_ent", "name": "NeuroInsure Risk Desk Enterprise", "price_usd_mo": 3499, "seats": 50, "features": ["Multi-site audit exports (planned)", "SSO & org isolation (planned)"]},
 ]
 

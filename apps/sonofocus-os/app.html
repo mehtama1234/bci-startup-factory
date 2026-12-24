@@ -3,312 +3,413 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SonoFocus OS — Live BCI Signal Desk Workbench</title>
+  <title>SonoFocus OS · Workbench for our untested idea: an aim corrected for each skull</title>
   <style>
     :root, [data-theme="research-light"] {
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
       --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      --rust: #9a4a22; --espresso: #3a2e26; --on-espresso: #f3ede2; --peach: #e3b98f;
+      --selected-fill: #f5e6d3;
       color-scheme: light;
     }
     [data-theme="research-dark"], [data-theme="dark"] {
       --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
       --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
+      --rust: #e3b98f; --espresso: #241c17; --on-espresso: #f3ede2; --peach: #e3b98f;
+      --selected-fill: #573f31;
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: clip; }
+    .skip { position: absolute; left: -9999px; top: 0; }
+    .skip:focus { left: 12px; top: 8px; z-index: 60; background: var(--paper); color: var(--ink); padding: 10px 14px; min-height: 44px; display: inline-flex; align-items: center; }
+    .sd-bar { position: sticky; top: 0; z-index: 40; min-height: 56px; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
     .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
+    .sd-brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-espresso); text-decoration: none; flex-shrink: 0; }
+    .hk-mark { color: var(--ink); overflow: visible; }
+    .hk-mark text { font: 400 22px Fraunces, Georgia, serif; fill: currentColor; }
+    .sd-bar .hk-mark { color: var(--on-espresso); }
+    .sd-nav { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 15px; font-weight: 600; }
     .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
     .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
+    .sd-chip { min-height: 44px; padding: 4px 12px; background: transparent; color: var(--on-espresso); border: 1px solid #7a6a5c; border-radius: 4px; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .sd-bar a:focus-visible, .sd-bar button:focus-visible { outline-color: var(--peach); }
+
+    .hk-where { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; padding: 4px 20px; border-bottom: 1px solid var(--line); background: var(--page); font-family: system-ui, -apple-system, sans-serif; font-size: 15px; }
+    .hk-where__k { font-size: 14px; color: var(--muted); }
+    .hk-where__links { display: flex; gap: 2px 14px; flex-wrap: wrap; margin-left: auto; }
+    .hk-where__links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+    @media (max-width: 520px) { .hk-where { padding: 4px 12px; } .hk-where__links { margin-left: 0; } }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 56px; }
+    @media (max-width: 520px) { .wrap { padding: 16px 12px 44px; } }
+    h1 { margin: 0 0 10px; font-family: Fraunces, Georgia, serif; font-size: clamp(28px, 3.4vw, 40px); font-weight: 600; line-height: 1.15; }
+    h2 { margin: 0 0 6px; font-family: Fraunces, Georgia, serif; font-size: clamp(22px, 2.4vw, 27px); font-weight: 600; line-height: 1.2; }
+    h3 { margin: 0 0 8px; font-family: Fraunces, Georgia, serif; font-size: 20px; font-weight: 600; }
+    .lede { font-size: 18px; max-width: 62ch; margin: 0 0 18px; }
+    .kick { display: block; font-family: system-ui, sans-serif; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 15px; }
+    p { margin: 0 0 10px; }
+
+    .hk-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 1px; margin: 0 0 14px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .hk-counts > div { padding: 14px 16px; background: var(--paper); min-width: 0; }
+    .hk-counts dt { font-family: system-ui, sans-serif; font-size: 14px; color: var(--muted); }
+    .hk-counts dd { margin: 4px 0 0; }
+    .hk-counts b { display: block; font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 400; line-height: 1.15; }
+    .hk-counts dd span { font-family: system-ui, sans-serif; font-size: 14px; color: var(--muted); }
+    .hk-counts > div[data-state=notrun] { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(125,114,104,.18) 6px 7.25px), var(--paper); }
+    .hk-counts > div[data-state=notrun] b { font-style: italic; }
+    .key { font-size: 15px; color: var(--muted); max-width: 80ch; margin: 0 0 22px; }
+
+    .panel { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 8px; padding: 20px; margin-top: 20px; min-width: 0; }
+    @media (max-width: 520px) { .panel { padding: 16px 14px; } }
+    .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; align-items: start; }
+    .two > * { min-width: 0; }
+    .box { background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 14px; min-width: 0; }
+    .tag { display: inline-block; font-family: system-ui, sans-serif; font-size: 14px; border: 1px dashed var(--control-border); border-radius: 4px; padding: 2px 8px; color: var(--muted); background: var(--sand); }
+
+    .sd-state { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border-radius: 4px; font-family: system-ui, sans-serif; font-size: 15px; font-weight: 700; }
     .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
     .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    .sd-cutaway-grid > * { min-width: 0; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
+    .sd-state--conflict { border: 4px double var(--ink); background: var(--sand); color: var(--ink); }
+    .sd-state { flex-wrap: wrap; gap: 2px 8px; max-width: 100%; }
+    .pill-code { font-family: ui-monospace, monospace; font-size: 14px; font-weight: 400; letter-spacing: .02em; color: var(--muted); }
+    .fail-line { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; font-size: 15px; }
+    .fail-line .sd-btn { margin-top: 8px; }
+
+    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; text-align: left; }
+    .sd-btn-primary { background: var(--ink); color: var(--paper); }
+    .sd-btn-fail { border-style: dashed; border-width: 2px; }
+    .sd-pin { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--ink); border-width: 2px; }
+    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--ink); font-family: system-ui, sans-serif; font-size: 14px; }
+    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--ink); color: var(--paper); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+    fieldset { border: 0; padding: 0; margin: 0 0 6px; min-width: 0; }
+    legend { font-family: system-ui, sans-serif; font-weight: 600; font-size: 15px; padding: 0; }
+
+    .field { display: block; font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+    .field strong { font-weight: 700; }
+    .field small { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
+    input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--ink); }
+    input[type="number"] { width: 100%; min-height: 44px; padding: 6px 10px; border: 1px solid var(--control-border); border-radius: 4px; background: var(--paper); color: var(--ink); font-size: 16px; font-family: system-ui, sans-serif; }
+    .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px 14px; }
+
+    .state-word { font-family: Fraunces, Georgia, serif; font-size: 40px; line-height: 1.05; margin: 4px 0 10px; }
+    .bar { position: relative; height: 34px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--page); margin: 8px 0 6px; }
+    .bar.is-watch { border-width: 4px; }
+    .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
+    .bar-mark { position: absolute; top: -6px; bottom: -6px; border-left: 2px dashed var(--muted); }
+    .bar-keys { display: flex; justify-content: space-between; font-family: system-ui, sans-serif; font-size: 14px; color: var(--muted); }
+    .words { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
+    .words li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+    .disc { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--page); display: inline-flex; align-items: center; justify-content: center; font: 600 14px/1 system-ui, sans-serif; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px; margin-top: 14px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; min-width: 0; }
+    .card.conflict { border: 4px double var(--ink); background: var(--sand); }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    canvas { width: 100%; height: 120px; background: var(--sand); border: 1px solid var(--line); border-radius: 4px; display: block; margin: 10px 0; }
+    .plain-out { font-size: 15px; margin: 10px 0 0; }
+    .plain-out ul { margin: 6px 0 0; padding-left: 20px; }
+    details.raw { margin-top: 10px; }
+    details.raw > summary, details.fold > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; }
+    pre { background: var(--sand); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 14px; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+    .hitl-row { border: 1.5px dashed var(--control-border); border-radius: 4px; padding: 12px; margin-top: 8px; background: var(--page); font-size: 15px; }
+
+    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--ink); border-radius: 6px; padding: 14px 16px; margin-top: 20px; font-size: 15px; }
+    .stages { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; margin: 12px 0 0; padding: 0; }
+    .stages li { border: 1.5px solid var(--ink); border-radius: 6px; padding: 12px; background: var(--paper); }
+    .stages li.notrun { border-style: dashed; background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(125,114,104,.18) 6px 7.25px), var(--paper); }
+    .stages b { display: block; font-family: Fraunces, Georgia, serif; font-size: 18px; font-weight: 600; }
+    .links-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .src-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+
+    .sf-band { fill: url(#sf-hatch); stroke: var(--rust); stroke-width: 1.6; }
+    .sf-hatch-line { stroke: var(--rust); stroke-width: 1.2; }
+    .sf-path { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+    .sf-path.is-off { stroke: var(--muted); stroke-dasharray: 2 6; }
+    .sf-miss { fill: none; stroke: var(--ink); stroke-width: 2; }
+    .sf-dot { fill: var(--ink); }
+    .sf-emit { fill: var(--sand); stroke: var(--ink); stroke-width: 1.5; }
+    .sf-head { fill: none; stroke: var(--control-border); stroke-width: 1.4; }
+    .sf-svg { width: 100%; height: auto; display: block; background: var(--page); border: 1px solid var(--line); border-radius: 6px; }
+    .w2-track circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+    .w2-track circle.on { fill: var(--ink); }
+    .w2-track line { stroke: var(--control-border); stroke-width: 2; }
+    .w3-svg rect.a { fill: var(--sand); stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .w3-svg rect.b { fill: var(--ink); }
+
     @media print {
       .sd-bar, .no-print { display: none !important; }
       html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
+      .panel, .card { break-inside: avoid; }
     }
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px 20px 48px; }
-    @media (max-width: 520px) { .wrap { padding: 14px 12px 40px; } }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; min-width: 0; }
-    .card.conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .card h3 { font-family: Fraunces, Georgia, serif; font-size: 20px; margin: 0 0 8px; }
-    textarea { width: 100%; min-height: 96px; background: var(--page); color: var(--ink); border: 1px solid var(--control-border); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 13px; }
-    canvas { width: 100%; height: 190px; background: var(--sand); border: 1px solid var(--line); border-radius: 4px; display: block; margin: 10px 0; }
-    pre { background: var(--sand); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 12px; max-height: 220px; overflow: auto; }
-    .hitl-row { border: 1.5px dashed var(--control-border); border-radius: 4px; padding: 10px; margin-top: 8px; background: var(--page); font-size: 13.5px; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-      input[type="range"] { accent-color: var(--rust, #9a4a22); }
-  
-    /* House-Style Step Strip & Counts Row */
-    .hk-where{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-height:48px;padding:6px 20px;border-bottom:1px solid var(--line);background:var(--page);font-family:system-ui,-apple-system,sans-serif;font-size:13.5px}
-    @media (max-width: 520px) { .hk-where { padding: 6px 12px; } }
-    .hk-where__k{font-family:ui-monospace,monospace;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-    .hk-where__links{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
-    .hk-where__links a{color:var(--rust-dark);text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:13px}
-    .hk-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:1px;margin:0 0 18px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-    .hk-counts>div{padding:14px 16px;background:var(--paper);min-width:0}
-    .hk-counts dt{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-    .hk-counts dd{margin:4px 0 0}
-    .hk-counts b{display:block;font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:400;line-height:1.15;color:var(--ink)}
-    .hk-counts dd span{font-family:system-ui,-apple-system,sans-serif;font-size:12.5px;color:var(--muted)}
-    .hk-counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(125,114,104,.22) 6px 7.25px),var(--paper)}
-    .hk-counts>div[data-state=notrun] b{font-style:italic;color:var(--muted)}
-    .hk-pm-panel{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:8px;padding:18px 20px;margin-top:18px;min-width:0}
-    .hk-pm-rows{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
-    .hk-pm-rows li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-family:system-ui,-apple-system,sans-serif;font-size:14px}
-    .hk-pm-rows li:last-child{border-bottom:0}
-    .hk-disc{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--page);display:inline-flex;align-items:center;justify-content:center;font:600 12px/1 ui-monospace,monospace}
-
   </style>
 </head>
 <body>
-<header class="sd-bar no-print">
-    <a class="sd-brand" href="/">SonoFocus OS <em>Workbench</em></a>
-    <nav class="sd-nav">
-      <a href="/">Landing</a>
+  <a class="skip" href="#main">Skip to the workbench</a>
+  <header class="sd-bar no-print">
+    <a class="sd-brand" href="/" aria-label="SonoFocus OS overview"><svg class="hk-mark" width="204" height="44" viewBox="0 0 204 44" role="img" aria-label="SonoFocus OS"><title>SonoFocus OS</title><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17.5c6.2-4.1 12.4-5.6 18.6-5.5 6.1.1 12.2 1.8 18.3 5.7"/><path d="M4.2 22.6c6-3.7 12-5.1 17.9-5 6 .1 11.9 1.7 17.7 5.3"/><path d="M11.6 2.8l1.5 11.4 8.1 22.4"/><path d="M22.1 2.2l-.1 12.1.2 22.3"/><path d="M32.5 2.9l-1.6 11.5-7.9 22.2"/></g><circle cx="22.2" cy="39.2" r="2.6" fill="currentColor"/><text x="50" y="30">Sono<tspan font-style="italic">Focus</tspan> OS</text></svg></a>
+    <nav class="sd-nav" aria-label="SonoFocus OS screens">
+      <a href="/">Overview</a>
       <a href="/app" aria-current="page">Workbench</a>
-      <a href="/deck">10-Slide Deck</a>
-      <a href="/dossier">Printable Dossier</a>
-      <a href="/api/dataroom.zip">14-Doc Data Room</a>
-      <a href="/api/regulatory/receipt.zip">Signed .zip</a>
+      <a href="/deck">Slides</a>
+      <a href="/dossier">Printable record</a>
+      <a href="/api/dataroom.zip">All files (.zip)</a>
+      <a href="/api/regulatory/receipt.zip">Files signed by our software (.zip)</a>
     </nav>
     <div class="sd-tools">
-      <button type="button" class="sd-chip" data-sd-jargon>Plain words</button>
       <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
       <button type="button" class="sd-chip" data-sd-print>Print</button>
     </div>
   </header>
-  <!-- HK_HOUSE_STRIP -->
-  <nav class="hk-where no-print" aria-label="Startup navigation">
+  <nav class="hk-where no-print" aria-label="Where you are">
     <span class="hk-where__k">You are at</span>
-    <strong>SonoFocus OS · Live Workbench</strong>
+    <strong>Our ideas · SonoFocus OS, the workbench</strong>
     <div class="hk-where__links">
-      <a href="/docs/startups/sonofocus-os.html">Overview Page</a>
-      <a href="/docs/decks/sonofocus-os.html">8-Slide Deck</a>
-      <a href="/docs/memos/sonofocus-os.html">Diligence Memo</a>
-      <a href="/explore.html">All 60 Ideas</a>
+      <a href="/startups/sonofocus-os.html">The idea page</a>
+      <a href="/memos/sonofocus-os.html">Full notes on this idea</a>
+      <a href="/decks/sonofocus-os.html">Slide show</a>
     </div>
   </nav>
-  <main class="wrap">
-    <h1 style="margin:0 0 14px;font-family:Fraunces,Georgia,serif;font-size:clamp(24px,2.8vw,32px);font-weight:600;color:var(--ink);">SonoFocus OS — Transcranial Ultrasound Workbench</h1>
-    <dl class="hk-counts" aria-label="SonoFocus OS key profile">
-      <div><dt>Approach</dt><dd><b>Transcranial Focused Ultrasound (tFUS)</b><span>Planned route, not filed: Class II/III (NSR/SR IDE -&gt; De Novo)</span></dd></div>
-      <div><dt>Surgical depth</dt><dd><b>15 / 100</b><span>higher means deeper inside skull</span></dd></div>
-      <div><dt>Signal sharpness</dt><dd><b>58 / 100</b><span>estimated recording clarity</span></dd></div>
-      <div data-state="notrun"><dt>Tests in people</dt><dd><b>None</b><span>in-silico studio model; not FDA-cleared</span></dd></div>
+
+  <main class="wrap" id="main">
+    <span class="kick">Workbench · a mock-up, not a device</span>
+    <h1>Try the corrected aim and the two hard limits, one skull at a time.</h1>
+    <p class="lede">SonoFocus OS is our own untested idea. A clinic headset would aim focused sound through the skull to one deep brain spot. Each skull bends sound its own way, so the aim would be corrected for that head.</p>
+    <dl class="hk-counts" aria-label="Where SonoFocus OS stands">
+      <div data-state="notrun"><dt>Tested in people</dt><dd><b>Never</b><span>an untested idea</span></dd></div>
+      <div data-state="notrun"><dt>Built</dt><dd><b>Nothing</b><span>no headset exists; this screen is a mock-up</span></dd></div>
+      <div data-state="notrun"><dt>Approved</dt><dd><b>No</b><span>not filed with the US regulator (FDA, the Food and Drug Administration)</span></dd></div>
+      <div><dt>Example price, not live</dt><dd><b>$85,000</b><span>a console, plus $180 a session</span></dd></div>
     </dl>
-    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for tfus: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive tfus Cutaway</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive tfus cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Headset &amp; acoustic gel pad</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Temporal bone window</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Fluid sound path</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>Steered focal cone</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Deep tremor circuit</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
-        </div>
-      </div>
-    </section>
-    <div class="grid">
-      <div class="card" id="phys-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <h3 style="margin:0;" data-plain="1. Device Safety Check" data-tech="1. Pre-Flight Biophysical Safety Gate">1. Device Safety Check</h3>
-          <span id="phys-pill" class="sd-state sd-state--verified">READY</span>
-        </div>
-        <canvas id="cortex-canvas" width="440" height="190" role="img" aria-label="MNI-152 tFUS targeting and safety status canvas"></canvas>
-        <label for="phys-params" style="display:block;font-size:13px;color:var(--muted);margin:6px 0;" data-plain="Edit device settings or test an unsafe value:" data-tech="Edit modality parameters (JSON) or test hard-block:">Edit device settings or test an unsafe value:</label>
-        <textarea id="phys-params">{
-  "frequency_mhz": 0.5,
-  "free_field_pnp_mpa": 0.85,
-  "duty_cycle_pct": 5.0,
-  "skull_thickness_mm": 6.5,
-  "pulse_duration_s": 0.5
-}</textarea>
-        <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="runPhysics(false)">Evaluate Parameters</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="runPhysics(true)">Test Unsafe Hard-Block</button>
-        </div>
-        <pre id="out-physics">Click Evaluate to run fail-closed biophysical safety gate...</pre>
-      </div>
+    <p class="key">Every number on this screen is our calculation, not measured. “OS” means operating system: the software that plans the aim and pauses the sound near a limit. Labels: “Teaching picture” means example numbers or drawings for planning, not real prices, sales or results. “Files signed by our software” is a zip of these calculations. Our own software signs it, so any later change shows. No regulator has seen it.</p>
 
-      <div class="card">
-        <h3 data-plain="2. Specialist Review Queue" data-tech="2. Clinician HITL Sign-Off Queue">2. Specialist Review Queue</h3>
-        <p style="font-size:13.5px;color:var(--muted);">Blocked safety runs and high-drift decoder holds route here for licensed human sign-off logged to the SHA-256 ledger.</p>
-        <button type="button" class="sd-btn" onclick="loadHitl()">Refresh HITL Queue</button>
-        <div id="hitl-list" style="margin-top:8px;">No pending review items yet. Trigger an unsafe block or high-drift update to test.</div>
-      </div>
-
-      <div class="card">
-        <h3 data-plain="3. Live Brain Signal &amp; Drift Guard" data-tech="3. Live Neural Oscilloscope, Signal QC &amp; PCCP">3. Live Brain Signal &amp; Drift Guard</h3>
-        <canvas id="wave-canvas" width="440" height="120" style="height:120px;" role="img" aria-label="Live simulated neural waveform oscilloscope"></canvas>
-        <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="simWave(false)">Simulate Clean Epoch</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="simWave(true)">Inject Artifact Burst</button>
-          <button type="button" class="sd-btn" onclick="runPCCP(1.1, 0)">PCCP Promote</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="runPCCP(4.1, 0)">High Drift (Abstain)</button>
-        </div>
-        <pre id="out-pccp">Click Simulate Clean Epoch or PCCP to inspect neural stream...</pre>
-      </div>
-
-      <div class="card">
-        <h3 data-plain="4. FDA Paperwork &amp; Unit Economics" data-tech="4. 21 CFR 820 DHF &amp; FDA Q-Sub / Clinical SAP">4. FDA Paperwork &amp; Unit Economics</h3>
-        <p style="font-size:13.5px;color:var(--muted);">Live engineering readiness across FDA 21 CFR 812, ISO 14708-3, ISO 10993-1, IEC 62304 &amp; clinical power sizing.</p>
-        <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="loadDHF()">DHF Readiness</button>
-          <button type="button" class="sd-btn" onclick="loadQSub()">FDA Q-Sub &amp; SAP</button>
-          <button type="button" class="sd-btn" onclick="loadEcon()">Unit Economics &amp; CPT</button>
-          <button type="button" class="sd-btn" onclick="loadIP()">IP / FTO White-Space</button>
-          <button type="button" class="sd-btn" onclick="loadSupply()">Cleanroom &amp; GLP CRO</button>
-          <button type="button" class="sd-btn" onclick="loadSec()">FDA 524B Cyber &amp; SBOM</button>
-          <button type="button" class="sd-btn" onclick="loadHiring()">Talent &amp; Hiring Plan</button>
-        </div>
-        <pre id="out-dhf">Loading regulatory readiness...</pre>
-      </div>
-    </div>
-    <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
-  
     <!-- HK_BESPOKE_SIM -->
-    <section class="hk-pm-panel" id="sf-sim" aria-label="SonoFocus Through-Skull Ultrasound MI and Attenuation Simulator">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+    <section class="panel" id="sf-sim" aria-labelledby="sf-h">
+      <div class="panel-head">
         <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED ACOUSTIC SIMULATOR · NO SURGERY OUTPATIENT tFUS</span>
-          <h2 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Skull Bone Attenuation &amp; FDA Mechanical Index (MI) Ceiling</h2>
+          <span class="kick">1 · Plan for one skull · teaching sketch of the bubble limit only</span>
+          <h2 id="sf-h">Correct the aim for this skull, then check the bubble limit.</h2>
         </div>
-        <span class="sd-state sd-state--verified" id="sf-pill">SAFE · MI &le; 1.9</span>
+        <span class="sd-state sd-state--verified" id="sf-pill" role="status">Under the stand-in limit · this does not show it is SAFE</span>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;align-items:start;">
-        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;min-width:0;">
-          <label style="font-weight:600;">Patient Skull Thickness: <strong id="sf-thk-lbl" style="color:var(--rust);">6.5 mm</strong>
-            <input type="range" id="sf-thk" min="4.5" max="10.5" step="0.5" value="6.5" style="width:100%;margin-top:4px;" />
+      <div class="two">
+        <div>
+          <label class="field" for="sf-thk">Skull thickness: <strong id="sf-thk-lbl">6.5 mm</strong>
+            <small>Thicker bone lets less sound through, so less reaches the spot.</small>
+            <input type="range" id="sf-thk" min="4.5" max="10.5" step="0.5" value="6.5" />
           </label>
-          <label style="font-weight:600;">Target Focal Pressure: <strong id="sf-p-lbl" style="color:var(--rust);">0.48 MPa</strong>
-            <input type="range" id="sf-p" min="0.20" max="1.60" step="0.02" value="0.48" style="width:100%;margin-top:4px;" />
+          <label class="field" for="sf-p">Sound strength before the skull: <strong id="sf-p-lbl">0.85 MPa</strong>
+            <small>MPa (megapascal) is a unit of pressure. This is the pressure the headset sends, before the bone. The bubble measure uses what is left at the spot.</small>
+            <input type="range" id="sf-p" min="0.20" max="4.00" step="0.05" value="0.85" />
           </label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
-            <button type="button" class="sd-btn" id="sf-ex-safe">Nominal 6.5 mm Window (Safe)</button>
-            <button type="button" class="sd-btn sd-btn-fail" id="sf-ex-fail">Cavitation Over-Drive Fault</button>
+          <fieldset>
+            <legend>Aim corrected for this skull?</legend>
+            <div class="chips">
+              <button type="button" class="sd-pin" id="sf-corr-on" aria-pressed="true">Yes, corrected</button>
+              <button type="button" class="sd-pin" id="sf-corr-off" aria-pressed="false">No correction</button>
+            </div>
+          </fieldset>
+          <div class="btn-row">
+            <button type="button" class="sd-btn" id="sf-ex-safe">Example: typical skull, gentle sound</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="sf-ex-fail">Example: thin skull, strong sound</button>
           </div>
-          <p id="sf-room" style="margin:4px 0 0;color:var(--muted);"></p>
         </div>
         <div>
-          <svg id="sf-svg" viewBox="0 0 420 128" role="img" aria-label="Ultrasound Mechanical Index gauge against 1.9 FDA ceiling" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Outpatient Clinic Fit:</strong> 20-minute no-surgery session fits existing TMS psychiatry and pain clinics ($85k console + $180 disposable coupling pad). <em>In-silico model only; not FDA-cleared.</em></p>
+          <svg id="sf-svg" class="sf-svg" viewBox="0 0 360 220" role="img" aria-label="Teaching picture: sound paths cross a band of skull bone. When corrected, three paths meet at one deep spot. With no correction they land wide of it."></svg>
+          <div id="sf-room" class="plain-out" aria-live="polite"></div>
         </div>
       </div>
+      <p class="small muted" style="margin-top:12px;">Cavitation means tiny gas bubbles forming in tissue. A “cavitation trip” is the software’s name for crossing the bubble limit. The bubble measure here is the mechanical index (MI). We use 1.9 as a stand-in limit for planning. It matches the FDA’s limit for ultrasound imaging scans, which was not set for brain treatment. Who sets the real limit is still open. Pitch is fixed at 500 kHz (500,000 waves a second), far too high to hear.</p>
+      <p class="small muted">This panel checks the bubble limit only. It uses the same simple bone model as the full plan check in panel 5, which also checks average sound intensity and skull warming. Thicker bone soaks up more sound, so it warms more. Trust panel 5 for a whole plan. The model counts only sound lost inside the bone. Real skulls also bounce sound back at each surface, so less may get through than shown.</p>
     </section>
     <script>
       (function () {
         var thkEl = document.getElementById("sf-thk"), pEl = document.getElementById("sf-p");
+        var onBtn = document.getElementById("sf-corr-on"), offBtn = document.getElementById("sf-corr-off");
+        var corrected = true, LIMIT = 1.90;
+        function path(d, cls, w) { return '<path class="sf-path ' + cls + '" stroke-width="' + w + '" d="' + d + '"/>'; }
         function draw() {
           var thk = parseFloat(thkEl.value), p = parseFloat(pEl.value);
           document.getElementById("sf-thk-lbl").textContent = thk.toFixed(1) + " mm";
           document.getElementById("sf-p-lbl").textContent = p.toFixed(2) + " MPa";
-          var transPct = Math.max(18, Math.round(78 - (thk - 4.5) * 8.2));
-          var mi = +((p / Math.sqrt(0.5)) * (1 + (thk - 6.5) * 0.04)).toFixed(2);
-          var ok = mi <= 1.90;
+          // Same simple bone model as the panel 5 check: loss in decibels grows with thickness and pitch.
+          var lossDb = 13.0 * (thk / 10.0) * Math.pow(0.5, 1.1);
+          var trans = Math.pow(10, -lossDb / 20);
+          var transPct = Math.round(trans * 100);
+          var pSpot = p * trans;
+          var mi = +(pSpot / Math.sqrt(0.5)).toFixed(2);
+          var ok = mi <= LIMIT;
+          onBtn.setAttribute("aria-pressed", corrected ? "true" : "false");
+          offBtn.setAttribute("aria-pressed", corrected ? "false" : "true");
           var pill = document.getElementById("sf-pill");
-          pill.textContent = ok ? ("SAFE · MI " + mi.toFixed(2)) : ("CAVITATION TRIP · MI " + mi.toFixed(2));
-          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
-          document.getElementById("sf-room").innerHTML = ok
-            ? "<strong>" + (1.90 - mi).toFixed(2) + " MI headroom left</strong> below the 1.90 FDA acoustic ceiling (" + transPct + "% wave energy reaches deep target through " + thk.toFixed(1) + " mm bone)."
-            : "<strong>Exceeded 1.90 MI ceiling by " + (mi - 1.90).toFixed(2) + "</strong> — phased-array driver halts pulse train to prevent skull overheating or cavitation.";
-          var scale = function (v) { return Math.min(380, Math.round((v / 2.6) * 380)); };
-          var limX = 20 + scale(1.90);
-          document.getElementById("sf-svg").innerHTML =
-            '<defs><pattern id="sf-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
-            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#sf-h)" opacity="0.28"/>'
-            + '<rect x="20" y="34" width="' + scale(mi) + '" height="28" rx="3" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '"/>'
-            + '<line x1="' + limX + '" y1="16" x2="' + limX + '" y2="82" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
-            + '<text x="' + (limX - 42) + '" y="98" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">1.90 FDA MI LIMIT</text>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">MI: ' + mi.toFixed(2) + ' · SKULL TRANSMISSION: ' + transPct + '% · 500 kHz</text>';
+          if (!ok) {
+            pill.innerHTML = 'Plan over the bubble limit · Approve stays off <span class="pill-code">CAVITATION TRIP</span>';
+            pill.className = "sd-state sd-state--conflict";
+          } else if (!corrected) {
+            pill.textContent = "Approve stays off · aim not corrected";
+            pill.className = "sd-state sd-state--waiting";
+          } else {
+            pill.textContent = "Under the stand-in limit · this does not show it is SAFE";
+            pill.className = "sd-state sd-state--verified";
+          }
+          var lines = [];
+          lines.push("<li>Bubble measure (MI): <strong>" + mi.toFixed(2) + "</strong>, stand-in limit 1.90.</li>");
+          lines.push("<li>Share of sound pressure that gets through this bone: <strong>" + transPct + "%</strong>, in this simple model.</li>");
+          lines.push("<li>Pressure left at the spot: <strong>" + pSpot.toFixed(2) + " MPa</strong>.</li>");
+          var head;
+          if (!ok) head = "<strong>Over the bubble limit</strong> by " + (mi - LIMIT).toFixed(2) + ". Approve stays off, so this plan could not start. A clinician would lower the dose.";
+          else if (!corrected) head = "<strong>The aim lands wide of the spot.</strong> With no correction, this skull bends the sound off target. A clinician could not approve this plan.";
+          else head = "<strong>Under the stand-in bubble limit</strong>, with " + (LIMIT - mi).toFixed(2) + " to spare. The three corrected paths meet at the one deep spot. Warming is not checked here; see panel 5.";
+          document.getElementById("sf-room").innerHTML = "<p>" + head + "</p><ul>" + lines.join("") + "</ul><p class=\"muted\">Our calculation, not measured.</p>";
+          var bandH = 8 + (thk - 4.5) * 2.4, top = 62, bot = top + bandH;
+          var w = (1.2 + (pSpot - 0.1) * 1.4).toFixed(2);
+          var cls = ok ? "" : "is-off";
+          var tx = 180, ty = 192, mx = corrected ? tx : 232, my = corrected ? ty : 176;
+          var svg = '<defs><pattern id="sf-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="sf-hatch-line" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>';
+          svg += '<path class="sf-head" d="M30 ' + (bot + 10) + ' Q180 ' + (bot - 40) + ' 330 ' + (bot + 10) + ' L330 212 L30 212 Z"/>';
+          svg += '<rect class="sf-emit" x="90" y="8" width="180" height="16" rx="4"/>';
+          svg += '<path class="sf-band" d="M20 ' + (top + 26) + ' Q180 ' + (top - 26) + ' 340 ' + (top + 26) + ' L340 ' + (bot + 26) + ' Q180 ' + (bot - 26) + ' 20 ' + (bot + 26) + ' Z"/>';
+          [[120, -1], [180, 0], [240, 1]].forEach(function (s) {
+            var x0 = s[0], bend = corrected ? 0 : (s[1] + 0.9) * 10;
+            var yb = top + 12 + Math.abs(s[1]) * 6;
+            svg += path("M" + x0 + " 24 L" + x0 + " " + yb + " L" + (x0 + s[1] * -6 + bend) + " " + (yb + bandH) + " L" + mx + " " + my, cls, w);
+          });
+          svg += '<circle class="sf-dot" cx="' + tx + '" cy="' + ty + '" r="5"/>';
+          if (!corrected) svg += '<circle class="sf-miss" cx="' + mx + '" cy="' + my + '" r="7"/>';
+          document.getElementById("sf-svg").innerHTML = svg;
         }
         thkEl.addEventListener("input", draw); pEl.addEventListener("input", draw);
-        document.getElementById("sf-ex-safe").addEventListener("click", function () { thkEl.value = 6.5; pEl.value = 0.48; draw(); });
-        document.getElementById("sf-ex-fail").addEventListener("click", function () { thkEl.value = 8.5; pEl.value = 1.48; draw(); });
+        onBtn.addEventListener("click", function () { corrected = true; draw(); });
+        offBtn.addEventListener("click", function () { corrected = false; draw(); });
+        document.getElementById("sf-ex-safe").addEventListener("click", function () { thkEl.value = 6.5; pEl.value = 0.85; corrected = true; draw(); });
+        document.getElementById("sf-ex-fail").addEventListener("click", function () { thkEl.value = 5.0; pEl.value = 3.4; corrected = true; draw(); });
+        window.onSfThemeChange = draw;
+        draw();
+      })();
+    </script>
+
+    <!-- The live console, in miniature -->
+    <section class="panel" id="sf-console" aria-labelledby="con-h">
+      <div class="panel-head">
+        <div>
+          <span class="kick">2 · The nurse’s live screen · our design proposal, not built</span>
+          <h2 id="con-h">Two hard limits, one stop button, and who may restart the sound.</h2>
+        </div>
+      </div>
+      <div class="two">
+        <div>
+          <fieldset>
+            <legend>Warming, as a share of the limit</legend>
+            <div class="chips" id="con-warm">
+              <button type="button" class="sd-pin" data-warm="40" aria-pressed="true">40%</button>
+              <button type="button" class="sd-pin" data-warm="80" aria-pressed="false">80%</button>
+              <button type="button" class="sd-pin" data-warm="95" aria-pressed="false">95%</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>What the patient does with the stop button</legend>
+            <div class="chips" id="con-act">
+              <button type="button" class="sd-pin" data-act="hold" aria-pressed="true">Holds</button>
+              <button type="button" class="sd-pin" data-act="letgo" aria-pressed="false">Lets go</button>
+              <button type="button" class="sd-pin" data-act="squeeze" aria-pressed="false">Squeezes</button>
+              <button type="button" class="sd-pin" data-act="again" aria-pressed="false">Squeezes again</button>
+            </div>
+          </fieldset>
+          <p class="small muted">“Squeezes” is a hard squeeze for 1 second. “Squeezes again” is a second one. At 95%, the sound has already paused by itself, so the clinician rule applies.</p>
+        </div>
+        <div class="box" aria-live="polite">
+          <span class="kick">Sound</span>
+          <div class="state-word" id="con-state">Sound on</div>
+          <div class="bar" id="con-bar" role="img" aria-label="Warming bar">
+            <div class="bar-fill" id="con-fill" style="width:40%"></div>
+            <div class="bar-mark" style="left:80%"></div>
+            <div class="bar-mark" style="left:95%"></div>
+          </div>
+          <div class="bar-keys"><span>0%</span><span>watch 80% · pause 95%</span></div>
+          <p class="small muted" style="margin-top:6px;">Thick outline from 80%. The second limit, on tiny bubbles, would work the same way. It is not shown here.</p>
+          <ol class="words">
+            <li><span class="disc">1</span><div><strong>The nurse sees</strong><br /><span id="con-nurse"></span></div></li>
+            <li><span class="disc">2</span><div><strong>The patient hears</strong><br /><span id="con-patient"></span></div></li>
+            <li><span class="disc">3</span><div><strong>Who may restart</strong><br /><span id="con-restart"></span></div></li>
+          </ol>
+        </div>
+      </div>
+      <p class="small muted" style="margin-top:12px;">Numbers are design proposals. The exact limits are not known yet. Holding the button for about 20 minutes has not been tried with people who shake.</p>
+    </section>
+    <script>
+      (function () {
+        var warm = 40, act = "hold";
+        var HOLD = "“Hold the button gently the whole time. If you let go, the sound pauses. To stop, squeeze hard for 1 second.”";
+        var YES = "The nurse may restart once the patient says “yes, go on”.";
+        function rule() {
+          if (act === "again") return { s: "Session ended", n: "Session ended early. The reason is saved in the record.", p: "“Today’s session has ended. You did nothing wrong. A nurse will talk with you.”", r: "No one. There is no more sound in this session." };
+          if (warm >= 95) return { s: "Paused", n: "Paused: warming near its limit (95%).", p: "“Paused for now. A nurse is coming. The nurse will ask if you want to go on.”", r: "Sound restarts only if a clinician allows it and the patient says “yes, go on”." };
+          if (act === "letgo") return { s: "Paused", n: "Paused: stop button not held.", p: "“Paused. The nurse will give you the button back.”", r: YES };
+          if (act === "squeeze") return { s: "Stopped", n: "Stopped by the patient.", p: "“Stopped. You are in control. The nurse will ask if you want to go on, or finish for today.”", r: YES };
+          return { s: "Sound on", n: warm >= 80 ? "Warming at 80% of the limit. Watch closely." : "Sound on. Warming is under the watch line.", p: HOLD, r: "No restart needed: the sound is on." };
+        }
+        function draw() {
+          document.querySelectorAll("#con-warm [data-warm]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-warm")) === warm ? "true" : "false"); });
+          document.querySelectorAll("#con-act [data-act]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-act") === act ? "true" : "false"); });
+          var r = rule();
+          document.getElementById("con-state").textContent = r.s;
+          document.getElementById("con-nurse").textContent = r.n;
+          document.getElementById("con-patient").textContent = r.p;
+          document.getElementById("con-restart").textContent = r.r;
+          document.getElementById("con-fill").style.width = warm + "%";
+          var bar = document.getElementById("con-bar");
+          bar.classList.toggle("is-watch", warm >= 80);
+          bar.setAttribute("aria-label", "Warming bar at " + warm + "% of the limit");
+        }
+        document.querySelectorAll("#con-warm [data-warm]").forEach(function (b) { b.addEventListener("click", function () { warm = Number(b.getAttribute("data-warm")); draw(); }); });
+        document.querySelectorAll("#con-act [data-act]").forEach(function (b) { b.addEventListener("click", function () { act = b.getAttribute("data-act"); draw(); }); });
         draw();
       })();
     </script>
 
     <!-- HK_WAVE2_WORKFLOW -->
-    <section class="hk-pm-panel" id="w2-flow" aria-label="SonoFocus Transcranial Ultrasound Treatment Session Stepper">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+    <section class="panel" id="w2-flow" aria-labelledby="w2-h">
+      <div class="panel-head">
         <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BESPOKE CLINIC WORKFLOW · NON-INVASIVE DEEP NEUROMODULATION</span>
-          <h2 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Transcranial Ultrasound Session Stepper &amp; Skull-Heat Budget</h2>
+          <span class="kick">3 · One session · our design proposal, not built</span>
+          <h2 id="w2-h">From one person’s skull map to a short session in a clinic chair.</h2>
         </div>
-        <button type="button" class="sd-btn no-print" id="w2-copy">Copy Sonication Protocol (.md)</button>
+        <button type="button" class="sd-btn no-print" id="w2-copy">Copy this step as text</button>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Ultrasound session stage selector">
-        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>CT Skull Density Map</span></button>
-        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>Phase-Array Lock</span></button>
-        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>Deep-Target Sonication</span></button>
-        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Post-Session Audit</span></button>
+      <div class="chips" role="group" aria-label="Pick a step">
+        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Map the skull</span></button>
+        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>Check the dose</span></button>
+        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>Run a short session</span></button>
+        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Afterwards</span></button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;align-items:start;">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;min-width:0;">
-          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w2-kicker">STAGE 1 · PLANNING</div>
-          <h3 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">CT Hounsfield Skull Attenuation Profile</h3>
-          <p style="margin:0 0 10px;font-size:14px;color:var(--ink);" id="w2-desc"></p>
-          <div style="font-size:13px;color:var(--muted);" id="w2-action"></div>
+      <div class="two">
+        <div class="box">
+          <span class="kick" id="w2-kicker">Step 1 · the clinician</span>
+          <h3 id="w2-title">Map the skull</h3>
+          <p id="w2-desc"></p>
+          <p class="small muted" id="w2-action"></p>
         </div>
         <div>
-          <svg id="w2-svg" viewBox="0 0 420 116" role="img" aria-label="Skull thermal rise gauge against 2.0 C bone safety cap" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Operator Boundary:</strong> Acoustic phase profiles and skull thermal estimates are illustrative pre-clinical planning workflows; not FDA-cleared.</p>
+          <svg id="w2-svg" class="w2-track" viewBox="0 0 360 60" role="img" aria-label="Step 1 of 4"></svg>
+          <p class="small muted" style="margin-top:8px;">A session would last about 20 minutes. This is an example: a design goal, never measured.</p>
         </div>
       </div>
     </section>
     <script>
       (function () {
         var STAGES = [
-          { k: "STAGE 1 · CT PLANNING", t: "CT Hounsfield Skull Attenuation Profile", deg: 0.1, depth: "54 mm", d: "Import patient skull CT to compute local bone thickness and acoustic impedance across all 128 transducer elements before headset placement.", a: "Confirm skull-density ratio >= 0.35 before unlocking full-power sonication." },
-          { k: "STAGE 2 · PHASE LOCK", t: "Optical Tracking & Element Phase Delay", deg: 0.35, depth: "54 mm", d: "Register stereotactic headset to MNI/patient MRI and compute per-element phase offsets so the 3 mm focal spot lands inside the subcallosal cingulate.", a: "Verify coupling gel air-gap check passes on >= 95% of active elements." },
-          { k: "STAGE 3 · SONICATION", t: "Pulsed Sub-Thermal Deep Neuromodulation", deg: 1.15, depth: "54 mm", d: "Deliver 250 kHz low-intensity pulsed bursts (5% duty cycle) with live hydrophone-calibrated MI <= 1.1 and continuous skull-surface temperature guard.", a: "Auto-pause 90s cooling window if modeled bone rise approaches 1.6 °C." },
-          { k: "STAGE 4 · POST-AUDIT", t: "Signed Acoustic Dose & Symptom Ledger", deg: 0.4, depth: "54 mm", d: "Archive cumulative ISPTA, peak MI, and element phase log into the patient record; discharge patient immediately with zero recovery room stay.", a: "Schedule follow-up session 48 hours out and log clinician-rated mood/tremor score." }
+          { k: "Step 1 · the clinician", t: "Map the skull", d: "The clinic maps one person’s skull. How it would be mapped, by CT scan, MRI or another way, is not decided yet. Planning software works out how that skull bends the sound, then corrects the aim.", a: "If the map is incomplete: “The head map is missing the back of the skull. Please send a new map.”" },
+          { k: "Step 2 · the clinician", t: "Check the dose", d: "A clinician confirms the one target spot. The dose must sit under two hard limits: one on tiny bubbles, one on tissue warming.", a: "If the plan is over a limit, Approve stays off: “This plan is over the warming limit by 12%. Lower the dose.” The 12% is an example." },
+          { k: "Step 3 · the nurse and the patient", t: "Run a short session", d: "A nurse fits the headset and a single-use gel pad. The patient holds a stop button. The console would be designed to pause the sound before either limit. After an automatic pause, only a clinician may allow a restart.", a: "Start stays off until every pad zone says Good and the stop button test passes." },
+          { k: "Step 4 · the patient and the clinician", t: "Afterwards", d: "The patient answers three short questions: pain or mood today, any side effects, anything else. Each can be skipped.", a: "If mood is very low or a side effect is reported: “Thank you. A nurse will talk with you before you leave.”" }
         ];
         var cur = 0;
         function render(idx) {
@@ -317,90 +418,87 @@
           document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
             b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false");
           });
-          document.getElementById("w2-kicker").textContent = s.k + " · TARGET DEPTH: " + s.depth;
+          document.getElementById("w2-kicker").textContent = s.k;
           document.getElementById("w2-title").textContent = s.t;
           document.getElementById("w2-desc").textContent = s.d;
-          document.getElementById("w2-action").innerHTML = "<strong>Clinic Gate:</strong> " + s.a;
-          var scale = function (v) { return Math.min(380, Math.round((v / 3.0) * 380)); };
-          var limX = 20 + scale(2.0);
-          document.getElementById("w2-svg").innerHTML =
-            '<defs><pattern id="w2-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
-            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="40" fill="url(#w2-h)" opacity="0.28"/>'
-            + '<rect x="20" y="33" width="' + Math.max(12, scale(s.deg)) + '" height="26" rx="3" fill="#2b2622"/>'
-            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="78" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
-            + '<text x="' + (limX - 68) + '" y="94" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">2.0 °C SKULL-BONE CAP</text>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">SKULL RISE: +' + s.deg.toFixed(2) + ' °C · FOCUS DEPTH: ' + s.depth + '</text>';
+          document.getElementById("w2-action").textContent = s.a;
+          var svg = '<line x1="40" y1="30" x2="320" y2="30"/>';
+          for (var i = 0; i < 4; i++) svg += '<circle cx="' + (40 + i * 93.3) + '" cy="30" r="' + (i === idx ? 14 : 10) + '"' + (i <= idx ? ' class="on"' : '') + '/>';
+          var el = document.getElementById("w2-svg");
+          el.innerHTML = svg;
+          el.setAttribute("aria-label", "Step " + (idx + 1) + " of 4: " + s.t);
         }
         document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
           b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); });
         });
         document.getElementById("w2-copy").addEventListener("click", function () {
           var s = STAGES[cur], btn = document.getElementById("w2-copy");
-          var md = "# SonoFocus OS — Sonication Protocol (" + s.k + ")\n- Stage: " + s.t + "\n- Modeled Skull Rise: +" + s.deg.toFixed(2) + " C (Cap <=2.0 C)\n- Target Depth: " + s.depth + "\n- Gate: " + s.a + "\n";
+          var md = "SonoFocus OS, one session (our design proposal, not built)\n" + s.k + ": " + s.t + "\n" + s.d + "\n" + s.a + "\n";
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
-          btn.textContent = "Copied Protocol!";
-          setTimeout(function () { btn.textContent = "Copy Sonication Protocol (.md)"; }, 1600);
+          btn.textContent = "Copied";
+          setTimeout(function () { btn.textContent = "Copy this step as text"; }, 1600);
         });
         render(0);
       })();
     </script>
 
     <!-- HK_WAVE3_ROI -->
-    <section class="hk-pm-panel" id="w3-roi" aria-label="SonoFocus Competitor Trade-Off and Outpatient Clinic ROI Comparison">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+    <section class="panel" id="w3-roi" aria-labelledby="w3-h">
+      <div class="panel-head">
         <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BUYER DILIGENCE &amp; COMPETITOR BENCHMARK · NON-INVASIVE DEEP TFUS</span>
-          <h2 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Deep-Target Reach Trade-Off &amp; Annual Clinic Margin</h2>
+          <span class="kick">4 · What exists today · public record and teaching picture</span>
+          <h2 id="w3-h">For tremor and some Parkinson’s symptoms, the approved option without a cut needs a large magnet scanner.</h2>
         </div>
-        <button type="button" class="sd-btn no-print" id="w3-copy">Copy Buyer ROI Brief (.md)</button>
+        <button type="button" class="sd-btn no-print" id="w3-copy">Copy this comparison as text</button>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Incumbent benchmark selector">
-        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>vs. Surface TMS Coil</span></button>
-        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs. MRI-Guided HIFU Ablation</span></button>
-        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs. Invasive Deep Brain Stim</span></button>
+      <div class="chips" role="group" aria-label="Compare with">
+        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>TMS, magnetic pulses</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>Exablate, in a scanner</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>An implant, by surgery</span></button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;align-items:start;">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;min-width:0;">
-          <label style="font-weight:600;display:block;margin-bottom:10px;">Annual Clinic Sonication Sessions: <strong id="w3-vol-lbl" style="color:var(--rust);">180 sessions / yr</strong>
-            <input type="range" id="w3-vol" min="40" max="600" step="20" value="180" style="width:100%;margin-top:6px;" />
+      <div class="two">
+        <div class="box">
+          <span class="kick" id="w3-kicker">A · TMS</span>
+          <p id="w3-summary"></p>
+          <p class="small muted" id="w3-metrics"></p>
+          <p class="small" id="w3-source"></p>
+        </div>
+        <div>
+          <label class="field" for="w3-vol">Example sessions in one clinic: <strong id="w3-vol-lbl">180 sessions / yr</strong>
+            <small>“yr” means a year. Example for planning, not a forecast.</small>
+            <input type="range" id="w3-vol" min="40" max="600" step="20" value="180" />
           </label>
-          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w3-kicker">VS. SURFACE TMS COIL</div>
-          <p style="margin:6px 0 8px;color:var(--ink);" id="w3-summary"></p>
-          <div style="font-size:12.5px;color:var(--muted);" id="w3-metrics"></div>
-        </div>
-        <div>
-          <svg id="w3-svg" viewBox="0 0 420 124" role="img" aria-label="Side-by-side focal depth comparison of SonoFocus vs incumbent benchmark" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Diligence Boundary:</strong> Penetration depths and outpatient psychiatry clinic margin deltas are illustrative models; SonoFocus OS is not FDA-cleared.</p>
+          <svg id="w3-svg" class="w3-svg" viewBox="0 0 360 70" role="img" aria-label="Example yearly pad and software cost beside the one-time console price"></svg>
+          <p class="small muted" style="margin-top:6px;">Dashed bar: the console, paid once. Solid bar: pads and software for one year.</p>
+          <p class="small" id="w3-money" style="margin-top:8px;"></p>
         </div>
       </div>
     </section>
     <script>
       (function () {
         var CMPS = [
-          { k: "VS. SURFACE TMS COIL", inc: "Surface TMS (~18 mm reach)", incMm: 18, ourMm: 65, delta: 0.42, s: "Reaches 3.6x deeper into subcallosal cingulate and thalamic circuits than surface magnetic coils, without skull drilling.", m: "Clinic throughput: 20-min outpatient slot with $180 single-use coupling pad." },
-          { k: "VS. MRI-GUIDED HIFU ABLATION", inc: "Thermal HIFU (Permanent Lesion)", incMm: 55, ourMm: 65, delta: 0.85, s: "Reversible sub-thermal neuromodulation in an outpatient clinic chair—no $3M MRI suite lock-up and zero irreversible tissue lesioning.", m: "CapEx advantage: $85k console vs. $2.5M+ MRI-guided ablation room." },
-          { k: "VS. INVASIVE DEEP BRAIN STIM", inc: "Implanted DBS Surgery", incMm: 65, ourMm: 65, delta: 0.65, s: "Unlocks treatment-resistant depression and pain patients who decline burr-hole brain surgery, expanding eligible patient funnel 8x.", m: "Zero surgical risk, zero hardware infection, immediate same-day discharge." }
+          { k: "A · TMS (transcranial magnetic stimulation)", s: "TMS sends magnetic pulses through the scalp. Many clinics already offer it. Some want a next option for people it does not help.", m: "SonoFocus would aim sound at one deep spot instead. Whether that helps anyone is unknown." },
+          { k: "B · Exablate Neuro, by Insightec", s: "Approved by the FDA for essential tremor, then for some Parkinson’s symptoms. It works inside a large magnet scanner and destroys a small spot of tissue.", m: "SonoFocus would use gentle sound in a clinic chair and would not destroy tissue. Whether gentle sound helps is unknown.", src: true },
+          { k: "C · An implant placed by surgery", s: "Some people will not let anyone open their head. An implant needs brain surgery.", m: "SonoFocus would need no surgery. Whether it could ever match an implant is unknown." }
         ];
         var cur = 0, volEl = document.getElementById("w3-vol");
         function draw() {
-          var c = CMPS[cur], vol = parseInt(volEl.value, 10);
+          var c = CMPS[cur], vol = parseInt(volEl.value, 10), spend = vol * 180;
           document.getElementById("w3-vol-lbl").textContent = vol + " sessions / yr";
           document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
             b.setAttribute("aria-pressed", Number(b.getAttribute("data-w3-cmp")) === cur ? "true" : "false");
           });
-          var annualK = Math.round(vol * c.delta);
-          document.getElementById("w3-kicker").textContent = c.k + " · ANNUAL CLINIC MARGIN: +$" + annualK.toLocaleString() + "K";
+          document.getElementById("w3-kicker").textContent = c.k;
           document.getElementById("w3-summary").textContent = c.s;
-          document.getElementById("w3-metrics").innerHTML = "<strong>Key Advantage:</strong> " + c.m;
-          var scale = function (v) { return Math.min(340, Math.round((v / 75) * 340)); };
+          document.getElementById("w3-metrics").textContent = c.m;
+          document.getElementById("w3-source").innerHTML = c.src
+            ? 'Public record: <a class="src-link" href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm" rel="noopener" target="_blank">the FDA’s database of approved devices</a>. Search for “Exablate” to see each approval.'
+            : "";
+          document.getElementById("w3-money").innerHTML = "At $180 a session, " + vol + " sessions would cost the clinic <strong>$" + spend.toLocaleString("en-US") + " a year</strong> in pads and software. The console is $85,000 once. Example prices, not live.";
+          var scale = function (v) { return Math.max(6, Math.round(v / 110000 * 330)); };
           document.getElementById("w3-svg").innerHTML =
-            '<defs><pattern id="w3-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">NON-INVASIVE FOCAL DEPTH (MM) · ' + vol + ' SESSIONS/YR</text>'
-            + '<rect x="20" y="28" width="' + Math.max(24, scale(c.incMm)) + '" height="24" rx="3" fill="url(#w3-h)" stroke="#7d7268" stroke-width="1"/>'
-            + '<text x="' + (28 + Math.max(24, scale(c.incMm))) + '" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">' + c.incMm + ' mm</text>'
-            + '<rect x="20" y="62" width="' + scale(c.ourMm) + '" height="26" rx="3" fill="#2b2622"/>'
-            + '<text x="30" y="79" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#fbf7f0">SonoFocus OS Target: ' + c.ourMm + ' mm (3 mm spot)</text>'
-            + '<text x="20" y="108" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">ILLUSTRATIVE ANNUAL CLINIC MARGIN: +$' + annualK.toLocaleString() + 'K / YR</text>';
+            '<rect class="a" x="10" y="8" width="' + scale(85000) + '" height="22" rx="3"/>'
+            + '<rect class="b" x="10" y="40" width="' + scale(spend) + '" height="22" rx="3"/>';
         }
         document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
           b.addEventListener("click", function () { cur = Number(b.getAttribute("data-w3-cmp")); draw(); });
@@ -408,50 +506,110 @@
         volEl.addEventListener("input", draw);
         document.getElementById("w3-copy").addEventListener("click", function () {
           var c = CMPS[cur], vol = parseInt(volEl.value, 10), btn = document.getElementById("w3-copy");
-          var md = "# SonoFocus OS — Buyer ROI Brief (" + c.k + ")\n- Annual Sessions: " + vol + "/yr\n- Focal Depth: " + c.ourMm + " mm vs. " + c.incMm + " mm (" + c.inc + ")\n- Illustrative Annual Clinic Margin: +$" + Math.round(vol * c.delta).toLocaleString() + "k/yr\n- Summary: " + c.s + "\n";
+          var md = "SonoFocus OS compared with " + c.k + "\n" + c.s + "\n" + c.m + "\nExample, not a forecast: " + vol + " sessions a year at $180 = $" + (vol * 180).toLocaleString("en-US") + " in pads and software. Console $85,000. Example prices, not live.\n";
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
-          btn.textContent = "Copied ROI Brief!";
-          setTimeout(function () { btn.textContent = "Copy Buyer ROI Brief (.md)"; }, 1600);
+          btn.textContent = "Copied";
+          setTimeout(function () { btn.textContent = "Copy this comparison as text"; }, 1600);
         });
         draw();
       })();
     </script>
 
-    <!-- HK_PM_READINESS -->
-    <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:20px;">Product Management &amp; Clinical Readiness Ledger</h2>
-        <button type="button" class="sd-btn no-print" id="hkCopyPmBtn">Copy PM Brief (.md)</button>
+    <section class="panel" aria-labelledby="eng-h">
+      <span class="kick">5 · Behind the screen · our calculations, not measured</span>
+      <h2 id="eng-h">The checks the planning software would run before any sound.</h2>
+      <p class="small muted">These cards call our own software. Parts shared with our other ideas sit in their own section further down.</p>
+      <div class="grid">
+        <div class="card" id="phys-card">
+          <div class="card-head">
+            <h3>Check a full dose plan</h3>
+            <span id="phys-pill" class="sd-state sd-state--waiting" role="status">Not checked yet</span>
+          </div>
+          <p class="small">This is the full plan check. It checks three stand-in limits: bubbles, average sound power and skull warming. If any is crossed, the plan is blocked and goes to a clinician.</p>
+          <p class="small muted">“Sound strength” is the pressure the headset sends, before the skull. The software takes off what the bone soaks up, then checks what is left at the spot.</p>
+          <div class="inputs">
+            <label class="field">Pitch, in MHz (million waves a second)<input type="number" id="pp-f" step="0.05" value="0.5" /></label>
+            <label class="field">Sound strength before the skull, in MPa<input type="number" id="pp-p" step="0.05" value="0.85" /></label>
+            <label class="field">Share of time the sound is on, %<input type="number" id="pp-d" step="1" value="5" /></label>
+            <label class="field">Skull thickness, mm<input type="number" id="pp-t" step="0.5" value="6.5" /></label>
+            <label class="field">Length of each burst, seconds<input type="number" id="pp-s" step="0.1" value="0.5" /></label>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="sd-btn sd-btn-primary" aria-label="Check this plan (evaluate parameters)" onclick="runPhysics(false)">Check this plan</button>
+            <button type="button" class="sd-btn sd-btn-fail" aria-label="Try an over-limit plan (test unsafe hard-block)" onclick="runPhysics(true)">Try an over-limit plan</button>
+          </div>
+          <div id="phys-plain" class="plain-out" aria-live="polite"></div>
+          <details class="raw"><summary>Show the raw numbers</summary><pre id="out-physics">Press “Check this plan” to run the check.</pre></details>
+        </div>
+
+        <div class="card">
+          <h3>Waiting for a clinician</h3>
+          <p class="small">Blocked plans and held-back software changes wait here. A person must look first. Each choice is saved in a log that shows any later change.</p>
+          <button type="button" class="sd-btn" onclick="loadHitl()">Refresh the list</button>
+          <div id="hitl-list" style="margin-top:8px;"><p class="small muted">Nothing is waiting.</p></div>
+        </div>
+
       </div>
-      <svg viewBox="0 0 720 64" role="img" aria-label="Three-stage maturity bar: Stage 1 in-silico model complete, Stage 2 bench and animal not run, Stage 3 human trial not run" style="width:100%;height:auto;margin:12px 0 4px;display:block;">
-        <defs><pattern id="pm-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>
-        <rect x="0" y="18" width="232" height="32" rx="4" fill="#2b2622"/><text x="12" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#fbf7f0">1. IN-SILICO MODEL (BUILT)</text>
-        <rect x="242" y="18" width="232" height="32" rx="4" fill="url(#pm-h)" stroke="#8f7d69" stroke-dasharray="4 3"/><text x="254" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#2b2622">2. BENCH / ANIMAL (NOT RUN)</text>
-        <rect x="484" y="18" width="236" height="32" rx="4" fill="url(#pm-h)" stroke="#8f7d69" stroke-dasharray="4 3"/><text x="496" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#2b2622">3. HUMAN TRIAL / FDA (NOT RUN)</text>
-      </svg>
-      <ol class="hk-pm-rows">
-        <li><span class="hk-disc">1</span><div><strong>Target Buyer:</strong> Interventional Psychiatry &amp; Pain Management Clinics</div></li>
-        <li><span class="hk-disc">2</span><div><strong>Illustrative Revenue Model:</strong> Illustrative model: $85k clinic console plus $180 per treatment session for disposable acoustic coupling pads and software fees.</div></li>
-        <li><span class="hk-disc">3</span><div><strong>Distribution Channels:</strong> Existing TMS depression clinics adding deep-brain ultrasound therapy; Interventional pain management clinic groups; Hospital outpatient behavioral-health networks</div></li>
-      </ol>
     </section>
-    <script>
-      (function(){
-        var b = document.getElementById("hkCopyPmBtn");
-        if (!b) return;
-        b.addEventListener("click", function(){
-          var md = "# SonoFocus OS — PM & Clinical Readiness Brief\n\n- Buyer: Interventional Psychiatry &amp; Pain Management Clinics\n- Model: Illustrative model: $85k clinic console plus $180 per treatment session for disposable acoustic coupling pads and software fees.\n- Channels: Existing TMS depression clinics adding deep-brain ultrasound therapy; Interventional pain management clinic groups; Hospital outpatient behavioral-health networks\n- Status: In-silico engineering model only (not tested in humans, not FDA-cleared).\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function(){});
-          b.textContent = "Copied PM Brief!";
-          setTimeout(function(){ b.textContent = "Copy PM Brief (.md)"; }, 1800);
-        });
-      })();
-    </script>
+
+    <section class="panel" aria-labelledby="road-h">
+      <span class="kick">6 · Where it stands</span>
+      <h2 id="road-h">Three gates before any clinic could buy it, and none started.</h2>
+      <ol class="stages">
+        <li><b>Our calculations</b>This screen. Rough software models, not measured.</li>
+        <li class="notrun"><b>1 · Bench tests</b>Not started. Sound strength and warming in skull models.</li>
+        <li class="notrun"><b>2 · Permission to test in people</b>Not started. Which FDA route applies is unknown.</li>
+        <li class="notrun"><b>3 · New device type request</b>Not started. Called De Novo at the FDA.</li>
+      </ol>
+      <div class="links-row">
+        <a class="sd-btn" href="/startups/sonofocus-os.html">Read the idea page</a>
+        <a class="sd-btn" href="/memos/sonofocus-os.html">Read the full notes</a>
+        <a class="sd-btn" href="/decks/sonofocus-os.html">See the slide show</a>
+      </div>
+    </section>
+
+    <section class="panel" id="shared-tools" aria-labelledby="shared-h">
+      <span class="kick">Shared with our other ideas · not specific to SonoFocus</span>
+      <h2 id="shared-h">Shared tools from the software our ideas have in common.</h2>
+      <details class="fold" open>
+        <summary>Hide the shared tools</summary>
+        <p class="small muted">These parts are not about the skull-corrected aim. They are open so every tool on this page can be tried. Close this fold to keep the workbench about the aim.</p>
+        <div class="grid">
+        <div class="card">
+          <h3>Test-signal tools</h3>
+          <p class="small">These tools come from the software our ideas share. The first SonoFocus headset would show no brain readouts. Here they only test how the software handles a clean or noisy test signal.</p>
+          <canvas id="wave-canvas" width="440" height="120" role="img" aria-label="Made-up test signal drawn as a line"></canvas>
+          <div class="btn-row">
+            <button type="button" class="sd-btn sd-btn-primary" aria-label="Run a clean test signal (simulate clean epoch)" onclick="simWave(false)">Run a clean test signal</button>
+            <button type="button" class="sd-btn sd-btn-fail" onclick="simWave(true)">Add a noise burst</button>
+            <button type="button" class="sd-btn" onclick="runPCCP(1.1, 0)">Small software change</button>
+            <button type="button" class="sd-btn sd-btn-fail" onclick="runPCCP(4.1, 0)">Large software change</button>
+          </div>
+          <p class="small muted" style="margin-top:8px;">A large change goes beyond the change plan agreed in advance, so it is held back for a person.</p>
+          <div id="sig-plain" class="plain-out" aria-live="polite"></div>
+          <details class="raw"><summary>Show the raw numbers</summary><pre id="out-pccp">Press a button to run a test.</pre></details>
+        </div>
+
+        <div class="card">
+          <h3>Paperwork drafts and money model</h3>
+          <p class="small">Drafts from a shared template. The FDA has not approved or cleared SonoFocus OS; nothing has been filed with any regulator.</p>
+          <div class="btn-row">
+            <button type="button" class="sd-btn sd-btn-primary" aria-label="Design file checklist (DHF readiness)" onclick="loadDHF()">Design file checklist</button>
+            <button type="button" class="sd-btn" aria-label="Draft questions for the FDA (FDA Q-Sub &amp; SAP)" onclick="loadQSub()">Draft questions for the FDA</button>
+            <button type="button" class="sd-btn" aria-label="Shared money model (unit economics &amp; CPT)" onclick="loadEcon()">Shared money model</button>
+          </div>
+          <div id="doc-plain" class="plain-out" aria-live="polite"></div>
+          <details class="raw"><summary>Show the raw draft</summary><pre id="out-dhf">Press a button to show a draft.</pre></details>
+        </div>
+        </div>
+      </details>
+    </section>
+
+    <aside class="sd-boundary"><strong>What this screen does not show.</strong> It does not show results in people, because there are none. It shows our calculations and our design proposal. There is no study to join and no treatment to ask for. Please keep following your own doctor’s advice.</aside>
   </main>
   <script>
     (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 5 mm", "plain": "Headset & acoustic gel pad", "tech": "256-Element Phased Array", "why": "Steers focused ultrasound electronically without surgery."}, {"n": "2", "depth": "5 - 11 mm", "plain": "Temporal bone window", "tech": "Skull Acoustic Attenuation Gate", "why": "Caps FDA Track 3 MI <= 1.9 and skull warming <= 1.5 C."}, {"n": "3", "depth": "11 - 14 mm", "plain": "Fluid sound path", "tech": "Subarachnoid CSF Corridor", "why": "Passes ultrasound energy cleanly without cavitation."}, {"n": "4", "depth": "14 - 42 mm", "plain": "Steered focal cone", "tech": "500 kHz Convergent Beam", "why": "Focuses energy on deep target while sparing outer cortex."}, {"n": "5", "depth": "42 - 58 mm", "plain": "Deep tremor circuit", "tech": "VIM Thalamus Target", "why": "Modulates tremor circuits within 15 ms closed-loop latency."}];
+      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme";
       function getTheme() {
         try {
           var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
@@ -466,39 +624,6 @@
         document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
         if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
       }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
       setTheme(getTheme());
       document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -506,84 +631,71 @@
           setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
         });
       });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
       document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
     })();
-    var lastSafeState = null, lastSamples = null, lastWaveOk = true;
+
+    var lastSamples = null, lastWaveOk = true;
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
     function getCols() {
       var cs = getComputedStyle(document.documentElement);
-      return {
-        ink: cs.getPropertyValue('--ink').trim() || '#2b2622',
-        muted: cs.getPropertyValue('--muted').trim() || '#5a5047',
-        line: cs.getPropertyValue('--control-border').trim() || '#8f7d69',
-        rust: cs.getPropertyValue('--rust').trim() || '#9a4a22',
-        hold: cs.getPropertyValue('--hold').trim() || '#8b2e1f'
-      };
+      return { ink: cs.getPropertyValue('--ink').trim() || '#2b2622', muted: cs.getPropertyValue('--muted').trim() || '#5a5047' };
     }
-    function drawCortex(safeState) {
-      lastSafeState = safeState;
-      var c = document.getElementById('cortex-canvas'), ctx = c.getContext('2d'), cols = getCols();
-      ctx.clearRect(0, 0, c.width, c.height);
-      var color = safeState === null ? cols.ink : (safeState ? cols.rust : cols.hold);
-      ctx.strokeStyle = cols.line; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(220, 95, 130, 74, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(220, 22); ctx.lineTo(220, 168); ctx.stroke();
-      var tx = 165, ty = 78;
-      for (var r = 14; r <= 42; r += 14) {
-        ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2);
-        ctx.strokeStyle = color; ctx.globalAlpha = 0.55 - r * 0.008; ctx.stroke();
-      }
-      ctx.globalAlpha = 1.0; ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = cols.ink; ctx.font = '12px monospace';
-      ctx.fillText('MNI-152 Target · Modality: tfus', 14, 20);
-      ctx.fillStyle = color;
-      ctx.fillText(safeState === null ? 'STATUS: STANDBY' : (safeState ? 'GATE: SAFE (WITHIN LIMITS)' : 'CONFLICT: HARD-BLOCKED -> HITL'), 14, 178);
-    }
-    window.onSdThemeChange = function () {
-      drawCortex(lastSafeState);
-      if (lastSamples) drawWave(lastSamples, lastWaveOk);
-    };
-    drawCortex(null);
+    window.onSdThemeChange = function () { if (lastSamples) drawWave(lastSamples, lastWaveOk); };
 
+    var FAIL_MSG = "The checking software is not reachable on this copy of the page.";
+    var CALM_MSG = "These cards need our software running. If this copy cannot reach it, it shows the layout only.";
+    // Read JSON from a fetch; throw if the software cannot be reached or does not answer with JSON.
+    // Each call site keeps a literal fetch('/api/...') so the gateway can rewrite the path.
+    async function readJson(req) {
+      var r = await req;
+      if (r.status >= 500) throw new Error("server " + r.status);
+      var d;
+      try { d = await r.json(); } catch (e) { throw new Error("not JSON"); }
+      if (!d || typeof d !== "object") throw new Error("empty");
+      return d;
+    }
+    // Show a plain failure line with a retry button inside the box with this id.
+    function showFail(boxId, retry, rawId) {
+      var box = document.getElementById(boxId);
+      box.innerHTML = '<p class="fail-line" role="alert">' + FAIL_MSG + '<br /><button type="button" class="sd-btn">Try again</button></p>';
+      box.querySelector("button").addEventListener("click", retry);
+      if (rawId) document.getElementById(rawId).textContent = FAIL_MSG;
+    }
+    function num(id) { var v = parseFloat(document.getElementById(id).value); return isFinite(v) ? v : 0; }
     async function runPhysics(unsafe) {
-      var payload = {};
+      var payload;
       if (unsafe) {
         payload = { frequency_mhz: 0.5, free_field_pnp_mpa: 4.5, duty_cycle_pct: 45.0, skull_thickness_mm: 6.5, pulse_duration_s: 2.0 };
       } else {
-        try { payload = JSON.parse(document.getElementById('phys-params').value); } catch (e) { payload = {}; }
+        payload = { frequency_mhz: num('pp-f'), free_field_pnp_mpa: num('pp-p'), duty_cycle_pct: num('pp-d'), skull_thickness_mm: num('pp-t'), pulse_duration_s: num('pp-s') };
       }
-      var r = await fetch('/api/physics/evaluate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
-      var data = await r.json();
-      var safe = data.result && data.result.safe === true;
       var pill = document.getElementById('phys-pill');
-      var card = document.getElementById('phys-card');
-      pill.textContent = safe ? 'SAFE · VERIFIED' : 'CONFLICT · BLOCKED';
+      var data;
+      try {
+        data = await readJson(fetch('/api/physics/evaluate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }));
+      } catch (e) {
+        pill.textContent = 'Not checked: software not reachable';
+        pill.className = 'sd-state sd-state--waiting';
+        document.getElementById('phys-card').className = 'card';
+        showFail('phys-plain', function () { runPhysics(unsafe); }, 'out-physics');
+        return;
+      }
+      var res = data.result || {};
+      var safe = res.safe === true;
+      pill.textContent = safe ? 'Under the stand-in limits · this does not show it is SAFE' : 'Plan BLOCKED · Approve stays off';
       pill.className = 'sd-state ' + (safe ? 'sd-state--verified' : 'sd-state--conflict');
-      if (card) card.className = safe ? 'card' : 'card conflict';
-      drawCortex(safe);
+      document.getElementById('phys-card').className = safe ? 'card' : 'card conflict';
+      var out = document.getElementById('phys-plain');
+      if (res.mechanical_index === undefined) {
+        out.innerHTML = '<p><strong>Blocked.</strong> One of the numbers could not be read, so the software refused the plan. Check each box and try again.</p>';
+      } else {
+        out.innerHTML = '<p><strong>' + (safe ? 'Under all three stand-in limits.' : 'Blocked: over a limit. A clinician would see “Lower the dose.”') + '</strong></p><ul>'
+          + '<li>Bubble measure (MI): ' + esc(res.mechanical_index) + ', stand-in limit 1.9.</li>'
+          + '<li>Average sound intensity at the spot (ISPTA: spatial-peak temporal-average, the strongest spot averaged over time): ' + esc(res.ispta_mw_cm2) + ' mW/cm² (milliwatts per square centimetre), stand-in limit 720.</li>'
+          + '<li>Skull warming: ' + esc(res.estimated_skull_delta_t_c) + ' °C, stand-in limit 2.0 °C.</li>'
+          + '<li>Pressure left at the spot after the skull: ' + esc(res.derated_pnp_mpa) + ' MPa.</li></ul>'
+          + '<p class="muted">Our calculation, not measured. The MI and ISPTA stand-in limits match the FDA’s limits for ultrasound imaging scans. Those were not set for brain treatment. The real limits are not set yet, so passing them does not show the plan is safe.</p>';
+      }
       document.getElementById('out-physics').textContent = JSON.stringify(data, null, 2);
       loadHitl();
     }
@@ -593,7 +705,8 @@
       var c = document.getElementById('wave-canvas'); if (!c) return;
       var ctx = c.getContext('2d'), cols = getCols();
       ctx.clearRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = passed ? cols.rust : cols.hold;
+      ctx.strokeStyle = passed ? cols.ink : cols.muted;
+      ctx.setLineDash(passed ? [] : [5, 4]);
       ctx.lineWidth = 2; ctx.beginPath();
       var maxv = Math.max(1.5, ...samples.map(Math.abs));
       samples.forEach(function (v, i) {
@@ -603,39 +716,88 @@
       });
       ctx.stroke();
     }
-
     async function simWave(injectArtifact) {
-      var r = await fetch('/api/signals/simulate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ inject_artifact: injectArtifact }) });
-      var data = await r.json();
-      drawWave(data.samples || [], data.qc && data.qc.passed);
+      var data;
+      try {
+        data = await readJson(fetch('/api/signals/simulate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ inject_artifact: injectArtifact }) }));
+      } catch (e) { showFail('sig-plain', function () { simWave(injectArtifact); }, 'out-pccp'); return; }
+      var ok = data.qc && data.qc.passed;
+      drawWave(data.samples || [], ok);
+      document.getElementById('sig-plain').innerHTML = '<p>' + (ok ? '<strong>Test signal passed the quality check.</strong>' : '<strong>Test signal failed the quality check.</strong> The noise burst was caught.') + ' Made-up signal, not from a person.</p>';
       document.getElementById('out-pccp').textContent = JSON.stringify({ snr_db: data.estimated_snr_db, spikes: data.spike_count, qc: data.qc, edge_latency: data.edge_latency }, null, 2);
     }
     async function runPCCP(drift, reg) {
-      var r = await fetch('/api/decoders/pccp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ drift_zscore: drift, safety_regressions: reg }) });
-      document.getElementById('out-pccp').textContent = JSON.stringify(await r.json(), null, 2);
+      var data;
+      try {
+        data = await readJson(fetch('/api/decoders/pccp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ drift_zscore: drift, safety_regressions: reg }) }));
+      } catch (e) { showFail('sig-plain', function () { runPCCP(drift, reg); }, 'out-pccp'); return; }
+      document.getElementById('sig-plain').innerHTML = '<p>' + (data.abstain_live_actuation ? '<strong>Held back.</strong> The change is larger than the plan allows. It now waits for a person.' : '<strong>Allowed.</strong> The change stays inside the plan agreed in advance.') + ' Our software check, not measured.</p>';
+      document.getElementById('out-pccp').textContent = JSON.stringify(data, null, 2);
       loadHitl();
     }
-    async function loadHitl() {
-      var r = await fetch('/api/hitl');
-      var data = await r.json();
+    async function loadHitl(quiet) {
+      var data;
+      try { data = await readJson(fetch('/api/hitl')); } catch (e) {
+        if (quiet === true) {
+          document.getElementById('hitl-list').innerHTML = '<p class="small muted">' + CALM_MSG + '</p>';
+          return;
+        }
+        showFail('hitl-list', loadHitl); return;
+      }
       var items = data.items || [];
       var box = document.getElementById('hitl-list');
-      if (!items.length) { box.innerHTML = '<p style="font-size:13px;color:var(--muted);">Queue empty.</p>'; return; }
-      box.innerHTML = items.slice(0, 6).map(function (it) { return '<div class="hitl-row"><div><strong>' + it.title + '</strong> <span class="sd-state sd-state--waiting">' + it.status + '</span></div><div style="color:var(--muted);margin:4px 0;">' + it.summary + '</div>' + (it.status === 'pending' ? '<div class="btn-row"><button type="button" class="sd-btn sd-btn-primary" onclick="decideHitl(\'' + it.item_id + '\',\'approved\')">Approve</button><button type="button" class="sd-btn sd-btn-fail" onclick="decideHitl(\'' + it.item_id + '\',\'rejected\')">Reject</button></div>' : '') + '</div>'; }).join('');
+      if (!items.length) { box.innerHTML = '<p class="small muted">Nothing is waiting.</p>'; return; }
+      box.innerHTML = items.slice(0, 6).map(function (it) {
+        var dose = it.domain === 'tfus';
+        var title = dose ? 'Dose plan over a limit' : 'Software change held back';
+        var body = dose ? 'Approve stays off. The clinician sends it back: lower the dose.' : 'A person must look before the change is used.';
+        var st = it.status === 'pending' ? 'Waiting for a clinician' : (it.status === 'approved' ? 'Allowed after review' : 'Sent back');
+        var btns = '';
+        if (it.status === 'pending') {
+          var id = esc(it.item_id);
+          btns = dose
+            ? '<div class="btn-row"><button type="button" class="sd-btn" onclick="decideHitl(\'' + id + '\',\'rejected\')">Send back: lower the dose</button></div>'
+            : '<div class="btn-row"><button type="button" class="sd-btn" onclick="decideHitl(\'' + id + '\',\'approved\')">Allow after review</button><button type="button" class="sd-btn sd-btn-fail" onclick="decideHitl(\'' + id + '\',\'rejected\')">Keep held back</button></div>';
+        }
+        return '<div class="hitl-row"><div><strong>' + title + '</strong> <span class="sd-state sd-state--waiting">' + st + '</span></div><p class="muted" style="margin:6px 0 0;">' + body + '</p>' + btns + '</div>';
+      }).join('');
     }
     async function decideHitl(id, status) {
-      await fetch('/api/hitl/decide', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ item_id: id, status: status, note: 'Signed via Signal Desk Workbench' }) });
+      try {
+        await readJson(fetch('/api/hitl/decide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item_id: id, status: status, note: 'Decided on the SonoFocus OS workbench' }) }));
+      } catch (e) { showFail('hitl-list', function () { decideHitl(id, status); }); return; }
       loadHitl();
     }
-    async function loadDHF() { var r = await fetch('/api/regulatory/dhf'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadQSub() { var r = await fetch('/api/regulatory/qsub'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadEcon() { var r = await fetch('/api/economics/model'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadIP() { var r = await fetch('/api/ip/fto'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadSupply() { var r = await fetch('/api/ops/supply-chain'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadSec() { var r = await fetch('/api/security/524b'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadHiring() { var r = await fetch('/api/org/hiring-plan'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    loadDHF();
-    loadHitl();
+    function showDoc(plain, obj) {
+      document.getElementById('doc-plain').innerHTML = plain;
+      document.getElementById('out-dhf').textContent = JSON.stringify(obj, null, 2);
+    }
+    async function loadDHF() {
+      var d;
+      try { d = await readJson(fetch('/api/regulatory/dhf')); } catch (e) { showFail('doc-plain', loadDHF, 'out-dhf'); return; }
+      showDoc('<p><strong>The design history file (DHF) checklist counts ' + esc(d.completed_artifacts_count) + ' of ' + esc(d.required_artifacts_count) + ' papers (' + esc(d.overall_readiness_pct) + '%).</strong> For SonoFocus OS these are template entries. No meeting with the FDA has happened, and nothing has been filed.</p>', d);
+    }
+    async function loadQSub() {
+      var d;
+      try { d = await readJson(fetch('/api/regulatory/qsub')); } catch (e) { showFail('doc-plain', loadQSub, 'out-dhf'); return; }
+      var n = d.statistical_power ? d.statistical_power.recommended_sample_size_n : '?';
+      showDoc('<p><strong>A draft of questions we might ask the FDA, never sent.</strong> It plans a small study against a sham, a fake session that looks real. The template gives about ' + esc(n) + ' people. That is a generic number, not worked out for SonoFocus. A statistician would need to set the real one.</p>', d);
+    }
+    async function loadEcon() {
+      var d;
+      try { d = await readJson(fetch('/api/economics/model')); } catch (e) { showFail('doc-plain', loadEcon, 'out-dhf'); return; }
+      var ue = Object.assign({}, d.unit_economics || {});
+      ['year1_revenue_per_unit_usd', 'gross_profit_per_unit_usd', 'annual_breakeven_units', 'projected_yr3_revenue_m'].forEach(function (k) { delete ue[k]; });
+      var shown = { note: 'Shared template model. Lines that forecast income are left out.', payer_pathway: d.payer_pathway, unit_economics: ue };
+      showDoc('<p><strong>This money model is shared with our other ideas and uses generic numbers.</strong> They do not match our example price of $85,000 a console plus $180 a session. Lines that forecast income are left out. There are no customers or sales.</p>', shown);
+    }
+    (function () {
+      var fold = document.querySelector('#shared-tools details.fold');
+      if (!fold) return;
+      var sum = fold.querySelector('summary');
+      fold.addEventListener('toggle', function () { sum.textContent = fold.open ? 'Hide the shared tools' : 'Show the shared tools'; });
+    })();
+    loadHitl(true);
   </script>
 </body>
 </html>

@@ -672,7 +672,7 @@ def build_app() -> FactoryAppServer:
   @media print {{ .no-print, .sd-bar {{ display: none !important; }} body {{ background: #ffffff !important; color: #000000 !important; }} }}
 </style></head><body>
   <header class="sd-bar no-print">
-    <div><a href="/">Landing</a><a href="/app">Workbench</a><a href="/deck">Deck</a></div>
+    <div><a href="/">Overview</a><a href="/app">Studio workbench</a><a href="/deck">Short slides</a></div>
     <div style="display:flex;gap:6px;">
       <button type="button" class="sd-chip" data-sd-jargon onclick="toggleDossierJargon(this)">Plain words</button>
       <button type="button" class="sd-chip" id="themeBtn" onclick="toggleDossierTheme()">Warm dark</button>
@@ -681,29 +681,28 @@ def build_app() -> FactoryAppServer:
   </header>
   <main class="wrap">
   <div class="hdr">
-    <div><h1 style="margin:0;font-family:Fraunces,Georgia,serif;">{STARTUP_META['name']}</h1><div style="color:var(--muted);" data-plain="Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}" data-tech="Modality: {STARTUP_META['modality']} · {STARTUP_META['device_class']}">Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}</div></div>
+    <div><h1 style="margin:0;font-family:Fraunces,Georgia,serif;">{STARTUP_META['name']}</h1><div style="color:var(--muted);" data-plain="Studio record for a made-up implant program · our idea, not tested" data-tech="Model: {STARTUP_META['modality']} · {STARTUP_META['device_class']}">Studio record for a made-up implant program · our idea, not tested</div></div>
     <button class="sd-btn no-print" onclick="window.print()">Print / Save PDF</button>
   </div>
-  <div class="notice"><strong>Truth-in-Evidence Notice:</strong> All biophysical checks, benchmarks, and FDA Q-Sub/DHF drafts in this report are <em>in-silico</em> engineering records — not FDA clearance or clinical efficacy claims.</div>
+  <div class="notice"><strong>What this record does not show:</strong> every check and figure here is our calculation on a made-up implant, not measured. The US regulator (FDA) has not reviewed IDE-Pilot QMS. No contact address exists for this idea yet.</div>
   <div class="kpi-grid">
-    <div class="kpi"><span data-plain="Device Safety Gate" data-tech="Physics Gate">Device Safety Gate</span><strong>{'SAFE' if physics['safe'] else 'BLOCKED'}</strong></div>
-    <div class="kpi"><span data-plain="Typing / Control Speed" data-tech="Wolpaw ITR">Typing / Control Speed</span><strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
-    <div class="kpi"><span data-plain="Repeatability Score" data-tech="Longitudinal ICC(2,1)">Repeatability Score</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
-    <div class="kpi"><span data-plain="Paperwork Readiness" data-tech="DHF Readiness">Paperwork Readiness</span><strong>{dhf['overall_readiness_pct']}%</strong></div>
+    <div class="kpi"><span data-plain="Example heat check" data-tech="Physics gate (our calculation)">Example heat check</span><strong>{'PASSED' if physics['safe'] else 'BLOCKED'}</strong></div>
+    <div class="kpi"><span data-plain="Model control speed (our calculation)" data-tech="Wolpaw ITR (our calculation)">Model control speed (our calculation)</span><strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
+    <div class="kpi"><span data-plain="Model repeatability (our calculation)" data-tech="ICC(2,1) (our calculation)">Model repeatability (our calculation)</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
+    <div class="kpi"><span data-plain="Design history documents counted" data-tech="DHF readiness (our calculation)">Design history documents counted</span><strong>{dhf['overall_readiness_pct']}%</strong></div>
   </div>
-  <h2>1. Clinical Study Design &amp; Statistical Power (FDA Q-Sub Draft)</h2>
+  <h2>1. The shared planner's study draft for the made-up implant (not ours; IDE-Pilot QMS runs no study)</h2>
   <p><strong>Indication:</strong> {STARTUP_META['indication']}<br/>
      <strong>Design:</strong> {qsub['study_design']}<br/>
-     <strong>Recommended EFS Sample Size:</strong> N = {qsub['statistical_power']['recommended_sample_size_n']} (alpha=0.05, power=80%, +20% attrition buffer)<br/>
+     <strong>Planner's first-study size:</strong> N = {qsub['statistical_power']['recommended_sample_size_n']} (alpha=0.05, power=80%, +20% attrition buffer)<br/>
      <strong>DSMB Stopping Rule:</strong> {qsub['dsmb_stopping_rule']}</p>
-  <h2>2. Biophysical Safety &amp; Benchmark Summary</h2>
+  <h2>2. Made-up implant: checks and model benchmark (our calculation, not measured)</h2>
   <pre>{json.dumps({"physics": physics, "benchmark": bench}, indent=2)}</pre>
-  <h2>3. Unit Economics, CPT Reimbursement &amp; NeuroForge OS Acceleration</h2>
-  <p><strong>Payer Pathway:</strong> {econ['payer_pathway']}<br/>
-     <strong>Gross Margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Annual Break-Even:</strong> {econ['unit_economics']['annual_breakeven_units']} units<br/>
-     <strong>FIH Runway Acceleration:</strong> Saves ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months vs. building from scratch.</p>
-  <h2>4. Cryptographic Audit Ledger Provenance</h2>
-  <p>SHA-256 Chain Verified: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('entries_checked', chain.get('checked', 0))}</strong></p>
+  <h2>3. Money: example prices only</h2>
+  <p>The shared money model was built for a chip maker (its route: {econ['payer_pathway']}), so we do not use its figures.<br/>
+     <strong>Example prices, not live:</strong> $2,500 to $6,000 a month per device program. Nobody has paid. Example for planning, not a forecast.</p>
+  <h2>4. Studio log: each entry is meant to carry a SHA-256 fingerprint of the one before (not checked from outside)</h2>
+  <p>Chain check on this server: <strong>{'passed' if chain['valid'] else 'failed'}</strong> · Entries checked: <strong>{chain.get('entries_checked', chain.get('checked', 0))}</strong></p>
   </main>
   <script>
     var tech = false;
