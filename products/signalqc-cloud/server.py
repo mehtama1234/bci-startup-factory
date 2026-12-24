@@ -6,6 +6,7 @@ import csv
 import io
 import math
 import os
+import re
 import struct
 import sys
 from pathlib import Path
@@ -37,7 +38,37 @@ LINE_NOISE_RATIO = 0.45
 SIMULATED_NOTE = "The drift and biomarker checks are simulated with fixed example numbers. They were not run on your file. Not built yet."
 
 
+def _safe_export_filename(prefix: str, ds_name: str, suffix: str) -> str:
+    cleaned = re.sub(r"[^a-z0-9_-]+", "_", str(ds_name).lower()).strip("_")
+    cleaned = cleaned[:64] or "recording"
+    return f"{prefix}_{cleaned}_{suffix}"
+
+
+def _parse_finite_float(
+    body: Dict[str, Any],
+    key: str,
+    default: float,
+    *,
+    min_val: float = 0.0,
+    max_val: float | None = None,
+) -> float:
+    raw = body.get(key, default)
+    if isinstance(raw, bool) or raw is None or isinstance(raw, (list, dict)):
+        raise ValueError(f"invalid_{key}_type")
+    try:
+        val = float(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"invalid_{key}_number") from exc
+    if not math.isfinite(val):
+        raise ValueError(f"invalid_{key}_non_finite")
+    if val < min_val or (max_val is not None and val > max_val):
+        raise ValueError(f"invalid_{key}_out_of_range")
+    return val
+
+
 def _analyze_recording_csv(csv_text: str) -> Dict[str, Any]:
+    if not isinstance(csv_text, str) or not csv_text.strip():
+        raise ValueError("csv_requires_header_and_samples")
     reader = csv.reader(io.StringIO(csv_text.strip()))
     rows = [r for r in reader if r]
     if len(rows) < 3:
@@ -56,38 +87,53 @@ def _analyze_recording_csv(csv_text: str) -> Dict[str, Any]:
             continue
         for idx in range(len(ch_names)):
             try:
-                cols[idx].append(float(row[start_col + idx]))
+                val = float(row[start_col + idx])
             except ValueError:
                 skipped[idx] += 1
+                continue
+            if not math.isfinite(val):
+                skipped[idx] += 1
+                continue
+            cols[idx].append(val)
 
     ch_stats: List[Dict[str, Any]] = []
     flatline_channels = 0
     saturated_channels = 0
+    bad_channels = 0
     for name, vals, n_skip in zip(ch_names, cols, skipped):
         if not vals:
             flatline_channels += 1
+            bad_channels += 1
             ch_stats.append({"channel": name, "samples": 0, "rms_uv": 0.0, "dc_offset_uv": 0.0, "flatline": True, "saturated": False, "no_numbers": True, "non_numeric_skipped": n_skip})
             continue
         mean_v = sum(vals) / len(vals)
         var_v = sum((v - mean_v) ** 2 for v in vals) / max(1, len(vals))
         rms = math.sqrt(var_v)
         peak = max(abs(v) for v in vals)
+        if not (math.isfinite(mean_v) and math.isfinite(rms) and math.isfinite(peak)):
+            flatline_channels += 1
+            bad_channels += 1
+            ch_stats.append({"channel": name, "samples": len(vals), "rms_uv": 0.0, "dc_offset_uv": 0.0, "flatline": True, "saturated": True, "no_numbers": False, "non_numeric_skipped": n_skip})
+            continue
         is_flat = rms < FLAT_RMS_UV
         is_sat = peak > SATURATED_UV
         if is_flat:
             flatline_channels += 1
         if is_sat:
             saturated_channels += 1
+        if is_flat or is_sat:
+            bad_channels += 1
         ch_stats.append({"channel": name, "samples": len(vals), "rms_uv": round(rms, 3), "dc_offset_uv": round(mean_v, 3), "flatline": is_flat, "saturated": is_sat, "non_numeric_skipped": n_skip})
 
-    usable_pct = round(100.0 * (len(ch_names) - flatline_channels - saturated_channels) / max(1, len(ch_names)), 1)
+    usable_pct = round(100.0 * (len(ch_names) - bad_channels) / max(1, len(ch_names)), 1)
+    usable_pct = max(0.0, min(100.0, usable_pct))
     return {
         "format": "CSV_MULTICHANNEL_EEG",
         "channel_count": len(ch_names),
         "samples_per_channel": max((c["samples"] for c in ch_stats), default=0),
         "flatline_channels": flatline_channels,
         "saturated_channels": saturated_channels,
-        "usable_channels_pct": max(0.0, usable_pct),
+        "usable_channels_pct": usable_pct,
         "passed": usable_pct >= 85.0,
         "channels": ch_stats[:16],
     }
@@ -109,7 +155,9 @@ def _goertzel_power(samples: List[float], target_hz: float, fs_hz: float) -> flo
 
 
 def _analyze_edf_header_b64(edf_b64: str) -> Dict[str, Any]:
-    raw = base64.b64decode(edf_b64)
+    if not isinstance(edf_b64, str) or not edf_b64.strip():
+        raise ValueError("edf_base64_required")
+    raw = base64.b64decode(edf_b64.strip(), validate=True)
     if len(raw) < 256:
         raise ValueError("edf_header_too_short_min_256_bytes")
     version = raw[0:8].decode("ascii", "replace").strip()
@@ -118,6 +166,15 @@ def _analyze_edf_header_b64(edf_b64: str) -> Dict[str, Any]:
     num_records = int(raw[236:244].decode("ascii", "replace").strip() or "0")
     rec_duration_s = float(raw[244:252].decode("ascii", "replace").strip() or "1.0")
     num_signals = int(raw[252:256].decode("ascii", "replace").strip() or "0")
+
+    if header_bytes < 256:
+        raise ValueError("invalid_edf_header_bytes")
+    if num_records < 0:
+        raise ValueError("invalid_edf_num_records")
+    if num_signals < 0 or num_signals > 1024:
+        raise ValueError("invalid_edf_num_signals")
+    if not math.isfinite(rec_duration_s) or rec_duration_s <= 0.0:
+        raise ValueError("invalid_edf_record_duration")
 
     base_res: Dict[str, Any] = {
         "format": "EDF_BINARY_HEADER",
@@ -147,6 +204,14 @@ def _analyze_edf_header_b64(edf_b64: str) -> Dict[str, Any]:
         dig_max = [float(raw[off + i * 8 : off + (i + 1) * 8].decode("ascii", "replace").strip() or "32767") for i in range(num_signals)]
         off += 8 * num_signals + 80 * num_signals
         nsamp = [int(raw[off + i * 8 : off + (i + 1) * 8].decode("ascii", "replace").strip() or "0") for i in range(num_signals)]
+
+        for ci in range(num_signals):
+            if not (math.isfinite(phys_min[ci]) and math.isfinite(phys_max[ci]) and math.isfinite(dig_min[ci]) and math.isfinite(dig_max[ci])):
+                raise ValueError("invalid_edf_channel_calibration_non_finite")
+            if dig_max[ci] <= dig_min[ci] or phys_max[ci] < phys_min[ci]:
+                raise ValueError("invalid_edf_channel_calibration_range")
+            if nsamp[ci] < 0:
+                raise ValueError("invalid_edf_channel_samples")
 
         rec_samples_total = sum(nsamp)
         data_offset = max(header_bytes, sig_hdr_end)
@@ -332,18 +397,30 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
 
 def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, Any], store: SQLiteProjectStore) -> Tuple[int, Dict[str, Any]] | None:
     tid, actor = str(claims["tenant_id"]), str(claims["sub"])
+    if method == "POST" and not isinstance(body, dict):
+        return 400, {"ok": False, "error": "json_body_must_be_object"}
 
     if method == "POST" and path == "/api/qc/analyze":
-        ds_name = str(body.get("dataset_name", "sub-01_ses-day90_task-motor_ieeg"))
+        ds_raw = body.get("dataset_name", "sub-01_ses-day90_task-motor_ieeg")
+        if ds_raw is None or isinstance(ds_raw, (bool, list, dict)):
+            return 400, {"ok": False, "error": "invalid_dataset_name"}
+        ds_name = str(ds_raw).strip() or "sub-01_ses-day90_task-motor_ieeg"
+        try:
+            rot_deg = _parse_finite_float(body, "manifold_rotation_deg", 28.0, min_val=0.0, max_val=360.0)
+            recal_min = _parse_finite_float(body, "recalibration_minutes", 1.8, min_val=0.0, max_val=1440.0)
+            icc_val = _parse_finite_float(body, "test_retest_icc", 0.88, min_val=0.0, max_val=1.0)
+            cv_pct = _parse_finite_float(body, "cross_site_cv_pct", 4.6, min_val=0.0, max_val=1000.0)
+        except ValueError as exc:
+            return 400, {"ok": False, "error": str(exc)}
         drift = simulate_bids_nwb_drift_calibration(
             dataset_name=ds_name,
-            manifold_rotation_deg=float(body.get("manifold_rotation_deg", 28.0)),
-            recalibration_minutes=float(body.get("recalibration_minutes", 1.8)),
+            manifold_rotation_deg=rot_deg,
+            recalibration_minutes=recal_min,
         )
         cdx = audit_pharma_biomarker_cdx(
             assay_name=ds_name,
-            test_retest_icc=float(body.get("test_retest_icc", 0.88)),
-            cross_site_cv_pct=float(body.get("cross_site_cv_pct", 4.6)),
+            test_retest_icc=icc_val,
+            cross_site_cv_pct=cv_pct,
         )
         proj = store.create_project(tid, actor, ds_name, "eeg_ieeg", "Clinical Trial QC", 64)
         rec = store.record_run(tid, proj["project_id"], actor, "signalqc_analyze", body, {"passed": drift["passed"] and cdx["passed"], "drift": drift, "cdx": cdx})
@@ -352,11 +429,17 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
 
     if method == "POST" and path == "/api/qc/upload-recording":
         ds_name = str(body.get("filename") or body.get("dataset_name") or "uploaded_eeg_session.csv")
+        edf_val = body.get("edf_base64")
+        csv_val = body.get("csv_text")
         try:
-            if body.get("edf_base64"):
-                rec_qc = _analyze_edf_header_b64(str(body["edf_base64"]))
-            elif body.get("csv_text"):
-                rec_qc = _analyze_recording_csv(str(body["csv_text"]))
+            if edf_val is not None:
+                if not isinstance(edf_val, str) or not edf_val.strip():
+                    return 400, {"ok": False, "error": "invalid_edf_base64"}
+                rec_qc = _analyze_edf_header_b64(edf_val)
+            elif csv_val is not None:
+                if not isinstance(csv_val, str) or not csv_val.strip():
+                    return 400, {"ok": False, "error": "provide_csv_text_or_edf_base64"}
+                rec_qc = _analyze_recording_csv(csv_val)
             else:
                 return 400, {"ok": False, "error": "provide_csv_text_or_edf_base64"}
         except Exception as exc:
@@ -390,7 +473,7 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
         if not run:
             return 404, {"ok": False, "error": "no_qc_runs_to_export"}
         pdf, _verdict, ds_name = _build_pdf_for_run(run)
-        fname = f"signalqc_{ds_name.lower().replace(' ', '_').replace('.', '_')}_report.pdf"
+        fname = _safe_export_filename("signalqc", ds_name, "report.pdf")
         return 200, {"_binary": pdf, "_content_type": "application/pdf", "_filename": fname}
 
     if method == "GET" and path == "/api/qc/export.zip":
@@ -407,14 +490,14 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
             pdf_bytes=pdf,
             charter_note=CHARTER,
         )
-        fname = f"signalqc_{ds_name.lower().replace(' ', '_').replace('.', '_')}_dossier.zip"
+        fname = _safe_export_filename("signalqc", ds_name, "dossier.zip")
         return 200, {"_binary": zbytes, "_content_type": "application/zip", "_filename": fname}
 
     return None
 
 
 def build_server(host: str = "0.0.0.0", port: int = 8302, data_dir: Path | None = None):
-    return build_standalone_product_server(
+    srv = build_standalone_product_server(
         product_slug="signalqc-cloud",
         product_name="SignalQC Cloud",
         pricing_tiers=PRICING,
@@ -424,6 +507,9 @@ def build_server(host: str = "0.0.0.0", port: int = 8302, data_dir: Path | None 
         port=port,
         data_dir=data_dir,
     )
+    srv.request_queue_size = 128
+    srv.socket.listen(128)
+    return srv
 
 
 if __name__ == "__main__":
