@@ -1,8 +1,8 @@
 """House-style slide decks for the BCI startup factory: one deck per startup at startups/<slug>/deck.html.
 
-Ported from the silicon factory's s2s_deck.py. This repo has one edition (no internal deck, no staff key). Every slide
+Ported from the silicon factory's guide_deck.py. This repo has one edition (no internal deck, no staff key). Every slide
 is real HTML (<section class="slide" id="s-n">) with real prev/next links, so the deck reads without scripts;
-s2s-deck.js only adds keys and the "n / N" plate. Device figures come from the startup's own code, run in-process
+guide-deck.js only adds keys and the "n / N" plate. Device figures come from the startup's own code, run in-process
 (its server's run_modality_physics, and the shared signal, benchmark, economics, trial and design-history functions),
 and every one is labelled a planning estimate: worked out on a computer, not a lab or clinical result. A call that
 fails or a value that is not returned is drawn as a hatched ghost, never as a zero.
@@ -18,8 +18,8 @@ import sys
 import threading
 from typing import Any, Callable
 
-from . import s2s_charts as ch
-from . import s2s_core as core
+from . import guide_charts as ch
+from . import guide_core as core
 from . import site
 
 esc = core.esc
@@ -90,7 +90,7 @@ def _repo_path() -> None:
 # --------------------------------------------------------------------------------------------- data, once per process
 def _app(slug: str) -> Any:
     path = REPO / "apps" / slug / "server.py"
-    spec = importlib.util.spec_from_file_location(f"s2s_deck_srv_{slug.replace('-', '_')}", path)
+    spec = importlib.util.spec_from_file_location(f"guide_deck_srv_{slug.replace('-', '_')}", path)
     mod = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
     spec.loader.exec_module(mod)  # type: ignore[union-attr]
     return mod
@@ -234,7 +234,7 @@ def _deck(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]] |
     indication = _clean(v.get("indication", "")).rstrip(".")
     moat = _clean(v.get("moat", "")).rstrip(".")
     d = Deck(f)
-    from . import s2s_hero as hero
+    from . import guide_hero as hero
 
     x = hero.facts(s)
     idx = next((i for i, y in enumerate(startups) if y["slug"] == slug), 0) + 1
@@ -389,9 +389,9 @@ def _deck(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]] |
           "s2d-dark")
     up = "../../"
     where = core._where(name, "Slide deck", ("Its sheet", f"{up}startups/{slug}.html"), ("White paper", "paper.html"))
-    body = (f'<link rel="stylesheet" href="{up}assets/s2s-deck.css">'
+    body = (f'<link rel="stylesheet" href="{up}assets/guide-deck.css">'
             f'<main id="main" class="s2d" data-deck>{d.html()}</main>'
-            f'<script src="{up}assets/s2s-deck.js" defer></script>')
+            f'<script src="{up}assets/guide-deck.js" defer></script>')
     return core._shell(f, title=f"{name} · Slide deck · {f['name']}", depth=2, active="index", body=body,
                        internal=False, where=where)
 

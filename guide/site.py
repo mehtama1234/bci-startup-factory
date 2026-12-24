@@ -2,9 +2,9 @@
 
 Startups are the visions/<slug>.json files that have a complete apps/<slug>/ folder (the same rule the gateway
 uses to load its fleet), so adding a startup adds a sheet. Every value is read from those files or from the
-gateway's own endpoints; nothing is typed in here. Served by gateway.py at /s2s/.
+gateway's own endpoints; nothing is typed in here. Served by gateway.py at /guide/.
 
-Static export:  python -m s2s.site --out build/s2s
+Static export:  python -m guide.site --out build/guide
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from . import s2s_core as core
+from . import guide_core as core
 
 REPO = Path(__file__).resolve().parents[1]
 # Sibling-platform names stay off the sheets; neural model names are added from the repo's own catalogue in _clean.
@@ -97,11 +97,11 @@ def _sheet(v: dict[str, Any]) -> dict[str, Any]:
     if req and done < req:
         q.append(f"{req - done} design-history items are still open. Which one comes first?")
     q.append("Every result here is worked out on a computer. Which result should a bench test confirm first?")
-    from . import s2s_hero
+    from . import guide_hero
 
     return {
         "slug": slug,
-        "art": s2s_hero.mini({"name": _clean(v["name"]) or slug}, v),
+        "art": guide_hero.mini({"name": _clean(v["name"]) or slug}, v),
         "name": _clean(v["name"]) or slug,
         "full_name": _clean(v["name"]),
         "group": v["modality"],
@@ -168,7 +168,7 @@ def load() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     fleet_said = m.group(1) if m else ""
     factory = {
         "name": "NeuroForge BCI Factory",
-        "generator": "s2s/site.py",
+        "generator": "guide/site.py",
         "dwg": "BCI-HK-01",
         "rev": version.group(1) if version else "—",
         "scale": "NTS",
@@ -228,7 +228,7 @@ def load() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     return factory, startups
 
 
-# Workbenches (/s2s/bench/) and startup pages (landing, slides, white paper under startups/<slug>/) come from these
+# Workbenches (/guide/bench/) and startup pages (landing, slides, white paper under startups/<slug>/) come from these
 # modules; each offers render(rel, factory, startups) -> html | None. This repo has no chip figures, so there is one
 # edition of each page and no staff key: the startup APIs they call are the gateway's own open routes.
 BENCH_MODULES = ("bench_console", "bench_startup")

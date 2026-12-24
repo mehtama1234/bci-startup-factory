@@ -16,13 +16,13 @@ import sys
 from pathlib import Path
 from typing import Any, Callable
 
-ASSETS = Path(__file__).resolve().parent / "s2s_assets"
+ASSETS = Path(__file__).resolve().parent / "guide_assets"
 _KIT = ASSETS / "house-kit"
 if str(_KIT) not in sys.path:
     sys.path.insert(0, str(_KIT))
 import importlib  # noqa: E402
 
-# drawkit is the vendored house-kit (stdlib only), shipped inside s2s_assets/.
+# drawkit is the vendored house-kit (stdlib only), shipped inside guide_assets/.
 _scene = importlib.import_module("drawkit.scene")
 Scene, defs = _scene.Scene, _scene.defs
 
@@ -43,7 +43,7 @@ def pill(kind: str) -> str:
 
 
 def gap(words: str = "not wired") -> str:
-    return f'<span class="s2s-gap" role="img" aria-label="{esc(words)}">—</span> <span class="s2s-gap__w">· {esc(words)}</span>'
+    return f'<span class="guide-gap" role="img" aria-label="{esc(words)}">—</span> <span class="guide-gap__w">· {esc(words)}</span>'
 
 
 def val(v: Any) -> str:
@@ -137,7 +137,7 @@ def _shell(f: dict[str, Any], *, title: str, depth: int, active: str, body: str,
     )
     for lbl, href in f.get("home_links", []):
         nav_html += f'<a href="{esc(href)}">{esc(lbl)}</a>'
-    band = ('<p class="s2s-intband" role="note"><b>Internal.</b> Chip figures on this page are for the team only. '
+    band = ('<p class="guide-intband" role="note"><b>Internal.</b> Chip figures on this page are for the team only. '
             "Do not publish or forward.</p>") if internal else ""
     robots = '<meta name="robots" content="noindex, nofollow">' if internal else ""
     kit = f"{up}assets/house-kit"
@@ -151,17 +151,17 @@ def _shell(f: dict[str, Any], *, title: str, depth: int, active: str, body: str,
         f'<link rel="stylesheet" href="{kit}/components.css">'
         f'<link rel="stylesheet" href="{kit}/drawkit/drawkit.css">'
         f'<link rel="stylesheet" href="{kit}/premium.css">'
-        f'<link rel="stylesheet" href="{up}assets/s2s.css">'
+        f'<link rel="stylesheet" href="{up}assets/guide.css">'
         f'<script src="{kit}/premium.js"></script>'
         f'<script src="{kit}/components.js" defer></script>'
-        f'<script src="{up}assets/s2s-app.js" defer></script>'
+        f'<script src="{up}assets/guide-app.js" defer></script>'
         f"</head><body>{defs()}"
         '<a class="hk-skip" href="#main">Skip to the board</a>'
         f'<header class="hk-appbar"><a class="hk-appbar__brand" href="{up}index.html"><b>{esc(f["name"])}</b>'
         '<span>House style</span></a>'
         f'<nav class="hk-appbar__nav" aria-label="House pages">{nav_html}</nav></header>'
         f"{band}{where}{body}"
-        f'<footer class="s2s-ft"><p>Built from this repository\'s own files by <code>{esc(f["generator"])}</code>. '
+        f'<footer class="guide-ft"><p>Built from this repository\'s own files by <code>{esc(f["generator"])}</code>. '
         "A gap marked “not wired” has no source yet; it is never a zero.</p></footer>"
         "</body></html>\n"
     )
@@ -217,21 +217,21 @@ def _live(cfg: dict[str, Any] | None, depth: int) -> str:
     if not cfg:
         return ""
     data = dict(cfg)
-    if data.get("src", "").startswith("s2s:"):
+    if data.get("src", "").startswith("guide:"):
         data["src"] = "../" * depth + data["src"][4:]
     raw = json.dumps(data, sort_keys=True).replace("</", "<\\/")
-    shown_src = cfg.get("shown") or cfg["src"].replace("s2s:", "/s2s/")
+    shown_src = cfg.get("shown") or cfg["src"].replace("guide:", "/guide/")
     return (
         '<section class="hk-panel" aria-labelledby="live-h">'
         f'<div class="hk-panel__head"><p class="hk-kicker">Live · {esc(cfg.get("method", "GET"))} <code>{esc(shown_src)}</code></p></div>'
         f'<h2 id="live-h" class="hk-panel__sub">{esc(cfg["title"])}</h2>'
-        f'<div class="s2s-live" data-live aria-live="polite"><script type="application/json" class="live-cfg">{raw}</script>'
+        f'<div class="guide-live" data-live aria-live="polite"><script type="application/json" class="live-cfg">{raw}</script>'
         '<div class="st st-loading hk-zone" role="status"><span><b>Loading.</b> Asking the backend now.</span></div>'
         '<div class="st st-error" hidden><p class="err-msg"></p><button type="button" class="hk-btn retry">Try again</button></div>'
         f'<div class="st st-empty hk-zone" hidden><span><b>Nothing to show.</b> {esc(cfg.get("empty", "The backend answered with nothing."))}</span></div>'
         '<dl class="st st-ok hk-kv" hidden></dl>'
         '<noscript><p>This panel asks the backend from your browser; it needs scripting.</p></noscript></div>'
-        f'<p class="s2s-note">{esc(cfg.get("note", ""))}</p></section>'
+        f'<p class="guide-note">{esc(cfg.get("note", ""))}</p></section>'
     )
 
 
@@ -240,15 +240,15 @@ def _live(cfg: dict[str, Any] | None, depth: int) -> str:
 # with the staff key, so the HTML itself is safe to serve without a key. Pages are still marked internal and noindex.
 def keybar(header: str = "X-SSF-API-Key") -> str:
     return (
-        f'<section class="hk-panel s2s-keybar" data-keybar data-header="{esc(header)}" aria-labelledby="kb-h">'
+        f'<section class="hk-panel guide-keybar" data-keybar data-header="{esc(header)}" aria-labelledby="kb-h">'
         '<h2 id="kb-h" class="hk-panel__sub">Staff key</h2>'
-        '<form class="s2s-form" autocomplete="off">'
+        '<form class="guide-form" autocomplete="off">'
         '<label>Kind <select name="kind"><option value="apikey">API key</option><option value="token">Token</option></select></label>'
         '<label>Key <input name="key" type="password" spellcheck="false" autocomplete="off"></label>'
         '<button type="submit" class="hk-btn">Use this key</button>'
         '<button type="button" class="hk-btn hk-btn--ghost kb-forget">Forget it</button></form>'
-        '<p class="kb-say s2s-note" aria-live="polite"></p>'
-        '<p class="s2s-note">Kept in this browser tab only and sent as a header. Chip figures load only after the server accepts it.</p>'
+        '<p class="kb-say guide-note" aria-live="polite"></p>'
+        '<p class="guide-note">Kept in this browser tab only and sent as a header. Chip figures load only after the server accepts it.</p>'
         "</section>"
     )
 
@@ -279,16 +279,16 @@ def action_panel(a: dict[str, Any]) -> str:
     raw = json.dumps(cfg, sort_keys=True).replace("</", "<\\/")
     hid = f'act-{a["id"]}'
     form_fields = "".join(_field(fd) for fd in a.get("fields", []))
-    form = (f'<form class="act-form s2s-form">{form_fields}'
+    form = (f'<form class="act-form guide-form">{form_fields}'
             f'<button type="submit" class="hk-btn">{esc(a.get("button", "Run"))}</button></form>')
     auto = " data-auto" if a.get("auto") else ""
     idle = "Loading." if a.get("auto") else "Not run yet. Press the button to ask the backend."
     return (
-        f'<section class="hk-panel s2s-act" id="{esc(hid)}" aria-labelledby="{esc(hid)}-h">'
+        f'<section class="hk-panel guide-act" id="{esc(hid)}" aria-labelledby="{esc(hid)}-h">'
         f'<div class="hk-panel__head"><p class="hk-kicker">{esc(a.get("kicker", a.get("method", "GET")))} '
         f'<code>{esc(a.get("shown", a["src"]))}</code></p></div>'
         f'<h2 id="{esc(hid)}-h" class="hk-panel__sub">{esc(a["title"])}</h2>'
-        f'<div class="s2s-live" data-action{auto} data-state="idle" aria-live="polite">'
+        f'<div class="guide-live" data-action{auto} data-state="idle" aria-live="polite">'
         f'<script type="application/json" class="act-cfg">{raw}</script>{form}'
         f'<div class="st st-idle hk-zone"><span><b>{"Loading." if a.get("auto") else "Not run."}</b> {esc(idle if not a.get("auto") else "Asking the backend now.")}</span></div>'
         '<div class="st st-loading hk-zone" role="status" hidden><span><b>Working.</b> The backend is running this now.</span></div>'
@@ -298,7 +298,7 @@ def action_panel(a: dict[str, Any]) -> str:
         f'<div class="st st-empty hk-zone" hidden><span><b>Nothing to show.</b> {esc(a.get("empty", "The backend answered with nothing."))}</span></div>'
         '<div class="st st-ok" hidden></div>'
         '<noscript><p>This panel asks the backend from your browser; it needs scripting.</p></noscript></div>'
-        f'<p class="s2s-note">{esc(a.get("note", ""))}</p></section>'
+        f'<p class="guide-note">{esc(a.get("note", ""))}</p></section>'
     )
 
 
@@ -308,7 +308,7 @@ def bench_page(f: dict[str, Any], *, title: str, depth: int, kicker: list[str], 
     top = _top(kicker, h1, flags)
     body = (f'<main id="main" class="hk-board"><div class="hk-board__body"><section aria-labelledby="board-h">{top}'
             f'{_titleblock(f, "WORKBENCH · LIVE")}{f"<div class=hk-board__lead>{fig}</div>" if fig else ""}'
-            f'<p class="s2s-lead">{lead}</p></section>{keybar(f.get("key_header", "X-SSF-API-Key")) if f.get("key_header", "X-SSF-API-Key") else ""}<div class="s2s-acts">{"".join(panels)}</div></div>'
+            f'<p class="guide-lead">{lead}</p></section>{keybar(f.get("key_header", "X-SSF-API-Key")) if f.get("key_header", "X-SSF-API-Key") else ""}<div class="guide-acts">{"".join(panels)}</div></div>'
             f'<aside class="hk-board__side" aria-label="Side panel">{side}</aside></main>')
     return _shell(f, title=title, depth=depth, active="bench", body=body, internal=f.get("bench_internal", True), where=where)
 
@@ -332,14 +332,14 @@ def render_index(f: dict[str, Any], startups: list[dict[str, Any]]) -> str:
     groups = _groups(startups)
     if n and all(s.get("art") for s in startups):
         cards = "".join(
-            f'<li class="s2s-card" data-hk-scope><div class="s2s-card__art">{s["art"]}</div>'
-            f'<p class="s2s-card__k">{esc(s["group_name"])}</p>'
-            f'<h3 class="s2s-card__h"><a href="startups/{esc(s["slug"])}.html">{esc(s["name"])}</a></h3>'
-            f'<p class="s2s-card__st">{esc(s["stage"])}</p>'
-            + ('<ul class="s2s-card__go" aria-label="Its pages">' + "".join(
+            f'<li class="guide-card" data-hk-scope><div class="guide-card__art">{s["art"]}</div>'
+            f'<p class="guide-card__k">{esc(s["group_name"])}</p>'
+            f'<h3 class="guide-card__h"><a href="startups/{esc(s["slug"])}.html">{esc(s["name"])}</a></h3>'
+            f'<p class="guide-card__st">{esc(s["stage"])}</p>'
+            + ('<ul class="guide-card__go" aria-label="Its pages">' + "".join(
                 f'<li><a href="{esc(href)}">{esc(lbl)}</a></li>' for lbl, href in s.get("pages", [])) + "</ul>" if s.get("pages") else "")
             + "</li>" for s in startups)
-        lists = f'<ul class="s2s-cards" aria-label="Startups">{cards}</ul>'
+        lists = f'<ul class="guide-cards" aria-label="Startups">{cards}</ul>'
     elif n:
         lists = ""
         for gi, (g, items) in enumerate(groups.items()):
@@ -357,9 +357,9 @@ def render_index(f: dict[str, Any], startups: list[dict[str, Any]]) -> str:
     counts = _counts([("Startups", n, "counted from the repo")] +
                      [(g, len(v), "sheet" if len(v) == 1 else "sheets") for g, v in list(groups.items())[:3]] +
                      [("Measured", None, "no lab capture in the repo")])
-    body = (f'<section class="s2s-sec" aria-labelledby="st-h"><h2 id="st-h" class="hk-panel__sub">Every startup has its own sheet '
+    body = (f'<section class="guide-sec" aria-labelledby="st-h"><h2 id="st-h" class="hk-panel__sub">Every startup has its own sheet '
             f'<span>· {n} in all</span></h2>{lists}'
-            f'<p class="s2s-note">The same list as data: <a href="api/startups.json">api/startups.json</a></p></section>')
+            f'<p class="guide-note">The same list as data: <a href="api/startups.json">api/startups.json</a></p></section>')
     side = (f'<section class="hk-panel" aria-labelledby="f-h"><p class="hk-kicker">The factory</p>'
             f'<h2 id="f-h" class="hk-panel__title">{esc(f["lead"])}</h2>'
             + _rows([(g, f"{len(v)} sheet{'' if len(v) == 1 else 's'}", "worked out", "") for g, v in groups.items()], "Groups")
@@ -368,7 +368,7 @@ def render_index(f: dict[str, Any], startups: list[dict[str, Any]]) -> str:
             + _live(f.get("live"), 0))
     page = _board(top, _titleblock(f, f["status"]), draw_floor(f, f["focus"], f["caption"]), counts, body, side)
     where = _where("Factory index", f"{n} startups", None, ("Evidence", "evidence.html"))
-    return _shell(f, title=f"{f['name']} · S2S factory index", depth=0, active="index", body=page, internal=False, where=where)
+    return _shell(f, title=f"{f['name']} · Guide factory index", depth=0, active="index", body=page, internal=False, where=where)
 
 
 def render_sheet(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]] | None = None) -> str:
@@ -386,21 +386,21 @@ def render_sheet(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, 
     internal_link = (f'<div class="hk-panel__acts"><a class="hk-btn hk-btn--line" href="../internal/{esc(s["slug"])}.html">'
                      "Open the internal sheet (chip figures)</a></div>") if s.get("internal") else ""
     if s.get("pages"):
-        internal_link = ('<ul class="s2s-pages" aria-label="Its pages">' + "".join(
+        internal_link = ('<ul class="guide-pages" aria-label="Its pages">' + "".join(
             f'<li><a href="../{esc(href)}">{esc(lbl)}</a></li>' for lbl, href in s["pages"]) + "</ul>") + internal_link
     if s.get("bench"):
         internal_link += (f'<div class="hk-panel__acts"><a class="hk-btn hk-btn--line" href="../{esc(s["bench"])}">'
                           "Open its workbench (staff)</a></div>")
     body = (
-        '<section class="s2s-sec" aria-labelledby="w-h"><h2 id="w-h" class="hk-panel__sub">What it builds</h2>'
-        f'<p class="s2s-read">{esc(s["builds"])}</p></section>'
-        '<section class="s2s-sec" aria-labelledby="e-h"><h2 id="e-h" class="hk-panel__sub">Evidence <span>· how each value is known</span></h2>'
+        '<section class="guide-sec" aria-labelledby="w-h"><h2 id="w-h" class="hk-panel__sub">What it builds</h2>'
+        f'<p class="guide-read">{esc(s["builds"])}</p></section>'
+        '<section class="guide-sec" aria-labelledby="e-h"><h2 id="e-h" class="hk-panel__sub">Evidence <span>· how each value is known</span></h2>'
         f'{_rows([(lbl, v, kind, src2) for lbl, v, kind, src2 in ev], "Evidence")}</section>'
-        '<section class="s2s-sec" aria-labelledby="q-h"><h2 id="q-h" class="hk-panel__sub">Open questions '
-        f'<span>· {len(s["questions"])} the files do not answer</span></h2><ol class="s2s-qs">{qs}</ol></section>'
-        '<section class="s2s-sec" aria-labelledby="s-h"><h2 id="s-h" class="hk-panel__sub">Read from these files</h2>'
+        '<section class="guide-sec" aria-labelledby="q-h"><h2 id="q-h" class="hk-panel__sub">Open questions '
+        f'<span>· {len(s["questions"])} the files do not answer</span></h2><ol class="guide-qs">{qs}</ol></section>'
+        '<section class="guide-sec" aria-labelledby="s-h"><h2 id="s-h" class="hk-panel__sub">Read from these files</h2>'
         f'<details class="hk-fold"><summary><span>{len(s["sources"])} files</span></summary><div class="hk-fold__body">'
-        f'<ul class="s2s-srcs">{src}</ul></div></details></section>'
+        f'<ul class="guide-srcs">{src}</ul></div></details></section>'
     )
     side = (f'<section class="hk-panel" aria-labelledby="p-h"><div class="hk-panel__head"><p class="hk-kicker">Stage</p>'
             f'<span class="hk-stamp hk-stamp--rect">{esc(s.get("stamp", "From files"))}</span></div>'
@@ -417,9 +417,9 @@ def render_internal(f: dict[str, Any], s: dict[str, Any]) -> str:
     rows = [(lbl, (f"{v} {u}".strip() if v not in (None, "") else None), "sourced", src) for lbl, v, u, src in it["figures"]]
     where = _where("Internal sheet", s["name"], (s["name"], f"../startups/{s['slug']}.html"), None)
     body = (
-        '<main id="main" class="s2s-plain"><section aria-labelledby="board-h">'
+        '<main id="main" class="guide-plain"><section aria-labelledby="board-h">'
         f'{_top([f["name"], s["group_name"], "Internal"], f"{esc(s["full_name"])}, <em>internal.</em>", ["Internal only"])}'
-        f'<p class="s2s-read">{esc(it.get("lead", ""))}</p>'
+        f'<p class="guide-read">{esc(it.get("lead", ""))}</p>'
         f'<section class="hk-panel" aria-labelledby="i-h"><h2 id="i-h" class="hk-panel__sub">Chip figures <span>· from the spec file</span></h2>'
         f'{_rows(rows, "Chip figures")}</section></section></main>'
     )
@@ -432,7 +432,7 @@ def render_evidence(f: dict[str, Any], startups: list[dict[str, Any]]) -> str:
         f'<li><b>{esc(c["claim"])}.</b><dl>'
         f'<dt>README, {esc(c["said_at"])}</dt><dd>{esc(c["said"])}</dd>'
         f'<dt>Code, {esc(c["code_at"])}</dt><dd>{esc(c["code"])}</dd>'
-        f'<dt>Status</dt><dd><span class="s2s-status">{esc(c["status"])}</span></dd></dl></li>'
+        f'<dt>Status</dt><dd><span class="guide-status">{esc(c["status"])}</span></dd></dl></li>'
         for c in f["catches"]
     )
     corrected = "".join(f"<li>{esc(x)}</li>" for x in f["corrected"]) or "<li>Nothing yet.</li>"
@@ -446,20 +446,20 @@ def render_evidence(f: dict[str, Any], startups: list[dict[str, Any]]) -> str:
     counts = _counts([("Catches", len(f["catches"]), "README against code"), ("Corrected", len(f["corrected"]), "README lines fixed")]
                      + [(EV_WORDS.get(k, k), kinds.get(k, 0), "values on sheets") for k in ("sourced", "worked out")]
                      + [("Not wired", kinds.get("unknown", 0), "gaps on sheets, never zeros")])
-    body = (f'<section class="s2s-sec" aria-labelledby="c-h"><h2 id="c-h" class="hk-panel__sub">Honesty catches '
-            f'<span>· {len(f["catches"])}</span></h2><ol class="s2s-catches">{catches}</ol></section>'
-            f'<section class="s2s-sec" aria-labelledby="r-h"><h2 id="r-h" class="hk-panel__sub">Corrected</h2>'
-            f'<ul class="s2s-qs">{corrected}</ul></section>')
+    body = (f'<section class="guide-sec" aria-labelledby="c-h"><h2 id="c-h" class="hk-panel__sub">Honesty catches '
+            f'<span>· {len(f["catches"])}</span></h2><ol class="guide-catches">{catches}</ol></section>'
+            f'<section class="guide-sec" aria-labelledby="r-h"><h2 id="r-h" class="hk-panel__sub">Corrected</h2>'
+            f'<ul class="guide-qs">{corrected}</ul></section>')
     side = (f'<section class="hk-panel" aria-labelledby="n-h"><p class="hk-kicker">No source yet</p>'
             f'<h2 id="n-h" class="hk-panel__title">Not wired</h2><ol class="hk-rows">{notw or "<li>Nothing.</li>"}</ol></section>')
     page = _board(top, _titleblock(f, f["status"]), draw_floor(f, f["focus"], f["caption"]), counts, body, side)
     where = _where("Evidence", "README against code", ("Factory", "index.html"), None)
-    return _shell(f, title=f"{f['name']} · S2S evidence", depth=0, active="evidence", body=page, internal=False, where=where)
+    return _shell(f, title=f"{f['name']} · Guide evidence", depth=0, active="evidence", body=page, internal=False, where=where)
 
 
 def listing(f: dict[str, Any], startups: list[dict[str, Any]]) -> dict[str, Any]:
     return {
-        "schema": "s2s.startup-sheets/v1",
+        "schema": "guide.startup-sheets/v1",
         "factory": f["name"],
         "source": f["source_desc"],
         "total": len(startups),
@@ -473,7 +473,7 @@ def listing(f: dict[str, Any], startups: list[dict[str, Any]]) -> dict[str, Any]
 
 # --------------------------------------------------------------------------------------------- routing
 def resolve(rel: str, load: Callable[[], tuple[dict[str, Any], list[dict[str, Any]]]]) -> tuple[int, bytes, str]:
-    """Map a path under /s2s/ to (status, body, content type). `load` re-reads the repo files on each call."""
+    """Map a path under /guide/ to (status, body, content type). `load` re-reads the repo files on each call."""
     rel = rel.lstrip("/")
     page = "text/html; charset=utf-8"
     if rel.startswith("assets/"):
@@ -511,8 +511,8 @@ def is_internal(rel: str) -> bool:
 def _not_found(f: dict[str, Any], rel: str) -> str:
     depth = 1 if rel.startswith(("startups/", "internal/")) and rel.count("/") == 1 else 0
     up = "../" * depth
-    body = (f'<main id="main" class="s2s-plain"><p class="hk-kicker"><span>Not found</span></p><h1 class="hk-board__head">No sheet <em>here.</em></h1>'
-            f'<p class="s2s-read">Nothing in this repository makes <code>{esc(rel)}</code>.</p>'
+    body = (f'<main id="main" class="guide-plain"><p class="hk-kicker"><span>Not found</span></p><h1 class="hk-board__head">No sheet <em>here.</em></h1>'
+            f'<p class="guide-read">Nothing in this repository makes <code>{esc(rel)}</code>.</p>'
             f'<p><a class="hk-btn" href="{up}index.html">Back to the factory index</a></p></main>')
     return _shell(f, title=f"Not found · {f['name']}", depth=depth, active="", body=body, internal=False)
 

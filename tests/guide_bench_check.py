@@ -1,7 +1,7 @@
-"""S2S workbench check (a script, not pytest): the factory console and every startup workbench are served by the gateway,
+"""Guide workbench check (a script, not pytest): the factory console and every startup workbench are served by the gateway,
 carry one <h1> and no names, and every panel's backend route answers 2xx JSON.
 
-    python3 tests/s2s_bench_check.py
+    python3 tests/guide_bench_check.py
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ COMPANY = {"Neuralink", "Synchron", "Blackrock", "Paradromics", "Precision Neuro
 
 def _deny() -> set[str]:
     from packages.bci_decoders import NFM_CATALOG
-    from s2s.site import PLATFORMS
+    from guide.site import PLATFORMS
 
     return set(NFM_CATALOG) | PLATFORMS | COMPANY
 
@@ -51,7 +51,7 @@ def run_tests() -> None:
         os.environ["SF_DATA_DIR"] = tmp
         os.environ["SF_LAUNCH_APPS_DIR"] = str(Path(tmp) / "launched_apps")
         from gateway import build_gateway_server
-        from s2s import bench_console, bench_startup, site
+        from guide import bench_console, bench_startup, site
 
         server, _fleet = build_gateway_server("127.0.0.1", 0)
         port = server.server_address[1]
@@ -72,7 +72,7 @@ def run_tests() -> None:
         try:
             factory, startups = site.load()
             assert startups, "no startups loaded"
-            pages = ["/s2s/bench/console.html"] + [f"/s2s/bench/startups/{s['slug']}.html" for s in startups]
+            pages = ["/guide/bench/console.html"] + [f"/guide/bench/startups/{s['slug']}.html" for s in startups]
             for path in pages:
                 st, body, ct = req("GET", path)
                 html = body.decode("utf-8")
@@ -80,7 +80,7 @@ def run_tests() -> None:
                 assert len(re.findall(r"<h1[\s>]", html)) == 1, (path, "exactly one <h1>")
                 assert not _hits(html, deny), (path, _hits(html, deny))
                 assert "<img" not in html and "gradient" not in html, path
-            st, _b, _ct = req("GET", "/s2s/bench/startups/__none__.html")
+            st, _b, _ct = req("GET", "/guide/bench/startups/__none__.html")
             assert st == 404, st
 
             def answer(p: dict, sample: dict | None = None) -> dict:
@@ -133,7 +133,7 @@ def run_tests() -> None:
             server.server_close()
             for e in _fleet.values():
                 e["app"].ledger.close()
-        print(f"s2s bench check: {len(pages)} pages, {checked} panels answered, all passed")
+        print(f"guide bench check: {len(pages)} pages, {checked} panels answered, all passed")
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ a value that is missing is left off its callout, never drawn as zero. Every draw
 lettered callouts, a FIG plate captioned "— ... Rust: ...", the "Illustrative" pill and a DWG | REV | SCALE | STATUS
 title block. They are engineering illustrations of the kind of device, not measured layouts and not anatomy art.
 
-    from . import s2s_hero as hero
+    from . import guide_hero as hero
     hero.pick(vision) -> template key
     hero.hero(factory, sheet, vision, n=1, idx=1) -> <figure> + title block
     hero.mini(sheet, vision) -> a small drawing with no callouts (index cards)
@@ -19,7 +19,7 @@ import math
 import re
 from typing import Any, Callable
 
-from . import s2s_core as core
+from . import guide_core as core
 
 Scene = core.Scene
 esc = core.esc

@@ -1,8 +1,8 @@
-"""House-style landing pages: the public front door of each BCI startup, at /s2s/startups/<slug>/ (and .../index.html).
+"""House-style landing pages: the public front door of each BCI startup, at /guide/startups/<slug>/ (and .../index.html).
 
-One page per startup in the `startups` list from s2s.site.load(), plus its visions/<slug>.json. Every value is read
+One page per startup in the `startups` list from guide.site.load(), plus its visions/<slug>.json. Every value is read
 from those files or worked out by packages.bci_regulatory; nothing is typed in here. All text from files passes
-through s2s.site._clean, so platform and neural-model names stay off the page. There is no bench data in this
+through guide.site._clean, so platform and neural-model names stay off the page. There is no bench data in this
 repository, so the bench step is always open and no figure shows a measured value. The white paper and slide deck
 live beside it (paper.html, deck.html) and are built by their own modules.
 """
@@ -13,9 +13,9 @@ import json
 import re
 from typing import Any
 
-from . import s2s_charts as ch
-from . import s2s_core as core
-from .s2s_core import esc
+from . import guide_charts as ch
+from . import guide_core as core
+from .guide_core import esc
 
 _ROUTE = re.compile(r"^startups/([a-z0-9][a-z0-9-]*)/(?:index\.html)?$")
 
@@ -50,8 +50,8 @@ _STYLE = (
     ".ld-close .hk-btn{background:var(--peach);color:var(--espresso);box-shadow:none}"
     ".ld-close .hk-btn--ghost{background:transparent;color:var(--peach);border:1.25px solid var(--peach)}"
     ".ld-close :focus-visible{outline:2px solid var(--peach);outline-offset:3px}"
-    ".ld-close .s2s-pages a{color:var(--peach)}"
-    ".ld-page .s2s-sec{margin:0}.ld-fig{margin-top:clamp(32px,4vw,56px)}.ld-sec .s2x-steps+.s2s-note{margin-top:2rem}"
+    ".ld-close .guide-pages a{color:var(--peach)}"
+    ".ld-page .guide-sec{margin:0}.ld-fig{margin-top:clamp(32px,4vw,56px)}.ld-sec .s2x-steps+.guide-note{margin-top:2rem}"
     "</style>"
 )
 
@@ -105,7 +105,7 @@ def _margins(s: dict[str, Any], x: dict[str, Any], n: int) -> str:
 
 
 def _page(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]]) -> str:
-    from . import s2s_hero as hero
+    from . import guide_hero as hero
 
     site = _site()
     v = _vision(s["slug"])
@@ -123,7 +123,7 @@ def _page(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]]) 
     cta = ('<div class="ld-cta"><a class="hk-btn" href="paper.html">Read the white paper</a>'
            '<a class="hk-btn hk-btn--ghost" href="deck.html">See the slides</a></div>')
     art = hero.hero(f, s, v, n=1, idx=idx + 1, extra={"done": x["done"], "req": x["req"]}, status="PUBLIC · ILLUSTRATIVE")
-    head = (f'<section class="ld-hero" aria-labelledby="board-h"><div>{top}<p class="s2s-lead">{esc(promise.strip())}</p>{cta}</div>'
+    head = (f'<section class="ld-hero" aria-labelledby="board-h"><div>{top}<p class="guide-lead">{esc(promise.strip())}</p>{cta}</div>'
             f"<div>{art}</div></section>")
     vis = f"visions/{s['slug']}.json"
     device = [("Device class", _c(v.get("device_class")), "sourced", vis),
@@ -150,10 +150,10 @@ def _page(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]]) 
               f'<div class="ld-two"><div><p class="ld-big">{esc(_sentence(tagline))}</p></div><div>{who}</div></div>')
         + sec("m", "What makes it different", "Its claim, <em>and the limits it designs against.</em>",
               f'<blockquote class="ld-quote">{esc(_sentence(moat))}</blockquote>'
-              '<p class="s2s-note">A claim from its vision file. Nothing here has been compared against a real device.</p>'
+              '<p class="guide-note">A claim from its vision file. Nothing here has been compared against a real device.</p>'
               f'<div class="ld-fig">{_margins(s, x, 2)}</div>')
         + sec("c", "How it is checked", "From a computer model <em>to a patient, step by step.</em>",
-              hero.steps(x) + '<p class="s2s-note">Steps 1 to 3 are worked out on a computer. Bench test: Not run. '
+              hero.steps(x) + '<p class="guide-note">Steps 1 to 3 are worked out on a computer. Bench test: Not run. '
               "Clinical study: Not run.</p>")
         + sec("b", "Design history", "How ready <em>its paperwork is.</em>", _readiness(s, rep, v, 3))
         + sec("q", f"Open questions · {len(s['questions'])} the files do not answer", "What is <em>still open.</em>",
@@ -164,7 +164,7 @@ def _page(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]]) 
              f"<p>The white paper sets out every model {esc(name)} runs and the files each figure comes from. The slides "
              "say it in one idea per page. Both are worked out on a computer, not a lab or clinical result.</p>"
              f"{cta}"
-             '<ul class="s2s-pages" aria-label="More pages">'
+             '<ul class="guide-pages" aria-label="More pages">'
              + "".join(f'<li><a href="{h}">{esc(lbl)}</a></li>' for lbl, h in links) + "</ul></div></section>")
     page = f'{_STYLE}<main id="main" class="ld"><div class="ld-page">{head}{body}</div>{close}</main>'
     return core._shell(f, title=f"{name} · {f['name']}", depth=2, active="index", body=page, internal=False, where=where)

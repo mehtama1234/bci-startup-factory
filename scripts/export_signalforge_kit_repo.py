@@ -383,7 +383,7 @@ python -m signalforge dev ./apps/my-saas/app.py --port 8400
         encoding="utf-8",
     )
 
-    # 8. Public Signal Desk Documentation Site (GitHub Pages ready: docs/index.html — Sense-to-Silicon Editorial Standard)
+    # 8. Public Signal Desk Documentation Site (GitHub Pages ready: docs/index.html — Editorial Standard)
     docs_dir = target_dir / "docs"
     docs_dir.mkdir(parents=True, exist_ok=True)
     (docs_dir / "index.html").write_text(
@@ -392,7 +392,7 @@ python -m signalforge dev ./apps/my-saas/app.py --port 8400
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SignalForge Kit — Sense-to-Silicon × Signal Desk Regulated AI SaaS Framework</title>
+  <title>SignalForge Kit — Signal Desk Regulated AI SaaS Framework</title>
   <style>
     :root { --bg:#f4ede1; --paper:#fbf8f2; --sand:#ece4d5; --ink:#211a16; --muted:#5a5047; --accent:#9b4019; --espresso:#3a2e26; --peach:#e3b98f; --line:#dccfba; --hatch:#7d7268; }
     [data-theme="dark"] { --bg:#1c1815; --paper:#26211d; --sand:#322b25; --ink:#f4ede1; --muted:#c4b8a8; --line:#4a4038; }
@@ -423,7 +423,7 @@ python -m signalforge dev ./apps/my-saas/app.py --port 8400
 </head>
 <body>
   <header class="appbar">
-    <a class="brand" href="#">SignalForge Kit <span>· Sense-to-Silicon UI</span></a>
+    <a class="brand" href="#">SignalForge Kit <span>· UI</span></a>
     <div style="display:flex;gap:14px;align-items:center;">
       <a href="showcase.html">5 Vertical Showcases</a>
       <a href="https://github.com/mehtama1234/signalforge-kit">GitHub Repo</a>
@@ -574,7 +574,7 @@ signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
     <section class="hero">
       <div class="eyebrow">Built on SignalForge Kit v2.2.0 &middot; 5 Distinct Native Workbenches</div>
       <h1>Five regulated startups, <em>each with its own math, schematic, and live UX.</em></h1>
-      <p class="lead">Every starter ships a domain-specific verification engine, PEP 3333 WSGI entrypoint, bespoke Sense-to-Silicon schematic, live interactive workbench, two-person specialist sign-off, 12-slide deck, white paper, and self-contained domain test.</p>
+      <p class="lead">Every starter ships a domain-specific verification engine, PEP 3333 WSGI entrypoint, bespoke drawing-set schematic, live interactive workbench, two-person specialist sign-off, 12-slide deck, white paper, and self-contained domain test.</p>
       <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
         <a class="btn btn-primary" href="studio-app/index.html">Open SignalForge Studio (React + Signal Desk UI) &rarr;</a>
       </div>
