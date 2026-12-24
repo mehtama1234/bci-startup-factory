@@ -20,7 +20,7 @@ MAX_TRANSIT_HOURS = 48.0
 MAX_PEAK_TEMP_C = 15.0
 
 PRICING = [
-    {"id": "neuroexplant-chain_pro", "name": "NeuroSterile Explant Check Team", "price_usd_mo": 899, "seats": 10, "features": ["Row-by-row CSV verification", "Interactive status strip & threshold gauge", "SHA-256 run receipt (example price, not live)"]},
+    {"id": "neuroexplant-chain_pro", "name": "NeuroSterile Explant Check Team", "price_usd_mo": 899, "seats": 10, "features": ["Row-by-row CSV status check", "Interactive status strip & threshold gauge", "SHA-256 run receipt (example price, not live)"]},
     {"id": "neuroexplant-chain_ent", "name": "NeuroSterile Explant Check Enterprise", "price_usd_mo": 3199, "seats": 50, "features": ["Multi-site audit exports (planned)", "SSO & org isolation (planned)"]},
 ]
 

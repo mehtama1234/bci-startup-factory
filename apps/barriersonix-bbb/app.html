@@ -3,591 +3,684 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>BarrierSonix BBB — Live BCI Signal Desk Workbench</title>
+  <title>BarrierSonix BBB · Studio workbench, an untested idea</title>
+  <meta name="description" content="Studio workbench for BarrierSonix BBB, an untested idea by NeuroForge OS: a planned cap that would listen to bubbles while sound opens the brain blood barrier." />
   <style>
     :root, [data-theme="research-light"] {
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
       --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      --rust: #9a4a22; --espresso: #3a2e26; --on-espresso: #f3ede2;
+      --selected-fill: #ece4d5; --hatch: rgba(43,38,34,.28);
       color-scheme: light;
     }
     [data-theme="research-dark"], [data-theme="dark"] {
       --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
       --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
+      --rust: #e3b98f; --espresso: #30261f; --on-espresso: #f3ede2;
+      --selected-fill: #573f31; --hatch: rgba(243,236,225,.28);
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: clip; }
+    a { color: var(--ink); text-underline-offset: 3px; }
+    .skip { position: absolute; left: -9999px; top: 0; }
+    .skip:focus { left: 8px; top: 8px; z-index: 60; background: var(--paper); padding: 12px 16px; min-height: 48px; display: inline-flex; align-items: center; border: 2px solid var(--ink); }
+    .sd-bar { position: sticky; top: 0; z-index: 40; min-height: 52px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
     .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
+    .sd-brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 17px; font-weight: 600; flex-shrink: 0; }
+    .sd-brand .hk-mark-glyph { color: var(--on-espresso); }
+    .sd-brand small { font-family: ui-monospace, monospace; font-size: 14px; font-weight: 400; letter-spacing: .08em; }
+    .sd-nav { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: #efe6d8; text-decoration: none; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; font-weight: 600; }
+    .sd-nav a:hover, .sd-nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 5px; }
     .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
+    .sd-chip { min-height: 44px; padding: 4px 12px; background: transparent; color: var(--on-espresso); border: 1px solid #8f7d69; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 14px; cursor: pointer; }
+    .hk-where { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; padding: 6px 20px; border-bottom: 1px solid var(--line); background: var(--page); font-family: system-ui, -apple-system, sans-serif; font-size: 15px; }
+    .hk-where__k { font-family: ui-monospace, monospace; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .hk-where__links { display: flex; gap: 2px 14px; flex-wrap: wrap; margin-left: auto; }
+    .hk-where__links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 15px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 20px 56px; }
+    .hk-mark { display: block; color: var(--ink); overflow: visible; margin: 0 0 12px; }
+    .hk-mark text { font-family: Fraunces, Georgia, serif; font-size: 22px; fill: currentColor; }
+    .hk-mark .hk-mark__tag { font-family: ui-monospace, monospace; font-size: 14px; letter-spacing: .12em; }
+    .hk-mark-glyph { display: inline-block; vertical-align: middle; color: currentColor; }
+    .hk-kicker { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; font-family: ui-monospace, monospace; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .hk-kicker span + span::before { content: "·"; margin-right: 14px; }
+    .hk-label { display: inline-block; padding: 1px 8px; border: 1px solid var(--control-border); border-radius: 3px; font-family: ui-monospace, monospace; font-size: 14px; letter-spacing: .04em; color: var(--ink); background: var(--paper); white-space: nowrap; }
+    h1, h2, h3 { font-family: Fraunces, Georgia, serif; color: var(--ink); line-height: 1.2; font-weight: 600; }
+    h1 { font-size: clamp(28px, 3.2vw, 40px); margin: 6px 0 12px; }
+    h2 { font-size: clamp(22px, 2.4vw, 27px); margin: 0 0 8px; }
+    h3 { font-size: 20px; margin: 0 0 8px; }
+    p { margin: 0 0 12px; }
+    .lede { font-size: 19px; max-width: 64ch; }
+    .note { font-size: 15px; color: var(--muted); max-width: 72ch; }
+    .panel { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 20px; margin: 0 0 18px; min-width: 0; }
+    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: system-ui, -apple-system, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; }
+    .sd-btn-primary { background: var(--ink); color: var(--page); }
+    .sd-btn-stop { border-width: 3px; border-style: double; }
+    .sd-btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .sd-state { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+    .sd-state--ok { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
+    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--ink); }
+    .sd-state--conflict { border: 3px double var(--ink); background: repeating-linear-gradient(135deg, transparent 0 6px, var(--hatch) 6px 7.5px), var(--paper); color: var(--ink); }
+    .hk-glyph { display: inline-block; vertical-align: -.15em; color: var(--ink); }
+    .sd-pin { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: system-ui, -apple-system, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; }
+    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--ink); border-width: 2.5px; }
+    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 14px; }
+    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--ink); border-radius: 6px; padding: 14px 18px; margin-top: 18px; font-size: 15px; }
+    .hk-rows { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); }
+    .hk-rows li { display: grid; grid-template-columns: 32px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 16px; }
+    .hk-rows li:last-child { border-bottom: 0; }
+    .hk-rows li[data-state=notrun] { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--hatch) 6px 7.25px); }
+    .hk-disc { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--page); display: inline-flex; align-items: center; justify-content: center; font: 600 14px/1 ui-monospace, monospace; }
+    .hk-disc--open { background: var(--paper); color: var(--ink); border: 1.5px dashed var(--ink); }
+    .sd-cutaway-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; align-items: start; margin-top: 10px; }
+    .sd-cutaway-grid > * { min-width: 0; }
     @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
     .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px 20px 48px; }
-    .sd-page-title { font-family: Fraunces, Georgia, serif; font-size: clamp(24px, 2.8vw, 32px); font-weight: 600; margin: 0 0 14px; color: var(--ink); line-height: 1.2; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; min-width: 0; }
-    .sd-cutaway, .sd-cutaway-grid > *, .hk-pm-panel { min-width: 0; }
-    .card.conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .card h3 { font-family: Fraunces, Georgia, serif; font-size: 20px; margin: 0 0 8px; }
-    textarea { width: 100%; min-height: 96px; background: var(--page); color: var(--ink); border: 1px solid var(--control-border); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 13px; }
-    canvas { width: 100%; height: 190px; background: var(--sand); border: 1px solid var(--line); border-radius: 4px; display: block; margin: 10px 0; }
-    pre { background: var(--sand); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 12px; max-height: 220px; overflow: auto; max-width: 100%; }
-    .hitl-row { border: 1.5px dashed var(--control-border); border-radius: 4px; padding: 10px; margin-top: 8px; background: var(--page); font-size: 13.5px; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
-    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+    .box { background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 14px; }
+    input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--ink); margin: 2px 0 0; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    footer.foot { max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; font-size: 15px; color: var(--muted); }
+    footer.foot a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 14px; font-weight: 600; }
     @media (max-width: 600px) {
-      .wrap { padding: 14px 12px 40px; }
-      .grid { grid-template-columns: 1fr; }
-      .hk-where { padding: 8px 12px; }
-      .hk-counts { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+      .wrap { padding: 14px 14px 40px; }
+      .hk-where { padding: 6px 14px; }
+      .panel { padding: 16px 14px; }
+      .hk-where__links { margin-left: 0; }
+      .sd-bar { position: static; flex-wrap: wrap; white-space: normal; padding: 4px 12px; overflow-x: visible; }
+      .sd-nav { flex-wrap: wrap; }
+      .sd-nav a { padding: 0 8px; }
+    }
+    @media print {
+      .sd-bar, .hk-where, .no-print { display: none !important; }
+      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
+      .panel, .slide { break-inside: avoid; }
     }
 
-    /* House-Style Step Strip & Counts Row */
-    .hk-where{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-height:48px;padding:6px 20px;border-bottom:1px solid var(--line);background:var(--page);font-family:system-ui,-apple-system,sans-serif;font-size:13.5px}
-    .hk-where__k{font-family:ui-monospace,monospace;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-    .hk-where__links{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
-    .hk-where__links a{color:var(--rust-dark);text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:13px}
-    .hk-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;margin:0 0 18px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-    .hk-counts>div{padding:14px 16px;background:var(--paper)}
-    .hk-counts dt{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-    .hk-counts dd{margin:4px 0 0}
-    .hk-counts b{display:block;font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:400;line-height:1.15;color:var(--ink)}
-    .hk-counts dd span{font-family:system-ui,-apple-system,sans-serif;font-size:12.5px;color:var(--muted)}
-    .hk-counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(125,114,104,.22) 6px 7.25px),var(--paper)}
-    .hk-counts>div[data-state=notrun] b{font-style:italic;color:var(--muted)}
-    .hk-pm-panel{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:8px;padding:18px 20px;margin-top:18px}
-    .hk-pm-rows{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
-    .hk-pm-rows li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-family:system-ui,-apple-system,sans-serif;font-size:14px}
-    .hk-pm-rows li:last-child{border-bottom:0}
-    .hk-disc{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--page);display:inline-flex;align-items:center;justify-content:center;font:600 12px/1 ui-monospace,monospace}
+    .hk-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1px; margin: 0 0 18px; background: var(--line); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    .hk-counts > div { padding: 14px 16px; background: var(--paper); }
+    .hk-counts dt { font-family: ui-monospace, monospace; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .hk-counts dd { margin: 4px 0 0; }
+    .hk-counts b { display: block; font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 400; line-height: 1.2; }
+    .hk-counts dd span { font-family: system-ui, -apple-system, sans-serif; font-size: 15px; color: var(--muted); }
+    .hk-counts > div[data-state=notrun] { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--hatch) 6px 7.25px), var(--paper); }
+    .hk-counts > div[data-state=notrun] b { font-style: italic; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; min-width: 0; }
+    .card.conflict { border: 3px double var(--ink); }
+    textarea { width: 100%; min-height: 150px; background: var(--page); color: var(--ink); border: 1px solid var(--control-border); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 14px; }
+    canvas { width: 100%; height: 170px; background: var(--sand); border: 1px solid var(--line); border-radius: 4px; display: block; margin: 10px 0; }
+    pre { background: var(--sand); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 14px; max-height: 260px; overflow: auto; max-width: 100%; white-space: pre-wrap; word-break: break-word; }
+    details > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-family: system-ui, -apple-system, sans-serif; font-weight: 600; font-size: 15px; }
+    .fields { margin: 6px 0 10px; padding-left: 20px; font-size: 15px; }
+    .fields code { font-size: 14px; }
+    .hitl-row { border: 1.5px dashed var(--control-border); border-radius: 4px; padding: 10px; margin-top: 8px; background: var(--page); font-size: 15px; }
+    .plain { font-size: 16px; border-left: 3px solid var(--ink); padding: 4px 0 4px 12px; margin: 10px 0; }
+    .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 18px; align-items: start; }
+    .ctl { display: block; font-family: system-ui, -apple-system, sans-serif; font-weight: 600; font-size: 16px; margin-bottom: 10px; }
+    .ctl small { display: block; font-weight: 400; font-size: 15px; color: var(--muted); }
+    .check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: system-ui, -apple-system, sans-serif; font-weight: 600; cursor: pointer; }
+    .check input { width: 24px; height: 24px; accent-color: var(--ink); }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 8px 0 0; padding: 0; font-family: ui-monospace, monospace; font-size: 14px; }
+    .legend li { display: inline-flex; align-items: center; gap: 6px; }
+    .sw { display: inline-block; width: 22px; height: 14px; border: 1px solid var(--ink); }
+    .sw--quiet { background: var(--sand); }
+    .sw--band { background: var(--paper); border-width: 2px; }
+    .sw--near { background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px); }
+    .sw--past { background: repeating-linear-gradient(135deg, var(--ink) 0 1.5px, transparent 1.5px 5px); }
+    .readout { margin: 12px 0 0; display: grid; gap: 8px; }
+    .readout div { display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: 10px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; font-size: 16px; }
+    .readout dt { font-family: ui-monospace, monospace; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .readout dd { margin: 0; }
+    @media (max-width: 600px) { .readout div { grid-template-columns: 1fr; gap: 2px; } }
+    .stagelist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+    .sd-boundary a.dl { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+    .stagelist li { border: 1.5px solid var(--ink); border-radius: 4px; padding: 8px 12px; font-size: 16px; }
+    .stagelist li[data-state=notrun] { border-style: dashed; background: repeating-linear-gradient(135deg, transparent 0 6px, var(--hatch) 6px 7.25px), var(--paper); }
 
   </style>
 </head>
 <body>
-<header class="sd-bar no-print">
-    <a class="sd-brand" href="/">BarrierSonix BBB <em>Workbench</em></a>
-    <nav class="sd-nav" aria-label="Primary navigation">
-      <a href="/">Landing</a>
+<a class="skip" href="#main">Skip to the page</a>
+  <header class="sd-bar no-print">
+    <a class="sd-brand" href="/"><svg class="hk-mark-glyph" width="26" height="22" viewBox="0 0 48 40" aria-hidden="true" focusable="false" aria-label="BarrierSonix BBB mark"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 6.6 C 10.4 4.1, 18.6 3, 24.8 3.2 S 37.6 4.4, 45.4 6.9" stroke-width="1.6"/><path d="M13.4 10.4 C 18.2 12.6, 24.6 12.9, 30.2 10.6" stroke-width="1.5"/><path d="M16.2 14.6 C 19.6 16.2, 24 16.4, 27.6 14.8" stroke-width="1.3"/><path d="M18.9 18.6 C 20.8 19.5, 23 19.6, 25 18.7" stroke-width="1.1"/><path d="M1.8 23.4 C 5.4 22.6, 9.6 22.9, 13.2 23.6 L 16.4 23.9" stroke-width="1.4"/><path d="M28.4 23.7 C 32.6 23.1, 37.4 22.5, 41.2 23.1 S 44.6 23.8, 46 23.5" stroke-width="1.4"/><path d="M1.6 35.2 C 7.8 34.3, 14.2 35.6, 20.6 35.3 S 33.4 34.1, 39.8 35 S 44.4 35.6, 46.2 35.1" stroke-width="1.4"/><circle cx="22.4" cy="29.3" r="3.3" stroke-width="1.4"/><path d="M25.8 26.8 C 31.6 24.2, 36.4 17.4, 37.6 8.6" stroke-width="1.2" stroke-dasharray="1.2 2.6"/></g><g fill="currentColor"><rect x="34.8" y="3.4" width="5.6" height="4.2" rx=".8"/><circle cx="21.3" cy="28.2" r=".8"/></g></svg><span>BarrierSonix <small>BBB</small></span></a>
+    <nav class="sd-nav" aria-label="Studio pages">
+      <a href="/">Studio start</a>
       <a href="/app" aria-current="page">Workbench</a>
-      <a href="/deck">10-Slide Deck</a>
-      <a href="/dossier">Printable Dossier</a>
-      <a href="/api/dataroom.zip">14-Doc Data Room</a>
-      <a href="/api/regulatory/receipt.zip">Signed .zip</a>
+      <a href="/deck">Studio slides</a>
+      <a href="/dossier">Printable record</a>
     </nav>
     <div class="sd-tools">
-      <button type="button" class="sd-chip" data-sd-jargon>Plain words</button>
       <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
       <button type="button" class="sd-chip" data-sd-print>Print</button>
     </div>
   </header>
-  <!-- HK_HOUSE_STRIP -->
-  <nav class="hk-where no-print" aria-label="Startup navigation">
+  <nav class="hk-where no-print" aria-label="Where you are">
     <span class="hk-where__k">You are at</span>
-    <strong>BarrierSonix BBB · Live Workbench</strong>
+    <strong>Our ideas · BarrierSonix BBB, studio workbench</strong>
     <div class="hk-where__links">
-      <a href="/docs/startups/barriersonix-bbb.html">Overview Page</a>
-      <a href="/docs/decks/barriersonix-bbb.html">8-Slide Deck</a>
-      <a href="/docs/memos/barriersonix-bbb.html">Diligence Memo</a>
-      <a href="/explore.html">All 60 Ideas</a>
+      <a href="/startups/barriersonix-bbb.html">The idea page</a>
+      <a href="/memos/barriersonix-bbb.html">The plan (memo)</a>
+      <a href="/decks/barriersonix-bbb.html">The slide show</a>
     </div>
   </nav>
-  <main class="wrap">
-    <h1 class="sd-page-title">BarrierSonix BBB · Focused Ultrasound BBB Opening Workbench</h1>
-    <dl class="hk-counts" aria-label="BarrierSonix BBB key profile">
-      <div><dt>Approach</dt><dd><b>Cavitation-Guided Ultrasound BBB Opening</b><span>Class III (21 CFR 812 IDE / Combo Drug-Device)</span></dd></div>
-      <div><dt>Surgical depth</dt><dd><b>20 / 100</b><span>higher means deeper inside skull</span></dd></div>
-      <div><dt>Signal sharpness</dt><dd><b>46 / 100</b><span>estimated recording clarity</span></dd></div>
-      <div data-state="notrun"><dt>Tests in people</dt><dd><b>None</b><span>in-silico studio model; not FDA-cleared</span></dd></div>
+  <main class="wrap" id="main">
+    <section class="panel" id="intro" aria-labelledby="intro-h">
+      <svg class="hk-mark" width="236" height="40" viewBox="0 0 236 40" role="img" aria-label="BarrierSonix BBB mark: sound pulses narrowing down through a gap in a blood vessel wall to one bubble, and a dotted echo curving back up to a listener on the cap"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 6.6 C 10.4 4.1, 18.6 3, 24.8 3.2 S 37.6 4.4, 45.4 6.9" stroke-width="1.6"/><path d="M13.4 10.4 C 18.2 12.6, 24.6 12.9, 30.2 10.6" stroke-width="1.5"/><path d="M16.2 14.6 C 19.6 16.2, 24 16.4, 27.6 14.8" stroke-width="1.3"/><path d="M18.9 18.6 C 20.8 19.5, 23 19.6, 25 18.7" stroke-width="1.1"/><path d="M1.8 23.4 C 5.4 22.6, 9.6 22.9, 13.2 23.6 L 16.4 23.9" stroke-width="1.4"/><path d="M28.4 23.7 C 32.6 23.1, 37.4 22.5, 41.2 23.1 S 44.6 23.8, 46 23.5" stroke-width="1.4"/><path d="M1.6 35.2 C 7.8 34.3, 14.2 35.6, 20.6 35.3 S 33.4 34.1, 39.8 35 S 44.4 35.6, 46.2 35.1" stroke-width="1.4"/><circle cx="22.4" cy="29.3" r="3.3" stroke-width="1.4"/><path d="M25.8 26.8 C 31.6 24.2, 36.4 17.4, 37.6 8.6" stroke-width="1.2" stroke-dasharray="1.2 2.6"/></g><g fill="currentColor"><rect x="34.8" y="3.4" width="5.6" height="4.2" rx=".8"/><circle cx="21.3" cy="28.2" r=".8"/></g><text x="58" y="26">BarrierSonix<tspan class="hk-mark__tag" dx="7">BBB</tspan></text></svg>
+      <p class="hk-kicker"><span>Untested idea</span><span>Nothing built</span><span>Not approved</span></p>
+      <h1 id="intro-h">Studio workbench: try the listening cap on screen</h1>
+      <p class="lede">A planned cap would listen to tiny bubbles while sound opens the brain's blood barrier, so a cancer drug could reach a brain tumor. Here you can move the sound and see how the cap is meant to back off by itself.</p>
+      <p><b>Where it stands today:</b> a paper plan and screen designs, nothing more. There are no customers, sales or partners. First step, months 0 to 3: write down the safe sound limits, and talk to cancer doctors and drug makers.</p>
+      <p class="note">BBB stands for blood-brain barrier: a tight lining in the brain's blood vessels that keeps most drugs out. Every number about our cap is <span class="hk-label">Our calculation</span> or a <span class="hk-label">Teaching picture</span>; outside facts are marked <span class="hk-label">Public record</span>. Nothing about our cap has been measured.</p>
+    </section>
+
+    <dl class="hk-counts" aria-label="BarrierSonix BBB today">
+      <div><dt>The one idea</dt><dd><b>Listening</b><span>a listener in the cap would hear the bubbles and turn the sound down</span></dd></div>
+      <div data-state="notrun"><dt>Built</dt><dd><b>Nothing</b><span>a paper plan and screen designs</span></dd></div>
+      <div data-state="notrun"><dt>Tests in people</dt><dd><b>None</b><span>our cap has opened nothing yet</span></dd></div>
+      <div data-state="notrun"><dt>US regulator (FDA)</dt><dd><b>Not approved</b><span>nothing has been filed</span></dd></div>
     </dl>
-    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for bbb_fus: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive bbb_fus Cutaway</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive bbb_fus cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Headset &amp; acoustic gel pad</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Temporal bone window</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Fluid sound path</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>Steered focal cone</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Deep tremor circuit</span></button></div>
+
+    <section class="panel" id="bs-sim" aria-labelledby="bs-sim-h">
+      <p class="hk-kicker"><svg class="hk-mark-glyph" width="29" height="24" viewBox="0 0 48 40" aria-hidden="true" focusable="false" aria-label="BarrierSonix BBB mark"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 6.6 C 10.4 4.1, 18.6 3, 24.8 3.2 S 37.6 4.4, 45.4 6.9" stroke-width="1.6"/><path d="M13.4 10.4 C 18.2 12.6, 24.6 12.9, 30.2 10.6" stroke-width="1.5"/><path d="M16.2 14.6 C 19.6 16.2, 24 16.4, 27.6 14.8" stroke-width="1.3"/><path d="M18.9 18.6 C 20.8 19.5, 23 19.6, 25 18.7" stroke-width="1.1"/><path d="M1.8 23.4 C 5.4 22.6, 9.6 22.9, 13.2 23.6 L 16.4 23.9" stroke-width="1.4"/><path d="M28.4 23.7 C 32.6 23.1, 37.4 22.5, 41.2 23.1 S 44.6 23.8, 46 23.5" stroke-width="1.4"/><path d="M1.6 35.2 C 7.8 34.3, 14.2 35.6, 20.6 35.3 S 33.4 34.1, 39.8 35 S 44.4 35.6, 46.2 35.1" stroke-width="1.4"/><circle cx="22.4" cy="29.3" r="3.3" stroke-width="1.4"/><path d="M25.8 26.8 C 31.6 24.2, 36.4 17.4, 37.6 8.6" stroke-width="1.2" stroke-dasharray="1.2 2.6"/></g><g fill="currentColor"><rect x="34.8" y="3.4" width="5.6" height="4.2" rx=".8"/><circle cx="21.3" cy="28.2" r=".8"/></g></svg><span>The listener, on screen</span><span>Teaching picture</span></p>
+      <h2 id="bs-sim-h">Drive the echo, and see how the cap is meant to back off by itself</h2>
+      <p>Move the sound and the bubble dose. The pointer shows what the listener would hear. With the listener on, software would turn the sound down when the echo nears the line. Our calculation, not measured.</p>
+      <p style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;"><span id="bs-status"><span id="bs-glyph"><svg class="hk-glyph" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false" aria-label="shape: triangle"><path d="M5 3L17 10L5 17Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span> <b id="bs-word">Running</b></span> <span class="sd-state sd-state--ok" id="bs-pill" aria-live="polite">IN THE SAFE BAND · STABLE OPENING</span></p>
+      <div class="sim-grid">
+        <div>
+          <label class="ctl" for="bs-p">Sound strength: <span id="bs-p-lbl">MI 0.55</span>
+            <small>MI, the mechanical index, scores how hard the sound pushes on the bubbles. 0.80 is the hard limit. At 0.70 the software would start turning the sound down. Below 0.30 is too weak.</small>
+          </label>
+          <input type="range" id="bs-p" min="0.10" max="1.20" step="0.01" value="0.55" />
+          <label class="ctl" for="bs-mb" style="margin-top:10px;">Bubble dose: <span id="bs-mb-lbl">10 µL/kg</span>
+            <small>Microlitres of bubbles for each kilogram of body weight. Our planned upper limit: 20.</small>
+          </label>
+          <input type="range" id="bs-mb" min="4" max="24" step="1" value="10" />
+          <label class="check"><input type="checkbox" id="bs-listen" checked /> Listener on</label>
+          <div class="btn-row">
+            <button type="button" class="sd-btn" id="bs-ex-safe">New made-up visit, middle of the band</button>
+            <button type="button" class="sd-btn sd-btn-stop" id="bs-ex-fail">Listener off: push past the line</button>
+            <button type="button" class="sd-btn" id="bs-send">Send these settings to the server check</button>
+          </div>
+          <p id="bs-room" class="note" style="margin-top:10px;" aria-live="polite"></p>
         </div>
         <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode aria-label="Explode layer separation" style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
+          <svg id="bs-svg" viewBox="0 0 480 120" role="img" aria-label="A gauge of the echo from silent on the left to past the line on the right. A marked safe band sits in the middle, the strip past the line is hatched, a pointer shows the echo, and three circles fill each time the listener turns the sound down." style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;color:var(--ink);"></svg>
+          <ul class="legend" aria-label="Gauge key">
+            <li><span class="sw sw--quiet"></span>Too quiet: under 0.30</li>
+            <li><span class="sw sw--band"></span>Safe band: 0.30 to 0.70</li>
+            <li><span class="sw sw--near"></span>Near the line: 0.70 to 0.80, where the software would turn the sound down</li>
+            <li><span class="sw sw--past"></span>Past the hard limit: over 0.80</li>
+            <li>○ ○ ○ near-line marks</li>
+          </ul>
+          <p class="note" style="margin:8px 0 0;"><span class="hk-label">Our calculation</span> The pointer shows an echo score, from 0 on the left to 1.20 on the right. Echo score = MI × the square root of (bubble dose ÷ 10). At the usual dose of 10 µL/kg, the score equals the MI. The line at 0.80 is the hard limit. From 0.70 the software would start turning the sound down, before the line is reached. Not measured.</p>
+          <dl class="readout">
+            <div><dt>The echo</dt><dd id="bs-hear"></dd></div>
+            <div><dt>Nurse's console</dt><dd id="bs-nurse"></dd></div>
+            <div><dt>Patient's tablet</dt><dd id="bs-patient"></dd></div>
+            <div><dt>Bursting noise</dt><dd id="bs-noise"></dd></div>
+          </dl>
         </div>
       </div>
+      <p class="note" style="margin-top:12px;">The screen words come from the planned screens on the idea page. The visit is made up. Nothing here has been built or tried.</p>
+      <p style="margin:8px 0 0;"><a id="parts-link" href="/#parts">See the planned cap pulled apart into five layers, on the studio start page</a></p>
     </section>
-    <div class="grid">
-      <div class="card" id="phys-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <h3 style="margin:0;" data-plain="1. Device Safety Check" data-tech="1. Pre-Flight Biophysical Safety Gate">1. Device Safety Check</h3>
-          <span id="phys-pill" class="sd-state sd-state--verified">READY</span>
-        </div>
-        <canvas id="cortex-canvas" width="440" height="190" role="img" aria-label="MNI-152 cortical target and safety gate status diagram"></canvas>
-        <p style="font-size:13px;color:var(--muted);margin:6px 0;" data-plain="Edit device settings or test an unsafe value:" data-tech="Edit modality parameters (JSON) or test hard-block:">Edit device settings or test an unsafe value:</p>
-        <textarea id="phys-params" aria-label="Biophysical safety parameters JSON">{
+
+    <section class="panel" id="checks" aria-labelledby="checks-h">
+      <p class="hk-kicker"><span>Checks the studio server runs</span><span>Our calculation</span></p>
+      <h2 id="checks-h">The same limits, checked by our server</h2>
+      <p>These buttons call the studio server. Its checks use our planned limits.</p>
+      <div class="grid">
+        <div class="card" id="phys-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3 style="margin:0;">1. Settings against our limits</h3>
+            <span id="phys-pill" class="sd-state sd-state--waiting">READY · NOT CHECKED</span>
+          </div>
+          <canvas id="cortex-canvas" width="440" height="170" role="img" aria-label="Teaching picture of a head seen from above, with the tumor spot and sound rings. The rings are solid when the settings pass our limits and dashed when they are refused."></canvas>
+          <p style="margin:6px 0;">Use the sliders above and press Send, or edit the settings box for engineers below.</p>
+          <ul class="fields">
+            <li><b>Sound strength (MI):</b> 0.30 to 0.80.</li>
+            <li><b>Bubble dose:</b> up to 20 microlitres per kilogram.</li>
+            <li><b>Bursting noise:</b> a made-up listener reading, not a setting anyone picks. The page works it out from the echo. The server refuses anything over 3.5 dB. What the dB is measured against is not decided yet.</li>
+            <li><b>Seconds of sound:</b> 120 in the example.</li>
+            <li><b>Hours until the barrier closes again:</b> up to 24.</li>
+          </ul>
+          <details><summary>Settings box sent to the server, for engineers</summary>
+          <ul class="fields">
+            <li><code>mechanical_index_mi</code>: sound strength (MI).</li>
+            <li><code>microbubble_dose_ul_kg</code>: bubble dose.</li>
+            <li><code>pcd_broadband_emission_db</code>: bursting noise, a made-up listener reading. The dB reference level is not decided.</li>
+            <li><code>sonication_duration_s</code>: seconds of sound.</li>
+            <li><code>expected_reclosure_hours</code>: hours until the barrier closes again.</li>
+          </ul>
+          <label for="phys-params" class="note">Settings sent to the server</label>
+          <textarea id="phys-params">{
   "mechanical_index_mi": 0.55,
   "microbubble_dose_ul_kg": 10.0,
   "pcd_broadband_emission_db": 1.8,
   "sonication_duration_s": 120.0,
   "expected_reclosure_hours": 12.0
 }</textarea>
-        <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="runPhysics(false)">Evaluate Parameters</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="runPhysics(true)">Test Unsafe Hard-Block</button>
-        </div>
-        <pre id="out-physics">Click Evaluate to run fail-closed biophysical safety gate...</pre>
-      </div>
-
-      <div class="card">
-        <h3 data-plain="2. Specialist Review Queue" data-tech="2. Clinician HITL Sign-Off Queue">2. Specialist Review Queue</h3>
-        <p style="font-size:13.5px;color:var(--muted);">Blocked safety runs and high-drift decoder holds route here for licensed human sign-off logged to the SHA-256 ledger.</p>
-        <button type="button" class="sd-btn" onclick="loadHitl()">Refresh HITL Queue</button>
-        <div id="hitl-list" style="margin-top:8px;">No pending review items yet. Trigger an unsafe block or high-drift update to test.</div>
-      </div>
-
-      <div class="card">
-        <h3 data-plain="3. Live Brain Signal &amp; Drift Guard" data-tech="3. Live Neural Oscilloscope, Signal QC &amp; PCCP">3. Live Brain Signal &amp; Drift Guard</h3>
-        <canvas id="wave-canvas" width="440" height="120" style="height:120px;" role="img" aria-label="Live simulated neural waveform oscilloscope"></canvas>
-        <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="simWave(false)">Simulate Clean Epoch</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="simWave(true)">Inject Artifact Burst</button>
-          <button type="button" class="sd-btn" onclick="runPCCP(1.1, 0)">PCCP Promote</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="runPCCP(4.1, 0)">High Drift (Abstain)</button>
-        </div>
-        <pre id="out-pccp">Click Simulate Clean Epoch or PCCP to inspect neural stream...</pre>
-      </div>
-
-      <div class="card">
-        <h3 data-plain="4. FDA Paperwork &amp; Unit Economics" data-tech="4. 21 CFR 820 DHF &amp; FDA Q-Sub / Clinical SAP">4. FDA Paperwork &amp; Unit Economics</h3>
-        <p style="font-size:13.5px;color:var(--muted);">Live engineering readiness across FDA 21 CFR 812, ISO 14708-3, ISO 10993-1, IEC 62304 &amp; clinical power sizing.</p>
-        <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="loadDHF()">DHF Readiness</button>
-          <button type="button" class="sd-btn" onclick="loadQSub()">FDA Q-Sub &amp; SAP</button>
-          <button type="button" class="sd-btn" onclick="loadEcon()">Unit Economics &amp; CPT</button>
-          <button type="button" class="sd-btn" onclick="loadIP()">IP / FTO White-Space</button>
-          <button type="button" class="sd-btn" onclick="loadSupply()">Cleanroom &amp; GLP CRO</button>
-          <button type="button" class="sd-btn" onclick="loadSec()">FDA 524B Cyber &amp; SBOM</button>
-          <button type="button" class="sd-btn" onclick="loadHiring()">Talent &amp; Hiring Plan</button>
-        </div>
-        <pre id="out-dhf">Loading regulatory readiness...</pre>
-      </div>
-    </div>
-    <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
-  
-    <!-- HK_BESPOKE_SIM -->
-    <section class="hk-pm-panel" id="bs-sim" aria-label="BarrierSonix Cavitation Window and Blood-Brain Barrier Simulator">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-        <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED CAVITATION SIMULATOR · TARGETED DRUG DELIVERY</span>
-          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Stable vs. Inertial Microbubble Cavitation Window (BBB Opening)</h3>
-        </div>
-        <span class="sd-state sd-state--verified" id="bs-pill">STABLE OPENING WINDOW</span>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;align-items:start;">
-        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
-          <label style="font-weight:600;">Ultrasound Pressure: <strong id="bs-p-lbl" style="color:var(--rust);">0.36 MPa</strong>
-            <input type="range" id="bs-p" min="0.12" max="0.85" step="0.02" value="0.36" style="width:100%;margin-top:4px;" />
-          </label>
-          <label style="font-weight:600;">Microbubble Infusion Multiplier: <strong id="bs-mb-lbl" style="color:var(--rust);">1.0&times;</strong>
-            <input type="range" id="bs-mb" min="0.5" max="2.5" step="0.1" value="1.0" style="width:100%;margin-top:4px;" />
-          </label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
-            <button type="button" class="sd-btn" id="bs-ex-safe">Stable Opening (Safe)</button>
-            <button type="button" class="sd-btn sd-btn-fail" id="bs-ex-fail">Inertial Micro-Bleed Fault</button>
+          </details>
+          <div class="btn-row">
+            <button type="button" class="sd-btn sd-btn-primary" onclick="runPhysics(false)" aria-label="Check these settings (server step: evaluate parameters)">Check these settings</button>
+            <button type="button" class="sd-btn sd-btn-stop" onclick="runPhysics(true)" aria-label="Try settings past the line (server step: test unsafe hard-block)">Try settings past the line</button>
           </div>
-          <p id="bs-room" style="margin:4px 0 0;color:var(--muted);"></p>
+          <p class="note">Try settings past the line sends a made-up unsafe set: MI 1.15 with 28 µL/kg of bubbles. A hard-block means the server refuses the settings, so no sound would start. A clinician's signature cannot lift a hard-block.</p>
+          <p id="phys-plain" class="plain" aria-live="polite">Nothing checked yet.</p>
+          <details open><summary>Server reply, for engineers</summary><pre id="out-physics">Press a button to run the check.</pre></details>
         </div>
-        <div>
-          <svg id="bs-svg" viewBox="0 0 420 128" role="img" aria-label="Stable vs inertial cavitation opening window gauge" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Oncology &amp; Pharma Partner Fit:</strong> Opens the blood-brain barrier for ~4–6 hours so existing glioblastoma or Alzheimer's drugs reach deep tissue without surgery. <em>In-silico model only; not FDA-cleared.</em></p>
+
+        <div class="card">
+          <h3>2. A person must sign off</h3>
+          <p>Each refused setting goes to a queue. A licensed clinician would read it and sign. In the design, every decision would be written to a log that shows any later change. Here it is the studio server's demo log, not a checked system.</p>
+          <p class="note">For refused settings, the only choice is to confirm the block. Signing is a review record. It never starts the sound. For a held software change, the clinician may allow it or keep the old software.</p>
+          <button type="button" class="sd-btn" onclick="loadHitl()">Refresh the sign-off queue</button>
+          <div id="hitl-list" style="margin-top:8px;" aria-live="polite">Nothing waiting yet. Try a setting past the line to add one.</div>
+        </div>
+
+        <div class="card">
+          <h3>3. A made-up echo, and a software change check</h3>
+          <canvas id="wave-canvas" width="440" height="120" style="height:120px;" role="img" aria-label="A made-up echo drawn as one line: four short rings, one after each sound pulse. With noise added, a rough patch covers the middle and the line turns dashed."></canvas>
+          <p class="note"><span class="hk-label">Teaching picture</span> A made-up echo drawn on this page, not a recording. Each sound pulse makes the bubbles ring for a moment. The listener would hear four short rings like these.</p>
+          <div class="btn-row">
+            <button type="button" class="sd-btn sd-btn-primary" onclick="simWave(false)" aria-label="Draw a clean echo (server step: simulate clean epoch)">Draw a clean echo</button>
+            <button type="button" class="sd-btn sd-btn-stop" onclick="simWave(true)">Add outside noise, such as the cap moving</button>
+          </div>
+          <p style="margin-top:12px;">Software that turns the sound down would change over time. A PCCP (predetermined change control plan) is agreed with the FDA in advance. It says which software changes are allowed.</p>
+          <div class="btn-row">
+            <button type="button" class="sd-btn" onclick="runPCCP(1.1, 0)">Small software change</button>
+            <button type="button" class="sd-btn sd-btn-stop" onclick="runPCCP(4.1, 0)">Large drift: hold the change</button>
+          </div>
+          <p id="pccp-plain" class="plain" aria-live="polite">Nothing run yet.</p>
+          <details><summary>Server reply, for engineers</summary><p class="note">The server's signal check comes from a template shared with other ideas. It looks at noise, not at bubbles.</p><pre id="out-pccp">Press a button to run.</pre></details>
+        </div>
+
+        <div class="card">
+          <h3>4. Paperwork drafts and example money</h3>
+          <p>Drafts the server writes from a shared template. Nothing has been filed with any regulator.</p>
+          <div class="btn-row">
+            <button type="button" class="sd-btn sd-btn-primary" onclick="loadDHF()">Design record draft (DHF readiness)</button>
+            <button type="button" class="sd-btn" onclick="loadQSub()">FDA meeting and study plan draft (FDA Q-Sub &amp; SAP)</button>
+            <button type="button" class="sd-btn" onclick="loadEcon()">Example money (unit economics &amp; CPT)</button>
+          </div>
+          <p id="dhf-plain" class="plain" aria-live="polite">Loading the design record draft.</p>
+          <details><summary>Server reply, for engineers</summary><pre id="out-dhf">Loading.</pre></details>
         </div>
       </div>
     </section>
-    <script>
-      (function () {
-        var pEl = document.getElementById("bs-p"), mbEl = document.getElementById("bs-mb");
-        function draw() {
-          var p = parseFloat(pEl.value), mb = parseFloat(mbEl.value);
-          document.getElementById("bs-p-lbl").textContent = p.toFixed(2) + " MPa";
-          document.getElementById("bs-mb-lbl").textContent = mb.toFixed(1) + "×";
-          var cIdx = +(p * Math.sqrt(mb)).toFixed(2);
-          var state = cIdx < 0.24 ? "low" : (cIdx <= 0.56 ? "safe" : "high");
-          var pill = document.getElementById("bs-pill");
-          pill.textContent = state === "safe" ? ("STABLE OPENING · " + cIdx) : (state === "low" ? ("NO OPENING · " + cIdx) : ("MICRO-BLEED RISK · " + cIdx));
-          pill.className = "sd-state " + (state === "safe" ? "sd-state--verified" : (state === "low" ? "sd-state--waiting" : "sd-state--conflict"));
-          document.getElementById("bs-room").innerHTML = state === "safe"
-            ? "<strong>Inside stable cavitation band (0.24–0.56)</strong> — gentle bubble oscillation opens tight junctions for ~5 hrs with " + (0.56 - cIdx).toFixed(2) + " margin below inertial collapse."
-            : (state === "low" ? "<strong>Below 0.24 threshold</strong> — barrier stays closed; drug penetration will not increase." : "<strong>Crossed 0.56 inertial collapse ceiling</strong> — hydrophone feedback halts ultrasound to prevent vessel micro-bleeding.");
-          var x = function (v) { return 20 + Math.min(380, Math.round((v / 1.0) * 380)); };
-          document.getElementById("bs-svg").innerHTML =
-            '<defs><pattern id="bs-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
-            + '<rect x="' + x(0) + '" y="30" width="' + (x(0.24) - x(0)) + '" height="38" fill="#ece4d5"/>'
-            + '<rect x="' + x(0.24) + '" y="30" width="' + (x(0.56) - x(0.24)) + '" height="38" fill="#f5e6d3" stroke="#9a4a22" stroke-width="1.4"/>'
-            + '<rect x="' + x(0.56) + '" y="30" width="' + (400 - x(0.56)) + '" height="38" fill="url(#bs-h)" opacity="0.32"/>'
-            + '<circle cx="' + x(cIdx) + '" cy="49" r="8" fill="' + (state === "safe" ? '#2b2622' : '#8b2e1f') + '"/>'
-            + '<text x="' + x(0.25) + '" y="86" font-family="ui-monospace,monospace" font-size="10" font-weight="700" fill="#9a4a22">SAFE BAND (0.24–0.56)</text>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">CAVITATION INDEX: ' + cIdx + ' · PASSIVE HYDROPHONE CLOSED LOOP</text>';
-        }
-        pEl.addEventListener("input", draw); mbEl.addEventListener("input", draw);
-        document.getElementById("bs-ex-safe").addEventListener("click", function () { pEl.value = 0.36; mbEl.value = 1.0; draw(); });
-        document.getElementById("bs-ex-fail").addEventListener("click", function () { pEl.value = 0.72; mbEl.value = 1.6; draw(); });
-        draw();
-      })();
-    </script>
 
-    <!-- HK_WAVE2_WORKFLOW -->
-    <section class="hk-pm-panel" id="w2-flow" aria-label="BarrierSonix BBB Opening and Drug Infusion Workflow">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-        <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BESPOKE INFUSION WORKFLOW · REVERSIBLE BBB OPENING</span>
-          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">BBB Opening, Drug-Delivery Window &amp; 24-Hr Closure Stepper</h3>
-        </div>
-        <button type="button" class="sd-btn no-print" id="w2-copy">Copy BBB Infusion Card (.md)</button>
+    <section class="panel" id="w2-flow" aria-labelledby="w2-h">
+      <p class="hk-kicker"><span>One visit, from drip to drug</span><span>A design, not built hardware</span></p>
+      <h2 id="w2-h">Four steps of one planned visit</h2>
+      <div class="sd-pins" role="group" aria-label="Pick a step of the visit" style="margin-bottom:14px;">
+        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Bubbles go in</span></button>
+        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>Sound, with the listener</span></button>
+        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>The drug window</span></button>
+        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Going home</span></button>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="BBB infusion stage selector">
-        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Microbubble Prep</span></button>
-        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>Harmonic Feedback Lock</span></button>
-        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>Drug Payload Window</span></button>
-        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>24-Hr Closure Verify</span></button>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;align-items:start;">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;">
-          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w2-kicker">STAGE 1 · PREP</div>
-          <h4 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">IV Microbubble &amp; Baseline Contrast MRI</h4>
-          <p style="margin:0 0 10px;font-size:14px;color:var(--ink);" id="w2-desc"></p>
-          <div style="font-size:13px;color:var(--muted);" id="w2-action"></div>
+      <div class="sim-grid">
+        <div class="box">
+          <p class="hk-kicker" id="w2-kicker" style="margin:0;">Step 1</p>
+          <h3 id="w2-title" style="margin:4px 0 6px;">Bubbles go in</h3>
+          <p id="w2-desc"></p>
+          <p id="w2-action" style="margin:0;"></p>
         </div>
         <div>
-          <svg id="w2-svg" viewBox="0 0 420 116" role="img" aria-label="BBB permeability window hours against 24 hour safe closure ceiling" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Operator Boundary:</strong> BBB opening windows and acoustic cavitation feedback steps are illustrative biopharma-trial workflow models; not FDA-cleared.</p>
+          <svg id="w2-svg" viewBox="0 0 480 90" role="img" aria-label="A time line of 24 hours after the sound. A dashed box shows the open time from our model, about 12 hours, never measured. A thick line marks our 24-hour limit. A pointer shows the chosen step." style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;color:var(--ink);"></svg>
+          <p class="note" id="w2-cap" style="margin-top:8px;"></p>
         </div>
       </div>
     </section>
-    <script>
-      (function () {
-        var STAGES = [
-          { k: "STAGE 1 · T-15 MIN", t: "IV Microbubble & Baseline T1-MRI Registration", hrs: 0, cav: "0.0 dB", d: "Establish IV line for weight-dosed lipid microbubbles and verify tumor-margin or hippocampal target coordinates on pre-procedure MRI.", a: "Confirm zero pre-existing microhemorrhage on SWI baseline scan." },
-          { k: "STAGE 2 · T+0.2 HR", t: "Closed-Loop Harmonic Cavitation Controller", hrs: 1, cav: "+11.4 dB", d: "Ramp 220 kHz acoustic pressure until passive cavitation detector locks stable 2nd/3rd harmonics while holding broadband inertial noise at zero.", a: "Hard-interlock immediately drops power 50% if broadband emission crosses 6 dB." },
-          { k: "STAGE 3 · T+4.0 HR", t: "Peak Therapeutic Antibody / Gene Payload Window", hrs: 6, cav: "Stable Open", d: "Tight junctions remain transiently permeable for 4–6 hours, boosting local parenchymal antibody concentration 4–8x without systemic dose escalation.", a: "Confirm gadolinium enhancement strictly matches planned target volume." },
-          { k: "STAGE 4 · T+24 HR", t: "24-Hour Re-Sealing & Safety Clearance MRI", hrs: 20, cav: "Re-Sealed", d: "Follow-up T1+C MRI confirms complete blood-brain barrier closure within 24 hours and zero T2* edema or petechial bleed.", a: "Sign off cycle dossier for biopharma trial DSMB safety ledger." }
-        ];
-        var cur = 0;
-        function render(idx) {
-          cur = idx;
-          var s = STAGES[idx];
-          document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
-            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false");
-          });
-          document.getElementById("w2-kicker").textContent = s.k + " · CAVITATION: " + s.cav;
-          document.getElementById("w2-title").textContent = s.t;
-          document.getElementById("w2-desc").textContent = s.d;
-          document.getElementById("w2-action").innerHTML = "<strong>Oncology / Trial Gate:</strong> " + s.a;
-          var scale = function (v) { return Math.min(380, Math.round((v / 36) * 380)); };
-          var limX = 20 + scale(24);
-          document.getElementById("w2-svg").innerHTML =
-            '<defs><pattern id="w2-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
-            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="40" fill="url(#w2-h)" opacity="0.28"/>'
-            + '<rect x="20" y="33" width="' + Math.max(12, scale(s.hrs)) + '" height="26" rx="3" fill="#2b2622"/>'
-            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="78" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
-            + '<text x="' + (limX - 66) + '" y="94" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">24 H CLOSURE CEILING</text>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">POST-OPENING: ' + s.hrs + ' H · STATUS: ' + s.cav.toUpperCase() + '</text>';
-        }
-        document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
-          b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); });
-        });
-        document.getElementById("w2-copy").addEventListener("click", function () {
-          var s = STAGES[cur], btn = document.getElementById("w2-copy");
-          var md = "# BarrierSonix BBB — Infusion Card (" + s.k + ")\n- Stage: " + s.t + "\n- Post-Opening Window: " + s.hrs + " h (Closure Ceiling <=24 h)\n- Cavitation State: " + s.cav + "\n- Gate: " + s.a + "\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
-          btn.textContent = "Copied Infusion Card!";
-          setTimeout(function () { btn.textContent = "Copy BBB Infusion Card (.md)"; }, 1600);
-        });
-        render(0);
-      })();
-    </script>
 
-    <!-- HK_WAVE3_ROI -->
-    <section class="hk-pm-panel" id="w3-roi" aria-label="BarrierSonix Competitor Trade-Off and Biopharma Trial ROI Comparison">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-        <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BUYER DILIGENCE &amp; COMPETITOR BENCHMARK · BBB DRUG DELIVERY</span>
-          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Brain Payload Concentration &amp; Annual Trial-Cohort Value</h3>
-        </div>
-        <button type="button" class="sd-btn no-print" id="w3-copy">Copy Buyer ROI Brief (.md)</button>
+    <section class="panel" id="w3-roi" aria-labelledby="w3-h">
+      <p class="hk-kicker"><span>Other ways to reach a brain tumor</span><span>For comparison only</span></p>
+      <h2 id="w3-h">How the cap would differ from what exists</h2>
+      <div class="sd-pins" role="group" aria-label="Pick a way to compare" style="margin-bottom:14px;">
+        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>Drug by drip alone</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>Skull implant (Carthera)</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>Scanner-guided system (Insightec)</span></button>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Incumbent benchmark selector">
-        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>vs. Systemic IV Infusion</span></button>
-        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs. Surgical CED Catheter</span></button>
-        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs. Intrathecal Lumbar Tap</span></button>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;align-items:start;">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
-          <label style="font-weight:600;display:block;margin-bottom:10px;">Annual Oncology / CNS Trial Patients: <strong id="w3-vol-lbl" style="color:var(--rust);">40 patients / yr</strong>
-            <input type="range" id="w3-vol" min="10" max="120" step="5" value="40" style="width:100%;margin-top:6px;" />
-          </label>
-          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w3-kicker">VS. SYSTEMIC IV INFUSION</div>
-          <p style="margin:6px 0 8px;color:var(--ink);" id="w3-summary"></p>
-          <div style="font-size:12.5px;color:var(--muted);" id="w3-metrics"></div>
+      <div class="sim-grid">
+        <div class="box">
+          <h3 id="w3-kicker" style="font-size:18px;">Drug by drip alone</h3>
+          <p id="w3-summary"></p>
+          <p id="w3-metrics" style="margin:0;"></p>
         </div>
-        <div>
-          <svg id="w3-svg" viewBox="0 0 420 124" role="img" aria-label="Side-by-side parenchymal drug concentration multiplier of BarrierSonix vs incumbent" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Diligence Boundary:</strong> Brain-to-plasma multipliers and biopharma dose-sparing economics are illustrative pre-clinical estimates; BarrierSonix BBB is not FDA-cleared.</p>
+        <div class="box">
+          <label class="ctl" for="w3-vol">Patients per year (yr) at one example clinic: <span id="w3-vol-lbl">40 patients / yr</span></label>
+          <input type="range" id="w3-vol" min="10" max="120" step="5" value="40" />
+          <svg id="w3-svg" viewBox="0 0 480 96" role="img" aria-label="Bubble kits for one example year, drawn as small squares. Each square is five kits." style="width:100%;height:auto;display:block;margin-top:8px;color:var(--ink);"></svg>
+          <p id="w3-kits" style="margin:8px 0 0;"></p>
         </div>
       </div>
     </section>
-    <script>
-      (function () {
-        var CMPS = [
-          { k: "VS. SYSTEMIC IV INFUSION", inc: "Systemic IV Alone (1.0x)", incX: 1.0, ourX: 6.5, delta: 22, s: "Opens tight junctions transiently for 4–6 hours so large antibodies and gene vectors reach 6.5x higher local brain concentration without liver toxicity.", m: "Biopharma value: rescues CNS assets that failed Phase II due to < 1% BBB uptake." },
-          { k: "VS. SURGICAL CED CATHETER", inc: "Surgical CED Catheter (4.0x)", incX: 4.0, ourX: 6.5, delta: 16, s: "Repeatable monthly outpatient ultrasound sessions with zero stereotactic brain catheter placement or backflow hemorrhage risk.", m: "Eliminates $45k surgical OR placement per treatment cycle." },
-          { k: "VS. INTRATHECAL LUMBAR TAP", inc: "Intrathecal CSF Tap (1.6x)", incX: 1.6, ourX: 6.5, delta: 19, s: "Delivers payload directly into deep parenchyma (striatum/tumor core) rather than stopping at superficial pial CSF boundaries.", m: "Uniform target-volume coverage verified live on post-sonication T1+C MRI." }
-        ];
-        var cur = 0, volEl = document.getElementById("w3-vol");
-        function draw() {
-          var c = CMPS[cur], vol = parseInt(volEl.value, 10);
-          document.getElementById("w3-vol-lbl").textContent = vol + " patients / yr";
-          document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
-            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w3-cmp")) === cur ? "true" : "false");
-          });
-          var annualK = vol * c.delta;
-          document.getElementById("w3-kicker").textContent = c.k + " · ANNUAL COHORT VALUE: +$" + annualK.toLocaleString() + "K";
-          document.getElementById("w3-summary").textContent = c.s;
-          document.getElementById("w3-metrics").innerHTML = "<strong>Key Advantage:</strong> " + c.m;
-          var scale = function (v) { return Math.min(340, Math.round((v / 8.0) * 340)); };
-          document.getElementById("w3-svg").innerHTML =
-            '<defs><pattern id="w3-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">LOCAL BRAIN CONCENTRATION MULTIPLIER · ' + vol + ' PTS/YR</text>'
-            + '<rect x="20" y="28" width="' + Math.max(24, scale(c.incX)) + '" height="24" rx="3" fill="url(#w3-h)" stroke="#7d7268" stroke-width="1"/>'
-            + '<text x="' + (28 + Math.max(24, scale(c.incX))) + '" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">' + c.incX.toFixed(1) + 'x</text>'
-            + '<rect x="20" y="62" width="' + scale(c.ourX) + '" height="26" rx="3" fill="#2b2622"/>'
-            + '<text x="30" y="79" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#fbf7f0">BarrierSonix BBB Target: ' + c.ourX.toFixed(1) + 'x local uptake</text>'
-            + '<text x="20" y="108" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">ILLUSTRATIVE ANNUAL TRIAL VALUE: +$' + annualK.toLocaleString() + 'K / YR</text>';
-        }
-        document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
-          b.addEventListener("click", function () { cur = Number(b.getAttribute("data-w3-cmp")); draw(); });
-        });
-        volEl.addEventListener("input", draw);
-        document.getElementById("w3-copy").addEventListener("click", function () {
-          var c = CMPS[cur], vol = parseInt(volEl.value, 10), btn = document.getElementById("w3-copy");
-          var md = "# BarrierSonix BBB — Buyer ROI Brief (" + c.k + ")\n- Annual Cohort: " + vol + " patients/yr\n- Local Brain Uptake: " + c.ourX.toFixed(1) + "x vs. " + c.incX.toFixed(1) + "x (" + c.inc + ")\n- Illustrative Annual Value: +$" + (vol * c.delta).toLocaleString() + "k/yr\n- Summary: " + c.s + "\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
-          btn.textContent = "Copied ROI Brief!";
-          setTimeout(function () { btn.textContent = "Copy Buyer ROI Brief (.md)"; }, 1600);
-        });
-        draw();
-      })();
-    </script>
 
-    <!-- HK_PM_READINESS -->
-    <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h3 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:20px;">Product Management &amp; Clinical Readiness Ledger</h3>
-        <button type="button" class="sd-btn no-print" id="hkCopyPmBtn">Copy PM Brief (.md)</button>
-      </div>
-      <svg viewBox="0 0 720 64" role="img" aria-label="Three-stage maturity bar: Stage 1 in-silico model complete, Stage 2 bench and animal not run, Stage 3 human trial not run" style="width:100%;height:auto;margin:12px 0 4px;display:block;">
-        <defs><pattern id="pm-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>
-        <rect x="0" y="18" width="232" height="32" rx="4" fill="#2b2622"/><text x="12" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#fbf7f0">1. IN-SILICO MODEL (BUILT)</text>
-        <rect x="242" y="18" width="232" height="32" rx="4" fill="url(#pm-h)" stroke="#8f7d69" stroke-dasharray="4 3"/><text x="254" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#2b2622">2. BENCH / ANIMAL (NOT RUN)</text>
-        <rect x="484" y="18" width="236" height="32" rx="4" fill="url(#pm-h)" stroke="#8f7d69" stroke-dasharray="4 3"/><text x="496" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#2b2622">3. HUMAN TRIAL / FDA (NOT RUN)</text>
-      </svg>
-      <ol class="hk-pm-rows">
-        <li><span class="hk-disc">1</span><div><strong>Target Buyer:</strong> Neuro-Oncology Cancer Centers &amp; CNS Biopharma Companies</div></li>
-        <li><span class="hk-disc">2</span><div><strong>Illustrative Revenue Model:</strong> Illustrative model, example figures only (no partners, customers or sales): possible biopharma trial partnerships plus an example $120k hospital ultrasound system and an example $1,800 per-treatment sterile microbubble kit.</div></li>
-        <li><span class="hk-disc">3</span><div><strong>Distribution Channels:</strong> Large neuro-oncology cancer centers (a planned channel; none contacted); CNS biopharma companies whose drugs struggle to cross the blood-brain barrier; Cooperative brain-tumor clinical trial networks</div></li>
+    <section class="panel" id="people" aria-labelledby="people-h">
+      <p class="hk-kicker"><span>Who would use it, and who would pay</span></p>
+      <h2 id="people-h">A drip nurse, a cancer doctor, a patient with a stop ball</h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The drip nurse</b> in an outpatient cancer clinic runs the visit, with the patient in the chair.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The cancer doctor</b> signs the plan once, away from the chair.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>The patient</b> holds a soft stop ball. Often frightened, sometimes with memory problems or a weak hand.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Who would pay:</b> the cancer center and the drug maker. CPT codes are the US list of codes doctors use to bill. The existing code, CPT 61715, covers sound that destroys tissue, not barrier opening. <span class="hk-label">Public record</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Example money:</b> $120,000 for the system, plus $1,800 for each treatment's bubble kit. Example price, not live. There are no customers, sales or partners. <span class="hk-label">Our calculation</span></div></li>
+      </ol>
+      <h3 style="margin-top:16px;">How far along it is</h3>
+      <ol class="stagelist">
+        <li>1. Paper plan and screen designs: done.</li>
+        <li data-state="notrun">2. Bench and animal tests: not run.</li>
+        <li data-state="notrun">3. Tests in people, and any request to the FDA: not run.</li>
       </ol>
     </section>
-    <script>
-      (function(){
-        var b = document.getElementById("hkCopyPmBtn");
-        if (!b) return;
-        b.addEventListener("click", function(){
-          var md = "# BarrierSonix BBB — PM & Clinical Readiness Brief\n\n- Buyer: Neuro-Oncology Cancer Centers &amp; CNS Biopharma Companies\n- Model: Illustrative model, example figures only (no partners, customers or sales): possible biopharma trial partnerships plus an example $120k hospital ultrasound system and an example $1,800 per-treatment sterile microbubble kit.\n- Channels: Large neuro-oncology cancer centers (a planned channel; none contacted); CNS biopharma companies whose drugs struggle to cross the blood-brain barrier; Cooperative brain-tumor clinical trial networks\n- Status: In-silico engineering model only (not tested in humans, not FDA-cleared).\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function(){});
-          b.textContent = "Copied PM Brief!";
-          setTimeout(function(){ b.textContent = "Copy PM Brief (.md)"; }, 1800);
-        });
-      })();
-    </script>
+
+    <aside class="sd-boundary"><strong>What this page does not show.</strong> No measured echo, no patient, no animal and no bench result. The sliders, server checks and drafts are our calculation or teaching pictures. None of them is an FDA approval or a sign that the cap helps anyone. Files for engineers, made from a template shared with other ideas: <a class="dl" href="/api/regulatory/receipt.zip">signed receipt (.zip)</a> and <a class="dl" href="/api/dataroom.zip">data room (.zip)</a>.</aside>
   </main>
+  <footer class="foot">
+    <p>BarrierSonix BBB is an untested idea by NeuroForge OS, and a working name. There is no contact address for this idea yet. We plan brain-device companies and raise money for them, so we are not a neutral judge.</p>
+    <p><a href="/startups/barriersonix-bbb.html">The idea page</a><a href="/memos/barriersonix-bbb.html">The plan (memo)</a><a href="/decks/barriersonix-bbb.html">The slide show</a></p>
+  </footer>
   <script>
     (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 5 mm", "plain": "Headset & acoustic gel pad", "tech": "256-Element Phased Array", "why": "Steers focused ultrasound electronically without surgery."}, {"n": "2", "depth": "5 - 11 mm", "plain": "Temporal bone window", "tech": "Skull Acoustic Attenuation Gate", "why": "Caps FDA Track 3 MI <= 1.9 and skull warming <= 1.5 C."}, {"n": "3", "depth": "11 - 14 mm", "plain": "Fluid sound path", "tech": "Subarachnoid CSF Corridor", "why": "Passes ultrasound energy cleanly without cavitation."}, {"n": "4", "depth": "14 - 42 mm", "plain": "Steered focal cone", "tech": "500 kHz Convergent Beam", "why": "Focuses energy on deep target while sparing outer cortex."}, {"n": "5", "depth": "42 - 58 mm", "plain": "Deep tremor circuit", "tech": "VIM Thalamus Target", "why": "Modulates tremor circuits within 15 ms closed-loop latency."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
+      var KEY = "sd_theme", OLD = "sf_theme";
+      function get() {
+        try { var v = localStorage.getItem(KEY) || localStorage.getItem(OLD); if (v === "research-dark" || v === "dark") return "research-dark"; } catch (_) {}
         return "research-light";
       }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
+      function set(t) {
+        var n = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
+        document.documentElement.setAttribute("data-theme", n);
+        try { localStorage.setItem(KEY, n); localStorage.setItem(OLD, n === "research-dark" ? "dark" : "light"); } catch (_) {}
+        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = n === "research-dark" ? "Paper light" : "Warm dark"; });
+        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(n);
       }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
+      set(get());
+      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
+        b.addEventListener("click", function () { set(document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark"); });
+      });
+      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
+    })();
+
+    (function () {
+      var LAYERS = [
+        { n: 1, name: "Cap and echo listener", where: "On the scalp", why: "The cap sends the sound. The small listener in its middle would hear the bubbles ring, and software would turn the sound down before they burst. This is the part we would design first. Not built." },
+        { n: 2, name: "Gel and scalp", where: "Under the cap", why: "Gel lets the sound pass from the cap into the scalp. \"No scalp wounds\" is the first tick on the nurse's check list, before gel goes on." },
+        { n: 3, name: "Skull", where: "Under the scalp", why: "The sound must pass through bone, and the echo must come back through it. We have not shown the echo can be heard through bone." },
+        { n: 4, name: "Sound path", where: "Through the brain", why: "Short pulses of sound, too high to hear, focus down to the tumor spot. How the cap would be aimed without a large scanner is not known yet." },
+        { n: 5, name: "Tumor spot and bubbles", where: "At the target", why: "Tiny gas bubbles from a drip swell and shrink here and loosen the barrier for a while. By our calculation it might stay open about 12 hours. This has never been measured." }
+      ];
+      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
+        var svg = root.querySelector("[data-sd-cutaway-svg]"), info = root.querySelector("[data-sd-cutaway-info]");
+        var slider = root.querySelector("[data-sd-explode]"), badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
+        function draw() {
+          var sel = Number(root.getAttribute("data-sd-selected-layer") || 1);
+          var sep = (Number(slider ? slider.value : 45) / 100) * 16;
+          var out = ['<defs><pattern id="cutH" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1" opacity=".45"/></pattern></defs>'];
+          LAYERS.forEach(function (L, i) {
+            var y = 46 + i * (38 + sep), on = L.n === sel;
+            var fill = on ? "var(--selected-fill)" : (i % 2 ? "var(--sand)" : "var(--paper)");
+            out.push('<g data-layer-pick="' + L.n + '" style="cursor:pointer;color:var(--ink)">'
+              + '<polygon points="30,' + y + ' 300,' + (y - 18) + ' 372,' + (y + 6) + ' 102,' + (y + 24) + '" fill="' + fill + '" stroke="var(--ink)" stroke-width="' + (on ? 3 : 1.4) + '"/>'
+              + '<polygon points="30,' + y + ' 102,' + (y + 24) + ' 102,' + (y + 33) + ' 30,' + (y + 9) + '" fill="url(#cutH)" stroke="var(--ink)" stroke-width="1.1"/>'
+              + (L.n === 1 ? '<rect x="188" y="' + (y - 12) + '" width="26" height="14" rx="3" fill="var(--rust)" stroke="var(--ink)" stroke-width="1"/>' : '')
+              + (L.n === 4 ? '<path d="M150 ' + (y - 6) + ' Q 200 ' + (y + 10) + ' 250 ' + (y - 6) + '" fill="none" stroke="var(--ink)" stroke-width="1.6"/>' : '')
+              + (L.n === 5 ? '<circle cx="200" cy="' + (y + 3) + '" r="6" fill="none" stroke="var(--ink)" stroke-width="1.6"/><circle cx="222" cy="' + (y + 6) + '" r="4" fill="none" stroke="var(--ink)" stroke-width="1.4"/>' : '')
+              + '<line x1="372" y1="' + (y + 6) + '" x2="404" y2="' + (y + 6) + '" stroke="var(--ink)" stroke-width="1.4"/>'
+              + '<circle cx="424" cy="' + (y + 6) + '" r="18" fill="' + (on ? "var(--ink)" : "var(--paper)") + '" stroke="var(--ink)" stroke-width="2"/>'
+              + '<text x="424" y="' + (y + 13) + '" text-anchor="middle" font-size="23" font-weight="700" font-family="ui-monospace,monospace" fill="' + (on ? "var(--page)" : "var(--ink)") + '">' + L.n + '</text></g>');
           });
           svg.innerHTML = out.join("");
           svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
+            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); draw(); });
           });
+          root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
+          var L = LAYERS[sel - 1];
+          info.innerHTML = "<strong>Layer " + L.n + ": " + L.name + "</strong> <span style=\"color:var(--muted)\">(" + L.where + ")</span><div style=\"margin-top:4px;\">" + L.why + "</div>";
         }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
+        if (slider) slider.addEventListener("input", function () { var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = slider.value + "%"; draw(); });
         root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
+          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); draw(); });
         });
         var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
         if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
+          badge.className = "sd-state sd-state--conflict"; badge.textContent = "Stopped (square)";
+          msg.textContent = "In the design, a third near-line echo in one visit stops the sound for the rest of the visit. The nurse pages the doctor. The number three is our proposal, not tested.";
         });
         if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
+          badge.className = "sd-state sd-state--ok"; badge.textContent = "Ready (circle)";
+          msg.textContent = "Nothing here is built. Each layer is a plan on paper.";
         });
+        draw();
       });
     })();
+
+    var GLYPH = {"circle": "M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z", "triangle": "M5 3L17 10L5 17Z", "down arrow": "M7 3H13V10H17L10 17L3 10H7Z", "two bars": "M4 3H8V17H4ZM12 3H16V17H12Z", "square": "M4 4H16V16H4Z"};
+    function glyphSvg(name) {
+      return '<svg class="hk-glyph" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false" aria-label="shape: ' + name + '"><path d="' + GLYPH[name] + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+    }
+
+    (function () { var home = document.querySelector("a.sd-brand"), l = document.getElementById("parts-link"); if (home && l) l.href = home.getAttribute("href").replace(/#.*$/, "") + "#parts"; })();
+
+    /* Drive the echo. Our calculation: echo = MI x square root of (dose / 10). The line sits at 0.80. */
+    (function () {
+      var pEl = document.getElementById("bs-p"), mbEl = document.getElementById("bs-mb"), lsEl = document.getElementById("bs-listen");
+      var marks = 0, stopped = false, asked = null, downAt = null, downE = null;
+      var LINE = 0.80, NEAR = 0.70, BAND = 0.30, SILENT = 0.12;
+      function echo(mi, dose) { return mi * Math.sqrt(dose / 10); }
+      function noise(e) { return e <= 0.6 ? 0.5 + e : 1.1 + (e - 0.6) * 12; }
+      var SAY = {
+        paused: ["Paused", "two bars", "waiting", "PAUSED · NO BUBBLES HEARD", "Silent. With no echo, the cap cannot tell if bubbles are there.", "\u201cNo bubbles heard. Check the drip and the cap.\u201d", "\u201cPaused for a quick check. Your nurse is right here.\u201d"],
+        quiet: ["Running", "triangle", "waiting", "TOO QUIET · BARRIER STAYS SHUT", "A faint ring. By our calculation, too little to loosen the barrier.", "The echo below the safe band, and time left.", "\u201cYou can stop at any time.\u201d"],
+        safe: ["Running", "triangle", "ok", "IN THE SAFE BAND · STABLE OPENING", "Inside the marked safe band. The bubbles swell and shrink, and the listener would hear them ring.", "The echo inside the safe band, and time left. Stop sits beside it.", "\u201cYou can stop at any time.\u201d"],
+        preview: ["Running", "triangle", "waiting", "NEAR THE LINE · LET GO TO SEE THE LISTENER", "Near the line: the bubbles are close to bursting.", "Let go of the slider, and the software would turn the sound down by itself.", "\u201cYou can stop at any time.\u201d"],
+        down: ["Turned down", "down arrow", "waiting", "TURNED DOWN · BACK IN THE SAFE BAND", "", "\u201cSound lowered. The echo was near the line.\u201d", "\u201cThe machine made a small change. The machine does this by itself to keep you safe. Your nurse is watching. You can stop at any time.\u201d"],
+        offnear: ["Running", "triangle", "waiting", "NEAR THE LINE · NO LISTENER", "Near the line, and nothing is turning the sound down.", "Only a nurse watching the screen could act, by hand.", "\u201cYou can stop at any time.\u201d"],
+        offpast: ["Running", "triangle", "conflict", "PAST THE LINE · MICRO-BLEED RISK", "Past the line. By our calculation the bubbles would burst, and small bleeds in the brain could happen.", "Without the listener, nothing turns the sound down. This is the gap the cap is meant to close.", "Nothing tells the patient yet."],
+        dose: ["Running", "triangle", "conflict", "OVER OUR BUBBLE LIMIT", "More bubbles than our planned limit of 20 microlitres per kilogram.", "Our limits refuse this dose. The listener cannot fix too many bubbles.", "Nothing changes on the tablet."],
+        stop: ["Stopped", "square", "conflict", "STOPPED FOR SAFETY · THIRD NEAR-LINE ECHO", "Near the line for the third time this visit. The number three is our proposal, not tested.", "\u201cTreatment stopped for safety. Page the doctor.\u201d", "\u201cThe sound has stopped. Your nurse is right here and is calling your doctor.\u201d"]
+      };
+      function x(v) { return 20 + Math.round(Math.min(1.2, Math.max(0, v)) / 1.2 * 440); }
+      function gauge(e, ghost) {
+        var s = '<defs><pattern id="bs-h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1.3"/></pattern>'
+          + '<pattern id="bs-n" width="5" height="5" patternUnits="userSpaceOnUse"><line x1="1" y1="0" x2="1" y2="5" stroke="currentColor" stroke-width="1.2"/></pattern></defs>'
+          + '<rect x="' + x(0) + '" y="44" width="' + (x(BAND) - x(0)) + '" height="36" fill="var(--sand)" stroke="currentColor" stroke-width="1"/>'
+          + '<rect x="' + x(BAND) + '" y="44" width="' + (x(NEAR) - x(BAND)) + '" height="36" fill="var(--paper)" stroke="currentColor" stroke-width="2.4"/>'
+          + '<rect x="' + x(NEAR) + '" y="44" width="' + (x(LINE) - x(NEAR)) + '" height="36" fill="url(#bs-n)" opacity=".55" stroke="currentColor" stroke-width="1"/>'
+          + '<rect x="' + x(LINE) + '" y="44" width="' + (x(1.2) - x(LINE)) + '" height="36" fill="url(#bs-h)" opacity=".6" stroke="currentColor" stroke-width="1"/>'
+          + '<line x1="' + x(LINE) + '" y1="34" x2="' + x(LINE) + '" y2="90" stroke="currentColor" stroke-width="4"/>';
+        if (ghost !== null) s += '<line x1="' + x(ghost) + '" y1="40" x2="' + x(ghost) + '" y2="84" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/><path d="M' + x(ghost) + ' 40 L' + (x(ghost) - 6) + ' 30 L' + (x(ghost) + 6) + ' 30Z" fill="none" stroke="currentColor" stroke-width="1.4"/>';
+        if (!stopped) s += '<line x1="' + x(e) + '" y1="40" x2="' + x(e) + '" y2="86" stroke="currentColor" stroke-width="3"/><path d="M' + x(e) + ' 40 L' + (x(e) - 8) + ' 26 L' + (x(e) + 8) + ' 26Z" fill="currentColor"/>';
+        for (var i = 1; i <= 3; i++) s += '<circle cx="' + (392 + i * 20) + '" cy="15" r="7" fill="' + (i <= marks ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.6"/>';
+        return s;
+      }
+      function show(key, e, ghost) {
+        var m = SAY[key], pill = document.getElementById("bs-pill");
+        document.getElementById("bs-glyph").innerHTML = glyphSvg(m[1]);
+        document.getElementById("bs-word").textContent = m[0] + " (" + m[1] + ")";
+        pill.textContent = m[3];
+        pill.className = "sd-state sd-state--" + m[2];
+        var hear = m[4];
+        if (!stopped) hear = "Echo score " + e.toFixed(2) + " (our calculation). " + hear;
+        if (key === "down") hear = "Near the line, so the software would turn the sound down by itself: from MI " + asked.toFixed(2) + " to MI " + parseFloat(pEl.value).toFixed(2) + ". The dashed pointer shows where you pushed it.";
+        document.getElementById("bs-hear").textContent = hear;
+        document.getElementById("bs-nurse").textContent = m[5];
+        document.getElementById("bs-patient").textContent = m[6];
+        document.getElementById("bs-noise").textContent = stopped ? "None. Sound is off for this visit." : (noise(e).toFixed(1) + " dB, a made-up listener reading from our calculation, not a setting. Our limit is 3.5 dB (decibels). What the dB is measured against is not decided yet.");
+        document.getElementById("bs-svg").innerHTML = gauge(e, ghost);
+        document.getElementById("bs-room").textContent = "Near-line marks this visit: " + marks + " of 3. " + (stopped ? "Start a new made-up visit to go on." : "");
+      }
+      function labels() {
+        document.getElementById("bs-p-lbl").textContent = "MI " + parseFloat(pEl.value).toFixed(2);
+        document.getElementById("bs-mb-lbl").textContent = parseInt(mbEl.value, 10) + " µL/kg";
+      }
+      function classify(final) {
+        labels();
+        var mi = parseFloat(pEl.value), dose = parseFloat(mbEl.value), e = echo(mi, dose);
+        if (stopped) return show("stop", e, null);
+        if (downAt !== null && downAt === pEl.value + "|" + mbEl.value + "|" + lsEl.checked) return show("down", e, downE);
+        downAt = null;
+        if (dose > 20) return show("dose", e, null);
+        if (e < SILENT) return show("paused", e, null);
+        if (e < BAND) return show("quiet", e, null);
+        if (e <= NEAR) return show("safe", e, null);
+        if (!lsEl.checked) return show(e > LINE ? "offpast" : "offnear", e, null);
+        if (!final) return show("preview", e, null);
+        asked = mi;
+        marks += 1;
+        if (marks >= 3) { stopped = true; pEl.disabled = true; mbEl.disabled = true; return show("stop", e, null); }
+        var lowered = Math.max(0.10, 0.60 / Math.sqrt(dose / 10));
+        pEl.value = lowered.toFixed(2);
+        labels();
+        downAt = pEl.value + "|" + mbEl.value + "|" + lsEl.checked; downE = e;
+        show("down", echo(parseFloat(pEl.value), dose), e);
+      }
+      pEl.addEventListener("input", function () { classify(false); });
+      mbEl.addEventListener("input", function () { classify(false); });
+      pEl.addEventListener("change", function () { classify(true); });
+      mbEl.addEventListener("change", function () { classify(true); });
+      lsEl.addEventListener("change", function () { classify(true); });
+      document.getElementById("bs-ex-safe").addEventListener("click", function () {
+        marks = 0; stopped = false; downAt = null; pEl.disabled = false; mbEl.disabled = false; lsEl.checked = true;
+        pEl.value = 0.55; mbEl.value = 10; classify(true);
+      });
+      document.getElementById("bs-ex-fail").addEventListener("click", function () {
+        stopped = false; downAt = null; pEl.disabled = false; mbEl.disabled = false; lsEl.checked = false;
+        pEl.value = 0.95; mbEl.value = 16; classify(true);
+      });
+      document.getElementById("bs-send").addEventListener("click", function () {
+        var mi = parseFloat(pEl.value), dose = parseFloat(mbEl.value);
+        var body = { mechanical_index_mi: +mi.toFixed(2), microbubble_dose_ul_kg: dose, pcd_broadband_emission_db: +noise(echo(mi, dose)).toFixed(1), sonication_duration_s: 120.0, expected_reclosure_hours: 12.0 };
+        document.getElementById("phys-params").value = JSON.stringify(body, null, 2);
+        runPhysics(false);
+        document.getElementById("bs-room").textContent = "Sent. The answer is in the first check below, under Settings against our limits.";
+      });
+      window.bsRedraw = function () { classify(false); };
+      classify(false);
+    })();
+
+    var REASONS = {
+      INSUFFICIENT_CAVITATION: "MI below 0.30: by our calculation too weak to loosen the barrier.",
+      INERTIAL_CAVITATION_HEMORRHAGE: "MI above 0.80: by our calculation the bubbles could burst and cause small bleeds.",
+      PCD_BROADBAND_TRIP: "Bursting noise above 3.5 dB: the listener would stop the sound.",
+      MICROBUBBLE_OVERDOSE: "Bubble dose above 20 microlitres per kilogram.",
+      PROLONGED_BBB_OPENING: "Barrier expected to stay open more than 24 hours.",
+      INVALID_MI: "MI must be zero or more.",
+      INVALID_MICROBUBBLE_DOSE: "Bubble dose must be more than zero.",
+      INVALID_PCD_EMISSION: "Bursting noise must be zero or more.",
+      INVALID_SONICATION_DURATION: "Seconds of sound must be more than 0 and at most 600.",
+      INVALID_RECLOSURE_HOURS: "Hours until the barrier closes must be more than zero."
+    };
+    function plainReasons(list) {
+      return (list || []).map(function (r) { var code = String(r).split(":")[0].trim(); return REASONS[code] || String(r); });
+    }
     var lastSafeState = null, lastSamples = null, lastWaveOk = true;
     function getCols() {
       var cs = getComputedStyle(document.documentElement);
-      return {
-        ink: cs.getPropertyValue('--ink').trim() || '#2b2622',
-        muted: cs.getPropertyValue('--muted').trim() || '#5a5047',
-        line: cs.getPropertyValue('--control-border').trim() || '#8f7d69',
-        rust: cs.getPropertyValue('--rust').trim() || '#9a4a22',
-        hold: cs.getPropertyValue('--hold').trim() || '#8b2e1f'
-      };
+      return { ink: cs.getPropertyValue('--ink').trim() || '#2b2622', line: cs.getPropertyValue('--control-border').trim() || '#8f7d69' };
     }
     function drawCortex(safeState) {
       lastSafeState = safeState;
       var c = document.getElementById('cortex-canvas'), ctx = c.getContext('2d'), cols = getCols();
       ctx.clearRect(0, 0, c.width, c.height);
-      var color = safeState === null ? cols.ink : (safeState ? cols.rust : cols.hold);
-      ctx.strokeStyle = cols.line; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(220, 95, 130, 74, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(220, 22); ctx.lineTo(220, 168); ctx.stroke();
-      var tx = 165, ty = 78;
-      for (var r = 14; r <= 42; r += 14) {
-        ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2);
-        ctx.strokeStyle = color; ctx.globalAlpha = 0.55 - r * 0.008; ctx.stroke();
-      }
-      ctx.globalAlpha = 1.0; ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = cols.ink; ctx.font = '12px monospace';
-      ctx.fillText('MNI-152 Target · Modality: bbb_fus', 14, 20);
-      ctx.fillStyle = color;
-      ctx.fillText(safeState === null ? 'STATUS: STANDBY' : (safeState ? 'GATE: SAFE (WITHIN LIMITS)' : 'CONFLICT: HARD-BLOCKED -> HITL'), 14, 178);
+      ctx.setLineDash([]); ctx.strokeStyle = cols.line; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(220, 85, 120, 70, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(220, 15); ctx.lineTo(220, 155); ctx.stroke();
+      var tx = 170, ty = 75;
+      ctx.strokeStyle = cols.ink; ctx.lineWidth = 2;
+      ctx.setLineDash(safeState === false ? [5, 5] : []);
+      for (var r = 14; r <= 42; r += 14) { ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.setLineDash([]);
+      ctx.fillStyle = cols.ink; ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill();
     }
     window.onSdThemeChange = function () {
-      drawCortex(lastSafeState);
+      if (document.getElementById('cortex-canvas')) drawCortex(lastSafeState);
       if (lastSamples) drawWave(lastSamples, lastWaveOk);
+      if (window.bsRedraw) window.bsRedraw();
     };
     drawCortex(null);
 
+    var FIELDS = ['mechanical_index_mi', 'microbubble_dose_ul_kg', 'pcd_broadband_emission_db', 'sonication_duration_s', 'expected_reclosure_hours'];
+    var PLAIN = { mechanical_index_mi: 'sound strength', microbubble_dose_ul_kg: 'bubble dose', pcd_broadband_emission_db: 'bursting noise', sonication_duration_s: 'seconds of sound', expected_reclosure_hours: 'hours until the barrier closes' };
+    function plainNames(list) { return list.map(function (f) { return PLAIN[f] + ' (' + f + ')'; }).join(', '); }
+    function failLine(id, what, retry) {
+      var el = document.getElementById(id);
+      el.innerHTML = '';
+      var t = document.createElement('span');
+      t.textContent = 'Could not reach the studio server, so ' + what + '. Check that the server is running, then try again. ';
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'sd-btn'; b.textContent = 'Try again';
+      b.addEventListener('click', retry);
+      el.appendChild(t); el.appendChild(b);
+    }
+    async function callJson(request) {
+      var r = await request;
+      var data = await r.json();
+      return { ok: r.ok, status: r.status, data: data };
+    }
+    function findBadLine(text) {
+      var lines = text.split('\n');
+      for (var i = 0; i < lines.length; i++) {
+        var L = lines[i].trim();
+        if (!L || L === '{' || L === '}' || L === '},') continue;
+        if (!/^"[A-Za-z0-9_]+"\s*:\s*-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?\s*,?$/.test(L)) {
+          var k = L.match(/^"?([A-Za-z0-9_]+)"?\s*:/);
+          return k ? 'the line for ' + k[1] + ' (line ' + (i + 1) + ')' : 'line ' + (i + 1) + ' (' + L.slice(0, 40) + ')';
+        }
+      }
+      return 'the brackets or commas';
+    }
+    function readSettings() {
+      var text = document.getElementById('phys-params').value, obj;
+      try { obj = JSON.parse(text); } catch (e) { return { error: 'Could not read the settings. Look at ' + findBadLine(text) + '. Each line needs a name in quotes, a colon and a number, with a comma between lines.' }; }
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { error: 'Could not read the settings. The box must hold one set of settings inside curly brackets { }.' };
+      var missing = FIELDS.filter(function (f) { return !(f in obj); });
+      if (missing.length) return { error: 'Could not read the settings. Missing: ' + plainNames(missing) + '. Check the spelling, or press Send above to fill the box again.' };
+      var notNum = FIELDS.filter(function (f) { return typeof obj[f] !== 'number' || !isFinite(obj[f]); });
+      if (notNum.length) return { error: 'Could not read the settings. These must be plain numbers: ' + plainNames(notNum) + '.' };
+      return { payload: obj };
+    }
     async function runPhysics(unsafe) {
-      var payload = {};
+      var payload, pill = document.getElementById('phys-pill');
       if (unsafe) {
         payload = { mechanical_index_mi: 1.15, microbubble_dose_ul_kg: 28.0, pcd_broadband_emission_db: 6.4, sonication_duration_s: 180.0, expected_reclosure_hours: 30.0 };
       } else {
-        try { payload = JSON.parse(document.getElementById('phys-params').value); } catch (e) { payload = {}; }
+        var got = readSettings();
+        if (got.error) {
+          pill.textContent = 'COULD NOT READ · NOTHING SENT';
+          pill.className = 'sd-state sd-state--waiting';
+          document.getElementById('phys-card').className = 'card';
+          drawCortex(null);
+          document.getElementById('phys-plain').textContent = got.error + ' Nothing was sent to the server.';
+          document.getElementById('out-physics').textContent = 'Nothing sent.';
+          return;
+        }
+        payload = got.payload;
       }
-      var r = await fetch('/api/physics/evaluate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
-      var data = await r.json();
-      var safe = r.ok && data.result && data.result.safe === true;
-      var pill = document.getElementById('phys-pill');
-      var card = document.getElementById('phys-card');
-      pill.textContent = safe ? 'SAFE · VERIFIED' : 'CONFLICT · BLOCKED';
-      pill.className = 'sd-state ' + (safe ? 'sd-state--verified' : 'sd-state--conflict');
-      if (card) card.className = safe ? 'card' : 'card conflict';
+      var res;
+      try {
+        res = await callJson(fetch('/api/physics/evaluate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) }));
+        if (!res.data || !res.data.result) throw new Error('no result');
+      } catch (e) {
+        pill.textContent = 'SERVER NOT REACHED · NOTHING CHECKED';
+        pill.className = 'sd-state sd-state--waiting';
+        document.getElementById('phys-card').className = 'card';
+        drawCortex(null);
+        failLine('phys-plain', 'the settings were not checked', function () { runPhysics(unsafe); });
+        document.getElementById('out-physics').textContent = 'No reply.';
+        return;
+      }
+      var data = res.data;
+      var safe = res.ok && data.result.safe === true;
+      pill.textContent = safe ? 'INSIDE OUR SAFE LIMITS · NOT TESTED' : 'BLOCKED · NO SOUND WOULD START';
+      pill.className = 'sd-state ' + (safe ? 'sd-state--ok' : 'sd-state--conflict');
+      document.getElementById('phys-card').className = safe ? 'card' : 'card conflict';
       drawCortex(safe);
+      var reasons = plainReasons(data.result.reasons || data.result.violations || []);
+      document.getElementById('phys-plain').textContent = safe
+        ? 'These settings sit inside our planned limits. That is our calculation, not a test in anyone.'
+        : 'Refused. ' + (reasons.length ? reasons.join(' ') : 'The settings could not be read.') + ' A clinician sign-off item was added below.';
       document.getElementById('out-physics').textContent = JSON.stringify(data, null, 2);
       loadHitl();
     }
@@ -597,49 +690,201 @@
       var c = document.getElementById('wave-canvas'); if (!c) return;
       var ctx = c.getContext('2d'), cols = getCols();
       ctx.clearRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = passed ? cols.rust : cols.hold;
-      ctx.lineWidth = 2; ctx.beginPath();
+      ctx.strokeStyle = cols.ink; ctx.lineWidth = 2; ctx.setLineDash(passed ? [] : [4, 3]); ctx.beginPath();
       var maxv = Math.max(1.5, ...samples.map(Math.abs));
       samples.forEach(function (v, i) {
-        var x = (i / Math.max(1, samples.length - 1)) * c.width;
+        var xx = (i / Math.max(1, samples.length - 1)) * c.width;
         var y = c.height / 2 - (v / maxv) * (c.height * 0.42);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        if (i === 0) ctx.moveTo(xx, y); else ctx.lineTo(xx, y);
       });
-      ctx.stroke();
+      ctx.stroke(); ctx.setLineDash([]);
     }
 
+    /* Teaching picture: a made-up echo, four short rings. Not a recording and not server data. */
+    function echoTrace(noisy) {
+      var n = 220, out = [], seed = 7;
+      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; }
+      for (var i = 0; i < n; i++) {
+        var v = 0;
+        for (var k = 0; k < 4; k++) {
+          var t = i - (12 + k * 52);
+          if (t >= 0 && t < 40) { var env = Math.exp(-t / 11); v += env * (Math.sin(t * 1.1) + 0.45 * Math.sin(t * 2.2 + 0.6)); }
+        }
+        v += rnd() * 0.08;
+        if (noisy && i > 80 && i < 150) v += rnd() * 2.6;
+        out.push(v);
+      }
+      return out;
+    }
     async function simWave(injectArtifact) {
-      var r = await fetch('/api/signals/simulate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ inject_artifact: injectArtifact }) });
-      var data = await r.json();
-      drawWave(data.samples || [], data.qc && data.qc.passed);
-      document.getElementById('out-pccp').textContent = JSON.stringify({ snr_db: data.estimated_snr_db, spikes: data.spike_count, qc: data.qc, edge_latency: data.edge_latency }, null, 2);
+      drawWave(echoTrace(injectArtifact), !injectArtifact);
+      var res;
+      try {
+        res = await callJson(fetch('/api/signals/simulate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ inject_artifact: injectArtifact }) }));
+        if (!res.ok || !res.data.qc) throw new Error('bad reply');
+      } catch (e) {
+        failLine('pccp-plain', 'the signal check did not run', function () { simWave(injectArtifact); });
+        document.getElementById('out-pccp').textContent = 'No reply.';
+        return;
+      }
+      var data = res.data, ok = data.qc.passed;
+      drawWave(echoTrace(!ok), ok);
+      document.getElementById('pccp-plain').textContent = ok
+        ? 'The made-up echo passed the signal check. Our calculation, not measured.'
+        : 'The outside noise failed the signal check, so this stretch of echo would be thrown out.';
+      document.getElementById('out-pccp').textContent = JSON.stringify({ snr_db: data.estimated_snr_db, qc: data.qc, edge_latency: data.edge_latency }, null, 2);
     }
     async function runPCCP(drift, reg) {
-      var r = await fetch('/api/decoders/pccp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ drift_zscore: drift, safety_regressions: reg }) });
-      document.getElementById('out-pccp').textContent = JSON.stringify(await r.json(), null, 2);
+      var res;
+      try {
+        res = await callJson(fetch('/api/decoders/pccp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ drift_zscore: drift, safety_regressions: reg }) }));
+        if (!res.ok) throw new Error('bad reply');
+      } catch (e) {
+        failLine('pccp-plain', 'the software change was not checked', function () { runPCCP(drift, reg); });
+        document.getElementById('out-pccp').textContent = 'No reply.';
+        return;
+      }
+      var data = res.data;
+      document.getElementById('pccp-plain').textContent = data.abstain_live_actuation
+        ? 'Held. The change drifts too far from the agreed plan, so the old software would stay in charge.'
+        : 'Allowed by the plan. The change stays inside what the plan permits.';
+      document.getElementById('out-pccp').textContent = JSON.stringify(data, null, 2);
       loadHitl();
     }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]; }); }
     async function loadHitl() {
-      var r = await fetch('/api/hitl');
-      var data = await r.json();
-      var items = data.items || [];
+      var res;
+      try {
+        res = await callJson(fetch('/api/hitl'));
+        if (!res.ok) throw new Error('bad reply');
+      } catch (e) {
+        failLine('hitl-list', 'the sign-off queue did not load', loadHitl);
+        return;
+      }
+      var items = res.data.items || [];
       var box = document.getElementById('hitl-list');
-      if (!items.length) { box.innerHTML = '<p style="font-size:13px;color:var(--muted);">Queue empty.</p>'; return; }
-      box.innerHTML = items.slice(0, 6).map(function (it) { return '<div class="hitl-row"><div><strong>' + it.title + '</strong> <span class="sd-state sd-state--waiting">' + it.status + '</span></div><div style="color:var(--muted);margin:4px 0;">' + it.summary + '</div>' + (it.status === 'pending' ? '<div class="btn-row"><button type="button" class="sd-btn sd-btn-primary" onclick="decideHitl(\'' + it.item_id + '\',\'approved\')">Approve</button><button type="button" class="sd-btn sd-btn-fail" onclick="decideHitl(\'' + it.item_id + '\',\'rejected\')">Reject</button></div>' : '') + '</div>'; }).join('');
+      if (!items.length) { box.innerHTML = '<p class="note">Nothing waiting.</p>'; return; }
+      box.innerHTML = items.slice(0, 6).map(function (it) {
+        var why = plainReasons(String(it.summary || '').split(';')).join(' ');
+        var isPhys = /Physics/.test(it.title), isSw = /PCCP|Decoder|drift/i.test(it.title);
+        var title = isPhys ? 'Refused settings' : (isSw ? 'Held software change' : esc(it.title));
+        var word = it.status === 'pending' ? 'Waiting for a clinician'
+          : (isPhys ? 'Signed: review recorded, still blocked'
+          : (it.status === 'approved' ? 'Signed: change allowed' : (it.status === 'rejected' ? 'Signed: old software kept' : esc(it.status))));
+        var id = esc(it.item_id), btns = '';
+        if (it.status === 'pending') {
+          btns = isPhys
+            ? '<div class="btn-row"><button type="button" class="sd-btn sd-btn-stop" onclick="decideHitl(\'' + id + '\',\'rejected\')">Sign: confirm the block</button></div><p class="note" style="margin:6px 0 0;">The sound stays off whatever is signed.</p>'
+            : '<div class="btn-row"><button type="button" class="sd-btn" onclick="decideHitl(\'' + id + '\',\'approved\')">Sign: allow the change</button><button type="button" class="sd-btn sd-btn-stop" onclick="decideHitl(\'' + id + '\',\'rejected\')">Sign: keep the old software</button></div>';
+        }
+        return '<div class="hitl-row"><div><strong>' + title + '</strong> <span class="sd-state sd-state--waiting">' + word + '</span></div><div style="margin:4px 0;">' + esc(why) + '</div>' + btns + '</div>';
+      }).join('');
     }
     async function decideHitl(id, status) {
-      await fetch('/api/hitl/decide', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ item_id: id, status: status, note: 'Signed via Signal Desk Workbench' }) });
+      try {
+        var res = await callJson(fetch('/api/hitl/decide', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ item_id: id, status: status, note: 'Signed in the BarrierSonix BBB studio workbench' }) }));
+        if (!res.ok) throw new Error('bad reply');
+      } catch (e) {
+        failLine('hitl-list', 'the signature was not saved', function () { decideHitl(id, status); });
+        return;
+      }
       loadHitl();
     }
-    async function loadDHF() { var r = await fetch('/api/regulatory/dhf'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadQSub() { var r = await fetch('/api/regulatory/qsub'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadEcon() { var r = await fetch('/api/economics/model'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadIP() { var r = await fetch('/api/ip/fto'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadSupply() { var r = await fetch('/api/ops/supply-chain'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadSec() { var r = await fetch('/api/security/524b'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadHiring() { var r = await fetch('/api/org/hiring-plan'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
+    function showDhf(plain, obj) {
+      document.getElementById('dhf-plain').textContent = plain;
+      document.getElementById('out-dhf').textContent = JSON.stringify(obj, null, 2);
+    }
+    function dhfFail(what, retry) {
+      failLine('dhf-plain', what, retry);
+      document.getElementById('out-dhf').textContent = 'No reply.';
+    }
+    async function loadDHF() {
+      var res;
+      try { res = await callJson(fetch('/api/regulatory/dhf')); if (!res.ok) throw new Error('bad reply'); }
+      catch (e) { dhfFail('the design history file summary did not load', loadDHF); return; }
+      var d = res.data;
+      Object.keys(d).forEach(function (k) { if (/completed|standards_breakdown|required_artifacts/.test(k)) delete d[k]; });
+      d.overall_readiness_pct = 'Left out: does not fit a cap.';
+      d.note_from_the_studio = 'Template parts that do not fit a cap are left out. No meeting with the FDA has been held. No safety check has been done.';
+      showDhf('A design history file (DHF) is the record of how a device was designed and checked. Draft parts that do not fit a cap are left out. Nothing has been filed with any regulator.', d);
+    }
+    async function loadQSub() {
+      var res;
+      try { res = await callJson(fetch('/api/regulatory/qsub')); if (!res.ok) throw new Error('bad reply'); }
+      catch (e) { dhfFail('the meeting request draft did not load', loadQSub); return; }
+      var d = res.data;
+      delete d.reimbursement_cpt_pathway;
+      d.note_from_the_studio = 'Template parts that do not fit a cap are left out. The study goals below come from a shared template and must be rewritten for a cap. No meeting has been held.';
+      showDhf('A Q-Sub is a request for an early meeting with the FDA. The SAP is the statistics plan for a study. No meeting has been held. Draft parts that do not fit a cap are left out; the rest must be rewritten.', d);
+    }
+    async function loadEcon() {
+      var res;
+      try { res = await callJson(fetch('/api/economics/model')); if (!res.ok) throw new Error('bad reply'); }
+      catch (e) { dhfFail('the example money did not load', loadEcon); return; }
+      var d = res.data;
+      var u = d.unit_economics || {};
+      ['reimbursement_asp_usd', 'annual_saas_monitoring_usd', 'year1_revenue_per_unit_usd', 'gross_profit_per_unit_usd', 'gross_margin_pct', 'annual_breakeven_units', 'projected_yr3_revenue_m'].forEach(function (k) { delete u[k]; });
+      delete d.neuroforge_acceleration; delete d.payer_pathway;
+      d.note_from_the_studio = 'Forecasts and template parts that do not fit a cap are left out. What is left is an example for planning, not a forecast.';
+      showDhf('Our calculation, an example for planning, not a forecast. Example price, not live: $120,000 for the system, plus $1,800 for each treatment\u2019s bubble kit. No US billing code (CPT) covers barrier opening yet. Forecasts are left out.', d);
+    }
+
+    /* One visit, step by step. Hours are planning examples; the 12-hour open time is our calculation, never measured. */
+    (function () {
+      var STAGES = [
+        { k: "Step 1 · Before any sound", t: "Bubbles go in", hrs: 0, d: "A nurse gives a sterile, single-use bubble kit through a drip. The check list comes first: no scalp wounds, drip in place, cap touching, cap comfortable, kit scanned.", a: "Start stays grey until all five are ticked." },
+        { k: "Step 2 · Sound running", t: "Sound, with the listener", hrs: 0.3, d: "Short pulses of sound, too high to hear, make the bubbles swell and shrink at the tumor. The listener would hear them ring.", a: "If the echo nears the line, the software would turn the sound down by itself. The patient can squeeze the stop ball at any time." },
+        { k: "Step 3 · Give the drug", t: "The Drug Payload Window", hrs: 1, d: "The drug window is the time in which the drug must be given while the barrier is open. Its length is not known yet.", a: "The nurse's console would show a countdown. The nurse marks the drug as given." },
+        { k: "Step 4 · Going home", t: "The barrier closes again", hrs: 12, d: "By our calculation the barrier would close again in about 12 hours. This has never been measured. Our planned limit is 24 hours.", a: "The going home card lists signs to report: a bad headache, being sick or new weakness. One number to call." }
+      ];
+      function x(h) { return 20 + Math.round(h / 24 * 420); }
+      function render(idx) {
+        var s = STAGES[idx];
+        document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false"); });
+        document.getElementById("w2-kicker").textContent = s.k;
+        document.getElementById("w2-title").textContent = s.t;
+        document.getElementById("w2-desc").textContent = s.d;
+        document.getElementById("w2-action").innerHTML = "<strong>What happens:</strong> " + s.a;
+        document.getElementById("w2-svg").innerHTML =
+          '<line x1="20" y1="50" x2="' + x(24) + '" y2="50" stroke="currentColor" stroke-width="1.4"/>'
+          + '<rect x="' + x(0) + '" y="34" width="' + (x(12) - x(0)) + '" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4"/>'
+          + '<line x1="' + x(24) + '" y1="22" x2="' + x(24) + '" y2="78" stroke="currentColor" stroke-width="4"/>'
+          + '<path d="M' + x(s.hrs) + ' 34 L' + (x(s.hrs) - 8) + ' 18 L' + (x(s.hrs) + 8) + ' 18Z" fill="currentColor"/><line x1="' + x(s.hrs) + '" y1="34" x2="' + x(s.hrs) + '" y2="70" stroke="currentColor" stroke-width="3"/>';
+        document.getElementById("w2-cap").textContent = (s.hrs === 0 ? "Before the sound starts." : (s.hrs < 1 ? "A few minutes after the sound starts (a planning example)." : "About " + s.hrs + (s.hrs === 1 ? " hour" : " hours") + " after the sound starts (a planning example).")) + " The dashed box is the open time from our model, about 12 hours, never measured. The thick line is our 24-hour limit.";
+      }
+      document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) { b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); }); });
+      render(0);
+    })();
+
+    /* Other ways, in words only. No made-up comparison numbers. */
+    (function () {
+      var CMPS = [
+        { k: "Drug by drip alone", s: "No surgery and no sound. But the barrier keeps most drugs out of the brain, so a good cancer drug can miss the tumor.", m: "<strong>The cap would add:</strong> sound and bubbles to loosen the barrier for a while, with a listener to keep the sound in the safe band." },
+        { k: "Skull implant (Carthera, SonoCloud-9)", s: "A device placed in the skull by surgery. It is in a large test against usual care for brain cancer that has come back (US trial registry number NCT05902169). <span class=\"hk-label\">Public record</span>", m: "<strong>The cap would differ:</strong> it sits on the scalp, so we hope no surgery is needed. We have not shown the echo can be heard through bone." },
+        { k: "Scanner-guided system (Insightec, Exablate)", s: "Sound guided by a large scanner. It is still being tested for barrier opening in lung cancer that has spread to the brain (NCT05317858). <span class=\"hk-label\">Public record</span>", m: "<strong>The cap would differ:</strong> it is meant for a drip chair, not a scanner room. How it would be aimed without a scanner is not known yet." }
+      ];
+      var cur = 0, volEl = document.getElementById("w3-vol");
+      function draw() {
+        var c = CMPS[cur], vol = parseInt(volEl.value, 10);
+        document.getElementById("w3-vol-lbl").textContent = vol + " patients / yr";
+        document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-w3-cmp")) === cur ? "true" : "false"); });
+        document.getElementById("w3-kicker").textContent = c.k;
+        document.getElementById("w3-summary").innerHTML = c.s;
+        document.getElementById("w3-metrics").innerHTML = c.m;
+        var n = Math.ceil(vol / 5), out = [];
+        for (var i = 0; i < n; i++) { var col = i % 12, row = Math.floor(i / 12); out.push('<rect x="' + (10 + col * 38) + '" y="' + (8 + row * 40) + '" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/>'); }
+        document.getElementById("w3-svg").setAttribute("viewBox", "0 0 480 " + (16 + Math.ceil(n / 12) * 40));
+        document.getElementById("w3-svg").innerHTML = out.join("");
+        document.getElementById("w3-kits").textContent = "Example for planning, not a forecast: " + vol + " patients with one treatment each would use " + vol + " bubble kits, or $" + (vol * 1800).toLocaleString("en-US") + " at the example kit price (not live). How many treatments each patient needs is not known yet.";
+      }
+      document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) { b.addEventListener("click", function () { cur = Number(b.getAttribute("data-w3-cmp")); draw(); }); });
+      volEl.addEventListener("input", draw);
+      draw();
+    })();
+    drawWave(echoTrace(false), true);
     loadDHF();
     loadHitl();
+
   </script>
 </body>
 </html>

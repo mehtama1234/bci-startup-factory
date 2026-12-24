@@ -3,149 +3,265 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PulseDot Neuro — NeuroForge OS BCI Startup</title>
+  <title>PulseDot Neuro · our untested idea for a cap-powered brain implant · workbench start</title>
   <style>
     :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      --page: #f4ede1; --paper: #fbf8f2; --sand: #ece3d3; --line: #dccfba; --line-strong: #b9a98f;
+      --control-border: #8f7d69; --ink: #211a16; --muted: #54493f; --hatch: #7d7268;
+      --rust: #9b4019; --espresso: #2a1f19; --on-espresso: #f4ede1; --on-espresso-mute: #cdbfad;
+      --selected-fill: #efe4d2;
+      --serif: "Source Serif 4", "Iowan Old Style", Charter, Georgia, serif;
+      --ui: Inter, "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       color-scheme: light;
     }
     [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
+      --page: #0f0b09; --paper: #1a1411; --sand: #221a16; --line: #3b3029; --line-strong: #5a4a3e;
+      --control-border: #8f7d69; --ink: #f1e6d6; --muted: #cdbfad; --hatch: #8f8173;
+      --rust: #c8622f; --espresso: #2a211b; --on-espresso: #f1e6d6; --on-espresso-mute: #cdbfad;
+      --selected-fill: #2c221c;
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    .sd-cutaway-grid > div { min-width: 0; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    :focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: var(--serif); font-size: 16px; line-height: 1.55; overflow-x: clip; }
+    a { color: var(--ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+    .skip { position: absolute; left: 8px; top: -60px; z-index: 60; background: var(--paper); color: var(--ink); padding: 10px 14px; border: 2px solid var(--ink); border-radius: 4px; font-family: var(--ui); font-size: 15px; min-height: 44px; }
+    .skip:focus { top: 8px; }
+
+    /* Top bar */
+    .sd-bar { background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding: 4px 16px; }
+    @media (min-width: 900px) { .sd-bar { position: sticky; top: 0; z-index: 40; } }
+    .sd-brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-espresso); text-decoration: none; gap: 8px; font-family: var(--ui); font-size: 15px; }
+    .sd-brand .mk { color: var(--on-espresso); }
+    .sd-brand em { font-style: normal; color: var(--on-espresso-mute); }
+    .sd-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; }
+    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--on-espresso); text-decoration: none; font-family: var(--ui); font-size: 15px; }
+    .sd-nav a:hover, .sd-nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 5px; }
+    .sd-tools { display: inline-flex; gap: 6px; }
+    .sd-chip { min-height: 44px; min-width: 44px; padding: 4px 12px; background: transparent; color: var(--on-espresso); border: 1px solid var(--on-espresso-mute); border-radius: 4px; font-family: var(--ui); font-size: 14px; cursor: pointer; }
+    .sd-bar :focus-visible { outline-color: var(--on-espresso); }
+
+    /* Back links strip */
+    .hk-where { display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; padding: 2px 20px; border-bottom: 1px solid var(--line); background: var(--sand); font-family: var(--ui); font-size: 15px; }
+    .hk-where__k { font-family: var(--mono); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .hk-where a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
+
+    /* Mark */
+    .mk { display: block; color: var(--ink); overflow: visible; }
+    .mk text { font-family: var(--serif); font-size: 19px; fill: currentColor; }
+    .mk .mk-tag { font-family: var(--mono); font-size: 14px; letter-spacing: .12em; }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 20px 56px; }
+    @media (max-width: 480px) { .wrap { padding: 16px 14px 40px; } }
+    .opening { padding: 4px 0 8px; }
+    h1 { font-family: var(--serif); font-size: clamp(26px, 3.4vw, 38px); font-weight: 600; line-height: 1.15; margin: 12px 0 10px; max-width: 30ch; }
+    h2 { font-family: var(--serif); font-size: clamp(21px, 2.3vw, 26px); font-weight: 600; line-height: 1.2; margin: 0 0 8px; }
+    h3 { font-family: var(--serif); font-size: 19px; font-weight: 600; line-height: 1.25; margin: 0 0 8px; }
+    p { margin: 0 0 12px; max-width: 70ch; }
+    .lede { font-size: 19px; max-width: 60ch; }
+    .note { font-family: var(--ui); font-size: 15px; color: var(--muted); }
+    .kicker { font-family: var(--mono); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+    .tight { list-style: none; padding: 0; margin: 0 0 14px; font-family: var(--ui); font-size: 15px; }
+    .tight li { padding: 6px 0; border-bottom: 1px dashed var(--line); max-width: 78ch; }
+    .tight li:last-child { border-bottom: 0; }
+
+    .hk-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1px; margin: 16px 0 22px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .hk-counts > div { padding: 14px 16px; background: var(--paper); min-width: 0; }
+    .hk-counts dt { font-family: var(--mono); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .hk-counts dd { margin: 4px 0 0; }
+    .hk-counts b { display: block; font-family: var(--serif); font-size: 21px; font-weight: 600; line-height: 1.2; }
+    .hk-counts dd span { font-family: var(--ui); font-size: 14px; color: var(--muted); }
+    .notrun { background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--hatch) 26%, transparent) 6px 7.25px), var(--paper) !important; }
+
+    .panel { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 8px; padding: 18px 20px; margin: 0 0 20px; min-width: 0; }
+    @media (max-width: 480px) { .panel { padding: 16px 14px; } }
+    .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 18px; align-items: start; }
+    .split > div { min-width: 0; }
+    .figbox { background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+    .figbox svg { display: block; width: 100%; height: auto; }
+    .figcap { font-family: var(--ui); font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+    .label { display: inline-block; font-family: var(--mono); font-size: 14px; border: 1px solid var(--ink); border-radius: 999px; padding: 1px 10px; color: var(--ink); white-space: nowrap; }
+
+    .sd-state { display: inline-flex; align-items: center; min-height: 32px; padding: 3px 10px; border-radius: 4px; font-family: var(--mono); font-size: 14px; font-weight: 700; }
+    .sd-state--ok { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
+    .sd-state--wait { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
+    .sd-state--stop { border: 3px double var(--ink); color: var(--ink); background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--hatch) 26%, transparent) 6px 7.25px), var(--paper); }
+
+    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: var(--ui); font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; }
+    .sd-btn-primary { background: var(--espresso); color: var(--on-espresso); border-color: var(--espresso); }
+    [data-theme="research-dark"] .sd-btn-primary { background: var(--ink); color: #1a1411; border-color: var(--ink); }
+    .sd-btn-alt { border-style: dashed; border-width: 2px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
     .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
+    .sd-pin { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: var(--ui); font-size: 15px; cursor: pointer; text-align: left; }
+    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border: 2.5px solid var(--ink); font-weight: 600; }
+    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--ink); font-family: var(--mono); font-size: 14px; }
+    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--ink); color: var(--paper); }
+
+    .choice { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; border: 0; padding: 0; }
+    .choice legend { font-family: var(--mono); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0; margin-bottom: 6px; width: 100%; }
+    .choice label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1.5px solid var(--control-border); border-radius: 4px; background: var(--paper); font-family: var(--ui); font-size: 15px; cursor: pointer; }
+    .choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .choice label:has(input:checked) { border: 2.5px solid var(--ink); background: var(--selected-fill); font-weight: 600; }
+    .choice label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+    .slider { display: block; font-family: var(--ui); font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+    .slider strong { font-family: var(--mono); }
+    input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+
+    .rows { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); }
+    .rows li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); font-family: var(--ui); font-size: 15px; }
+    .rows li:last-child { border-bottom: 0; }
+    .disc { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--page); display: inline-flex; align-items: center; justify-content: center; font: 600 14px/1 var(--mono); }
+    .disc--open { background: transparent; color: var(--ink); border: 1.5px dashed var(--ink); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 8px; padding: 18px; min-width: 0; font-family: var(--ui); font-size: 15px; }
+    .card p { font-size: 15px; }
+    .card.conflict { border: 3px double var(--ink); }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    textarea { width: 100%; min-height: 200px; background: var(--page); color: var(--ink); border: 1px solid var(--control-border); border-radius: 4px; padding: 10px; font-family: var(--mono); font-size: 14px; line-height: 1.5; }
+    canvas { width: 100%; height: 150px; background: var(--sand); border: 1px solid var(--line); border-radius: 4px; display: block; margin: 10px 0; }
+    pre { background: var(--sand); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: var(--mono); font-size: 14px; max-height: 280px; overflow: auto; margin: 8px 0 0; }
+    details.raw { margin-top: 6px; }
+    details.raw summary, details.fold summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-family: var(--ui); font-size: 15px; font-weight: 600; }
+    .sum { background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; font-size: 15px; }
+    .hitl-row { border: 1.5px dashed var(--control-border); border-radius: 4px; padding: 10px; margin-top: 8px; background: var(--page); font-size: 15px; }
+    .key { font-family: var(--ui); font-size: 15px; margin: 6px 0 0; padding-left: 18px; }
+    .key li { margin: 4px 0; }
+
+    .sd-cutaway.is-conflict { border: 3px double var(--ink); }
+    .steps { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; margin: 12px 0 8px; padding: 0; }
+    .steps li { border: 1.5px solid var(--ink); border-radius: 6px; padding: 10px 12px; font-family: var(--ui); font-size: 15px; background: var(--paper); }
+    .steps li.later { border-style: dashed; border-color: var(--control-border); }
+    .steps b { display: block; font-family: var(--serif); font-size: 17px; }
+    .boundary { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 8px; padding: 14px 18px; margin-top: 8px; font-family: var(--ui); font-size: 15px; }
+    .boundary a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 14px; }
+    .scale { display: flex; justify-content: space-between; font-family: var(--ui); font-size: 14px; color: var(--muted); margin-top: 4px; gap: 8px; }
+
     @media print {
-      .sd-bar, .no-print { display: none !important; }
+      .sd-bar, .hk-where, .no-print, .skip { display: none !important; }
       html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
+      .panel, .card { break-inside: avoid; }
     }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 24px 20px 56px; }
-    .hero { background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: 6px; padding: 24px; margin-bottom: 18px; }
-    .badge { display: inline-block; padding: 3px 10px; border-radius: 4px; background: var(--sand); border: 1px solid var(--line); color: var(--rust); font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; margin-right: 6px; margin-bottom: 6px; }
-    .hero h1 { font-family: Fraunces, Georgia, serif; font-size: clamp(28px, 3.2vw, 40px); font-weight: 600; margin: 10px 0 8px; color: var(--ink); }
-    .hero p { font-size: 16.5px; color: var(--muted); max-width: 72ch; margin: 0 0 16px; }
-    .cta { display: flex; gap: 10px; flex-wrap: wrap; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; margin-bottom: 18px; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-top: 2px solid var(--ink); border-radius: 6px; padding: 18px; min-width: 0; }
-    .card h2, .card h3 { font-family: Fraunces, Georgia, serif; margin: 0 0 8px; font-size: 19px; color: var(--ink); }
-    @media (max-width: 480px) { .wrap { padding: 16px 12px 40px; } }
-      input[type="range"] { accent-color: var(--rust, #9a4a22); }
+
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 18px; }
+    .cards3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin: 0 0 20px; }
+    .cards3 .card p { margin: 0; }
   </style>
 </head>
 <body>
-<!-- SD_PLAIN_GUIDE_START -->
-<details class="sd-plain-guide no-print" style="margin:10px auto 14px;max-width:1120px;padding:10px 14px;border:1px solid #d5cab9;border-left:4px solid #9a4a22;border-radius:6px;background:#fbf7f0;color:#2b2622;font-family:system-ui,-apple-system,sans-serif;"><summary style="cursor:pointer;font-weight:700;font-size:13.5px;color:#2b2622;">Key Medical &amp; Engineering Terms for This Page (6 terms defined) &mdash; <a href="/glossary" style="color:#9a4a22;">Full BCI Glossary &rarr;</a></summary><div style="margin-top:8px;padding-top:8px;border-top:1px solid #e4dac9;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px 14px;"><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">PMA:</strong> FDA Premarket Approval — full multi-center human trial approval for permanent Class III implants (~5-7 yrs).</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">IDE:</strong> Investigational Device Exemption (21 CFR 812) — FDA permission to begin human trials of an unapproved implant.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">PCCP:</strong> Predetermined Change Control Plan — FDA-approved safety guardrails for updating decoder software.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">DHF:</strong> Design History File — auditable proof that a medical device was engineered and tested safely.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">AFE:</strong> Analog Front-End — ultra-low-power custom chip that amplifies whisper-quiet brain signals cleanly.</div><div style="padding:4px 0;font-size:13.5px;line-height:1.45;"><strong style="font-family:monospace;">SAR:</strong> Specific Absorption Rate — limit on wireless radio energy so brain tissue never warms above 2.0 degrees C.</div></div></details>
-<!-- SD_PLAIN_GUIDE_END -->
-
+  <a class="skip" href="#main">Skip to the page</a>
   <header class="sd-bar no-print">
-    <a class="sd-brand" href="/">PulseDot Neuro <em>Signal Desk</em></a>
-    <nav class="sd-nav">
-      <a href="/" aria-current="page">Overview</a>
-      <a href="/app">Live Workbench</a>
-      <a href="/deck">10-Slide Deck</a>
-      <a href="/dossier">Printable Dossier</a>
+    <a class="sd-brand" href="/" aria-label="PulseDot Neuro workbench start page">
+      <svg class="mk" width="196" height="40" viewBox="0 0 196 40" role="img" aria-label="PulseDot Neuro mark: a cap above a band of bone, with dashed lines of power crossing the bone to one small dot below"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.2 C 9.8 4.1, 30.6 3.6, 37.8 9.8" stroke-width="1.8"/><path d="M1.8 16.1 C 9.4 15.2, 16.8 15.6, 21.6 15.4 S 33.6 15.1, 40.6 16.3" stroke-width="1.3"/><path d="M2.2 21.4 C 9.6 20.6, 15.8 21.1, 21.4 20.8 S 33.2 20.5, 40.2 21.6" stroke-width="1.3"/><path d="M6.8 20.3 l2.3 -3.5 M14.6 20.2 l2.4 -3.6 M27.2 20 l2.3 -3.5 M34.6 20.3 l2.3 -3.5" stroke-width=".9"/><path d="M14.2 9.6 L15.9 13.6 M21.2 8.1 L21.3 13.3 M28.3 9.4 L26.6 13.6" stroke-width="1.3" stroke-dasharray="1.6 2.2"/><path d="M16.9 23.4 L18.8 27.2 M21.3 23.3 L21.3 26.6 M25.6 23.4 L23.8 27.2" stroke-width="1.3" stroke-dasharray="1.6 2.2"/><path d="M3.4 35.4 c 2 -1.6, 4.2 -1.4, 6 0 s 4 1.5, 6 0 s 4.1 -1.5, 6 0 s 4 1.4, 6 0 s 4 -1.5, 6 0 s 3.4 1.2, 5 .2" stroke-width="1.1"/></g><circle cx="21.3" cy="30.4" r="2.7" fill="currentColor"/><text x="50" y="26">PulseDot<tspan class="mk-tag" dx="7">Neuro</tspan></text></svg>
+      <em>workbench</em>
+    </a>
+    <nav class="sd-nav" aria-label="Workbench pages">
+      <a href="/" aria-current="page">Start</a>
+      <a href="/app">Workbench</a>
+      <a href="/deck">Workbench slides</a>
+      <a href="/dossier">Printable record</a>
     </nav>
     <div class="sd-tools">
-      <button type="button" class="sd-chip" data-sd-jargon>Plain words</button>
       <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
       <button type="button" class="sd-chip" data-sd-print>Print</button>
     </div>
   </header>
-  <main class="wrap">
-    <section class="hero">
-      <span class="badge" data-plain="Approach: wireless_me" data-tech="Modality: wireless_me">Approach: wireless_me</span>
-      <span class="badge" data-plain="Path: Class III (21 CFR 812 IDE / PMA)" data-tech="Regulatory: Class III (21 CFR 812 IDE / PMA)">Path: Class III (21 CFR 812 IDE / PMA)</span>
-      <span class="badge" data-plain="Model: CBraMod" data-tech="NFM: CBraMod">Model: CBraMod</span>
-      <h1>PulseDot Neuro</h1>
-      <p>Battery-free magnetoelectric distributed epidural BCI for treatment-resistant depression — zero chest battery, zero tunneled leads.</p>
-      <div class="cta">
-        <a class="sd-btn sd-btn-primary" href="/app">Open Live BCI Workbench</a>
-        <a class="sd-btn" href="/deck">View 10-Slide Investor &amp; FDA Deck</a>
-        <a class="sd-btn" href="/dossier">Printable Signed Dossier</a>
-        <a class="sd-btn" href="/api/regulatory/receipt.zip">Download Signed .zip Receipt</a>
+  <nav class="hk-where no-print" aria-label="Back to the idea">
+    <span class="hk-where__k">Back to</span>
+    <a href="/startups/pulsedot-neuro.html">The idea page</a>
+    <a href="/memos/pulsedot-neuro.html">Our notes on this idea</a>
+    <a href="/decks/pulsedot-neuro.html">The slide show</a>
+  </nav>
+
+  <main class="wrap" id="main">
+    <section class="opening" aria-labelledby="top-h">
+      <svg class="mk" width="196" height="40" viewBox="0 0 196 40" role="img" aria-label="PulseDot Neuro mark: a cap above a band of bone, with dashed lines of power crossing the bone to one small dot below"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.2 C 9.8 4.1, 30.6 3.6, 37.8 9.8" stroke-width="1.8"/><path d="M1.8 16.1 C 9.4 15.2, 16.8 15.6, 21.6 15.4 S 33.6 15.1, 40.6 16.3" stroke-width="1.3"/><path d="M2.2 21.4 C 9.6 20.6, 15.8 21.1, 21.4 20.8 S 33.2 20.5, 40.2 21.6" stroke-width="1.3"/><path d="M6.8 20.3 l2.3 -3.5 M14.6 20.2 l2.4 -3.6 M27.2 20 l2.3 -3.5 M34.6 20.3 l2.3 -3.5" stroke-width=".9"/><path d="M14.2 9.6 L15.9 13.6 M21.2 8.1 L21.3 13.3 M28.3 9.4 L26.6 13.6" stroke-width="1.3" stroke-dasharray="1.6 2.2"/><path d="M16.9 23.4 L18.8 27.2 M21.3 23.3 L21.3 26.6 M25.6 23.4 L23.8 27.2" stroke-width="1.3" stroke-dasharray="1.6 2.2"/><path d="M3.4 35.4 c 2 -1.6, 4.2 -1.4, 6 0 s 4 1.5, 6 0 s 4.1 -1.5, 6 0 s 4 1.4, 6 0 s 4 -1.5, 6 0 s 3.4 1.2, 5 .2" stroke-width="1.1"/></g><circle cx="21.3" cy="30.4" r="2.7" fill="currentColor"/><text x="50" y="26">PulseDot<tspan class="mk-tag" dx="7">Neuro</tspan></text></svg>
+      <p class="kicker" style="margin-top:12px;">Our idea, not a company · brain implant</p>
+      <h1 id="top-h">PulseDot Neuro</h1>
+      <p class="lede">A planned pea-sized brain implant that a cap would power through the skull, so it would need no neck wires or chest battery.</p>
+      <p>For people with severe depression that other treatments have not helped (our first choice, still open), and the surgeons and psychiatrists who treat them.</p>
+      <ul class="tight">
+        <li><strong>Not available to anyone.</strong> This is an untested idea by NeuroForge OS, with a made-up working name. It is close to Motif Neurotech's implant, "DOT" in our notes, so it will change.</li>
+        <li>Nothing is built or tested, and no regulator has approved it. We plan and fund device companies, so we are not a neutral judge.</li>
+        <li>If you are struggling now, talk to your own doctor or call your local crisis line.</li>
+        <li><strong>For a buyer:</strong> the buyers we have in mind are university neurosurgery centres, same-day surgery clinics and psychiatrist networks (none asked yet). Example price: $28,000 per implant and $3,500 per cap (example price, not live). Earliest US approval: our notes guess after 2031; a guess, not a forecast.</li>
+      </ul>
+      <div class="hero-cta">
+        <a class="sd-btn sd-btn-primary" href="/app">Open the workbench</a>
+        <a class="sd-btn" href="/startups/pulsedot-neuro.html">Read the idea page</a>
+        <a class="sd-btn" href="/memos/pulsedot-neuro.html">Read our notes</a>
+        <a class="sd-btn" href="/decks/pulsedot-neuro.html">See the slide show</a>
       </div>
     </section>
 
-    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for wireless magnetoelectric link: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">PulseDot Neuro · Interactive Wireless Magnetoelectric Epidural Cutaway</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
+    <section class="panel sd-cutaway" data-sd-cutaway data-sd-selected-layer="3" aria-labelledby="parts-h">
+      <div class="panel-head">
+        <div>
+          <p class="kicker">The idea · all planned, none built</p>
+          <h2 id="parts-h">No battery in the head: the cap would send power through the bone</h2>
+        </div>
+        <span class="sd-state sd-state--ok" data-sd-cutaway-badge>CAP IN PLACE</span>
       </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive wireless magnetoelectric epidural cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Wearable transmitter cap coil</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Magnetoelectric crystal transducer</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Helium-tight ceramic enclosure</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>Multi-node timing &amp; safety controller</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Epidural stimulation contact pad</span></button></div>
+      <p>The node would carry no battery. It could only work while the cap sits over it. Pick a layer to read what it would do.</p>
+      <div class="split">
+        <div>
+          <div class="figbox">
+            <svg viewBox="0 0 540 360" role="img" aria-label="Layers lifted apart, top to bottom: A the cap, B the skull bone, C the PulseDot node, D the dura, E the brain surface. Dashed power lines run from the cap to the node when the cap is in place." data-sd-cutaway-svg></svg>
+          </div>
+          <p class="figcap">A to E show how our planned parts would stack, not to scale. C, the node, is the one part in colour. Clinic software is not built yet. <span class="label">Teaching picture</span></p>
+          <div class="sd-pins" role="group" aria-label="Pick a layer">
+            <button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">A</span><span>Wearable cap</span></button>
+            <button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">B</span><span>Skull bone</span></button>
+            <button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="true"><span class="sd-pin-num">C</span><span>PulseDot node</span></button>
+            <button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="false"><span class="sd-pin-num">D</span><span>Dura</span></button>
+            <button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">E</span><span>Brain surface</span></button>
+          </div>
         </div>
         <div>
-          <label for="sd-explode-slider-landing" style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input id="sd-explode-slider-landing" type="range" min="0" max="100" value="45" data-sd-explode aria-label="Explode layer separation" style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
+          <label class="slider" for="sd-explode-slider-landing">Lift the layers apart: <strong data-sd-explode-val>45%</strong></label>
+          <input id="sd-explode-slider-landing" type="range" min="0" max="100" value="45" data-sd-explode />
+          <div class="sum" data-sd-cutaway-info aria-live="polite"></div>
+          <p class="sum" data-sd-cutaway-msg aria-live="polite"></p>
+          <div class="btn-row">
+            <button type="button" class="sd-btn sd-btn-alt" data-sd-test-failure>Slip the cap</button>
+            <button type="button" class="sd-btn" data-sd-reset-safe>Put the cap back</button>
           </div>
         </div>
       </div>
     </section>
-    <div class="grid">
-      <div class="card"><h3 data-plain="What makes this device unique" data-tech="20% Custom Domain Moat">What makes this device unique</h3><p style="margin:0;color:var(--muted);">Pea-sized battery-free magnetoelectric epidural nodes wirelessly powered through the skull with &gt;=1.25x link margin, FCC SAR &lt;=1.6 W/kg, MIL-STD-883 hermeticity, and 20-minute outpatient placement.</p></div>
-      <div class="card"><h3 data-plain="Automatic Safety Gate" data-tech="Fail-Closed Physics Gate">Automatic Safety Gate</h3><p style="margin:0;color:var(--muted);">Every stimulation, acoustic, optical, thermal, or DNA check runs deterministic safety verification before execution.</p></div>
-      <div class="card"><h3 data-plain="Audit Log &amp; Human Review" data-tech="FDA PCCP &amp; 21 CFR 820 DHF">Audit Log &amp; Human Review</h3><p style="margin:0;color:var(--muted);">Shadow-mode decoder checks, safe abstention on drift, clinician sign-off, and tamper-evident SHA-256 receipts.</p></div>
-    </div>
-    <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> Physics calculations, decoder benchmarks, and DHF drafts shown here are <em>in-silico</em> engineering verifications — not FDA clearance or clinical trial efficacy claims.</aside>
+
+    <section aria-labelledby="try-h">
+      <h2 id="try-h">What you can try in the workbench</h2>
+      <div class="cards3">
+        <div class="card"><h3>Move the cap</h3><p>Slide the cap, change the bone, or start a heat pause. See what the tablet would say, what the node would do and what the clinic would see. Words come from our draft screens.</p></div>
+        <div class="card"><h3>Run the power and heat check</h3><p>Send numbers to our power model and see if they stay inside the lines we set. Our calculation, not measured. Lines that break go to a practice review list.</p></div>
+        <div class="card"><h3>Read the example numbers</h3><p>Example prices and a buyer view, each marked "example for planning, not a forecast". We have no customers, sales, partners or measured results.</p></div>
+      </div>
+    </section>
+
+    <aside class="boundary" aria-label="What this page does not show">
+      <p style="margin:0;"><strong>What this page does not show.</strong> No tested result, no approval and no measured data. That the node goes quiet without the cap is a design aim, not tested. There is no way to contact us yet.</p>
+    </aside>
   </main>
+
   <script>
+    /* Shared page tools: theme, print, the layer drawing. */
     (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Wearable transmitter cap coil", "tech": "340 kHz External Magnetic Field Coil", "why": "Drives low-frequency magnetic field through scalp while keeping head SAR <= 1.6 W/kg (FCC 47 CFR 2.1093)."}, {"n": "2", "depth": "4 - 8 mm", "plain": "Magnetoelectric crystal transducer", "tech": "Metglas / PZT Piezoelectric Laminate", "why": "Converts 340 kHz magnetic flux into >= 2.5 mW electrical power without an implanted lithium battery."}, {"n": "3", "depth": "8 - 10 mm", "plain": "Helium-tight ceramic enclosure", "tech": "MIL-STD-883 Hermetic Titanium-Ceramic Seal", "why": "Protects the pea-sized 8 mm epidural node from moisture over a 10-year soak life."}, {"n": "4", "depth": "10 - 12 mm", "plain": "Multi-node timing & safety controller", "tech": "TDMA Sync ASIC + Charge-Balance Interlock", "why": "Keeps multi-site sync jitter <= 200 us and enforces ISO 14708-3 thermal delta-T <= 2.0 C."}, {"n": "5", "depth": "12 - 14 mm", "plain": "Epidural stimulation contact pad", "tech": "Leadless PtIr Epidural Electrode Surface", "why": "Delivers biphasic neuromodulation above the dura with zero tunneled neck leads or cortical penetration."}];
+      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme";
+      var LAYERS = [
+        { n: 1, k: "A", name: "Wearable cap", why: "It would send power through the skull by a magnetic field. It would have limits on heat in the head (planned, not built)." },
+        { n: 2, k: "B", name: "Skull bone", why: "The bone the power passes through. Nothing would cross the skin: no wire down the neck, no chest battery." },
+        { n: 3, k: "C", name: "PulseDot node", why: "A sealed implant we aim to make pea-sized, just under the skull bone. It would carry no battery and turn the power into small pulses. The power method in our notes is called magnetoelectric: a thin layer in the node would turn the cap's magnetic field into electricity. Not built or tested." },
+        { n: 4, k: "D", name: "Dura", why: "The brain's tough outer cover. The node would sit above it, not in the brain." },
+        { n: 5, k: "E", name: "Brain surface", why: "The area the pulses would reach. Which brain area to target: no choice made." }
+      ];
       function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
+        try { var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY); if (v === "research-dark" || v === "dark") return "research-dark"; } catch (_) {}
         return "research-light";
       }
       function setTheme(t) {
@@ -155,27 +271,47 @@
         document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
         if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
       }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
+      function slab(x, y, w, d, fill, stroke, sw) {
+        return '<polygon points="' + x + ',' + y + ' ' + (x + w) + ',' + (y - d) + ' ' + (x + w + 90) + ',' + (y - d + 22) + ' ' + (x + 90) + ',' + (y + 22) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>'
+          + '<polygon points="' + x + ',' + y + ' ' + (x + 90) + ',' + (y + 22) + ' ' + (x + 90) + ',' + (y + 31) + ' ' + x + ',' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/>';
       }
       function renderCutaway(root) {
         var svg = root.querySelector("[data-sd-cutaway-svg]");
         var info = root.querySelector("[data-sd-cutaway-info]");
+        var msg = root.querySelector("[data-sd-cutaway-msg]");
         var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
+        var sel = Number(root.getAttribute("data-sd-selected-layer") || 3);
+        var sep = (Number(slider ? slider.value : 45) / 100) * 26;
+        var slipped = root.classList.contains("is-conflict");
         if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
+          var ys = LAYERS.map(function (_, i) { return 48 + i * (50 + sep); });
+          var out = ['<defs><pattern id="sdH" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--hatch)" stroke-width="1.2"/></pattern></defs>'];
+          if (!slipped) {
+            [-26, 0, 26].forEach(function (dx) {
+              out.push('<line x1="' + (250 + dx) + '" y1="' + (ys[0] + 10) + '" x2="' + (250 + dx * 0.3) + '" y2="' + (ys[2] - 4) + '" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 5"/>');
+            });
+          }
           LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
+            var y = ys[idx], active = L.n === sel;
+            var stroke = "var(--ink)", sw = active ? 3 : 1.4;
             var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
+            var g = '<g data-layer-pick="' + L.n + '" style="cursor:pointer;">';
+            var lx;
+            if (L.n === 1) {
+              g += '<g' + (slipped ? ' transform="translate(-96 8)"' : '') + '>' + slab(150, y, 120, 12, fill, stroke, sw) + '</g>';
+              if (slipped) g += '<polygon points="150,' + y + ' 270,' + (y - 12) + ' 360,' + (y + 10) + ' 240,' + (y + 22) + '" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 4"/>';
+              lx = 360;
+            } else if (L.n === 3) {
+              g += '<ellipse cx="250" cy="' + (y + 4) + '" rx="' + (active ? 26 : 22) + '" ry="10" fill="var(--rust)" stroke="var(--ink)" stroke-width="' + sw + '"/>';
+              lx = 276;
+            } else {
+              g += slab(60, y, 300, 18, fill, stroke, sw);
+              lx = 450;
+            }
+            g += '<line x1="' + lx + '" y1="' + (y + 4) + '" x2="486" y2="' + (y + 4) + '" stroke="var(--ink)" stroke-width="1.2"/>';
+            g += '<circle cx="508" cy="' + (y + 4) + '" r="22" fill="' + (active ? "var(--ink)" : "var(--paper)") + '" stroke="var(--ink)" stroke-width="1.6"/>';
+            g += '<text x="508" y="' + (y + 13) + '" text-anchor="middle" font-size="26" font-family="var(--mono)" fill="' + (active ? "var(--paper)" : "var(--ink)") + '">' + L.k + '</text></g>';
+            out.push(g);
           });
           svg.innerHTML = out.join("");
           svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
@@ -183,41 +319,36 @@
           });
         }
         root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
+        var picked = LAYERS[sel - 1] || LAYERS[2];
+        if (info) info.innerHTML = "<strong>" + picked.k + ". " + picked.name + "</strong><br>" + picked.why;
+        if (msg) msg.textContent = slipped
+          ? "Cap slipped: the power would miss the node, so the pulses would stop. The design aims for the node to go quiet. Not tested."
+          : "Cap in place: power would cross the bone to the node. A design aim, not tested.";
       }
       setTheme(getTheme());
       document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
+        b.addEventListener("click", function () { var c = document.documentElement.getAttribute("data-theme"); setTheme(c === "research-dark" ? "research-light" : "research-dark"); });
       });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
       document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
       document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
         var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
+        if (sl) sl.addEventListener("input", function () { var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root); });
         root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
           b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
         });
+        var badge = root.querySelector("[data-sd-cutaway-badge]");
         var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
         if (fb) fb.addEventListener("click", function () {
           root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
+          if (badge) { badge.className = "sd-state sd-state--stop"; badge.textContent = "CAP SLIPPED · NO POWER"; }
+          renderCutaway(root);
         });
         if (rb) rb.addEventListener("click", function () {
           root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
+          if (badge) { badge.className = "sd-state sd-state--ok"; badge.textContent = "CAP IN PLACE"; }
+          renderCutaway(root);
         });
+        renderCutaway(root);
       });
     })();
   </script>

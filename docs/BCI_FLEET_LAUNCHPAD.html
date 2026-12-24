@@ -3,19 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Interactive 60-startup product console: launch, preview, and compare all 15 hardware studio workbenches and 45 software startup screens in one unified workspace." />
-  <title>60-Startup Live Product Console · Sense.Silicon</title>
+  <meta name="description" content="All 60 NeuroForge OS prototypes on one page: 15 studio workbenches and 45 software prototypes. None is tested on people. Open each overview, memo and deck." />
+  <link rel="icon" href="data:," />
+  <title>All 60 prototypes · Sense.Silicon</title>
   <link rel="stylesheet" href="sd-kit/tokens.css" />
   <link rel="stylesheet" href="sd-kit/fonts.css" />
   <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
   <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
-  <script src="sd-kit/sense-cmdk.js" defer></script>
-  <script src="sd-kit/sense-cloud.js" defer></script>
   <style>
     :root{
       --paper:#f4ede1;--card:#fbf8f2;--sand:#ece3d3;--espresso:#2a1f19;--ink:#211a16;--mute:#54493f;--quiet:#6b5f54;
       --line:#dccfba;--line-strong:#b9a98f;--rust:#9b4019;--on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
-      --hatch-line:#7d7268;--hatch-w:1.25px;
+      --hatch-line:#7d7268;
       --font-display:"Source Serif 4","Iowan Old Style",Charter,Georgia,serif;
       --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
       --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -26,60 +25,71 @@
     }
     *{box-sizing:border-box}
     html,body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.55 var(--font-display);overflow-x:clip}
+    a{color:var(--ink)}
     .appbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;min-height:56px;padding:6px 24px;background:var(--espresso);color:var(--on-bar)}
-    .brand{color:inherit;text-decoration:none;font:600 1.1rem/1 var(--font-display);display:inline-flex;align-items:center;gap:8px}
-    .appbar nav{display:flex;gap:14px;flex-wrap:wrap}
-    .appbar nav a{color:var(--on-bar-mute);text-decoration:none;font:400 .95rem/1 var(--font-ui);padding:8px 4px}
-    .appbar nav a:hover,.appbar nav a[aria-current="page"]{color:var(--on-bar);border-bottom:2px solid var(--rust)}
+    .brand{color:inherit;text-decoration:none;font:600 1.1rem/1 var(--font-display);display:inline-flex;align-items:center;gap:8px;min-height:44px}
+    .appbar nav{display:flex;gap:4px 14px;flex-wrap:wrap}
+    .appbar nav a{color:var(--on-bar-mute);text-decoration:none;font:400 .95rem/1 var(--font-ui);padding:0 4px;min-height:44px;display:inline-flex;align-items:center;border-bottom:2px solid transparent}
+    .appbar nav a:hover{color:var(--on-bar)}
+    .appbar nav a[aria-current="page"]{color:var(--on-bar);border-bottom-color:var(--rust)}
     .appbar__end{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}
-    .bar-btn{min-height:38px;padding:0 12px;border:1px solid var(--bar-line);border-radius:6px;background:transparent;color:var(--on-bar);font:500 .88rem/1 var(--font-ui);cursor:pointer}
+    .bar-btn{min-height:44px;padding:0 14px;border:1px solid var(--bar-line);border-radius:6px;background:transparent;color:var(--on-bar);font:500 .9rem/1 var(--font-ui);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
     .where{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-height:48px;padding:6px 24px;border-bottom:1px solid var(--line);background:var(--paper);font-family:var(--font-ui);font-size:.9rem}
-    .where__k{font:500 .75rem/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+    .where__k{font:500 .875rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
     main{max-width:1160px;margin:0 auto;padding:28px 18px 72px}
-    .kicker{margin:0 0 8px;font:500 .8rem/1.4 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+    .kicker{margin:0 0 8px;font:500 .875rem/1.4 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
     h1{font:400 clamp(1.9rem,1.2rem + 2.2vw,2.85rem)/1.12 var(--font-display);margin:0 0 12px;max-width:26ch}
     h1 em{font-style:italic}
-    .lede{font-size:1.1rem;color:var(--mute);max-width:64ch;margin:0 0 20px}
-    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;margin:20px 0 24px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    h2{font:400 1.4rem/1.2 var(--font-display);margin:0 0 10px}
+    .lede{font-size:1.1rem;color:var(--mute);max-width:64ch;margin:0 0 12px}
+    .note{font:400 1rem/1.5 var(--font-ui);color:var(--ink);max-width:70ch;margin:0 0 8px}
+    .note b{font-weight:600}
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;margin:20px 0 24px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
     .counts>div{padding:16px 20px;background:var(--card)}
-    .counts dt{font:500 .76rem/1.3 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+    .counts dt{font:500 .875rem/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
     .counts dd{margin:4px 0 0}
     .counts b{display:block;font:400 2.2rem/1 var(--font-display);margin:4px 0}
-    .counts span{font:400 .84rem/1.35 var(--font-ui);color:var(--mute)}
+    .counts span{font:400 .9rem/1.35 var(--font-ui);color:var(--mute)}
     .counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 28%,transparent) 6px 7.25px),var(--card)}
     .counts>div[data-state=notrun] b{font-style:italic;color:var(--mute)}
     .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:22px}
+    .status{margin:0 0 14px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:6px;background:var(--paper);font:400 .95rem/1.45 var(--font-ui);color:var(--ink)}
+    .status strong{font-weight:600}
+    .status__dev{display:block;margin-top:6px;font-size:.9375rem;color:var(--mute)}
     .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-    .search{flex:1 1 260px;min-height:44px;padding:8px 12px;border:1.25px solid var(--line-strong);border-radius:6px;background:var(--paper);color:var(--ink);font:400 .95rem/1.2 var(--font-ui)}
-    .chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.25px solid var(--line-strong);background:var(--paper);color:var(--ink);font:500 .85rem/1 var(--font-ui);cursor:pointer}
+    .search{flex:1 1 260px;min-height:44px;padding:8px 12px;border:1.25px solid var(--line-strong);border-radius:6px;background:var(--paper);color:var(--ink);font:400 .95rem/1.2 var(--font-ui);min-width:0}
+    .chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.25px solid var(--line-strong);background:var(--paper);color:var(--ink);font:500 .9rem/1 var(--font-ui);cursor:pointer}
     .chip.is-active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-    .card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px;transition:transform 140ms ease,border-color 140ms ease}
-    .card:hover{transform:translateY(-2px);border-color:var(--rust)}
-    .card__top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-    .tag{padding:2px 8px;border-radius:999px;border:1px solid var(--line-strong);font:500 .72rem/1.4 var(--font-mono);text-transform:uppercase;color:var(--mute)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+    .card:hover{border-color:var(--ink)}
+    .card__top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .tag{padding:2px 8px;border-radius:999px;border:1px solid var(--line-strong);font:500 .875rem/1.4 var(--font-ui);color:var(--mute)}
     .tag--hw{background:var(--ink);color:var(--paper);border-color:var(--ink)}
     .card h3{margin:0;font:400 1.25rem/1.2 var(--font-display)}
-    .card__links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
-    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 11px;font:600 .8rem/1 var(--font-ui);background:var(--ink);color:var(--paper);border:1.25px solid var(--ink);text-decoration:none;cursor:pointer}
+    .card p{margin:0;font:400 .95rem/1.45 var(--font-ui);color:var(--mute)}
+    .card__links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:4px;font:600 .875rem/1 var(--font-ui);background:var(--ink);color:var(--paper);border:1.25px solid var(--ink);text-decoration:none;cursor:pointer}
     .btn--ghost{background:transparent;color:var(--ink)}
-    .btn--rust{background:var(--rust);border-color:var(--rust);color:#fbf8f2}
+    .empty{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0;color:var(--mute);font-family:var(--font-ui)}
+    .status code{font:400 .875rem/1.3 var(--font-mono);background:var(--card);padding:1px 5px;border-radius:3px}
 
-    /* Interactive Slide-Over Live Preview Drawer */
     .drawer-bg{position:fixed;inset:0;z-index:900;background:rgba(15,11,9,.64);display:none;justify-content:flex-end}
     .drawer-bg.is-open{display:flex}
-    .drawer{width:min(980px,96vw);height:100vh;background:var(--card);border-left:2px solid var(--ink);display:flex;flex-direction:column}
-    .drawer__head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;background:var(--espresso);color:var(--on-bar)}
+    .drawer{width:min(980px,100vw);height:100vh;height:100dvh;background:var(--card);border-left:2px solid var(--ink);display:flex;flex-direction:column}
+    .drawer__head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 10px;padding:10px 16px;background:var(--espresso);color:var(--on-bar)}
+    .drawer__actions{display:flex;gap:8px;flex-wrap:wrap}
+    .drawer__head strong{font:400 1.1rem/1.2 var(--font-display);min-width:0;overflow-wrap:anywhere}
     .drawer iframe{flex:1;width:100%;border:0;background:var(--paper)}
   </style>
 </head>
 <body>
   <header class="appbar sd-espresso-bar no-print">
-    <a class="brand" href="index.html">Sense.Silicon <em>Product Console</em></a>
+    <a class="brand" href="index.html">Sense.Silicon <em>Prototypes</em></a>
     <nav aria-label="Primary">
       <a href="index.html">Home</a>
       <a href="explore.html">Explore</a>
-      <a href="BCI_FLEET_LAUNCHPAD.html" aria-current="page">All 60 Products</a>
+      <a href="BCI_FLEET_LAUNCHPAD.html" aria-current="page">All 60 prototypes</a>
       <a href="BCI_VENTURE_BUILDER.html">Venture Builder</a>
       <a href="BCI_COMMUNITY_HUB.html">Team Workspaces</a>
     </nav>
@@ -90,125 +100,245 @@
 
   <nav class="where no-print" aria-label="You are here">
     <span class="where__k">You are at</span>
-    <strong>All 60 Products · Unified Interactive Fleet Console</strong>
+    <strong>All 60 prototypes</strong>
   </nav>
 
   <main>
-    <p class="kicker">Unified Product Portfolio · Live Apps, Landing Pages &amp; Briefs</p>
-    <h1>Launch and preview every product screen <em>from one workspace.</em></h1>
-    <p class="lede">Browse all 15 hardware studio workbenches and 45 software verification screens. Open any live app in the slide-over preview drawer or jump directly to its overview page, slide deck, and diligence memo.</p>
+    <p class="kicker">NeuroForge OS · untested prototypes</p>
+    <h1>All 60 prototypes, <em>on one page.</em></h1>
+    <p class="lede">There are two kinds. Each studio workbench is a design screen for one planned brain device. The exception is IDE-Pilot QMS, which tracks safety tests instead. Most software prototypes check numbers against limits we set ourselves. A few count deadlines, check claims or ads, or let teams practise shared studies. None has been tested on people.</p>
+    <p class="note"><b>As of 24 December 2026</b>, none of the 60 has been tested on people and none has FDA clearance or approval. To check one prototype's current state, open its <b>Overview</b> page.</p>
+    <p class="note">This page is for investors, device engineers and hospital teams weighing an early idea. <b>Overview</b> is a one-page summary of the idea and what is not tested. <b>Memo</b> is a longer review of risks and our scores. <b>Deck</b> is a short slide show. Workbenches have all three; software prototypes have an overview.</p>
+    <p class="note">Sense.Silicon is this guide site. NeuroForge OS is the small team that builds the prototypes and runs the site.</p>
 
-    <dl class="counts">
-      <div><dt>Live Products</dt><dd><b id="ct-total">60</b><span>mounted under one server</span></dd></div>
-      <div><dt>Hardware Studio</dt><dd><b id="ct-hw">15</b><span>interactive workbenches + decks</span></dd></div>
-      <div><dt>Software Apps</dt><dd><b id="ct-sw">45</b><span>house-style verification tools</span></dd></div>
-      <div data-state="notrun"><dt>FDA-Cleared Products</dt><dd><b>None</b><span>pre-clinical prototypes only</span></dd></div>
+    <dl class="counts" data-hk-signature>
+      <div><dt>Prototypes</dt><dd><b id="ct-total">60</b><span>none tested on people</span></dd></div>
+      <div><dt>Studio workbenches</dt><dd><b id="ct-hw">15</b><span>design screens, plus one test tracker</span></dd></div>
+      <div><dt>Software prototypes</dt><dd><b id="ct-sw">45</b><span>most check limits we chose</span></dd></div>
+      <div data-state="notrun"><dt>FDA status</dt><dd><b>None</b><span>No FDA clearance or approval. The FDA is the US Food and Drug Administration.</span></dd></div>
     </dl>
 
-    <section class="panel" aria-label="Portfolio Split Chart">
-      <svg viewBox="0 0 840 62" role="img" aria-label="Portfolio breakdown bar: 15 hardware studio apps and 45 software startup screens" style="width:100%;height:auto;display:block;">
-        <text x="0" y="14" font-family="var(--font-mono)" font-size="11" fill="var(--mute)">PORTFOLIO ARCHITECTURE: 15 HARDWARE STUDIO WORKBENCHES (25%) · 45 SOFTWARE VERIFICATION APPS (75%)</text>
-        <rect x="0" y="24" width="210" height="24" rx="3" fill="var(--ink)"/>
-        <text x="12" y="40" font-family="var(--font-mono)" font-size="11" fill="var(--paper)">15 Hardware Studio</text>
-        <rect x="214" y="24" width="626" height="24" rx="3" fill="var(--rust)"/>
-        <text x="228" y="40" font-family="var(--font-mono)" font-size="11" fill="#fbf8f2">45 Software Verification Products (CSV Gates, Safety &amp; Clinical Ops)</text>
-      </svg>
-    </section>
-
-    <section class="panel" aria-label="Filter and launch all 60 products">
+    <section class="panel" aria-labelledby="list-h">
+      <h2 id="list-h">Find a prototype</h2>
+      <p class="status" id="fl-status" role="status">Checking for the studio server.</p>
       <div class="controls">
-        <input id="fl-search" class="search" type="search" placeholder="Filter by product name (SpikeLink, NeuroCaregiver, VenoLink, NeuroBaro, NeuroData...)" aria-label="Filter 60 products" />
-        <button type="button" class="chip is-active" data-cohort="all">All (60)</button>
-        <button type="button" class="chip" data-cohort="hw">Hardware Studio (15)</button>
-        <button type="button" class="chip" data-cohort="sw">Software Startups (45)</button>
+        <input id="fl-search" class="search" type="search" placeholder="Name or topic, such as sleep or EEG" aria-label="Search the 60 prototypes by name or topic" />
+        <button type="button" class="chip is-active" data-cohort="all" aria-pressed="true">All (60)</button>
+        <button type="button" class="chip" data-cohort="hw" aria-pressed="false">Studio workbenches (15)</button>
+        <button type="button" class="chip" data-cohort="sw" aria-pressed="false">Software prototypes (45)</button>
       </div>
       <div class="grid" id="fl-grid"></div>
     </section>
   </main>
 
-  <div class="drawer-bg" id="preview-drawer" role="dialog" aria-modal="true" aria-label="Live Product Screen Preview">
+  <div class="drawer-bg" id="preview-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
     <div class="drawer">
       <div class="drawer__head">
-        <strong id="drawer-title" style="font-family:var(--font-display);font-size:1.1rem;">Live Product Preview</strong>
-        <div style="display:flex;gap:8px;">
-          <a id="drawer-newtab" class="bar-btn" style="text-decoration:none;display:inline-flex;align-items:center;" target="_blank" rel="noopener">Open Full Tab &rarr;</a>
+        <strong id="drawer-title">Preview</strong>
+        <div class="drawer__actions">
+          <a id="drawer-newtab" class="bar-btn" target="_blank" rel="noopener">Open in a new tab</a>
           <button type="button" class="bar-btn" id="drawer-close">Close</button>
         </div>
       </div>
-      <iframe id="drawer-frame" title="Live product preview frame"></iframe>
+      <iframe id="drawer-frame" title="Prototype preview"></iframe>
     </div>
   </div>
 
   <script>
     (function () {
-      var items = [];
+      // Names and one-line summaries come from each page's own title in docs/startups and docs/products.
+      var FLEET = [
+        ["hw", "barriersonix-bbb", "BarrierSonix BBB", "Pulsed sound and tiny bubbles open the brain's blood barrier for a short time, so cancer drugs can get in"],
+        ["hw", "biomerge-lab", "BioMerge Lab", "A living patch on the brain surface, read by sound from the scalp"],
+        ["hw", "cortexfilm-studio", "CortexFilm Studio", "A planned film thin enough to follow the brain's folds"],
+        ["hw", "ide-pilot-qms", "IDE-Pilot QMS", "Each brain-device safety requirement, threaded to its test and sign-off"],
+        ["hw", "neuroasic-forge", "NeuroASIC Forge", "A ready-made chip for recording brain signals"],
+        ["hw", "neuroshield-rns", "NeuroShield RNS", "A skull implant that listens for a seizure starting and answers with a short pulse"],
+        ["hw", "optineuro-icu", "OptiNeuro ICU", "A soft cap that uses timed light to watch brain blood oxygen in intensive care"],
+        ["hw", "pulsedot-neuro", "PulseDot Neuro", "A pea-sized implant over the brain, powered through the skull by a cap"],
+        ["hw", "rapideeg-icu", "RapidEEG ICU", "A quick bedside headband that reads brainwaves (EEG)"],
+        ["hw", "retinapulse-clinical", "RetinaPulse Clinical", "A tiny chip under the retina, powered by light from camera glasses, for people who lost central vision"],
+        ["hw", "sonofocus-os", "SonoFocus OS", "Sound aimed through the skull, corrected for each head"],
+        ["hw", "spikelink-os", "SpikeLink OS", "A brain implant that would let people with paralysis type"],
+        ["hw", "steerdbs-neuro", "SteerDBS Neuro", "Steering deep brain stimulation, where a wire in the brain sends small pulses"],
+        ["hw", "vaguspulse-bio", "VagusPulse Bio", "A nerve implant that listens before each dose"],
+        ["hw", "venolink-stent", "VenoLink Stent-16", "A brain implant placed through a vein, with no skull opening planned"],
+        ["sw", "neurobaro-cardio", "NeuroBaro Cardio", "The room left above each example limit, before a stimulator is tested"],
+        ["sw", "neurobio-autonomic", "NeuroBio Autonomic", "Check both sides of a nerve-stimulation implant design before a lab"],
+        ["sw", "neuroboardroom-vc", "NeuroBoardroom", "Will the cash outlast the next FDA step? A rough runway check for brain device startups"],
+        ["sw", "neurocaregiver-ops", "NeuroCaregiver Ops", "A weekly check of home BCI device tasks"],
+        ["sw", "neurochem-ecap", "NeuroChem Safety Check", "A first screen for an implant that senses dopamine and shines light"],
+        ["sw", "neurocochlear-hear", "NeuroCochlear Hear", "Check an implant wire's push and a skin pad's current against limits we set"],
+        ["sw", "neurodata-coop", "NeuroData Co-Op", "Check a consent list before sharing brain recordings: one \"no\" holds the whole share"],
+        ["sw", "neurodecoder-cloud", "NeuroDecoder Cloud", "Check that brain-signal decoding software answers fast enough in 95 of 100 trials, not just on average"],
+        ["sw", "neurodrug-bbb", "NeuroDrug BBB", "Checks planned ultrasound settings for getting drugs into the brain"],
+        ["sw", "neuroecap-spine", "NeuroECAP Spine", "Is the sensor ready in time to hear the nerve's reply? A prototype check against our own limits"],
+        ["sw", "neuroethics-shield", "Neuroethics Shield", "A first read of the promises a brain-implant company makes to its patients"],
+        ["sw", "neuroexit-ip", "NeuroExit", "Count the days your public showing has left you to file a US patent"],
+        ["sw", "neuroexplant-chain", "NeuroSterile Explant Check", "One failed step holds a removed implant's whole return log"],
+        ["sw", "neurofab-yield", "NeuroFab Yield", "Checks a wafer's chip test results"],
+        ["sw", "neurofederate-data", "NeuroFederate", "Lets teams practise shared brain-data studies"],
+        ["sw", "neuroforensics-capa", "NeuroForensics CAPA", "The lab file and the field file of a returned brain implant, read as one case"],
+        ["sw", "neurohdtcs-fem", "NeuroHD-tDCS FEM", "Does the planned field land in the window? A rule check for brain-stimulation plans"],
+        ["sw", "neuroicu-critical", "NeuroICU Care Desk", "One quick brain-wave kit, checked at the bed, across the shift and at home"],
+        ["sw", "neuroinsure-risk", "NeuroInsure Risk Desk", "Count an implant's bench-test failures against one line before you cover its trial"],
+        ["sw", "neuromicro-robot", "NeuroMicro", "Check two numbers for a tiny magnetic brain robot and two for a brain stimulation wire, against limits we guessed"],
+        ["sw", "neuroos-interop", "NeuroOS Interop", "Holds two bench timing numbers against two fixed limits"],
+        ["sw", "neuroredteam-sec", "NeuroRedTeam Security Desk", "Runs eight fixed attacks on our own safety checks for brain-device software"],
+        ["sw", "neuroreg-copilot", "NeuroReg Copilot", "A first look at an implant's software parts list, one line at a time"],
+        ["sw", "neurorehab-mobility", "NeuroRehab & Mobility OS", "Race a rehab device's planned reaction times against their deadlines"],
+        ["sw", "neuroreimburse-pro", "NeuroReimburse", "Checks insurance claims for brain-device surgery"],
+        ["sw", "neurosafety-bench", "NeuroSafety Bench", "Four peaks from an implant bench log, held up against four fixed limit lines"],
+        ["sw", "neuroscale-bench", "NeuroScale Bench", "See which boxes in an implant design to change before a first human study"],
+        ["sw", "neuroseizure-guard", "NeuroSeizure Guard", "Check epilepsy and stroke-rehab implant timings against nine example limits we chose"],
+        ["sw", "neurosleep-dream", "NeuroSleep", "Two bars a sleep apnea stimulator's breathing number must pass under"],
+        ["sw", "neurosonic-noninvasive", "NeuroSonic", "Check six design numbers for three devices that work from outside the head, before you book lab time"],
+        ["sw", "neurospike-edge", "NeuroSpike Edge", "Will your brain-signal AI fit on an implant chip?"],
+        ["sw", "neurosterile-hil", "NeuroSterile Bench", "Two clocks for an implant: shelf months and battery years"],
+        ["sw", "neurostim-closedloop", "NeuroStim Closed-Loop", "One stimulator design held up to three therapy checks"],
+        ["sw", "neurosurgical-sim", "Neurosurgical Sim", "A go-or-hold check on a robot brain-implant plan"],
+        ["sw", "neurotms-clinic", "NeuroTMS Clinic", "Checks one magnetic brain-stimulation (TMS) plan, clinic and home together"],
+        ["sw", "neurotrial-ops", "NeuroTrial Ops", "Will this screening list fill the trial by its target month?"],
+        ["sw", "neurotwin-arena", "NeuroTwin Arena", "One made-up patient group, run through seven brain-device types side by side"],
+        ["sw", "neurovac-diligence", "NeuroVAC Diligence Desk", "Does the cash outrun the go-ahead? A first check of brain-device startups"],
+        ["sw", "neurovbc-outcomes", "NeuroVBC Outcomes", "Checks whether a batch of rehab milestone records clears an 85% line"],
+        ["sw", "neurovision-sensory", "NeuroVision Sensory", "Three senses, one verdict: a limit check for implant designs"],
+        ["sw", "neurowear-wetware", "NeuroWear Lab Check", "Hold six early bench numbers against fixed lines we drew ourselves"],
+        ["sw", "neurowellness-claims", "NeuroWellness Claims", "Checks wellness gadget ads for medical words"],
+        ["sw", "neuroxr-rehab", "NeuroXR Rehab", "Check a speech board's blink rate and a VR room's lag against seven rules"],
+        ["sw", "signalqc-cloud", "SignalQC Cloud", "Find the flat or overloaded channel in an EEG recording before analysis"],
+        ["sw", "venolink-clinical-suite", "VenoLink Clinical Suite", "A vein fit check for a planned brain-signal stent"]
+      ];
+      var items = FLEET.map(function (r) { return { cohort: r[0], id: r[1], title: r[2], blurb: r[3] }; });
+      var server = null; // null: still checking; false: static copy; object: ids the studio server can open
       var cohort = "all";
       var qEl = document.getElementById("fl-search");
       var gridEl = document.getElementById("fl-grid");
+      var statusEl = document.getElementById("fl-status");
 
-      function titleCase(slug) {
-        return slug.split("-").map(function (w) { return w ? w[0].toUpperCase() + w.slice(1) : ""; }).join(" ");
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function links(it) {
+        var hw = it.cohort === "hw";
+        var out = '<a class="btn btn--ghost" href="' + (hw ? "startups/" : "products/") + it.id + '.html">Overview</a>';
+        if (hw) {
+          out += '<a class="btn btn--ghost" href="memos/' + it.id + '.html">Memo</a>'
+            + '<a class="btn btn--ghost" href="decks/' + it.id + '.html">Deck</a>';
+        }
+        if (server && server[it.id]) {
+          out += '<button type="button" class="btn" data-preview="' + esc(server[it.id]) + '" data-title="' + esc(it.title) + '">'
+            + (hw ? "Open workbench" : "Open product screen") + '</button>';
+        }
+        return out;
+      }
+
+      var COHORT_NAME = { hw: "studio workbench", sw: "software prototype" };
+
+      function matches(it, q) {
+        return !q || it.id.indexOf(q) !== -1 || it.title.toLowerCase().indexOf(q) !== -1
+          || it.blurb.toLowerCase().indexOf(q) !== -1;
+      }
+
+      function setCohort(next) {
+        cohort = next;
+        document.querySelectorAll("[data-cohort]").forEach(function (b) {
+          var on = b.getAttribute("data-cohort") === next;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        render();
+      }
+
+      function emptyState(q) {
+        var anywhere = items.filter(function (it) { return matches(it, q); }).length;
+        var said = esc((qEl.value || "").trim());
+        if (cohort !== "all" && anywhere) {
+          return '<p class="empty"><span>No ' + COHORT_NAME[cohort] + ' matches \u201c' + said + '\u201d. The filter "'
+            + (cohort === "hw" ? "Studio workbenches" : "Software prototypes") + '" is on. With it off, ' + anywhere
+            + (anywhere === 1 ? ' prototype matches' : ' prototypes match') + '.</span>'
+            + '<button type="button" class="btn btn--ghost" data-clear="filter">Show all 60</button></p>';
+        }
+        return '<p class="empty"><span>No prototype matches \u201c' + said + '\u201d in all 60.</span>'
+          + '<button type="button" class="btn btn--ghost" data-clear="all">Clear search</button></p>';
       }
 
       function render() {
         var q = (qEl.value || "").trim().toLowerCase();
-        var filtered = items.filter(function (it) {
+        var shown = items.filter(function (it) {
           if (cohort !== "all" && it.cohort !== cohort) return false;
-          if (q && it.id.indexOf(q) === -1 && it.title.toLowerCase().indexOf(q) === -1) return false;
-          return true;
+          return matches(it, q);
         });
-        gridEl.innerHTML = filtered.map(function (it) {
-          var isHw = it.cohort === "hw";
+        gridEl.innerHTML = shown.map(function (it) {
+          var hw = it.cohort === "hw";
           return '<article class="card">'
-            + '<div class="card__top"><span class="tag ' + (isHw ? 'tag--hw' : '') + '">' + (isHw ? 'Hardware Studio' : 'Software App') + '</span><code style="font-size:11px;color:var(--mute);">' + it.id + '</code></div>'
-            + '<h3>' + it.title + '</h3>'
-            + '<div class="card__links">'
-            + '<button type="button" class="btn btn--rust" data-preview="' + it.app_url + '" data-title="' + it.title + '">Preview Live App</button>'
-            + '<a class="btn btn--ghost" href="' + it.landing_url + '">Overview</a>'
-            + (isHw ? '<a class="btn btn--ghost" href="' + it.deck_url + '">Deck</a><a class="btn btn--ghost" href="' + it.memo_url + '">Memo</a>' : '')
-            + '</div></article>';
-        }).join("") || '<p style="color:var(--mute);">No matching products found.</p>';
+            + '<div class="card__top"><span class="tag' + (hw ? ' tag--hw' : '') + '">' + (hw ? 'Studio workbench' : 'Software prototype') + '</span></div>'
+            + '<h3>' + esc(it.title) + '</h3>'
+            + (it.blurb ? '<p>' + esc(it.blurb) + '</p>' : '')
+            + '<div class="card__links">' + links(it) + '</div>'
+            + '</article>';
+        }).join("") || emptyState(q);
+      }
+
+      function staticCopy() {
+        server = false;
+        statusEl.innerHTML = '<strong>You can open Overview on any card, and Memo or Deck on any studio workbench.</strong> '
+          + 'Product screens and workbenches run on our studio server, which is not public yet.'
+          + '<small class="status__dev">For people who have the project code: run <code>python3 run_neuroforge.py</code> and open /fleet at the address it prints.</small>';
+        render();
       }
 
       function loadCatalog() {
         fetch("/api/v1/fleet/catalog")
           .then(function (r) { if (!r.ok) throw new Error("static"); return r.json(); })
           .then(function (doc) {
-            var hw = (doc.hardware_studio || []).map(function (x) { return Object.assign({ cohort: "hw", title: titleCase(x.id) }, x); });
-            var sw = (doc.software_startups || []).map(function (x) { return Object.assign({ cohort: "sw", title: titleCase(x.id) }, x); });
-            items = hw.concat(sw);
-            document.getElementById("ct-total").textContent = String(items.length);
-            document.getElementById("ct-hw").textContent = String(hw.length);
-            document.getElementById("ct-sw").textContent = String(sw.length);
+            if (!doc || !doc.ok) throw new Error("static");
+            var map = {};
+            (doc.hardware_studio || []).forEach(function (x) { map[x.id] = "/apps/" + x.id; });
+            (doc.software_startups || []).forEach(function (x) { map[x.id] = "/products/" + x.id + "/"; });
+            server = map;
+            statusEl.textContent = "The studio server is running. Press \u201cOpen workbench\u201d or \u201cOpen product screen\u201d on a card to try its screen on this page.";
             render();
           })
-          .catch(function () {
-            gridEl.innerHTML = '<p style="color:var(--mute);">Start <code>python run_neuroforge.py</code> to load and preview all 60 live-mounted startup apps.</p>';
-          });
+          .catch(staticCopy);
       }
 
       document.querySelectorAll("[data-cohort]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          cohort = btn.getAttribute("data-cohort") || "all";
-          document.querySelectorAll("[data-cohort]").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
-          render();
-        });
+        btn.addEventListener("click", function () { setCohort(btn.getAttribute("data-cohort") || "all"); });
       });
       qEl.addEventListener("input", render);
 
       var drawerBg = document.getElementById("preview-drawer");
       var frame = document.getElementById("drawer-frame");
+      var closeBtn = document.getElementById("drawer-close");
+      var opener = null;
+      function closeDrawer() {
+        drawerBg.classList.remove("is-open");
+        frame.src = "about:blank";
+        if (opener) opener.focus();
+      }
       gridEl.addEventListener("click", function (e) {
+        var clear = e.target.closest("[data-clear]");
+        if (clear) {
+          if (clear.getAttribute("data-clear") === "all") qEl.value = "";
+          setCohort("all");
+          qEl.focus();
+          return;
+        }
         var btn = e.target.closest("[data-preview]");
         if (!btn) return;
         var url = btn.getAttribute("data-preview");
-        document.getElementById("drawer-title").textContent = btn.getAttribute("data-title") + " · Live Preview";
+        opener = btn;
+        document.getElementById("drawer-title").textContent = btn.getAttribute("data-title") + " · prototype";
         document.getElementById("drawer-newtab").href = url;
         frame.src = url;
         drawerBg.classList.add("is-open");
+        closeBtn.focus();
       });
-      document.getElementById("drawer-close").addEventListener("click", function () { drawerBg.classList.remove("is-open"); frame.src = "about:blank"; });
-      drawerBg.addEventListener("click", function (e) { if (e.target === drawerBg) { drawerBg.classList.remove("is-open"); frame.src = "about:blank"; } });
+      closeBtn.addEventListener("click", closeDrawer);
+      drawerBg.addEventListener("click", function (e) { if (e.target === drawerBg) closeDrawer(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && drawerBg.classList.contains("is-open")) closeDrawer(); });
 
       var tBtn = document.getElementById("flThemeBtn");
       tBtn.addEventListener("click", function () {
@@ -217,7 +347,8 @@
         tBtn.textContent = dark ? "Dark mode" : "Light mode";
       });
 
-      loadCatalog();
+      render();
+      if (location.protocol === "file:") staticCopy(); else loadCatalog();
     })();
   </script>
 </body>

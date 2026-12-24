@@ -3,8 +3,8 @@
 <head>
  <meta charset="utf-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1" />
- <meta name="description" content="End-to-end 5-step BCI Venture Builder: test chip power, 2.0 C brain heat, Medicare hospital margin, and 38-company competitive position, then export a boardroom PDF brief." />
- <title>Custom BCI Venture Builder &amp; Diligence Packet Generator · Sense.Silicon</title>
+ <meta name="description" content="Planning tool: pick design choices for a brain-device idea and see four rough numbers graded against limits we chose. Our calculation, not measured." />
+ <title>Build and grade a brain-device idea · Sense.Silicon</title>
  <link rel="stylesheet" href="sd-kit/tokens.css" />
  <link rel="stylesheet" href="sd-kit/fonts.css" />
  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
@@ -34,180 +34,313 @@
     }
     .vb-brand { color: var(--on-espresso); text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; font-size: 14px; }
     .vb-nav { display: flex; gap: 6px; flex-wrap: wrap; }
-    .vb-link { color: var(--peach); text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 4px 8px; border-radius: 4px; }
+    .vb-link { color: var(--on-espresso-muted); text-decoration: underline; text-underline-offset: 3px; font-size: 15px; font-weight: 600; padding: 4px 8px; border-radius: 4px; }
     .vb-link:hover { background: rgba(251, 247, 240, 0.12); }
     .vb-btn {
       min-height: 32px; padding: 5px 11px; border-radius: 4px;
-      border: 1px solid var(--band-accent); background: transparent; color: var(--peach);
-      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+      border: 1px solid var(--on-espresso-muted); background: transparent; color: var(--on-espresso);
+      font-family: var(--font-mono); font-size: 14px; font-weight: 600; cursor: pointer;
     }
     .vb-btn:hover { background: var(--paper); color: var(--ink); }
-    .vb-btn--rust { background: var(--rust); border-color: var(--rust); color: #fbf7f0; }
 
     .vb-shell { max-width: 1200px; margin: 0 auto; padding: 22px 18px 72px; display: flex; flex-direction: column; gap: 18px; }
+    .vb-band h1 { margin: 0 0 8px; font-family: var(--font-display); font-size: 34px; line-height: 1.15; color: var(--on-espresso); }
+    .vb-band p { margin: 0 0 8px; max-width: 72ch; }
+    .vb-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: st; }
+    .vb-steps li { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 6px; padding: 10px 12px; font-size: 14.5px; }
+    .vb-steps li strong { display: block; font-family: var(--font-display); font-size: 17px; }
+    .vb-mode { margin: 0; padding: 10px 14px; border: 1px dashed var(--line-strong); border-radius: 6px; background: var(--sand); font-size: 14.5px; }
+    .vb-mode strong { font-family: var(--font-label); }
+
     .vb-grid { display: grid; grid-template-columns: minmax(300px, 0.92fr) minmax(0, 1.35fr); gap: 18px; align-items: start; }
-    .vb-form { display: flex; flex-direction: column; gap: 11px; }
-    .vb-form label { display: flex; flex-direction: column; gap: 4px; font-family: var(--font-label); font-size: 13px; font-weight: 700; }
+    .vb-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .vb-panel { margin: 0 !important; min-width: 0; }
+    .vb-panel h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 22px; }
+    .vb-panel h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 18px; }
+    .vb-hint { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    .vb-form { display: flex; flex-direction: column; gap: 4px; }
+    .vb-form label { font-family: var(--font-label); font-size: 14px; font-weight: 700; margin-top: 8px; }
+    .vb-form .vb-val { font-family: var(--font-mono); font-weight: 700; color: var(--ink); }
+    .vb-form .vb-help { margin: 0; font-size: 15px; color: var(--muted); }
     .vb-form input[type="text"], .vb-form select {
-      padding: 8px 10px; border-radius: 4px; border: 1.5px solid var(--control-border);
+      width: 100%; max-width: 100%; padding: 8px 10px; border-radius: 4px; border: 1.5px solid var(--control-border);
       background: var(--field); color: var(--ink); font-size: 14px;
     }
-    .vb-form input[type="range"] { width: 100%; accent-color: var(--rust); }
-    .vb-verdict {
-      padding: 14px 16px; border-radius: 6px; border: 2px solid var(--espresso); background: var(--sand);
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-    }
-    .vb-verdict.is-fail { border: 3px double var(--rust); background: var(--hold-wash, #f4e1d8); }
-    .vb-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    .vb-kpi { background: var(--sand); border: 1px solid var(--line-strong); border-top: 3px solid var(--espresso); border-radius: 5px; padding: 10px 12px; }
-    .vb-kpi strong { display: block; font-family: var(--font-display); font-size: 22px; color: var(--ink); }
-    .vb-kpi span { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
-    .vb-kpi.is-trip { border-top-color: var(--rust); }
-    .vb-kpi.is-trip strong { color: var(--rust); }
+    .vb-form input[type="range"] { width: 100%; accent-color: var(--ink); }
+    .vb-check { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+    .vb-check input { margin-top: 4px; }
+
+    .vb-verdict { padding: 14px 16px; border-radius: 6px; border: 2px solid var(--ink); background: var(--sand); }
+    .vb-verdict.is-over { border-style: double; border-width: 4px; }
+    .vb-verdict small { display: block; font-family: var(--font-mono); font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .vb-verdict strong { display: block; font-family: var(--font-display); font-size: 22px; margin: 2px 0 4px; }
+    .vb-verdict p { margin: 0; font-size: 14px; }
+    .vb-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .vb-kpi { background: var(--paper); border: 1px solid var(--line-strong); border-top: 3px solid var(--ink); border-radius: 5px; padding: 10px 12px; min-width: 0; }
+    .vb-kpi h3 { margin: 0; font-family: var(--font-label); font-size: 14px; font-weight: 700; }
+    .vb-kpi .vb-num { display: block; font-family: var(--font-display); font-size: 24px; color: var(--ink); }
+    .vb-kpi p { margin: 2px 0 0; font-size: 15px; color: var(--muted); }
+    .vb-kpi .vb-state { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--ink); text-transform: uppercase; }
+    .vb-kpi[data-state="over"] { border-top-style: double; border-top-width: 5px; background: var(--sand); }
+    .vb-kpi[data-state="na"] { border-top-style: dashed; }
+    .vb-kpi[data-state="na"] .vb-num { color: var(--muted); }
+    .vb-tag { display: inline-block; margin-top: 6px; font-family: var(--font-mono); font-size: 14px; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: 3px; padding: 1px 6px; }
+
+    figure.vb-fig { margin: 0; overflow-x: auto; }
+    @media (max-width: 700px) { .vb-svg { min-width: 640px; } }
+    figure.vb-fig figcaption { margin-top: 8px; font-size: 15px; color: var(--muted); }
+    .vb-label { font-family: var(--font-mono); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); border: 1px solid var(--line-strong); border-radius: 3px; padding: 1px 6px; margin-right: 6px; }
     .vb-svg { width: 100%; height: auto; background: var(--sand); border: 1px solid var(--line-strong); border-radius: 6px; display: block; }
-    @media (max-width: 900px) { .vb-grid, .vb-kpis { grid-template-columns: 1fr; } }
+    .vb-svg text { font-family: var(--font-mono); font-size: 14px; fill: var(--ink); }
+    .vb-svg .lbl { font-family: var(--font-label); }
+    .vb-svg .b-pay { fill: var(--ink); }
+    .vb-svg .b-cost { fill: var(--line-strong); }
+    .vb-svg .b-net { fill: var(--ink); }
+    .vb-svg .b-loss { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 3; }
+    .vb-svg .axis { stroke: var(--line-strong); stroke-width: 1.4; }
+    .vb-svg .peer { fill: var(--muted); opacity: 0.55; }
+    .vb-svg .peer-ours { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+    .vb-svg .you { fill: var(--rust); }
+    .vb-peers { margin: 8px 0 0; font-size: 14px; }
+    .vb-peers a, .vb-panel a { color: var(--ink); text-decoration: underline; }
+    .vb-keep { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .vb-keep button {
+      min-height: 36px; padding: 6px 14px; border-radius: 4px; border: 1.5px solid var(--ink);
+      background: var(--paper); color: var(--ink); font-family: var(--font-label); font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .vb-keep button:hover { background: var(--sand); }
+    .vb-list { margin: 6px 0 0; padding-left: 20px; font-size: 14px; }
+    .vb-list li { margin: 3px 0; }
+    .vb-feeds { margin: 0 0 8px; font-size: 15px; color: var(--muted); }
+    .vb-find { margin: 0; font-size: 15px; }
+    .vb-find a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+    .vb-svg a { cursor: pointer; }
+    .vb-svg a:hover circle { opacity: 1; stroke: var(--ink); stroke-width: 2; }
+    /* One rust mark per view: your idea on the placement chart. Shared bar and helper buttons drop their rust edge here. */
+    header.vb-top.sd-espresso-bar { border-bottom: 1px solid var(--line-strong) !important; }
+    .scmd-fab, .scmd-primer-fab { border-color: var(--line-strong) !important; }
+    #sense-shared-run-banner { border-bottom-color: var(--line-strong) !important; }
+    #sense-fork-run-btn { background: var(--ink) !important; border-color: var(--ink) !important; color: var(--paper) !important; }
+    /* In warm dark, the kit's rust is peach, so panel tops and the account pill use ink or quiet cream instead. */
+    .sd-board-panel.vb-panel, [data-theme="research-dark"] .sd-board-panel.vb-panel { border-top-color: var(--ink) !important; }
+    #sense-account-pill { color: var(--on-espresso-muted) !important; border-color: var(--on-espresso-muted) !important; }
+    main .sd-espresso-band.vb-band .sd-band-kicker { color: var(--on-espresso-muted) !important; }
+    /* Tap targets at least 44px tall. */
+    .vb-brand, .vb-link, .vb-btn, #sense-account-pill { min-height: 44px !important; display: inline-flex !important; align-items: center; }
+    .vb-form input[type="text"], .vb-form select, .vb-keep button, .scmd-fab, .scmd-primer-fab { min-height: 44px !important; }
+    .vb-form input[type="range"] { height: 44px; margin: 0; }
+    .vb-check { min-height: 44px; align-items: center; }
+    .vb-check input { width: 24px; height: 24px; margin: 0; accent-color: var(--ink); flex: none; }
+    @media (max-width: 900px) {
+      .vb-grid, .vb-steps { grid-template-columns: 1fr; }
+      .vb-band h1 { font-size: 27px; }
+    }
+    @media (max-width: 480px) { .vb-kpis { grid-template-columns: 1fr; } }
+    .vb-hit { fill: transparent; stroke: none; }
     @media print { .no-print { display: none !important; } .vb-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
- <header class="vb-top sd-espresso-bar no-print" aria-label="Custom BCI Venture Builder navigation">
+ <header class="vb-top sd-espresso-bar no-print" aria-label="Site bar">
  <a class="vb-brand" href="index.html">
- <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/sliders.svg');mask-image:url('sd-kit/icons/sliders.svg');color:var(--peach);" aria-hidden="true"></span>
- Sense.Silicon <em>Venture Builder</em>
+ <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/sliders.svg');mask-image:url('sd-kit/icons/sliders.svg');color:var(--on-espresso-muted);" aria-hidden="true"></span>
+ Sense.Silicon
  </a>
- <nav class="vb-nav">
+ <nav class="vb-nav" aria-label="Site">
  <a class="vb-link" href="index.html">Home</a>
  <a class="vb-link" href="explore.html">Explore</a>
- <a class="vb-link" href="BCI_ASIC_FLOORPLANNER.html">Silicon</a>
- <a class="vb-link" href="BCI_REIMBURSEMENT_PAYER.html">Payer Lab</a>
- <a class="vb-link" href="BCI_COMMUNITY_HUB.html">Team Workspaces</a>
+ <a class="vb-link" href="BCI_ASIC_FLOORPLANNER.html">Chip planner</a>
+ <a class="vb-link" href="BCI_REIMBURSEMENT_PAYER.html">Hospital payment</a>
+ <a class="vb-link" href="BCI_COMMUNITY_HUB.html">Team workspaces</a>
  </nav>
  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
- <button type="button" class="vb-btn vb-btn--rust" id="vbSaveBtn">Save &amp; Share Run</button>
- <button type="button" class="vb-btn" id="vbExportMd">Export Brief (.md)</button>
- <button type="button" class="vb-btn" onclick="window.print()">Print PDF</button>
+ <button type="button" class="vb-btn" onclick="window.print()">Print</button>
  <button type="button" class="vb-btn" id="vbThemeBtn">Warm dark</button>
  </div>
  </header>
 
  <main class="vb-shell">
- <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
- <p class="sd-band-kicker">
- <span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/cpu.svg');mask-image:url('sd-kit/icons/cpu.svg');" aria-hidden="true"></span>
- END-TO-END CUSTOM VENTURE STUDIO · PHYSICS + SILICON + MEDICARE PAY + 38-COMPANY POSITIONING
- </p>
- <h1 style="margin:0 0 8px;font-family:var(--font-display);font-size:34px;color:var(--on-espresso);">Build, Stress-Test &amp; Export a Complete BCI Venture Brief in One Flow</h1>
- <p style="margin:0;color:var(--on-espresso-muted);max-width:78ch;">
- Enter any brain-device concept below. We run all four hard body-safety limits, size the low-power chip, calculate Medicare hospital margin, plot your idea against all 38 real and studio companies, and generate a shareable boardroom packet.
- </p>
+ <section class="sd-espresso-band vb-band" aria-labelledby="vb-h1">
+ <p class="sd-band-kicker">Planning tool · our calculation, not measured</p>
+ <h1 id="vb-h1">Build and grade a brain-device idea</h1>
+ <p>Pick design choices for a device that reads brain signals. The page works out four rough numbers and grades each one against a limit we chose.</p>
+ <p>Nothing here has been tested on a real device or in a person. A good grade is not a safety result, an approval or a sales forecast.</p>
  </section>
 
- <section class="vb-grid" aria-label="Venture Builder Controls and Live Diligence Packet">
- <div class="sd-board-panel" style="margin:0;">
- <h2 style="margin:0 0 12px;font-family:var(--font-display);font-size:22px;">1. Define Your Brain-Device Concept</h2>
+ <p class="vb-find">This page is for testing an idea, not a company list. Looking for a company? <a href="explore.html">Go to Explore</a> or <a href="memos/index.html">browse all companies</a>.</p>
+
+ <ol class="vb-steps" aria-label="How this page works">
+ <li><strong>1. Describe your idea</strong>Set the sliders and lists on the left.</li>
+ <li><strong>2. Read the four grades</strong>Each number updates when you change a choice that feeds it.</li>
+ <li><strong>3. Keep your work</strong>Download notes or save at the bottom, or print from the top bar.</li>
+ </ol>
+
+ <p class="vb-mode" id="vb-mode" role="status"><strong>Checking for the app server.</strong> Every number on this page works without it.</p>
+
+ <section class="vb-grid" aria-label="Your choices and the grades">
+ <div class="sd-board-panel vb-panel">
+ <h2>1. Describe your idea</h2>
+ <p class="vb-hint">Defaults are a starting example, not a recommendation. Here is what feeds each number on the right:</p>
+ <ul class="vb-list vb-feeds">
+ <li><strong>Brain warming and power:</strong> chip size, channels and data shrinking.</li>
+ <li><strong>Operating-room time:</strong> its own slider.</li>
+ <li><strong>Hospital gain or loss:</strong> device price, room time and the payment list.</li>
+ <li><strong>Where the sensor sits</strong> and the name change none of the four numbers. The sensor spot only moves your dot on the chart.</li>
+ </ul>
+ <p class="vb-hint">The sums are built for a surgical implant. For a scalp or sound-through-skull idea, warming, room time and hospital money show &ldquo;Does not apply&rdquo;. Only power is graded.</p>
  <div class="vb-form">
- <label>Concept / Venture Name
- <input id="vb-name" type="text" value="CortexSpeech-512" />
- </label>
- <label>Where the Sensor Sits in the Head
+ <label for="vb-name">Name of your idea</label>
+ <input id="vb-name" type="text" value="CortexSpeech-512" maxlength="80" />
+
+ <label for="vb-layer">Where the sensor sits</label>
  <select id="vb-layer">
- <option value="scalp">1. Scalp Headband (No surgery · Low sharpness)</option>
- <option value="ultrasound">2. Through-Skull Ultrasound (No surgery · Deep focus)</option>
- <option value="vein">3. Blood-Vein Stent (Neck catheter · No open skull)</option>
- <option value="surface" selected>4. Brain-Surface Thin Sheet (Soft film on top)</option>
- <option value="tissue">5. Deep Brain Tissue Threads (Single-cell speech)</option>
+ <option value="scalp">Scalp (no surgery)</option>
+ <option value="ultrasound">Sound through skull (no surgery)</option>
+ <option value="vein">Blood vessel (tube via neck)</option>
+ <option value="surface" selected>Brain surface sheet (skull opening)</option>
+ <option value="tissue">Threads in brain tissue (skull opening)</option>
  </select>
- </label>
- <label>Chip Process Node
+
+ <label for="vb-node">How fine the chip is made</label>
  <select id="vb-node">
- <option value="180">180 nm Mature Medical CMOS (Lower mask cost, higher heat)</option>
- <option value="65" selected>65 nm Low-Power Implant CMOS (Balanced sweet spot)</option>
- <option value="28">28 nm Ultra-Dense CMOS (Lowest heat, highest mask cost)</option>
+ <option value="180">180 nm: older, cheaper to start, more power</option>
+ <option value="65" selected>65 nm: middle choice</option>
+ <option value="28">28 nm: least power, costliest to start</option>
  </select>
- </label>
- <label>Recording Channels: <span id="lbl-ch" style="color:var(--rust);">512 ch</span>
+ <p class="vb-help">The nm figure (nanometres) is the size of the smallest chip parts. Smaller usually means less power.</p>
+
+ <label for="vb-ch">Recording channels: <span class="vb-val" id="lbl-ch">512</span></label>
  <input id="vb-ch" type="range" min="32" max="2048" step="32" value="512" />
- </label>
- <label style="flex-direction:row;align-items:center;gap:8px;cursor:pointer;">
- <input id="vb-comp" type="checkbox" checked />
- <span>Enable 18&times; On-Chip Compression (Cuts radio heat sharply)</span>
- </label>
- <label>Target Implant Price to Hospital: <span id="lbl-asp" style="color:var(--rust);">$36,000</span>
+ <p class="vb-help">A channel is one signal line the chip listens to. More channels use more power.</p>
+
+ <label class="vb-check" for="vb-comp"><input id="vb-comp" type="checkbox" checked /><span>Shrink the data on the chip before sending it by radio</span></label>
+ <p class="vb-help">We assume the data shrinks 18 times. Less data means less radio power.</p>
+
+ <label for="vb-asp">Price the hospital pays for the device: <span class="vb-val" id="lbl-asp">$36,000</span></label>
  <input id="vb-asp" type="range" min="5000" max="75000" step="1000" value="36000" />
- </label>
- <label>Operating-Room Surgery Time: <span id="lbl-or" style="color:var(--rust);">85 min</span>
+
+ <label for="vb-or">Time in the operating room: <span class="vb-val" id="lbl-or">85 min</span></label>
  <input id="vb-or" type="range" min="20" max="220" step="5" value="85" />
- </label>
- <label>Medicare Add-On Payment Strategy
+
+ <label for="vb-addon">What the hospital is paid per operation</label>
  <select id="vb-addon">
- <option value="ntap" selected>Inpatient DRG ($42k) + NTAP Add-On (+$12.5k)</option>
- <option value="tpt">Outpatient Pass-Through TPT (+$4.8k)</option>
- <option value="none">Base DRG Payment Only ($42k, no add-on)</option>
+ <option value="ntap" selected>$42,000 base plus $12,500 new-device extra</option>
+ <option value="tpt">$42,000 base plus $4,800 day-patient extra</option>
+ <option value="none">$42,000 base only</option>
  </select>
- </label>
+ <p class="vb-help">Medicare is the US government health plan for older people. These payment amounts are example figures for planning. We have not checked them against current Medicare rates.</p>
  </div>
  </div>
 
- <div style="display:flex;flex-direction:column;gap:14px;">
- <div class="vb-verdict" id="vb-verdict-box">
- <div>
- <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">OVERALL STUDIO VERDICT (IN-SILICO MODEL)</div>
- <strong id="vb-verdict-title" style="font-family:var(--font-display);font-size:22px;">READY FOR FDA PRE-SUBMISSION</strong>
- </div>
- <span id="vb-verdict-pill" style="background:#241c17;color:#e3b98f;padding:5px 10px;border-radius:4px;font-family:var(--font-mono);font-size:11.5px;font-weight:700;">ALL 4 GATES HOLDING</span>
+ <div class="vb-col">
+ <div class="vb-verdict" id="vb-verdict-box" data-state="within">
+ <small>2. Overall grade · our calculation, not measured</small>
+ <strong id="vb-verdict-title">Within all four limits we set</strong>
+ <p id="vb-verdict-pill">Passing these sums does not show the device is safe. It also says nothing about approval by the US Food and Drug Administration (FDA). Only real tests can show that.</p>
  </div>
 
  <div class="vb-kpis">
- <div class="vb-kpi" id="kpi-heat"><strong id="val-heat">0.78 &deg;C</strong><span>Brain Warming (&le; 2.0 &deg;C)</span></div>
- <div class="vb-kpi" id="kpi-pwr"><strong id="val-pwr">14.2 mW</strong><span>Chip + RF Power (&le; 35 mW)</span></div>
- <div class="vb-kpi" id="kpi-or"><strong id="val-or">85 min</strong><span>Hospital OR Block (&le; 120 m)</span></div>
- <div class="vb-kpi" id="kpi-mgn"><strong id="val-mgn">+$7,875</strong><span>Hospital Net Margin / Case</span></div>
+ <div class="vb-kpi" id="kpi-heat" data-state="within">
+ <h3>Brain warming</h3>
+ <span class="vb-num" id="val-heat">0.82 &deg;C</span>
+ <p>Limit we use: 2.0 &deg;C or less. <span class="vb-state" id="st-heat">Within</span></p>
+ <p>Simple rule: each milliwatt (mW) adds 0.055 &deg;C. Real warming has to be measured.</p>
+ <span class="vb-tag">Our calculation, not measured</span>
+ </div>
+ <div class="vb-kpi" id="kpi-pwr" data-state="within">
+ <h3>Chip and radio power</h3>
+ <span class="vb-num" id="val-pwr">14.9 mW</span>
+ <p>Limit we use: 35 mW or less. <span class="vb-state" id="st-pwr">Within</span></p>
+ <p>Worked out from channels, chip size and radio data.</p>
+ <span class="vb-tag">Our calculation, not measured</span>
+ </div>
+ <div class="vb-kpi" id="kpi-or" data-state="within">
+ <h3>Operating-room time</h3>
+ <span class="vb-num" id="val-or">85 min</span>
+ <p>Limit we use: 120 minutes or less. <span class="vb-state" id="st-or">Within</span></p>
+ <p>Your own guess, taken from the slider.</p>
+ <span class="vb-tag">Your input, not measured</span>
+ </div>
+ <div class="vb-kpi" id="kpi-mgn" data-state="within">
+ <h3>Hospital gain or loss per operation</h3>
+ <span class="vb-num" id="val-mgn">+$7,875</span>
+ <p>Limit we use: no loss. <span class="vb-state" id="st-mgn">Within</span></p>
+ <p>Payment minus device price minus room time at $125 a minute.</p>
+ <span class="vb-tag">Our calculation, not a forecast</span>
+ </div>
+ </div>
+ <p class="vb-hint" id="vb-basis">Where these figures come from: we chose 0.055 &deg;C per mW, $125 a minute and the 2.0 &deg;C, 35 mW and 120-minute limits. They are our own round figures. None has a published source.</p>
+
+ <div class="sd-board-panel vb-panel">
+ <figure class="vb-fig">
+ <h3>Where the hospital's money goes in one operation</h3>
+ <svg id="svg-margin" class="vb-svg" viewBox="0 0 640 165" role="img" aria-label="Bar chart: hospital payment, device price, room cost and what is left"></svg>
+ <figcaption><span class="vb-label" data-hk-label>Our calculation</span> <span id="vb-money-cap">Not measured. Built only from the example figures and sliders on the left.</span></figcaption>
+ </figure>
  </div>
 
- <div class="sd-board-panel" style="margin:0;">
- <h3 style="margin:0 0 8px;font-family:var(--font-display);font-size:18px;">2. Hospital Margin Waterfall (Medicare Pay vs. Implant &amp; OR Cost)</h3>
- <svg id="svg-margin" class="vb-svg" viewBox="0 0 640 165" role="img" aria-label="Hospital Medicare margin waterfall chart"></svg>
+ <div class="sd-board-panel vb-panel">
+ <figure class="vb-fig">
+ <h3>Your idea next to 23 real companies and 15 of our untested ideas</h3>
+ <svg id="svg-pos" class="vb-svg" viewBox="0 0 640 190" role="img" aria-label="Chart placing your idea by surgery depth and signal detail among 23 real companies and 15 of our untested ideas"></svg>
+ <figcaption><span class="vb-label" data-hk-label>Our calculation</span> <span>Not measured. Each dot is our rough placement. Filled dots are 23 real companies. Open rings are 15 of our own untested ideas. Click a dot to open its notes.</span></figcaption>
+ </figure>
+ <p class="vb-peers" id="vb-peers-note">Loading the company list.</p>
  </div>
+ </div>
+ </section>
 
- <div class="sd-board-panel" style="margin:0;">
- <h3 style="margin:0 0 8px;font-family:var(--font-display);font-size:18px;">3. Your Concept vs. All 38 Companies (Surgical Depth vs. Signal Clarity)</h3>
- <svg id="svg-pos" class="vb-svg" viewBox="0 0 640 190" role="img" aria-label="2x2 scatter plot comparing your concept against all 38 BCI companies"></svg>
- <p id="vb-peers-note" style="margin:8px 0 0;font-size:13.5px;color:var(--muted);"></p>
+ <section class="sd-board-panel vb-panel" aria-labelledby="vb-keep-h">
+ <h2 id="vb-keep-h">3. Keep your work</h2>
+ <div class="vb-keep no-print">
+ <button type="button" id="vbExportMd">Download notes (.md file)</button>
+ <button type="button" id="vbSaveBtn">Save this run</button>
  </div>
- </div>
+ <ul class="vb-list">
+ <li><strong>Download notes</strong> saves a short text file with your choices and the four numbers. It works on any copy of the site.</li>
+ <li><strong>Save this run</strong> makes a share link when the app server is running. Without the server, it keeps the run in this browser only.</li>
+ <li><strong>Print</strong>, at the top, prints this page or saves it as a PDF file.</li>
+ </ul>
+ <p class="vb-hint" style="margin-top:10px;">This page does not estimate which FDA route an idea would need, how long it would take, or whether it would be approved.</p>
  </section>
  </main>
 
   <script>
     (function () {
-      var LAYER_COORDS = {
-        scalp: { inv: 8, bw: 24, label: "Scalp Headband", fda: "Class II 510(k) (14–20 mo)", peers: "Ceribell, Kernel, Emotiv" },
-        ultrasound: { inv: 18, bw: 56, label: "Through-Skull Ultrasound", fda: "Class II/III De Novo (30–48 mo)", peers: "Insightec, Nudge, Forest Neurotech" },
-        vein: { inv: 52, bw: 62, label: "Blood-Vein Stent", fda: "Class III IDE / PMA (54–72 mo)", peers: "Synchron, VenoLink Stent-16" },
-        surface: { inv: 68, bw: 78, label: "Brain-Surface Thin Sheet", fda: "510(k) 30-day wedge -> Class III PMA", peers: "Precision Neuroscience, Inbrain, CortexFilm" },
-        tissue: { inv: 92, bw: 95, label: "Deep Tissue Flexible Threads", fda: "Class III IDE / PMA (60–84 mo)", peers: "Neuralink, Paradromics, Blackrock, SpikeLink OS" }
+      var LAYERS = {
+        scalp: { inv: 8, bw: 24, label: "On the scalp (no surgery)" },
+        ultrasound: { inv: 18, bw: 56, label: "Sound waves through the skull (no surgery)" },
+        vein: { inv: 52, bw: 62, label: "Inside a brain blood vessel" },
+        surface: { inv: 68, bw: 78, label: "Thin sheet on the brain surface" },
+        tissue: { inv: 92, bw: 95, label: "Fine threads inside brain tissue" }
       };
+      var ADDON_TEXT = { ntap: "$42,000 base plus $12,500 new-device extra", tpt: "$42,000 base plus $4,800 day-patient extra", none: "$42,000 base only" };
+      var esc = function (s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); };
+      var money = function (v) { return (v >= 0 ? "+$" : "-$") + Math.abs(v).toLocaleString("en-US"); };
+      var $ = function (id) { return document.getElementById(id); };
 
-      var allPeers = [];
+      var allPeers = null;
+      var peersFailed = false;
       fetch("atlas_data/startups.json")
-        .then(function (r) { return r.json(); })
+        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
         .then(function (doc) { allPeers = doc.startups || []; recalc(); })
-        .catch(function () {});
+        .catch(function () { peersFailed = true; recalc(); });
 
       function compute() {
-        var name = (document.getElementById("vb-name").value || "Custom BCI Concept").trim();
-        var layer = document.getElementById("vb-layer").value;
-        var node = parseInt(document.getElementById("vb-node").value, 10);
-        var ch = parseInt(document.getElementById("vb-ch").value, 10);
-        var comp = document.getElementById("vb-comp").checked;
-        var asp = parseInt(document.getElementById("vb-asp").value, 10);
-        var orMin = parseInt(document.getElementById("vb-or").value, 10);
-        var addon = document.getElementById("vb-addon").value;
+        var name = ($("vb-name").value || "My idea").trim() || "My idea";
+        var layer = $("vb-layer").value;
+        var node = parseInt($("vb-node").value, 10);
+        var ch = parseInt($("vb-ch").value, 10);
+        var comp = $("vb-comp").checked;
+        var asp = parseInt($("vb-asp").value, 10);
+        var orMin = parseInt($("vb-or").value, 10);
+        var addon = $("vb-addon").value;
 
+        // Same sums as the server's /api/v1/ventures/evaluate, so both copies agree.
         var afeMw = ch * (node <= 28 ? 0.006 : node <= 65 ? 0.009 : 0.015);
         var dspMw = ch * (node <= 28 ? 0.004 : node <= 65 ? 0.006 : 0.011);
         var rfMw = comp ? 7.2 : Math.min(120, ch * 0.092);
-        var totalMw = +(afeMw + dspMw + rfMw).toFixed(1);
+        var totalMw = +(afeMw + dspMw + rfMw).toFixed(2);
         var tempC = +(totalMw * 0.055).toFixed(2);
 
         var drg = 42000;
@@ -215,75 +348,103 @@
         var orCost = orMin * 125;
         var margin = drg + addPay - asp - orCost;
 
-        var heatOk = tempC <= 2.0 && totalMw <= 35.0;
+        var heatOk = tempC <= 2.0;
+        var pwrOk = totalMw <= 35.0;
         var orOk = orMin <= 120;
         var mgnOk = margin >= 0;
-        var allOk = heatOk && orOk && mgnOk;
+        // Scalp and sound-through-skull ideas have no operation, so only power is graded.
+        var noSurgery = layer === "scalp" || layer === "ultrasound";
+        var graded = noSurgery ? [pwrOk] : [heatOk, pwrOk, orOk, mgnOk];
+        var over = graded.filter(function (x) { return !x; }).length;
+        return { noSurgery: noSurgery, name: name, layer: layer, node: node, ch: ch, comp: comp, asp: asp, orMin: orMin, addon: addon, totalMw: totalMw, tempC: tempC, drg: drg, addPay: addPay, orCost: orCost, margin: margin, heatOk: heatOk, pwrOk: pwrOk, orOk: orOk, mgnOk: mgnOk, over: over, allOk: over === 0 };
+      }
 
-        return { name: name, layer: layer, node: node, ch: ch, comp: comp, asp: asp, orMin: orMin, addon: addon, totalMw: totalMw, tempC: tempC, drg: drg, addPay: addPay, orCost: orCost, margin: margin, heatOk: heatOk, orOk: orOk, mgnOk: mgnOk, allOk: allOk };
+      function verdictText(c) {
+        if (c.noSurgery) return c.allOk ? "Within the one limit that applies: power" : "Over the one limit that applies: power";
+        return c.allOk ? "Within all four limits we set" : "Over " + c.over + " of the 4 limits we set";
+      }
+
+      function setKpi(id, ok, na) {
+        $("kpi-" + id).setAttribute("data-state", na ? "na" : ok ? "within" : "over");
+        $("st-" + id).textContent = na ? "Does not apply" : ok ? "Within" : "Over";
+      }
+
+      function nearest(lc) {
+        if (!allPeers || !allPeers.length) return [];
+        return allPeers.map(function (p) {
+          var co = p.coordinates_2x2 || {};
+          var dx = (co.invasiveness_0_to_100 || 0) - lc.inv, dy = (co.signal_bandwidth_0_to_100 || 0) - lc.bw;
+          return { p: p, d: Math.sqrt(dx * dx + dy * dy) };
+        }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3).map(function (x) {
+          return '<a href="memos/' + encodeURIComponent(x.p.id) + '.html">' + esc(x.p.name) + "</a>" + (x.p.cohort === "ours" ? " (our untested idea)" : "");
+        });
       }
 
       function recalc() {
         var c = compute();
-        document.getElementById("lbl-ch").textContent = c.ch + " ch";
-        document.getElementById("lbl-asp").textContent = "$" + c.asp.toLocaleString();
-        document.getElementById("lbl-or").textContent = c.orMin + " min";
+        $("lbl-ch").textContent = c.ch;
+        $("lbl-asp").textContent = "$" + c.asp.toLocaleString("en-US");
+        $("lbl-or").textContent = c.orMin + " min";
 
-        document.getElementById("val-heat").textContent = c.tempC.toFixed(2) + " °C";
-        document.getElementById("val-pwr").textContent = c.totalMw.toFixed(1) + " mW";
-        document.getElementById("val-or").textContent = c.orMin + " min";
-        document.getElementById("val-mgn").textContent = (c.margin >= 0 ? "+$" : "-$") + Math.abs(c.margin).toLocaleString();
+        $("val-heat").textContent = c.tempC.toFixed(2) + " °C";
+        $("val-pwr").textContent = c.totalMw.toFixed(1) + " mW";
+        $("val-or").textContent = c.orMin + " min";
+        $("val-mgn").textContent = money(c.margin);
+        setKpi("heat", c.heatOk, c.noSurgery); setKpi("pwr", c.pwrOk); setKpi("or", c.orOk, c.noSurgery); setKpi("mgn", c.mgnOk, c.noSurgery);
+        $("vb-money-cap").textContent = (c.noSurgery ? "Does not apply to a no-surgery idea. Shown only for comparison. " : "")
+          + "Not measured. Built only from the example figures and sliders on the left.";
 
-        document.getElementById("kpi-heat").classList.toggle("is-trip", !c.heatOk);
-        document.getElementById("kpi-pwr").classList.toggle("is-trip", c.totalMw > 35);
-        document.getElementById("kpi-or").classList.toggle("is-trip", !c.orOk);
-        document.getElementById("kpi-mgn").classList.toggle("is-trip", !c.mgnOk);
+        var vbox = $("vb-verdict-box");
+        vbox.classList.toggle("is-over", !c.allOk);
+        vbox.setAttribute("data-state", c.allOk ? "within" : "over");
+        $("vb-verdict-title").textContent = verdictText(c);
 
-        var vbox = document.getElementById("vb-verdict-box");
-        vbox.classList.toggle("is-fail", !c.allOk);
-        document.getElementById("vb-verdict-title").textContent = c.allOk ? "READY FOR FDA PRE-SUBMISSION" : "LIMIT TRIPPED — REVISE DESIGN OR PRICING";
-        document.getElementById("vb-verdict-pill").textContent = c.allOk ? "ALL GATES HOLDING" : "REVIEW REQUIRED";
-
-        // Margin Waterfall SVG
+        // Money bars: payment, then the two costs, then what is left (a dashed outline when it is a loss).
         var maxV = 65000;
         var w = function (v) { return Math.max(6, Math.min(390, Math.round((Math.abs(v) / maxV) * 390))); };
-        var mColor = c.margin >= 0 ? "#241c17" : "#8b2e1f";
-        document.getElementById("svg-margin").innerHTML =
-          '<text x="16" y="30" font-family="var(--font-label)" font-size="11.5" fill="#241c17">Medicare Base + Add-On</text>'
-          + '<rect x="195" y="16" width="' + w(c.drg + c.addPay) + '" height="20" rx="3" fill="#241c17"/>'
-          + '<text x="' + (203 + w(c.drg + c.addPay)) + '" y="30" font-family="var(--font-mono)" font-size="11" fill="#241c17">$' + (c.drg + c.addPay).toLocaleString() + '</text>'
-          + '<text x="16" y="68" font-family="var(--font-label)" font-size="11.5" fill="#241c17">Implant Price to Hospital</text>'
-          + '<rect x="195" y="54" width="' + w(c.asp) + '" height="20" rx="3" fill="#9a4a22"/>'
-          + '<text x="' + (203 + w(c.asp)) + '" y="68" font-family="var(--font-mono)" font-size="11" fill="#9a4a22">-$' + c.asp.toLocaleString() + '</text>'
-          + '<text x="16" y="106" font-family="var(--font-label)" font-size="11.5" fill="#241c17">Operating Room Cost</text>'
-          + '<rect x="195" y="92" width="' + w(c.orCost) + '" height="20" rx="3" fill="#4a3a2f"/>'
-          + '<text x="' + (203 + w(c.orCost)) + '" y="106" font-family="var(--font-mono)" font-size="11" fill="#4a3a2f">-$' + c.orCost.toLocaleString() + '</text>'
-          + '<text x="16" y="144" font-family="var(--font-label)" font-size="12" font-weight="700" fill="' + mColor + '">Hospital Net Margin</text>'
-          + '<rect x="195" y="130" width="' + w(c.margin) + '" height="22" rx="3" fill="' + mColor + '"/>'
-          + '<text x="' + (203 + w(c.margin)) + '" y="145" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="' + mColor + '">' + (c.margin >= 0 ? "+$" : "-$") + Math.abs(c.margin).toLocaleString() + '</text>';
+        var pay = c.drg + c.addPay;
+        var row = function (y, label, v, cls, txt, bold) {
+          return '<text class="lbl" x="16" y="' + (y + 14) + '"' + (bold ? ' font-weight="700"' : "") + '>' + label + '</text>'
+            + '<rect class="' + cls + '" x="195" y="' + y + '" width="' + w(v) + '" height="20" rx="3"/>'
+            + '<text x="' + (203 + w(v)) + '" y="' + (y + 14) + '"' + (bold ? ' font-weight="700"' : "") + '>' + txt + '</text>';
+        };
+        $("svg-margin").innerHTML =
+          row(16, "Hospital is paid", pay, "b-pay", "$" + pay.toLocaleString("en-US"))
+          + row(54, "Device price", c.asp, "b-cost", "-$" + c.asp.toLocaleString("en-US"))
+          + row(92, "Operating-room cost", c.orCost, "b-cost", "-$" + c.orCost.toLocaleString("en-US"))
+          + row(130, c.margin >= 0 ? "Left for the hospital" : "Hospital loses", c.margin, c.margin >= 0 ? "b-net" : "b-loss", money(c.margin), true);
 
-        // 2x2 Position Scatter SVG
-        var lc = LAYER_COORDS[c.layer];
-        var dots = allPeers.map(function (p) {
+        // Placement chart. The one rust mark on the page is your idea.
+        var lc = LAYERS[c.layer];
+        var X = function (v) { return 54 + (v / 100) * 540; };
+        var Y = function (v) { return 156 - (v / 100) * 128; };
+        var dots = (allPeers || []).map(function (p) {
           var co = p.coordinates_2x2 || { invasiveness_0_to_100: 50, signal_bandwidth_0_to_100: 50 };
-          var px = 54 + (co.invasiveness_0_to_100 / 100) * 540;
-          var py = 156 - (co.signal_bandwidth_0_to_100 / 100) * 128;
-          return '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4" fill="#3a2e26" opacity="0.45"><title>' + p.name + '</title></circle>';
+          var cls = p.cohort === "ours" ? "peer-ours" : "peer";
+          return '<a href="memos/' + encodeURIComponent(p.id) + '.html" tabindex="-1"><circle class="' + cls + '" cx="' + X(co.invasiveness_0_to_100).toFixed(1) + '" cy="' + Y(co.signal_bandwidth_0_to_100).toFixed(1) + '" r="4"></circle><circle class="vb-hit" cx="' + X(co.invasiveness_0_to_100).toFixed(1) + '" cy="' + Y(co.signal_bandwidth_0_to_100).toFixed(1) + '" r="22"><title>' + esc(p.name) + (p.cohort === "ours" ? " (our untested idea)" : "") + ': open its notes</title></circle></a>';
         }).join("");
-        var ux = 54 + (lc.inv / 100) * 540;
-        var uy = 156 - (lc.bw / 100) * 128;
-        document.getElementById("svg-pos").innerHTML =
-          '<line x1="54" y1="156" x2="604" y2="156" stroke="#8f7d69" stroke-width="1.4"/>'
-          + '<line x1="54" y1="22" x2="54" y2="156" stroke="#8f7d69" stroke-width="1.4"/>'
-          + '<text x="275" y="178" font-family="var(--font-mono)" font-size="10.5" fill="#5a5047">SURGICAL DEPTH (0 = SCALP · 100 = DEEP TISSUE)</text>'
-          + '<text x="12" y="96" font-family="var(--font-mono)" font-size="10.5" fill="#5a5047" transform="rotate(-90 12 96)">CLARITY</text>'
+        var ux = X(lc.inv), uy = Y(lc.bw);
+        $("svg-pos").innerHTML =
+          '<line class="axis" x1="54" y1="156" x2="604" y2="156"/>'
+          + '<line class="axis" x1="54" y1="22" x2="54" y2="156"/>'
+          + '<text x="54" y="178">No surgery</text>'
+          + '<text x="329" y="178" text-anchor="middle" font-weight="700">How deep the surgery goes</text>'
+          + '<text x="604" y="178" text-anchor="end">Deep in brain tissue</text>'
+          + '<text x="14" y="89" text-anchor="middle" font-weight="700" transform="rotate(-90 14 89)">Signal detail</text>'
+          + '<text x="48" y="30" text-anchor="end">More</text>'
+          + '<text x="48" y="156" text-anchor="end">Less</text>'
           + dots
-          + '<circle cx="' + ux.toFixed(1) + '" cy="' + uy.toFixed(1) + '" r="11" fill="none" stroke="#9a4a22" stroke-width="2" stroke-dasharray="3 2"/>'
-          + '<circle cx="' + ux.toFixed(1) + '" cy="' + uy.toFixed(1) + '" r="6" fill="#9a4a22"/>'
-          + '<text x="' + Math.min(470, ux + 14).toFixed(1) + '" y="' + Math.max(30, uy + 4).toFixed(1) + '" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="#9a4a22">' + c.name.replace(/[&<>]/g, "") + '</text>';
+          + '<circle class="you" cx="' + ux.toFixed(1) + '" cy="' + uy.toFixed(1) + '" r="7"><title>Your idea</title></circle>'
+          + '<text x="' + (ux > 430 ? ux - 12 : ux + 12).toFixed(1) + '" y="' + Math.max(16, uy - 10).toFixed(1) + '" font-weight="700"' + (ux > 430 ? ' text-anchor="end"' : "") + '>' + esc(c.name.slice(0, 32)) + '</text>';
 
-        document.getElementById("vb-peers-note").innerHTML =
-          '<strong>Expected FDA Path:</strong> ' + lc.fda + ' &middot; <strong>Nearest Peers:</strong> ' + lc.peers + ' &middot; <a href="BCI_HEAD_TO_HEAD.html" style="color:var(--rust);font-weight:700;">Compare Side-by-Side &rarr;</a>';
+        var note = $("vb-peers-note");
+        if (peersFailed) {
+          note.textContent = "The company list could not load. Open this page from a web server, not straight from a file, to see the 38 dots.";
+        } else if (allPeers) {
+          note.innerHTML = "<strong>Closest on this chart:</strong> " + nearest(lc).join(", ") + ". Being close here only means a similar sensor spot. "
+            + '<a href="BCI_HEAD_TO_HEAD.html">Compare companies side by side</a> · <a href="memos/index.html">Browse all companies</a>';
+        }
+        scheduleServerCheck();
       }
 
       document.querySelectorAll("main input, main select").forEach(function (el) {
@@ -291,34 +452,82 @@
         el.addEventListener("change", recalc);
       });
 
-      document.getElementById("vbExportMd").addEventListener("click", function () {
+      // Server or static copy: say plainly which one this is.
+      var serverUp = false, checkTimer = null;
+      function setMode(html) { $("vb-mode").innerHTML = html; }
+      function scheduleServerCheck() {
+        if (!serverUp) return;
+        clearTimeout(checkTimer);
+        checkTimer = setTimeout(serverCheck, 450);
+      }
+      function serverCheck() {
         var c = compute();
-        var lc = LAYER_COORDS[c.layer];
+        fetch("/api/v1/ventures/evaluate", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: c.name, channels: c.ch, node_nm: c.node, on_chip_compression: c.comp, implant_asp_usd: c.asp, medicare_addon: c.addon, or_minutes: c.orMin })
+        }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          var base = "<strong>App server is running.</strong> Save this run makes a share link. ";
+          if (!d || typeof d.total_power_mw !== "number") { setMode(base + "The server could not redo the sums just now."); return; }
+          var same = Math.abs(d.total_power_mw - c.totalMw) < 0.06 && Math.abs(d.temp_rise_c - c.tempC) < 0.011 && Math.abs(d.hospital_net_margin_usd - c.margin) < 1;
+          setMode(base + (same ? "The server redid the sums and got the same four numbers."
+            : "The server got different numbers: " + d.total_power_mw + " mW, " + d.temp_rise_c + " °C, " + money(d.hospital_net_margin_usd) + ". Trust neither until this is fixed."));
+        }).catch(function () { setMode("<strong>App server stopped answering.</strong> The numbers still work. Save keeps the run in this browser only."); });
+      }
+      var staticMsg = "<strong>Offline copy, no app server.</strong> Every number works here. Save this run keeps it in this browser only. A share link needs the app server.";
+      if (location.protocol === "file:") {
+        setMode(staticMsg);
+      } else {
+        fetch("/api/v1/health", { headers: { "Accept": "application/json" } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) { if (d && d.ok) { serverUp = true; serverCheck(); } else { setMode(staticMsg); } })
+          .catch(function () { setMode(staticMsg); });
+      }
+
+      $("vbExportMd").addEventListener("click", function () {
+        var c = compute();
+        var lc = LAYERS[c.layer];
+        var st = function (ok, na) { return na ? "does not apply (no surgery)" : ok ? "within" : "over"; };
         var md = [
-          "# " + c.name + " — Custom BCI Venture Diligence Brief",
+          "# " + c.name + ": planning notes",
           "",
-          "- **Sensor Layer:** " + lc.label,
-          "- **Foundry Node / Channels:** " + c.node + " nm / " + c.ch + " channels (18x Compression: " + (c.comp ? "ON" : "OFF") + ")",
-          "- **Thermal & Power Gate:** " + c.tempC + " C warming / " + c.totalMw + " mW (" + (c.heatOk ? "HOLDING <= 2.0 C" : "TRIPPED") + ")",
-          "- **Operating-Room Block:** " + c.orMin + " min (" + (c.orOk ? "HOLDING <= 120 min" : "TRIPPED") + ")",
-          "- **Medicare Hospital Margin:** " + (c.margin >= 0 ? "+$" : "-$") + Math.abs(c.margin).toLocaleString() + " / case",
-          "- **Expected Regulatory Path:** " + lc.fda,
-          "- **Nearest Public / Studio Peers:** " + lc.peers,
-          "- **Overall Verdict:** " + (c.allOk ? "READY FOR FDA PRE-SUBMISSION" : "NEEDS ENGINEERING / PAYER REVISION"),
+          "Our calculation, not measured. Nothing here has been tested on a real device or in a person.",
           "",
-          "*Generated in Sense.Silicon Custom Venture Builder (in-silico model; not FDA clearance or audited revenue).*"
+          "## Your choices",
+          "- Where the sensor sits: " + lc.label,
+          "- Chip: " + c.node + " nm, " + c.ch + " channels, data shrunk on the chip: " + (c.comp ? "yes" : "no"),
+          "- Price the hospital pays for the device: $" + c.asp.toLocaleString("en-US"),
+          "- Time in the operating room: " + c.orMin + " min",
+          "- What the hospital is paid (example figures, not checked against current Medicare rates): " + ADDON_TEXT[c.addon],
+          "",
+          "## Four numbers (our calculation, not measured)",
+          "- Brain warming: " + c.tempC.toFixed(2) + " C, limit we use 2.0 C: " + st(c.heatOk, c.noSurgery),
+          "- Chip and radio power: " + c.totalMw.toFixed(1) + " mW, limit we use 35 mW: " + st(c.pwrOk),
+          "- Operating-room time: " + c.orMin + " min, limit we use 120 min: " + st(c.orOk, c.noSurgery),
+          "- Hospital gain or loss per operation: " + money(c.margin) + ", limit we use no loss: " + st(c.mgnOk, c.noSurgery),
+          "",
+          "Overall: " + verdictText(c) + ".",
+          "",
+          "0.055 C per mW, $125 a minute and the limits are our own round figures. None has a published source.",
+          "",
+          "A good grade is not a safety result, an FDA approval or a sales forecast. Only real tests can show safety."
         ].join("\n");
         var blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
-        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-diligence-brief.md"; a.click();
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "idea") + "-planning-notes.md";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
       });
 
-      var tBtn = document.getElementById("vbThemeBtn");
+      var tBtn = $("vbThemeBtn");
+      var syncThemeBtn = function () { tBtn.textContent = document.documentElement.getAttribute("data-theme") === "research-dark" ? "Paper light" : "Warm dark"; };
       tBtn.addEventListener("click", function () {
         var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
         document.documentElement.setAttribute("data-theme", dark ? "research-light" : "research-dark");
         try { localStorage.setItem("sd_theme", dark ? "research-light" : "research-dark"); } catch (_) {}
-        tBtn.textContent = dark ? "Warm dark" : "Paper light";
+        syncThemeBtn();
       });
+      syncThemeBtn();
 
       recalc();
       window.addEventListener("DOMContentLoaded", function () {
@@ -326,9 +535,9 @@
           window.SenseCloud.bindWorkbench({
             buttonId: "vbSaveBtn",
             toolId: "venture-builder",
-            toolTitle: "Custom Venture Builder",
-            getTitle: function () { return (document.getElementById("vb-name").value || "Custom BCI") + " Venture Brief"; },
-            getVerdict: function () { return compute().allOk ? "ALL GATES HOLDING" : "REVISION NEEDED"; }
+            toolTitle: "Build and grade a brain-device idea",
+            getTitle: function () { return (($("vb-name").value || "My idea").trim() || "My idea") + " planning run"; },
+            getVerdict: function () { return verdictText(compute()) + " (our calculation, not measured)"; }
           });
         }
       });

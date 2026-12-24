@@ -200,7 +200,7 @@ def build_app() -> FactoryAppServer:
         return 200, {
             **STARTUP_META,
             "nfm_profile": NFM_CATALOG.get(STARTUP_META["nfm_id"], {}),
-            "truth_notice": "All physics, decoder, and DHF outputs are in-silico / draft verifications — not FDA-cleared clinical claims.",
+            "truth_notice": "All physics, decoder, and DHF outputs are our software calculations and drafts, not measured. SpikeLink OS is untested and not cleared or approved by the FDA.",
         }
 
     def api_physics(body: Dict[str, Any], ctx: Any, _q: Any):
@@ -599,11 +599,11 @@ def build_app() -> FactoryAppServer:
     <div><h1 style="margin:0;font-family:Fraunces,Georgia,serif;">{STARTUP_META['name']}</h1><div style="color:var(--muted);" data-plain="Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}" data-tech="Modality: {STARTUP_META['modality']} · {STARTUP_META['device_class']}">Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}</div></div>
     <button class="sd-btn no-print" onclick="window.print()">Print / Save PDF</button>
   </div>
-  <div class="notice"><strong>Truth-in-Evidence Notice:</strong> All biophysical checks, benchmarks, and FDA Q-Sub/DHF drafts in this report are <em>in-silico</em> engineering records — not FDA clearance or clinical efficacy claims.</div>
+  <div class="notice"><strong>What this summary does not show:</strong> Every number here is our calculation or a draft from our software. Nothing was measured on a bench, in an animal or in a person. SpikeLink OS is not cleared or approved by the FDA.</div>
   <div class="kpi-grid">
-    <div class="kpi"><span data-plain="Device Safety Gate" data-tech="Physics Gate">Device Safety Gate</span><strong>{'SAFE' if physics['safe'] else 'BLOCKED'}</strong></div>
-    <div class="kpi"><span data-plain="Typing / Control Speed" data-tech="Wolpaw ITR">Typing / Control Speed</span><strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
-    <div class="kpi"><span data-plain="Repeatability Score" data-tech="Longitudinal ICC(2,1)">Repeatability Score</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
+    <div class="kpi"><span data-plain="Device Safety Gate" data-tech="Physics Gate">Device Safety Gate</span><strong>{'Inside limits (our calculation)' if physics['safe'] else 'Blocked'}</strong></div>
+    <div class="kpi"><span data-plain="Control speed, made-up test data" data-tech="Wolpaw ITR, made-up test data">Control speed, made-up test data</span><strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
+    <div class="kpi"><span data-plain="Repeatability, made-up test data" data-tech="Longitudinal ICC(2,1), made-up test data">Repeatability, made-up test data</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
     <div class="kpi"><span data-plain="Paperwork Readiness" data-tech="DHF Readiness">Paperwork Readiness</span><strong>{dhf['overall_readiness_pct']}%</strong></div>
   </div>
   <h3>1. Clinical Study Design &amp; Statistical Power (FDA Q-Sub Draft)</h3>
@@ -613,12 +613,11 @@ def build_app() -> FactoryAppServer:
      <strong>DSMB Stopping Rule:</strong> {qsub['dsmb_stopping_rule']}</p>
   <h3>2. Biophysical Safety &amp; Benchmark Summary</h3>
   <pre>{json.dumps({"physics": physics, "benchmark": bench}, indent=2)}</pre>
-  <h3>3. Unit Economics, CPT Reimbursement &amp; NeuroForge OS Acceleration</h3>
+  <h3>3. Example money (example for planning, not a forecast)</h3>
   <p><strong>Payer Pathway:</strong> {econ['payer_pathway']}<br/>
-     <strong>Gross Margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Annual Break-Even:</strong> {econ['unit_economics']['annual_breakeven_units']} units<br/>
-     <strong>FIH Runway Acceleration:</strong> Saves ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months vs. building from scratch.</p>
+     <strong>Example gross margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Example break-even:</strong> {econ['unit_economics']['annual_breakeven_units']} units a year. Example for planning, not a forecast; no customers and no revenue.</p>
   <h3>4. Cryptographic Audit Ledger Provenance</h3>
-  <p>SHA-256 Chain Verified: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
+  <p>Log entries still link up (SHA-256 hash chain check): <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
   </main>
   <script>
     var tech = false;

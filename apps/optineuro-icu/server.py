@@ -55,7 +55,7 @@ STARTUP_META: Dict[str, Any] = {
     "name": 'OptiNeuro ICU',
     "modality": 'td-fnirs',
     "device_class": 'Class II (FDA 510(k) / De Novo Neuromonitoring)',
-    "indication": 'Continuous non-invasive bedside cerebral blood flow, tissue oxygenation, and intracranial pressure monitoring',
+    "indication": 'Planned use, untested: a bedside trend of brain oxygen for each side of the head, for adults in neuro intensive care',
     "nfm_id": 'NeuroFlow-FM',
     "standards": ['IEC_62304_CLASS_C', 'ISO_10993_1'],
     "completed_dhf_artifacts": ['software_architecture_and_soup_bom', 'hazard_analysis_iso_14971', 'unit_integration_vv_traceability', 'pccp_adaptive_decoder_envelope', 'biological_evaluation_plan_bep'],
@@ -261,7 +261,7 @@ def build_app() -> FactoryAppServer:
         return 200, {
             **STARTUP_META,
             "nfm_profile": NFM_CATALOG.get(STARTUP_META["nfm_id"], {}),
-            "truth_notice": "All physics, decoder, and DHF outputs are in-silico / draft verifications — not FDA-cleared clinical claims.",
+            "truth_notice": "All physics, decoder, and DHF outputs are our calculation or drafts, not measured. Nothing is filed with or allowed by the FDA.",
         }
 
     def api_physics(body: Dict[str, Any], ctx: Any, _q: Any):
@@ -687,11 +687,11 @@ def build_app() -> FactoryAppServer:
     <div><h1 style="margin:0;font-family:Fraunces,Georgia,serif;">{STARTUP_META['name']}</h1><div style="color:var(--muted);" data-plain="Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}" data-tech="Modality: {STARTUP_META['modality']} · {STARTUP_META['device_class']}">Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}</div></div>
     <button class="sd-btn no-print" onclick="window.print()">Print / Save PDF</button>
   </div>
-  <div class="notice"><strong>Truth-in-Evidence Notice:</strong> All biophysical checks, benchmarks, and FDA Q-Sub/DHF drafts in this report are <em>in-silico</em> engineering records — not FDA clearance or clinical efficacy claims.</div>
+  <div class="notice"><strong>What this file is:</strong> OptiNeuro ICU is an untested idea by NeuroForge OS. Nothing is built or tested in people. Every check, score and draft below is our calculation from shared planning models, not measured. Money figures are examples for planning, not a forecast. Nothing is filed with the US regulator (FDA).</div>
   <div class="kpi-grid">
-    <div class="kpi"><span data-plain="Device Safety Gate" data-tech="Physics Gate">Device Safety Gate</span><strong>{'SAFE' if physics['safe'] else 'BLOCKED'}</strong></div>
-    <div class="kpi"><span data-plain="Typing / Control Speed" data-tech="Wolpaw ITR">Typing / Control Speed</span><strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
-    <div class="kpi"><span data-plain="Repeatability Score" data-tech="Longitudinal ICC(2,1)">Repeatability Score</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
+    <div class="kpi"><span data-plain="Light limit check (our model)" data-tech="Physics Gate (our model)">Light limit check (our model)</span><strong>{'Inside limit' if physics['safe'] else 'Blocked'}</strong></div>
+    <div class="kpi"><span data-plain="Shared speed score (our calculation; not used for a light monitor)" data-tech="Wolpaw ITR (our calculation)">Shared speed score (our calculation; not used for a light monitor)</span><strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
+    <div class="kpi"><span data-plain="Repeatability score (our calculation)" data-tech="Longitudinal ICC(2,1) (our calculation)">Repeatability score (our calculation)</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
     <div class="kpi"><span data-plain="Paperwork Readiness" data-tech="DHF Readiness">Paperwork Readiness</span><strong>{dhf['overall_readiness_pct']}%</strong></div>
   </div>
   <h2>1. Clinical Study Design &amp; Statistical Power (FDA Q-Sub Draft)</h2>
@@ -701,12 +701,12 @@ def build_app() -> FactoryAppServer:
      <strong>DSMB Stopping Rule:</strong> {qsub['dsmb_stopping_rule']}</p>
   <h2>2. Biophysical Safety &amp; Benchmark Summary</h2>
   <pre>{json.dumps({"physics": physics, "benchmark": bench}, indent=2)}</pre>
-  <h2>3. Unit Economics, CPT Reimbursement &amp; NeuroForge OS Acceleration</h2>
+  <h2>3. Example costs and payment route (example for planning, not a forecast)</h2>
   <p><strong>Payer Pathway:</strong> {econ['payer_pathway']}<br/>
      <strong>Gross Margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Annual Break-Even:</strong> {econ['unit_economics']['annual_breakeven_units']} units<br/>
-     <strong>FIH Runway Acceleration:</strong> Saves ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months vs. building from scratch.</p>
+     <strong>Example for planning, not a forecast:</strong> our model suggests shared tools might save ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months vs. building from scratch.</p>
   <h2>4. Cryptographic Audit Ledger Provenance</h2>
-  <p>SHA-256 Chain Verified: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
+  <p>Log chain check (SHA-256) passed: <strong>{chain['valid']}</strong> · Entries checked: <strong>{chain.get('checked', 0)}</strong></p>
   </main>
   <script>
     var tech = false;

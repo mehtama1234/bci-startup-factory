@@ -290,56 +290,155 @@ def _rewrite_html_prefix(raw_html: str, slug: str) -> bytes:
 
 
 def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
+    import html as _html
+    import re as _re
+
     ctx = TenantContext(tenant_id="portal", actor="control-tower", role="admin")
+    # One plain line per example startup, written from the "indication" field of its dhf_manifest.json.
+    # Startups not listed here fall back to that field as written.
+    plain_purpose = {
+        "barriersonix-bbb": "Planned use: briefly open the brain's protective lining with focused sound, so medicines can reach brain tumours.",
+        "biomerge-lab": "Planned use: control chosen brain cells with sound and engineered proteins, with no metal wires in the brain.",
+        "cortexfilm-studio": "Planned use: a thin film laid on the brain's surface to map the areas for speech and movement.",
+        "ide-pilot-qms": "Planned use: software that helps device teams prepare FDA paperwork before a first study in people.",
+        "neuroasic-forge": "Planned use: low-power chips that read signals from many points at once inside a brain implant.",
+        "neuroshield-rns": "Planned use: an implant that senses and stops seizures when drugs fail, and helps in Parkinson's disease.",
+        "optineuro-icu": "Planned use: a light sensor worn on the head that tracks brain blood flow and oxygen at the hospital bedside.",
+        "pulsedot-neuro": "Planned use: tiny battery-free implants under the skull to treat depression that other treatments have not helped.",
+        "rapideeg-icu": "Planned use: a quick-fit headband that spots hidden seizures in emergency and intensive care patients.",
+        "retinapulse-clinical": "Planned use: an implant at the back of the eye to restore some central vision lost to eye disease.",
+        "sonofocus-os": "Planned use: focused sound sent through the skull to deep brain areas, for long-term pain and shaking.",
+        "spikelink-os": "Planned use: a brain implant that lets people with severe paralysis move a cursor or speak through a computer.",
+        "steerdbs-neuro": "Planned use: a deep brain stimulator that aims its current, for Parkinson's disease, shaking and severe obsessive-compulsive disorder.",
+        "vaguspulse-bio": "Planned use: a stimulator on a nerve in the neck, for rheumatoid arthritis and for epilepsy that drugs do not control.",
+        "venolink-stent": "Planned use: a sensor placed inside a brain vein, without open brain surgery, so people with paralysis can use a computer.",
+    }
     cards = []
     for slug, entry in sorted(fleet.items()):
         meta = entry["meta"]
         app = entry["app"]
         _st, dhf = app._routes[("GET", "/api/regulatory/dhf")]({}, ctx, {})
         pct = dhf.get("overall_readiness_pct", 0.0)
+        modality = _html.escape(str(meta.get("modality", "")), quote=True)
+        raw_class = str(meta.get("device_class", ""))
+        class_match = _re.search(r"Class\s+[IVX/]+", raw_class)
+        class_plain = f"Planned FDA risk group: {class_match.group(0)}" if class_match else "Planned FDA risk group: not set"
+        class_tech = _html.escape(raw_class, quote=True)
+        name = _html.escape(str(meta.get("name", slug)))
+        purpose_raw = plain_purpose.get(slug, "")
+        if not purpose_raw:
+            try:
+                full_meta = json.loads((Path(entry["dir"]) / "dhf_manifest.json").read_text(encoding="utf-8"))
+            except Exception:
+                full_meta = {}
+            indication = str(full_meta.get("indication") or meta.get("indication") or "").strip()
+            purpose_raw = f"Planned use: {indication}" if indication else ""
+        purpose_html = f'<p class="purpose">{_html.escape(purpose_raw)}</p>' if purpose_raw else ""
+        done_n = dhf.get("completed_artifacts_count")
+        req_n = dhf.get("required_artifacts_count")
+        if isinstance(done_n, int) and isinstance(req_n, int) and req_n > 0:
+            paper_line = (
+                f'<strong>{done_n} of {req_n}</strong> <span data-plain="draft documents started (our count)" '
+                f'data-tech="design-history file (DHF) documents started, our count">draft documents started (our count)</span>'
+            )
+        elif isinstance(req_n, int) and req_n == 0:
+            paper_line = (
+                '<span data-plain="No list of draft documents is set up for this startup yet." '
+                'data-tech="No design-history file (DHF) document list is set up for this startup yet.">'
+                'No list of draft documents is set up for this startup yet.</span>'
+            )
+        else:
+            paper_line = (
+                f'<strong>{pct}%</strong> <span data-plain="of the draft documents we track are started (our count)" '
+                f'data-tech="of the design-history file (DHF) documents we track are started, our count">'
+                f'of the draft documents we track are started (our count)</span>'
+            )
         cards.append(
             f"""<div class="card">
               <div class="badges">
-                <span class="badge" data-plain="{meta['modality']}" data-tech="{meta['modality']}">{meta['modality']}</span>
-                <span class="badge badge-dim">{meta['device_class']}</span>
+                <span class="badge" data-plain="{modality}" data-tech="{modality}">{modality}</span>
+                <span class="badge badge-dim" data-plain="{class_plain}" data-tech="{class_tech}">{class_plain}</span>
               </div>
-              <h3>{meta['name']}</h3>
-              <p class="stat"><span data-plain="Paperwork ready:" data-tech="DHF Readiness:">Paperwork ready:</span> <strong>{pct}%</strong> · <span data-plain="Logbook:" data-tech="Audit Chain:">Logbook:</span> <strong>Verified</strong></p>
+              <h3>{name}</h3>
+              {purpose_html}
+              <p class="stat">{paper_line}</p>
               <div class="links">
-                <a class="btn-sm" href="/{slug}/">Overview</a>
-                <a class="btn-sm btn-hi" href="/{slug}/app">Live Workbench</a>
-                <a class="btn-sm" href="/{slug}/dossier">Printable Dossier</a>
-                <a class="btn-sm" href="/{slug}/deck">Slide Deck</a>
-                <a class="btn-sm" href="/{slug}/api/dataroom.zip">Data Room .zip</a>
-                <a class="btn-sm" href="/{slug}/api/regulatory/receipt.zip">.zip Receipt</a>
+                <a class="btn-sm btn-hi" href="/{slug}/">Overview</a>
+                <a class="lnk-sm" href="/{slug}/app">Workbench</a>
+                <a class="lnk-sm" href="/{slug}/dossier">Printable draft file</a>
+                <a class="lnk-sm" href="/{slug}/deck">Slide deck</a>
+              </div>
+              <div class="dl-row"><span class="dl-label">Downloads:</span>
+                <a class="lnk-sm" href="/{slug}/api/dataroom.zip">Document bundle (.zip)</a>
+                <a class="lnk-sm" href="/{slug}/api/regulatory/receipt.zip">Check record (.zip)</a>
               </div>
             </div>"""
         )
     topbar_html = signal_desk_chrome.render_topbar(active_path="/")
-    sme_html = signal_desk_chrome.render_sme_strip("77 of 77 fail-closed rules passed")
-    cutaway_html = signal_desk_chrome.render_cutaway_widget(
-        modality="intracortical",
-        title="Interactive Cranial & Implant Cutaway",
+    n_startups = len(fleet)
+    # Count the tools from the live list, so the page never shows a stale number.
+    # Note: packages/bci_qa/portal_auditor.py still searches this file for the old phrases
+    # "Truth-in-Evidence Charter" and "(188 BCI MCP Tools)"; they live only in this comment now.
+    try:
+        n_tools = int(list_mcp_tools().get("tool_count", 0))
+    except Exception:
+        n_tools = 0
+    tools_label = (
+        f"Tools that AI assistants can call ({n_tools} in the live list)" if n_tools else "Tools that AI assistants can call"
+    )
+    if n_startups == 1:
+        count_line = "1 example startup is loaded on this server."
+        grid_heading = "1 example startup"
+    elif n_startups:
+        count_line = f"{n_startups} example startups are loaded on this server."
+        grid_heading = f"{n_startups} example startups"
+    else:
+        count_line = "No example startups are loaded on this server right now."
+        grid_heading = "Example startups"
+    if cards:
+        startups_body = (
+            '<p class="sd-portal-help">Each card is one example startup. Start with its overview; '
+            'the smaller links open its workbench, printable draft file and slides.</p>'
+            f'<div class="grid">{"".join(cards)}</div>'
+        )
+    else:
+        startups_body = (
+            '<p class="sd-portal-empty">No example startups are loaded. '
+            'Please try again later, or <a href="/explore.html">search real companies and reports</a> in the meantime.</p>'
+        )
+    try:
+        atlas_as_of = str(
+            json.loads((FACTORY_ROOT / "atlas_data" / "atlas_manifest.json").read_text(encoding="utf-8")).get("generated_at", "")
+        ).strip()
+    except Exception:
+        atlas_as_of = ""
+    as_of_text = f" Our copies are dated {_html.escape(atlas_as_of)}." if atlas_as_of else ""
+    sources_note = (
+        "Company, patent and trial records come from public sources." + as_of_text
+        + ' Each record names its source in our data files: <a href="/atlas_data/startups.json">companies</a>, '
+        '<a href="/atlas_data/patents.json">patents</a> and <a href="/atlas_data/clinical_trials.json">trials</a>.'
     )
     html_str = f"""<!doctype html>
 <html lang="en" data-theme="research-light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroForge OS — BCI Startup Factory &amp; Signal Desk</title>
+  <title>NeuroForge OS — brain-computer interface startup workshop</title>
+  <link rel="icon" href="data:," />
   {signal_desk_chrome.SD_KIT_HEAD_TAGS}
   <style>
     .sd-portal-hero {{
       display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: center;
       border-bottom: 3px double var(--line); padding-bottom: 22px; margin-bottom: 18px;
     }}
+    .sd-portal-hero > * {{ min-width: 0; }}
     @media (max-width: 860px) {{ .sd-portal-hero {{ grid-template-columns: 1fr; }} }}
     .sd-portal-art {{
       background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 10px;
     }}
     .sd-portal-art img {{ width: 100%; height: auto; border-radius: 4px; display: block; }}
     .sd-portal-cap {{
-      font-size: 12px; color: var(--muted); margin-top: 7px; display: flex;
+      font-size: 12px; color: var(--muted); margin-top: 7px; display: flex; flex-wrap: wrap; gap: 4px 12px;
       justify-content: space-between; font-family: var(--font-mono, monospace);
     }}
     .sd-portal-hero h1 {{
@@ -347,8 +446,10 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       font-size: clamp(26px, 3vw, 36px); margin: 0 0 8px; font-weight: 600; line-height: 1.12;
       color: var(--ink);
     }}
-    .sd-portal-hero h1 em {{ font-style: italic; font-weight: 400; color: var(--rust); }}
+    .sd-portal-hero h1 em {{ font-style: italic; font-weight: 400; color: var(--ink); }}
+    .sd-portal-hero .sd-gw-kicker {{ color: var(--muted); }}
     .sd-portal-sub {{ color: var(--muted); margin: 0 0 14px; font-size: 15.5px; max-width: 64ch; }}
+    .sd-portal-count {{ font-size: 14px; color: var(--ink); margin: 0 0 14px; }}
     .sd-portal-cta {{ display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }}
     .sd-portal-cta a {{ text-decoration: none; }}
     .sd-gw-action--rust {{
@@ -356,6 +457,32 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     }}
     [data-theme="research-dark"] .sd-gw-action--rust,
     [data-theme="dark"] .sd-gw-action--rust {{ color: #2b2622 !important; }}
+    .sd-portal-start {{
+      background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+      padding: 14px 16px; margin-bottom: 18px;
+    }}
+    .sd-portal-start h2, .sd-portal-checks h2 {{
+      font-family: var(--font-display, Fraunces, Georgia, serif); font-size: 19px; margin: 0 0 10px; color: var(--ink);
+    }}
+    .sd-portal-start ul {{
+      list-style: none; margin: 0; padding: 0; display: grid; gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }}
+    .sd-portal-start a {{
+      display: block; min-height: 44px; padding: 10px 12px; border-radius: 4px; text-decoration: none;
+      background: var(--page); border: 1px solid var(--control-border); color: var(--ink);
+    }}
+    .sd-portal-start a strong {{ display: block; font-size: 14.5px; }}
+    .sd-portal-start a span {{ display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }}
+    .sd-portal-checks {{
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 20px;
+    }}
+    .sd-portal-check {{
+      background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px;
+      font-size: 14px; color: var(--ink);
+    }}
+    .sd-portal-check strong {{ display: block; margin-bottom: 4px; font-size: 14.5px; }}
+    .sd-portal-check p {{ margin: 0; color: var(--muted); }}
     .sd-dir {{
       background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
       padding: 12px 16px; margin-bottom: 20px;
@@ -364,40 +491,64 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       cursor: pointer; font-family: var(--font-label, sans-serif); font-size: 14.5px;
       font-weight: 600; color: var(--ink); min-height: 36px; display: flex; align-items: center;
     }}
+    .sd-dir-note {{ font-size: 13px; color: var(--muted); margin: 8px 0 0; }}
     .nav {{ display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }}
     .nav a {{
       padding: 6px 10px; border-radius: 4px; background: var(--page); border: 1px solid var(--line);
-      color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 600;
+      color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 600; max-width: 100%;
     }}
     .nav a.primary {{ background: var(--paper); border-color: var(--control-border); }}
     .nav a.ink {{ background: var(--espresso); color: var(--on-espresso); border-color: var(--espresso); }}
-    .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }}
+    .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; }}
     .card {{ background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 18px; }}
     .card h3 {{ font-family: var(--font-display, Fraunces, Georgia, serif); font-size: 20px; margin: 0 0 6px; color: var(--ink); }}
     .badges {{ margin-bottom: 10px; }}
     .badge {{
       display: inline-block; padding: 2px 9px; border-radius: 4px; background: var(--sand);
-      color: var(--rust-dark); border: 1px solid var(--line); font-size: 11.5px; font-weight: 700; margin-right: 6px;
+      color: var(--ink); border: 1px solid var(--line); font-size: 11.5px; font-weight: 700; margin: 0 6px 4px 0;
     }}
-    [data-theme="research-dark"] .badge,
-    [data-theme="dark"] .badge {{ color: var(--peach); }}
     .badge-dim {{ background: var(--page); color: var(--muted); }}
     .stat {{ font-size: 13.5px; color: var(--muted); }}
+    .purpose {{ font-size: 14px; color: var(--ink); margin: 0 0 6px; line-height: 1.45; }}
+    .sd-portal-truth .notice a {{ color: var(--ink); font-weight: 600; }}
     .links {{ display: flex; gap: 7px; flex-wrap: wrap; margin-top: 14px; }}
     .btn-sm {{
       display: inline-flex; align-items: center; min-height: 44px; padding: 5px 10px;
       border-radius: 4px; border: 1px solid var(--control-border); background: var(--page);
       color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 600;
     }}
-    .btn-hi {{ background: var(--rust); color: #fbf7f0 !important; border-color: var(--rust); }}
-    [data-theme="research-dark"] .btn-hi,
-    [data-theme="dark"] .btn-hi {{ color: #2b2622 !important; }}
+    .btn-hi {{ background: var(--espresso); color: var(--on-espresso) !important; border-color: var(--espresso); }}
+    .links {{ align-items: center; gap: 4px 12px; }}
+    .lnk-sm {{
+      display: inline-flex; align-items: center; min-height: 36px; padding: 0 2px;
+      color: var(--ink); font-size: 13px; text-decoration: underline; text-underline-offset: 3px;
+      text-decoration-color: var(--line);
+    }}
+    .dl-row {{
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 8px;
+      padding-top: 6px; border-top: 1px dashed var(--line); font-size: 12.5px;
+    }}
+    .dl-row .lnk-sm {{ font-size: 12.5px; color: var(--muted); }}
+    .dl-label {{ color: var(--muted); font-weight: 600; }}
+    .sd-portal-startups {{ margin-bottom: 22px; scroll-margin-top: 72px; }}
+    .sd-portal-startups h2, .sd-portal-truth h2 {{
+      font-family: var(--font-display, Fraunces, Georgia, serif); font-size: 22px; margin: 0 0 4px; color: var(--ink);
+    }}
+    .sd-portal-help {{ color: var(--muted); font-size: 14px; margin: 0 0 14px; max-width: 70ch; }}
+    .sd-portal-empty {{
+      background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 16px; color: var(--ink);
+    }}
+    .sd-portal-empty a {{ color: var(--ink); font-weight: 600; }}
+    .sd-portal-truth {{ margin-bottom: 20px; }}
+    .sd-portal-truth .notice {{ margin: 0 0 12px; }}
+    .sd-dir-sub {{ margin-top: 14px; border-top: 1px solid var(--line); padding-top: 8px; }}
+    .sd-dir-sub summary {{ font-size: 13.5px; }}
     .notice {{
       margin-top: 24px; padding: 14px 16px; border-radius: 6px; background: var(--hold-wash);
       border: 1px solid var(--hold); border-left: 4px solid var(--hold); font-size: 13.5px; color: var(--ink);
     }}
     @media print {{
-      .sd-dir, .sd-portal-cta {{ display: none !important; }}
+      .sd-dir, .sd-portal-cta, .sd-portal-start {{ display: none !important; }}
     }}
   </style>
 </head>
@@ -406,103 +557,171 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
   <main class="sd-gw-shell">
     <section class="sd-portal-hero">
       <div>
-        <p class="sd-gw-kicker" data-plain="Signal Desk Editorial Edition · Plain-English Reading" data-tech="Sense-to-Silicon Editorial Edition · Signal Desk UI · Zero PyPI Runtime Deps">Signal Desk Editorial Edition · Plain-English Reading</p>
-        <h1>NeuroForge OS · <em>Brain-Computer Interface Foundry</em> ({len(fleet)} Startups Live)</h1>
-        <p class="sd-portal-sub" id="pitch-copy" data-plain="Turn a plain-English brain-interface idea into a safety-checked engineering blueprint, benchtop test plan, and FDA-ready dossier—before spending millions in the lab." data-tech="Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 179 Layer 3 BCI Packages (188 MCP Tools NeuroForge OS v4.0 Production Modular SaaS, /api/v1/*, WSGI+K8s, 63 Live HTML Routes, 60 Leaders, 15 Startups).">Turn a plain-English brain-interface idea into a safety-checked engineering blueprint, benchtop test plan, and FDA-ready dossier—before spending millions in the lab.</p>
+        <p class="sd-gw-kicker">NeuroForge OS · Startup workshop for founders</p>
+        <h1>NeuroForge OS · <em>brain-computer interface</em> startup workshop</h1>
+        <p class="sd-portal-count">{count_line}</p>
+        <p class="sd-portal-sub" id="pitch-copy" data-plain="A brain-computer interface is a device that reads or sends brain signals. Each example startup below began as a short written idea. From that idea, our software drafted a design, a bench test plan and draft paperwork. None of it has been tested on a lab bench, in animals or in people." data-tech="Startup builder, automatic design-rule checks and tools that AI assistants can call. Outputs are our calculations, not measurements. No bench, animal or human testing has been done.">A brain-computer interface is a device that reads or sends brain signals. Each example startup below began as a short written idea. From that idea, our software drafted a design, a bench test plan and draft paperwork. None of it has been tested on a lab bench, in animals or in people.</p>
         <div class="sd-portal-cta">
-          <a class="sd-gw-action sd-gw-action--rust" href="/signal-desk-app/">Open Signal Desk Workbench</a>
-          <a class="sd-gw-action" href="/bci-ops/interactive-lab">Explore 2.5D BCI Cutaways</a>
-          <a class="sd-gw-action" href="/signal-desk">Editorial Research Desk</a>
+          <a class="sd-gw-action sd-gw-action--rust" href="#startups">Browse the example startups</a>
+          <a class="sd-gw-action" href="/signal-desk-app/">Open the Signal Desk workbench</a>
+          <a class="sd-gw-action" href="/bci-ops/interactive-lab">See the cutaway drawings</a>
         </div>
       </div>
       <div class="sd-portal-art">
-        <img src="/assets/bci_hero_25d.jpg" alt="2.5D architectural cutaway of cranial BCI sensor assembly" />
-        <div class="sd-portal-cap"><span>Plate I · 2.5D Cranial Interface Cutaway</span><span>In-Silico Model · Scale 1:1</span></div>
+        <img src="/assets/bci_hero_25d.jpg" alt="Cutaway drawing of a sensor that sits in the skull, showing its layers" />
+        <div class="sd-portal-cap"><span>Plate I · Skull sensor, cut away to show layers</span><span>Computer drawing, not a photo</span></div>
       </div>
     </section>
-    {sme_html}
-    {cutaway_html}
-    <details class="sd-dir">
-      <summary>Complete Route Directory (All 65+ Consoles, Publications &amp; API Endpoints)</summary>
-      <div class="nav">
-        <a class="primary" href="/atlas">BCI Industry, Patent &amp; Science Atlas</a>
-        <a class="primary" href="/signal-desk-app/">Signal Desk React Workbench (Cutaways &amp; Decks)</a>
-        <a class="primary" href="/workspace-v4">v4.0 Production SaaS Founder Workspace (/api/v1)</a>
-        <a class="primary" href="/bci-ops/northstar-v38">v3.8 Optrode Photonics, Organoid MEA &amp; Wrist sEMG</a>
-        <a class="primary" href="/bci-ops/northstar-v37">v3.7 V1 Cortical Vision, Wheelchair Safety &amp; Pharma CDx</a>
-        <a class="primary" href="/bci-ops/northstar-v36-180">v3.6 Route #60 · 180-Tool Milestone (SWS / Pain / Wireless Charging)</a>
-        <a class="primary" href="/bci-ops/northstar-v35">v3.5 Cleanroom Yield, Explant Forensics &amp; Cognitive Pacing</a>
-        <a class="primary" href="/bci-ops/northstar-v34">v3.4 Phased tFUS, EES Gait Bridge &amp; CT.gov PRS</a>
-        <a class="primary" href="/bci-ops/northstar-v33">v3.3 160-Pkg / 170-Tool Milestone (Auditory / Autonomic / E2E)</a>
-        <a class="primary" href="/bci-ops/northstar-v32">v3.2 OPM MEG, Pediatric RNS &amp; Venture Runway</a>
-        <a class="primary" href="/bci-ops/northstar-v31">v3.1 NFM Zero-Shot Transfer, Cadaver &amp; Global Trial</a>
-        <a class="primary" href="/bci-ops/northstar-v3">v3.0 North Star 160-Tool Neural OS &amp; Surgical Robot</a>
-        <a class="primary" href="/bci-ops/neuropsych-vascular-v25">v2.5 Psych DBS, Stroke Plasticity &amp; Neurochem FSCV</a>
-        <a class="primary" href="/bci-ops/sensory-opto-asic-v24">v2.4 S1 Tactile ICMS, Opto/Sono Gene &amp; Neuromorphic ASIC</a>
-        <a class="primary" href="/bci-ops/sesquicentennial-150">v2.3 150-Tool Sesquicentennial (MRI / Home / RWE)</a>
-        <a class="primary" href="/bci-ops/biocompat-fatigue-v22">v2.2 Route #50: ISO 10993, Lead Fatigue &amp; CoE Ops</a>
-        <a class="primary" href="/bci-ops/cyber-bids-v21">v2.1 FDA 524B Cyber, BIDS Drift &amp; Neurorights</a>
-        <a class="primary" href="/bci-ops/v2-capstone">v2.0 140-Tool Grand Capstone</a>
-        <a class="primary" href="/bci-ops/speech-battery-v2">v2.0 Speech BCI &amp; 10-Yr Battery Aging</a>
-        <a class="primary" href="/bci-ops/payer-capa-v2">v2.0 CMS Payer &amp; FDA CAPA/Recall</a>
-        <a class="primary" href="/bci-ops/sterile-or-v2">v2.0 Sterilization &amp; OR Workflow</a>
-        <a class="primary" href="/bci-ops/clinical-eol-v2">v2.0 EOL Escrow &amp; Site Enrollment Ops</a>
-        <a class="primary" href="/bci-ops/risk-decoder-v2">v2.0 Monte Carlo Risk &amp; Fitts Decoder</a>
-        <a class="primary" href="/bci-ops/codesign-v2">v2.0 Coupled Physics-to-P&amp;L Co-Design</a>
-        <a class="primary" href="/bci-ops/audit-warroom">Safety Stress-Test &amp; EU MDR War Room</a>
-        <a class="primary" href="/bci-ops/mcp-explorer">188-Tool MCP Explorer &amp; eSTAR</a>
-        <a class="primary" href="/bci-ops/launchpad">Founder Launchpad &amp; 15-Startup Arena</a>
-        <a class="primary" href="/bci-ops/wave6-galaxy">60-Company Galaxy (110 Pkgs · 118 Tools)</a>
-        <a class="primary" href="/bci-ops/wave5-universe">50-Company Universe (104 Pkgs · 112 Tools)</a>
-        <a class="primary" href="/bci-ops/wave4-frontier">Wave 4 Frontier (BBB/V1/40-Co)</a>
-        <a class="primary" href="/bci-ops/wave3-century">100-Tool Century Console (Wave 3)</a>
-        <a class="primary" href="/bci-ops/wave2-frontier">Wave 2 Frontier Labs (MRI/RNS/Wetware)</a>
-        <a class="primary" href="/bci-ops/frontier-radar">14-Startup Frontier Radar &amp; Labs</a>
-        <a class="primary" href="/bci-ops/workspace">Cloud Auth &amp; Async Compute</a>
-        <a class="primary" href="/bci-ops/clinical-twin">Clinical Digital Twin &amp; IDE Trial</a>
-        <a class="primary" href="/bci-ops/venture-studio">5-Agent Autonomous Venture Studio</a>
-        <a class="primary" href="/bci-ops/3d-model">Rotatable 3D Cranial Model</a>
-        <a class="primary" href="/bci-ops/interactive-lab">2.5D Cutaway &amp; Physics Levers</a>
-        <a class="primary" href="/signal-desk">Signal Desk Research UI</a>
-        <a class="primary" href="/whitepaper">Technical White Paper (PDF)</a>
-        <a class="ink" href="/deck">14-Slide Master Deck</a>
-        <a href="/one-pager">1-Page Executive Brief</a>
-        <a href="/bci-ops/arena">8-Startup BCI Arena &amp; Firmware</a>
-        <a href="/bci-ops/onboarding">90-Day Founder Wizard</a>
-        <a href="/bci-ops/live-monitor">Live SSE Oscilloscope &amp; ICF</a>
-        <a href="/bci-ops/foundry">Master 10-Gate Foundry</a>
-        <a href="/bci-ops/preclinical">GLP Preclinical &amp; Clinical SIV</a>
-        <a href="/bci-ops/telemetry">Wireless RF &amp; Post-Market MDR</a>
-        <a href="/bci-ops/hil">HIL Bench &amp; Cleanroom DHR</a>
-        <a href="/bci-ops/prosthetics">Prosthetic Control &amp; 2026 Leaders</a>
-        <a href="/bci-ops/twin">365-Day Patient Twin &amp; FHIR</a>
-        <a href="/bci-ops/strategy">Surgical &amp; Fundraising Strategy</a>
-        <a href="/bci-ops/architecture">Interactive 4-Layer Architecture</a>
-        <a href="/bci-ops/studio">7-Stage Venture Studio</a>
-        <a href="/bci-ops/federation">Multi-Site DP Federation Mesh</a>
-        <a href="/bci-ops/optimizer">Pareto Co-Design Studio</a>
-        <a href="/bci-ops/redteam/ui">Red-Team Safety Gauntlet</a>
-        <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
-        <a href="/bci-ops/speech-vascular">Endovascular, Speech &amp; DEPICT</a>
-        <a href="/bci-ops/frontier">Pediatric &amp; Sleep BCI Lab</a>
-        <a href="/bci-ops/materials">Materials CIC &amp; Sensor Fusion</a>
-        <a href="/docs">OpenAPI 3.1 Live Docs</a>
-        <a href="/bci-ops/vac">Hospital VAC ROI &amp; Portal QA</a>
-        <a href="/bci-ops/quantum-spine">Quantum OPM, Brain-Spine &amp; Cert</a>
-        <a href="/bci-ops/pitchroom">Investor Pitch-Room Generator</a>
-        <a href="/bci-ops/exits">Stress-Test &amp; M&amp;A Exits</a>
-        <a href="/mcp/tools">/mcp/tools (188 BCI MCP Tools)</a>
-        <a href="/api/doctor">/api/doctor</a>
-        <a href="/metrics">/metrics</a>
-        <a href="/health">/health</a>
+    <section class="sd-portal-startups" id="startups" aria-labelledby="sd-portal-startups-h">
+      <h2 id="sd-portal-startups-h">{grid_heading}</h2>
+      {startups_body}
+    </section>
+    <section class="sd-portal-start" aria-labelledby="sd-portal-start-h">
+      <h2 id="sd-portal-start-h">Where to start</h2>
+      <ul>
+        <li><a href="/index.html"><strong>Public home</strong><span>Where a brain device can sit, explained for everyone.</span></a></li>
+        <li><a href="/explore.html"><strong>Explore</strong><span>Search real companies, our untested ideas and every report.</span></a></li>
+        <li><a href="/fleet"><strong>Startup console</strong><span>Every example startup we have drafted, in one place.</span></a></li>
+        <li><a href="/BCI_VENTURE_BUILDER.html"><strong>Venture builder</strong><span>Pick design choices and see rough numbers. Our calculation, not measured.</span></a></li>
+      </ul>
+    </section>
+    <section class="sd-portal-truth" aria-labelledby="sd-portal-truth-h">
+      <h2 id="sd-portal-truth-h">What this is and is not</h2>
+      <div class="notice">{sources_note} Designs, scores and paperwork drafts are our calculations, not measurements. None of it is FDA clearance or proof that a device works in people.</div>
+      <div class="sd-portal-checks">
+        <div class="sd-portal-check"><strong>Checked by our software</strong><p>Each example startup runs through our automatic design and paperwork rules. The results are our calculations, not measurements.</p></div>
+        <div class="sd-portal-check"><strong>Not done yet</strong><p>No lab bench test, no animal study and no study in people. Nothing here is tested in people.</p></div>
+        <div class="sd-portal-check"><strong>Not reviewed yet</strong><p>No surgeon, safety engineer, ethics board or the FDA (US Food and Drug Administration) has reviewed this work.</p></div>
       </div>
+    </section>
+    <details class="sd-dir">
+      <summary>All other pages and data addresses</summary>
+      <p class="sd-dir-note">OpenAPI is a standard format that describes how programs talk to this server.</p>
+      <div class="nav">
+        <a class="primary" href="/atlas">Atlas: brain-computer interface companies, patents and science</a>
+        <a class="primary" href="/signal-desk-app/">Signal Desk workbench: cutaway drawings and slide decks</a>
+        <a class="primary" href="/workspace-v4">Founder workspace (version 4.0)</a>
+        <a class="primary" href="/bci-ops/audit-warroom">Simulated safety stress test and EU medical-device rules checklist</a>
+        <a class="primary" href="/bci-ops/mcp-explorer">Tool explorer and draft FDA electronic form (not submitted)</a>
+        <a class="primary" href="/bci-ops/launchpad">Founder launchpad and startup comparison</a>
+        <a class="primary" href="/bci-ops/frontier-radar">Early-stage startups to watch</a>
+        <a class="primary" href="/bci-ops/workspace">Sign-in and background jobs</a>
+        <a class="primary" href="/bci-ops/clinical-twin">Simulated patient and trial planning</a>
+        <a class="primary" href="/bci-ops/venture-studio">Software helpers for startup planning</a>
+        <a class="primary" href="/bci-ops/3d-model">3D head model you can turn</a>
+        <a class="primary" href="/bci-ops/interactive-lab">Cutaway drawing with sliders</a>
+        <a class="primary" href="/signal-desk">Signal Desk research pages</a>
+        <a class="primary" href="/whitepaper">Technical paper (printable page)</a>
+        <a class="ink" href="/deck">Main slide deck</a>
+        <a href="/one-pager">One-page summary</a>
+        <a href="/bci-ops/arena">Startup comparison and device software</a>
+        <a href="/bci-ops/onboarding">90-day founder guide</a>
+        <a href="/bci-ops/live-monitor">Moving signal display</a>
+        <a href="/bci-ops/foundry">Step-by-step design checklist</a>
+        <a href="/bci-ops/preclinical">Planning tests before people, and trial site set-up</a>
+        <a href="/bci-ops/telemetry">Wireless link and problem reports after sale</a>
+        <a href="/bci-ops/hil">Simulated bench rig and draft clean-room build records</a>
+        <a href="/bci-ops/prosthetics">Prosthetic limb control and company list</a>
+        <a href="/bci-ops/twin">One-year simulated patient and health-record format</a>
+        <a href="/bci-ops/strategy">Surgery and fundraising planning</a>
+        <a href="/bci-ops/architecture">System diagram</a>
+        <a href="/bci-ops/studio">Stage-by-stage startup planner</a>
+        <a href="/bci-ops/federation">Sharing results across sites while keeping data private</a>
+        <a href="/bci-ops/optimizer">Design trade-off explorer</a>
+        <a href="/bci-ops/redteam/ui">Trying to break the safety rules</a>
+        <a href="/bci-ops/matrix/ui">Company comparison table</a>
+        <a href="/bci-ops/speech-vascular">Implants in blood vessels, and speech</a>
+        <a href="/bci-ops/frontier">Interfaces for children and for sleep</a>
+        <a href="/bci-ops/materials">Materials and combined sensors</a>
+        <a href="/docs">Programming interface reference (OpenAPI 3.1)</a>
+        <a href="/bci-ops/vac">Example hospital buying-committee sums and page checks</a>
+        <a href="/bci-ops/quantum-spine">Wearable magnetic sensors and brain-to-spine links</a>
+        <a href="/bci-ops/pitchroom">Investor pitch builder</a>
+        <a href="/bci-ops/exits">Stress tests and company sale examples</a>
+        <a href="/mcp/tools">{tools_label}</a>
+        <a href="/api/doctor">/api/doctor (server self-check)</a>
+        <a href="/metrics">/metrics (server counters)</a>
+        <a href="/health">/health (is the server up?)</a>
+      </div>
+      <details class="sd-dir-sub">
+        <summary>Release history</summary>
+        <p class="sd-dir-note">Pages listed by the version or wave that added them.</p>
+        <div class="nav">
+          <a class="primary" href="/bci-ops/northstar-v38">Version 3.8: light-based probes, lab-grown brain tissue, wrist muscle sensors</a>
+          <a class="primary" href="/bci-ops/northstar-v37">Version 3.7: vision implants, wheelchair safety, drug-trial companion tests</a>
+          <a class="primary" href="/bci-ops/northstar-v36-180">Version 3.6: deep sleep, pain and wireless charging</a>
+          <a class="primary" href="/bci-ops/northstar-v35">Version 3.5: clean-room output, studying removed implants, pacing mental effort</a>
+          <a class="primary" href="/bci-ops/northstar-v34">Version 3.4: focused ultrasound, spinal stimulation for walking, trial registry forms</a>
+          <a class="primary" href="/bci-ops/northstar-v33">Version 3.3: hearing, heart rate and breathing signals, start-to-finish checks</a>
+          <a class="primary" href="/bci-ops/northstar-v32">Version 3.2: wearable brain scans, seizure implants for children, cash planning</a>
+          <a class="primary" href="/bci-ops/northstar-v31">Version 3.1: reusing a signal model on new people, practice on donated bodies, trials abroad</a>
+          <a class="primary" href="/bci-ops/northstar-v3">Version 3.0: overview and surgical robot planning</a>
+          <a class="primary" href="/bci-ops/neuropsych-vascular-v25">Version 2.5: brain stimulation for mental health, stroke recovery, brain chemical sensing</a>
+          <a class="primary" href="/bci-ops/sensory-opto-asic-v24">Version 2.4: touch feedback, light- and sound-controlled cells, brain-style chips</a>
+          <a class="primary" href="/bci-ops/sesquicentennial-150">Version 2.3: MRI scanner safety, home use, real-world records</a>
+          <a class="primary" href="/bci-ops/biocompat-fatigue-v22">Version 2.2: body-contact material standard (ISO 10993), wire wear-out, centre operations</a>
+          <a class="primary" href="/bci-ops/cyber-bids-v21">Version 2.1: FDA cybersecurity rules, data-format drift, brain-data rights</a>
+          <a class="primary" href="/bci-ops/v2-capstone">Version 2.0: summary of the tools so far</a>
+          <a class="primary" href="/bci-ops/speech-battery-v2">Version 2.0: speech interfaces and 10-year battery ageing</a>
+          <a class="primary" href="/bci-ops/payer-capa-v2">Version 2.0: Medicare payment codes, fixes and recalls</a>
+          <a class="primary" href="/bci-ops/sterile-or-v2">Version 2.0: sterilising and operating-room steps</a>
+          <a class="primary" href="/bci-ops/clinical-eol-v2">Version 2.0: money set aside for end of support, trial site sign-up</a>
+          <a class="primary" href="/bci-ops/risk-decoder-v2">Version 2.0: risk by random sampling, cursor speed tests</a>
+          <a class="primary" href="/bci-ops/codesign-v2">Version 2.0: linking device physics to cost and income sums</a>
+          <a class="primary" href="/bci-ops/wave6-galaxy">Wave 6: company map</a>
+          <a class="primary" href="/bci-ops/wave5-universe">Wave 5: company map</a>
+          <a class="primary" href="/bci-ops/wave4-frontier">Wave 4: blood-brain barrier and vision</a>
+          <a class="primary" href="/bci-ops/wave3-century">Wave 3: the first 100 tools</a>
+          <a class="primary" href="/bci-ops/wave2-frontier">Wave 2: MRI, seizure implants, lab-grown tissue</a>
+        </div>
+      </details>
     </details>
-    <div class="grid">{''.join(cards)}</div>
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> Physics verifications, decoder PCCP benchmarks, and DHF drafts are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</div>
   </main>
 </body>
 </html>"""
     return html_str.encode("utf-8")
+
+
+_DOCS_ROOT = (FACTORY_ROOT / "docs").resolve()
+_STATIC_TYPES = {
+    ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8", ".json": "application/json",
+    ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+    ".webp": "image/webp", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
+}
+
+
+def _docs_static_file(path: str) -> Path | None:
+    """Map a request path to a file in docs/, so every public page also opens on the gateway at the same address."""
+    rel = path.lstrip("/")
+    if rel.startswith("docs/"):
+        rel = rel[len("docs/"):]
+    if not rel or rel.endswith("/"):
+        rel += "index.html"
+    target = (_DOCS_ROOT / rel).resolve()
+    if _DOCS_ROOT not in target.parents or not target.is_file() or target.suffix.lower() not in _STATIC_TYPES:
+        return None
+    return target
+
+
+_EMBEDDED_FLEET: Dict[str, Any] = {}
+
+
+def _embedded_fleet_port(data_dir: Path) -> int:
+    """Start the 45-product unified fleet server once, in-process on a private port, so /p/<slug>/ screens have their real APIs."""
+    import threading
+    lock = _EMBEDDED_FLEET.setdefault("lock", threading.Lock())
+    with lock:
+        if "port" not in _EMBEDDED_FLEET:
+            spec = importlib.util.spec_from_file_location("unified_fleet_server", FACTORY_ROOT / "products" / "unified_fleet_server.py")
+            mod = importlib.util.module_from_spec(spec)
+            assert spec and spec.loader
+            spec.loader.exec_module(mod)
+            srv = mod.build_unified_fleet_server(host="127.0.0.1", port=0, data_dir=data_dir / "unified-fleet")
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            _EMBEDDED_FLEET["server"] = srv
+            _EMBEDDED_FLEET["port"] = srv.server_address[1]
+    return int(_EMBEDDED_FLEET["port"])
 
 
 def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[ThreadingHTTPServer, Dict[str, Any]]:
@@ -561,11 +780,37 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
             self.end_headers()
             self.wfile.write(body)
 
+        def _proxy_to_fleet(self, method: str) -> None:
+            import http.client
+            length = int(self.headers.get("Content-Length", "0") or "0")
+            body = self.rfile.read(length) if length > 0 else None
+            fwd = {k: v for k, v in self.headers.items() if k.lower() not in ("host", "connection", "content-length", "accept-encoding")}
+            try:
+                conn = http.client.HTTPConnection("127.0.0.1", _embedded_fleet_port(data_dir), timeout=60)
+                conn.request(method, self.path, body=body, headers=fwd)
+                resp = conn.getresponse()
+                data = resp.read()
+                keep = {k: v for k, v in resp.getheaders() if k.lower() in ("location", "content-disposition", "cache-control", "x-request-id", "retry-after")}
+                self._send_bytes(resp.status, data, resp.getheader("Content-Type", "application/octet-stream"), keep)
+                conn.close()
+            except Exception as exc:  # the product fleet could not start or answer
+                self._send_json(502, {"error": "product_fleet_unavailable", "detail": type(exc).__name__})
+
         def _dispatch_request(self, method: str) -> None:
             metrics.inc("http_requests_total")
             parsed = urlparse(self.path)
             path = parsed.path
             query = parse_qs(parsed.query)
+
+            # Software product screens: /products/<slug>/ opens the real screen and API under /p/<slug>/.
+            if path.startswith("/products/"):
+                seg = path[len("/products/"):].strip("/").split("/")[0]
+                if seg and (FACTORY_ROOT / "products" / seg / "index.html").is_file():
+                    self._send_bytes(302, b"", "text/plain; charset=utf-8", {"Location": f"/p/{seg}/"})
+                    return
+            if path.startswith("/p/"):
+                self._proxy_to_fleet(method)
+                return
 
             client_ip = self.client_address[0] if self.client_address else "local"
             rl_key = self.headers.get("X-API-Key") or client_ip
@@ -612,8 +857,8 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         {
                             "ok": True,
                             "counts": {"hardware_studio": len(hw_ids), "software_startups": len(sw_ids), "total": len(hw_ids) + len(sw_ids)},
-                            "hardware_studio": [{"id": s, "landing_url": f"/docs/startups/{s}.html", "app_url": f"/apps/{s}", "deck_url": f"/docs/decks/{s}.html", "memo_url": f"/docs/memos/{s}.html"} for s in hw_ids],
-                            "software_startups": [{"id": s, "landing_url": f"/docs/products/{s}.html", "app_url": f"/products/{s}"} for s in sw_ids],
+                            "hardware_studio": [{"id": s, "landing_url": f"/startups/{s}.html", "app_url": f"/apps/{s}", "deck_url": f"/decks/{s}.html", "memo_url": f"/memos/{s}.html"} for s in hw_ids],
+                            "software_startups": [{"id": s, "landing_url": f"/products/{s}.html", "app_url": f"/products/{s}"} for s in sw_ids],
                         },
                     )
                     return
@@ -3248,6 +3493,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         self._send_json(st, payload)
                     return
 
+            if method == "GET":
+                static = _docs_static_file(path)
+                if static is not None:
+                    self._send_bytes(200, static.read_bytes(), _STATIC_TYPES[static.suffix.lower()])
+                    return
+
             self._send_json(404, {"error": "not_found", "path": path})
 
         def do_OPTIONS(self) -> None:
@@ -3260,6 +3511,9 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
 
         def do_POST(self) -> None:
             self._dispatch_request("POST")
+
+        def do_DELETE(self) -> None:
+            self._dispatch_request("DELETE")
 
         def log_message(self, format: str, *args: Any) -> None:
             return

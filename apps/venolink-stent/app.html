@@ -1,635 +1,844 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VenoLink Stent-16 — Live BCI Signal Desk Workbench</title>
+  <title>VenoLink Stent-16 · Workbench for our untested brain vein implant idea</title>
+  <meta name="description" content="Workbench for VenoLink Stent-16, our untested idea for a brain implant placed through a vein. Try the vein-fill check and the model's limits. Nothing is built or tested." />
   <style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+    :root {
+      --paper: #f4ede1; --card: #fbf8f2; --sand: #ece3d3; --espresso: #2a1f19;
+      --ink: #211a16; --mute: #54493f; --quiet: #6b5f54; --line: #dccfba; --line-strong: #b9a98f;
+      --hatch: #7d7268; --hatch-ground: #efe7da; --on-dark: #f4ede1; --on-dark-mute: #cdbfad;
+      --font-display: "Source Serif 4", "Iowan Old Style", Charter, Georgia, serif;
+      --font-ui: Inter, "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       color-scheme: light;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px 20px 48px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; min-width: 0; }
-    .card.conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .card h3 { font-family: Fraunces, Georgia, serif; font-size: 20px; margin: 0 0 8px; }
-    textarea { width: 100%; min-height: 96px; background: var(--page); color: var(--ink); border: 1px solid var(--control-border); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 13px; }
-    canvas { width: 100%; height: 190px; background: var(--sand); border: 1px solid var(--line); border-radius: 4px; display: block; margin: 10px 0; }
-    pre { background: var(--sand); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 12px; max-height: 220px; overflow: auto; }
-    .hitl-row { border: 1.5px dashed var(--control-border); border-radius: 4px; padding: 10px; margin-top: 8px; background: var(--page); font-size: 13.5px; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-      input[type="range"] { accent-color: var(--rust, #9a4a22); }
-  
-    /* House-Style Step Strip & Counts Row */
-    .hk-where{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-height:48px;padding:6px 20px;border-bottom:1px solid var(--line);background:var(--page);font-family:system-ui,-apple-system,sans-serif;font-size:13.5px}
-    .hk-where__k{font-family:ui-monospace,monospace;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-    .hk-where__links{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
-    .hk-where__links a{color:var(--rust-dark);text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:13px}
-    .hk-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:1px;margin:0 0 18px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-    .hk-counts>div{padding:14px 16px;background:var(--paper)}
-    .hk-counts dt{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-    .hk-counts dd{margin:4px 0 0}
-    .hk-counts b{display:block;font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:400;line-height:1.15;color:var(--ink)}
-    .hk-counts dd span{font-family:system-ui,-apple-system,sans-serif;font-size:12.5px;color:var(--muted)}
-    .hk-counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(125,114,104,.22) 6px 7.25px),var(--paper)}
-    .hk-counts>div[data-state=notrun] b{font-style:italic;color:var(--muted)}
-    .hk-pm-panel{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:8px;padding:18px 20px;margin-top:18px}
-    .hk-pm-rows{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
-    .hk-pm-rows li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-family:system-ui,-apple-system,sans-serif;font-size:14px}
-    .hk-pm-rows li:last-child{border-bottom:0}
-    .hk-disc{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--page);display:inline-flex;align-items:center;justify-content:center;font:600 12px/1 ui-monospace,monospace}
+    html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--font-display); font-size: 17px; line-height: 1.55; overflow-x: clip; }
+    a { color: var(--ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .skip { position: absolute; left: -999px; top: 0; background: var(--card); padding: 12px 16px; font-family: var(--font-ui); font-size: 16px; }
+    .skip:focus { left: 8px; top: 8px; z-index: 99; }
 
+    /* App bar */
+    .bar { background: var(--espresso); color: var(--on-dark); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 6px 20px; }
+    .bar__brand { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; color: var(--on-dark); text-decoration: none; }
+    .bar__brand span { font-family: var(--font-ui); font-size: 15px; color: var(--on-dark-mute); }
+    .bar nav { display: flex; flex-wrap: wrap; gap: 0 4px; }
+    .bar nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--on-dark); font-family: var(--font-ui); font-size: 15px; font-weight: 600; text-decoration: none; }
+    .bar nav a:hover { text-decoration: underline; }
+    .bar :focus-visible { outline-color: var(--on-dark); }
+    .mark { display: block; overflow: visible; }
+    .mark text { font-family: var(--font-display); font-size: 21px; fill: currentColor; }
+    .mark .mark__tag { font-family: var(--font-mono); font-size: 14px; letter-spacing: .12em; }
+
+    .where { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 10px 20px; border-bottom: 1px solid var(--line); font-family: var(--font-ui); font-size: 15px; }
+    .where__k { font-family: var(--font-mono); font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 56px; }
+    .kicker { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0 6px; font-family: var(--font-mono); font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+    h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.6rem); line-height: 1.15; margin: 4px 0 12px; max-width: 26ch; }
+    h2 { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.4rem, 1.2rem + .8vw, 1.9rem); line-height: 1.2; margin: 0 0 6px; }
+    h3 { font-family: var(--font-display); font-weight: 600; font-size: 19px; margin: 0 0 6px; }
+    .lede { font-size: 19px; max-width: 62ch; margin: 0 0 18px; }
+    p { max-width: 68ch; }
+    .note { font-family: var(--font-ui); font-size: 15px; color: var(--mute); }
+    .label { display: inline-block; font-family: var(--font-mono); font-size: 14px; letter-spacing: .06em; border: 1px solid var(--ink); border-radius: 999px; padding: 1px 10px; color: var(--ink); background: var(--card); }
+
+    .status { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 0 0 30px; }
+    .status > div { background: var(--card); padding: 12px 16px; }
+    .status dt { font-family: var(--font-mono); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+    .status dd { margin: 2px 0 0; font-family: var(--font-ui); font-size: 16px; font-weight: 600; }
+    .status > div[data-state="gap"] { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(125,114,104,.22) 6px 7.25px), var(--card); }
+
+    .panel { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 8px; padding: 22px; margin: 0 0 26px; min-width: 0; }
+    .panel__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px 16px; margin-bottom: 12px; }
+    .panel__k { display: block; font-family: var(--font-mono); font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin-bottom: 4px; }
+    .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; align-items: start; }
+    .sub { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 16px; min-width: 0; }
+
+    .sd-state { display: inline-flex; align-items: center; min-height: 32px; padding: 3px 12px; border-radius: 4px; font-family: var(--font-mono); font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); }
+    .sd-state--waiting { border: 1.5px dashed var(--hatch); background: var(--sand); color: var(--mute); }
+    .sd-state--conflict { border: 3px double var(--ink); color: var(--ink); background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(125,114,104,.28) 5px 6.25px), var(--card); }
+
+    .sd-btn, .sd-pin { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); font-family: var(--font-ui); font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; }
+    .sd-btn:hover, .sd-pin:hover { background: var(--sand); }
+    .sd-btn-primary { background: var(--espresso); color: var(--on-dark); border-color: var(--espresso); }
+    .sd-btn-primary:hover { background: #3a2e26; }
+    .sd-btn-fail { border-style: dashed; border-width: 2px; }
+    .sd-btn[disabled] { cursor: not-allowed; opacity: 1; color: var(--mute); border-style: dashed; background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(125,114,104,.2) 5px 6.25px), var(--card); }
+    .sd-pin[aria-pressed="true"] { background: var(--sand); border-width: 3px; padding: 6px 12px; }
+    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--ink); font-family: var(--font-mono); font-size: 14px; flex-shrink: 0; }
+    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--ink); color: var(--card); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+
+    .field { display: block; margin: 0 0 14px; font-family: var(--font-ui); font-size: 16px; }
+    .field__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-weight: 600; }
+    .field__hint { display: block; font-size: 15px; color: var(--mute); font-weight: 400; margin-top: 2px; }
+    input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+    input[type="number"] { width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 10px; border: 1.5px solid var(--hatch); border-radius: 4px; background: var(--card); color: var(--ink); font-family: var(--font-mono); font-size: 16px; }
+    .check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--font-ui); font-size: 16px; cursor: pointer; }
+    .check[hidden], .reason[hidden] { display: none; }
+    input[type="text"] { width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 10px; border: 1.5px solid var(--hatch); border-radius: 4px; background: var(--card); color: var(--ink); font-family: var(--font-ui); font-size: 16px; box-sizing: border-box; }
+    .check input { width: 24px; height: 24px; accent-color: var(--ink); margin: 0; }
+
+    .big { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin: 12px 0; }
+    .big > div { background: var(--card); padding: 12px 14px; }
+    .big dt { font-family: var(--font-ui); font-size: 15px; color: var(--mute); }
+    .big dd { margin: 0; font-family: var(--font-display); font-size: 40px; line-height: 1.1; }
+    .big dd small { display: block; font-family: var(--font-ui); font-size: 15px; color: var(--mute); }
+    .big > div[data-state="gap"] { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(125,114,104,.22) 6px 7.25px), var(--card); }
+    .big > div[data-state="gap"] dd { font-style: italic; color: var(--mute); font-size: 26px; }
+    .big dd small { font-style: normal; }
+
+    .screen { border: 1.5px solid var(--ink); border-radius: 6px; background: var(--card); padding: 14px 16px; font-family: var(--font-ui); font-size: 16px; }
+    .screen__k { font-family: var(--font-mono); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+    .screen__words { font-family: var(--font-display); font-size: 19px; margin: 6px 0 4px; }
+    .quote { border-left: 3px solid var(--ink); padding: 4px 0 4px 12px; margin: 10px 0; font-family: var(--font-display); font-size: 18px; }
+
+    .rows { list-style: none; margin: 10px 0; padding: 0; border-top: 1px solid var(--line); font-family: var(--font-ui); font-size: 16px; }
+    .rows li { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+    .rows li b { font-weight: 600; }
+    .rows li span { color: var(--mute); }
+    .rows li em { font-style: normal; font-family: var(--font-mono); font-size: 15px; font-weight: 700; white-space: nowrap; }
+    .rows li[data-state="over"] { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(125,114,104,.18) 6px 7.25px); }
+    .rows li .full { grid-column: 1 / -1; }
+
+    .defs { margin: 8px 0 12px; font-family: var(--font-ui); font-size: 15px; }
+    .defs div { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+    .defs dt { display: inline; font-weight: 700; }
+    .defs dd { display: inline; margin: 0; color: var(--mute); }
+
+    .raw-k { margin: 12px 0 4px; font-family: var(--font-ui); font-size: 15px; color: var(--mute); }
+    pre { background: var(--sand); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 12px; margin: 0; font-family: var(--font-mono); font-size: 14px; line-height: 1.45; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+    .plain { font-family: var(--font-ui); font-size: 16px; margin: 0 0 8px; }
+    .plain p { margin: 0 0 6px; }
+
+    canvas { display: block; width: 100%; height: 140px; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; margin: 10px 0; }
+    .drawing { display: block; width: 100%; height: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; }
+    .figcap { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin: 8px 0 0; font-family: var(--font-ui); font-size: 15px; color: var(--mute); }
+    .figcap b { font-family: var(--font-mono); font-size: 14px; color: var(--ink); letter-spacing: .08em; }
+    svg .ln { fill: none; stroke: var(--ink); stroke-width: 2; }
+    svg .thin { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+    svg .ghost { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 6 5; }
+    svg .tex { fill: url(#vlHatch); stroke: var(--ink); stroke-width: 1.2; }
+    svg .solid { fill: var(--ink); stroke: none; }
+    svg .ground { fill: var(--sand); stroke: none; }
+    svg .open { fill: var(--card); stroke: var(--ink); stroke-width: 2; }
+
+    .review { border: 1.5px dashed var(--hatch); border-radius: 6px; padding: 12px; margin-top: 10px; background: var(--paper); font-family: var(--font-ui); font-size: 16px; }
+    .review ul { margin: 6px 0; padding-left: 20px; }
+
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 0; }
+    .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--ink); border-radius: 4px; font-family: var(--font-ui); font-size: 16px; font-weight: 600; text-decoration: none; background: var(--card); }
+    .links a:hover { background: var(--sand); }
+    .boundary { border: 1.5px dashed var(--hatch); background: var(--sand); border-radius: 8px; padding: 16px 18px; font-family: var(--font-ui); font-size: 16px; }
+    .boundary ul { margin: 6px 0 0; padding-left: 20px; }
+    footer { border-top: 1px solid var(--line); padding: 18px 20px 30px; font-family: var(--font-ui); font-size: 15px; color: var(--mute); max-width: 1080px; margin: 0 auto; }
+
+    @media (max-width: 520px) {
+      .bar, .where { padding-left: 16px; padding-right: 16px; }
+      .wrap { padding: 20px 16px 48px; }
+      .panel { padding: 16px; }
+      .big dd { font-size: 34px; }
+      .rows li { grid-template-columns: 1fr; }
+    }
+    @media print { .bar, .where, .no-print { display: none !important; } html, body { background: #fff; } }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print">
-    <a class="sd-brand" href="/">VenoLink Stent-16 <em>Workbench</em></a>
-    <nav class="sd-nav">
-      <a href="/">Landing</a>
-      <a href="/app" aria-current="page">Workbench</a>
-      <a href="/deck">10-Slide Deck</a>
-      <a href="/dossier">Printable Dossier</a>
-      <a href="/api/dataroom.zip">14-Doc Data Room</a>
-      <a href="/api/regulatory/receipt.zip">Signed .zip</a>
+  <a class="skip" href="#main">Skip to the workbench</a>
+  <header class="bar">
+    <a class="bar__brand" href="/startups/venolink-stent.html" aria-label="VenoLink Stent-16 idea page">
+      <svg class="mark" width="236" height="40" viewBox="0 0 236 40" role="img" aria-label="VenoLink Stent-16 mark: a criss-cross stent with three contact dots lining the walls of a vein, with blood still flowing through the middle"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 12.9 C 8.6 11.3, 14.8 10.8, 21.2 11.4 S 33.6 13.1, 41.6 11.8" stroke-width="1.7"/><path d="M2.2 27.4 C 8.9 25.8, 15.1 25.3, 21.4 25.9 S 33.8 27.6, 41.8 26.3" stroke-width="1.7"/><path d="M11.6 11.8 L16.1 25.6 L20.7 11.3 L25.3 25.9 L29.9 12.2" stroke-width="1.1"/><path d="M11.6 25.7 L16.1 11.4 L20.7 25.8 L25.3 11.6 L29.9 26.4" stroke-width="1.1"/><path d="M3.4 19.4 L8.6 19.2 M33.2 19.3 L40.6 19" stroke-width="1.2" stroke-dasharray="1.2 2.6"/></g><g fill="currentColor"><circle cx="13.9" cy="18.7" r="1.7"/><circle cx="18.4" cy="18.5" r="1.7"/><circle cx="27.6" cy="18.9" r="1.7"/></g><text x="52" y="26">VenoLink<tspan class="mark__tag" dx="7">Stent-16</tspan></text></svg>
+      <span>Workbench</span>
+    </a>
+    <nav aria-label="VenoLink Stent-16 pages">
+      <a href="/startups/venolink-stent.html">Idea page</a>
+      <a href="/memos/venolink-stent.html">Full notes (memo)</a>
+      <a href="/decks/venolink-stent.html">Slide show</a>
     </nav>
-    <div class="sd-tools">
-      <button type="button" class="sd-chip" data-sd-jargon>Plain words</button>
-      <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
-      <button type="button" class="sd-chip" data-sd-print>Print</button>
-    </div>
   </header>
-  <!-- HK_HOUSE_STRIP -->
-  <nav class="hk-where no-print" aria-label="Startup navigation">
-    <span class="hk-where__k">You are at</span>
-    <strong>VenoLink Stent-16 · Live Workbench</strong>
-    <div class="hk-where__links">
-      <a href="/docs/startups/venolink-stent.html">Overview Page</a>
-      <a href="/docs/decks/venolink-stent.html">8-Slide Deck</a>
-      <a href="/docs/memos/venolink-stent.html">Diligence Memo</a>
-      <a href="/explore.html">All 60 Ideas</a>
-    </div>
-  </nav>
-  <main class="wrap">
-    <dl class="hk-counts" aria-label="VenoLink Stent-16 key profile">
-      <div><dt>Approach</dt><dd><b>Endovascular Stent-Electrode BCI</b><span>Class III (21 CFR 812 IDE / PMA)</span></dd></div>
-      <div><dt>Surgical depth</dt><dd><b>62 / 100</b><span>higher means deeper inside skull</span></dd></div>
-      <div><dt>Signal sharpness</dt><dd><b>64 / 100</b><span>estimated recording clarity</span></dd></div>
-      <div data-state="notrun"><dt>Tests in people</dt><dd><b>None</b><span>in-silico studio model; not FDA-cleared</span></dd></div>
+  <div class="where">
+    <span class="where__k">You are at</span>
+    <b>VenoLink Stent-16 · the workbench for one of our 15 untested ideas</b>
+  </div>
+
+  <main id="main" class="wrap">
+    <p class="kicker"><span>Our idea, not a company</span><span>Brain vein implant</span><span>Working name; 16 is a placeholder</span></p>
+    <h1>Try the checks we would run before a stent opens in a brain vein.</h1>
+    <p class="lede">VenoLink Stent-16 is our idea for a brain implant that would travel up a neck vein. No skull opening is planned for the stent. In return, the vein must stay open. Every number below comes from our computer model.</p>
+    <dl class="status" aria-label="Where VenoLink Stent-16 stands">
+      <div><dt>Stage</dt><dd>Untested idea, nothing built</dd></div>
+      <div data-state="gap"><dt>Animal or human tests</dt><dd>None</dd></div>
+      <div><dt>Approved by the FDA</dt><dd>No (FDA: US Food and Drug Administration)</dd></div>
+      <div><dt>Numbers on this page</dt><dd>Our calculation, not measured</dd></div>
     </dl>
-    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for endovascular: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive endovascular Cutaway</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
+
+    <!-- 1. The vein-fill check: the signature simulator -->
+    <section class="panel" id="vl-sim" aria-labelledby="vl-h">
+      <div class="panel__head">
+        <div>
+          <span class="panel__k">1 · The vein-fill check · a draft screen, not built</span>
+          <h2 id="vl-h">Check the vein before the stent opens</h2>
+        </div>
+        <span class="sd-state sd-state--verified" id="vl-pill" role="status">PREDICTED FILL UNDER THE 25% LINE · FLOW CLEAR IN OUR MODEL ONLY</span>
       </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive endovascular cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Jugular entry catheter path</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Chest wireless telemetry unit</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Superior sagittal sinus wall</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>Self-expanding nitinol stent</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Adjacent motor cortex</span></button></div>
+      <p class="note">A stent is a small mesh tube. Ours would carry metal contacts that pick up brain signals. Before it opens, the catheter lab doctor sees how much of the vein it would fill. Fill means the share of the vein's cross-section, by area, that the stent takes up. Our model's target is 25% or less.</p>
+      <div class="cols">
+        <div>
+          <label class="field" for="vl-dia">
+            <span class="field__top"><span>Vein width</span><strong id="vl-dia-lbl">6.5 mm</strong></span>
+            <span class="field__hint">Inside width of the large vein on top of the brain.</span>
+            <input type="range" id="vl-dia" min="4.0" max="9.0" step="0.1" value="6.5" />
+          </label>
+          <label class="field" for="vl-str">
+            <span class="field__top"><span>Vein fill, made up</span><strong id="vl-str-lbl">11%</strong></span>
+            <span class="field__hint">You set this number. It is not worked out from the stent, because we have not sized the stent yet.</span>
+            <input type="range" id="vl-str" min="0" max="40" step="0.5" value="11" />
+          </label>
+          <div class="btn-row" role="group" aria-label="Made-up examples">
+            <button type="button" class="sd-btn" id="vl-ex-safe">Wide vein, 6.5 mm</button>
+            <button type="button" class="sd-btn" id="vl-ex-on">On the line, 5.0 mm</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="vl-ex-fail">Narrow vein, 4.1 mm</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="vl-ex-lost">Check lost</button>
+          </div>
+          <dl class="big" aria-label="The two big numbers on the Position check screen">
+            <div id="vl-fill-cell"><dt>Predicted vein fill (made up)</dt><dd><span id="vl-fill">11%</span><small id="vl-fill-note">Under the 25% line.</small></dd></div>
+            <div><dt>X-ray time so far</dt><dd>4 min 10 s<small>A made-up time. No X-ray time limit is set, so no line is drawn.</small></dd></div>
+          </dl>
+          <p class="note" id="vl-geo">For scale: a full ring of 65 µm wire on the wall of a 6.5 mm vein would fill about 4.0%. µm is a micrometre, a thousandth of a millimetre.</p>
+          <p class="note">The 2 Gy line in section 3 is for X-ray skin dose, a different measure from X-ray time.</p>
+          <div class="btn-row">
+            <button type="button" class="sd-btn" id="vl-use">Use this fill in section 3</button>
+          </div>
+          <p class="note" id="vl-use-note" aria-live="polite"></p>
         </div>
         <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
+          <svg id="vl-svg" class="drawing" viewBox="0 0 640 220" role="img" aria-label="The vein cut across, with the stent as a striped band on its wall and a dashed ring for the 25% line, beside a fill gauge from 0 to 40% with a tall line at 25%"></svg>
+          <p class="figcap"><b>FIG. 1</b><span>Left: the vein cut across; the striped band is the stent, the dashed ring is the 25% line. Right: a 0 to 40% gauge; the tall line is 25%.</span><span class="label">Teaching picture</span></p>
+          <div class="screen" style="margin-top:14px;" aria-live="polite">
+            <div class="screen__k">Position check screen · exact words, draft</div>
+            <p class="screen__words" id="vl-words">Warning: none.</p>
+            <p class="note" id="vl-room" style="margin:0 0 8px;"></p>
+            <p class="note" id="vl-ways" style="margin:0 0 8px;" hidden>Other choices this screen would offer, not designed yet: move the stent and check again, choose another stent size, or stop before the stent opens.</p>
+            <label class="field reason" id="vl-reason-wrap" for="vl-reason" hidden><span class="field__top"><span>Reason for going over the line</span></span><span class="field__hint">Type any reason to unlock Accept. Nothing you type is saved.</span><input type="text" id="vl-reason" autocomplete="off" /></label>
+            <div class="btn-row" style="margin-bottom:4px;">
+              <button type="button" class="sd-btn sd-btn-primary" id="vl-accept">Accept</button>
+            </div>
+            <p class="note" id="vl-accept-words" style="margin:0;">Nothing opens on this page. Press Accept to see the words the doctor would get.</p>
           </div>
         </div>
       </div>
-    </section>
-    <div class="grid">
-      <div class="card" id="phys-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <h3 style="margin:0;" data-plain="1. Device Safety Check" data-tech="1. Pre-Flight Biophysical Safety Gate">1. Device Safety Check</h3>
-          <span id="phys-pill" class="sd-state sd-state--verified">READY</span>
-        </div>
-        <canvas id="cortex-canvas" width="440" height="190"></canvas>
-        <p style="font-size:13px;color:var(--muted);margin:6px 0;" data-plain="Edit device settings or test an unsafe value:" data-tech="Edit modality parameters (JSON) or test hard-block:">Edit device settings or test an unsafe value:</p>
-        <textarea id="phys-params">{
-  "vessel_diameter_mm": 4.2,
-  "stent_strut_obstruction_pct": 11.5,
-  "dapt_protocol_days": 180,
-  "radial_force_safety_factor": 2.8,
-  "fluoroscopy_skin_dose_gy": 0.85
-}</textarea>
-        <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="runPhysics(false)">Evaluate Parameters</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="runPhysics(true)">Test Unsafe Hard-Block</button>
-        </div>
-        <pre id="out-physics">Click Evaluate to run fail-closed biophysical safety gate...</pre>
-      </div>
-
-      <div class="card">
-        <h3 data-plain="2. Specialist Review Queue" data-tech="2. Clinician HITL Sign-Off Queue">2. Specialist Review Queue</h3>
-        <p style="font-size:13.5px;color:var(--muted);">Blocked safety runs and high-drift decoder holds route here for licensed human sign-off logged to the SHA-256 ledger.</p>
-        <button type="button" class="sd-btn" onclick="loadHitl()">Refresh HITL Queue</button>
-        <div id="hitl-list" style="margin-top:8px;">No pending review items yet. Trigger an unsafe block or high-drift update to test.</div>
-      </div>
-
-      <div class="card">
-        <h3 data-plain="3. Live Brain Signal &amp; Drift Guard" data-tech="3. Live Neural Oscilloscope, Signal QC &amp; PCCP">3. Live Brain Signal &amp; Drift Guard</h3>
-        <canvas id="wave-canvas" width="440" height="120" style="height:120px;"></canvas>
-        <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="simWave(false)">Simulate Clean Epoch</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="simWave(true)">Inject Artifact Burst</button>
-          <button type="button" class="sd-btn" onclick="runPCCP(1.1, 0)">PCCP Promote</button>
-          <button type="button" class="sd-btn sd-btn-fail" onclick="runPCCP(4.1, 0)">High Drift (Abstain)</button>
-        </div>
-        <pre id="out-pccp">Click Simulate Clean Epoch or PCCP to inspect neural stream...</pre>
-      </div>
-
-      <div class="card">
-        <h3 data-plain="4. FDA Paperwork &amp; Unit Economics" data-tech="4. 21 CFR 820 DHF &amp; FDA Q-Sub / Clinical SAP">4. FDA Paperwork &amp; Unit Economics</h3>
-        <p style="font-size:13.5px;color:var(--muted);">Live engineering readiness across FDA 21 CFR 812, ISO 14708-3, ISO 10993-1, IEC 62304 &amp; clinical power sizing.</p>
-        <div class="btn-row">
-          <button type="button" class="sd-btn sd-btn-primary" onclick="loadDHF()">DHF Readiness</button>
-          <button type="button" class="sd-btn" onclick="loadQSub()">FDA Q-Sub &amp; SAP</button>
-          <button type="button" class="sd-btn" onclick="loadEcon()">Unit Economics &amp; CPT</button>
-          <button type="button" class="sd-btn" onclick="loadIP()">IP / FTO White-Space</button>
-          <button type="button" class="sd-btn" onclick="loadSupply()">Cleanroom &amp; GLP CRO</button>
-          <button type="button" class="sd-btn" onclick="loadSec()">FDA 524B Cyber &amp; SBOM</button>
-          <button type="button" class="sd-btn" onclick="loadHiring()">Talent &amp; Hiring Plan</button>
-        </div>
-        <pre id="out-dhf">Loading regulatory readiness...</pre>
-      </div>
-    </div>
-    <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
-  
-    <!-- HK_BESPOKE_SIM -->
-    <section class="hk-pm-panel" id="vl-sim" aria-label="VenoLink Endovascular Vein Occlusion and Cath-Lab Simulator">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-        <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED ENDOVASCULAR SIMULATOR · NO OPEN-SKULL SURGERY</span>
-          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Superior Sagittal Sinus Vein Flow &amp; Cath-Lab Clearance Check</h3>
-        </div>
-        <span class="sd-state sd-state--verified" id="vl-pill">FLOW CLEAR (&le; 25%)</span>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">
-        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
-          <label style="font-weight:600;">Target Vein Inner Diameter: <strong id="vl-dia-lbl" style="color:var(--rust);">6.5 mm</strong>
-            <input type="range" id="vl-dia" min="4.0" max="9.0" step="0.1" value="6.5" style="width:100%;margin-top:4px;" />
-          </label>
-          <label style="font-weight:600;">Stent-Electrode Strut Profile: <strong id="vl-str-lbl" style="color:var(--rust);">65 &mu;m</strong>
-            <input type="range" id="vl-str" min="40" max="140" step="5" value="65" style="width:100%;margin-top:4px;" />
-          </label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
-            <button type="button" class="sd-btn" id="vl-ex-safe">Nominal 6.5 mm Sinus</button>
-            <button type="button" class="sd-btn sd-btn-fail" id="vl-ex-fail">Narrow 4.1 mm Vessel Risk</button>
-          </div>
-          <p id="vl-room" style="margin:4px 0 0;color:var(--muted);"></p>
-        </div>
-        <div>
-          <svg id="vl-svg" viewBox="0 0 420 132" role="img" aria-label="Cross-sectional vein lumen clearance diagram" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Hospital Reach Check:</strong> Placed via neck catheter in 2,000+ stroke cath labs (10&times; broader access than open-skull brain surgery), requiring 180-day dual blood thinners. <em>In-silico model only; not tested in people.</em></p>
-        </div>
-      </div>
+      <p class="note" style="margin-top:14px;"><span class="label">Made-up numbers</span> The fills in the three examples are made up to show the screen. They do not come from a formula. A real fill would add the contacts and the wires that join them, which we have not sized. The "for scale" line is simple geometry: a ring of wire as thick as one wire. The 25% line is our model's target, not a measured safe limit. No doctor has tried this screen.</p>
     </section>
     <script>
       (function () {
         var dEl = document.getElementById("vl-dia"), sEl = document.getElementById("vl-str");
-        function draw() {
-          var dia = parseFloat(dEl.value), strut = parseInt(sEl.value, 10);
-          document.getElementById("vl-dia-lbl").textContent = dia.toFixed(1) + " mm";
-          document.getElementById("vl-str-lbl").textContent = strut + " µm";
-          var occPct = Math.min(60, +((strut * 1.15) / (dia * dia) * 6.4).toFixed(1));
-          var ok = occPct <= 25.0;
-          var pill = document.getElementById("vl-pill");
-          pill.textContent = ok ? ("FLOW CLEAR · " + occPct + "%") : ("OCCLUSION RISK · " + occPct + "%");
-          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
-          document.getElementById("vl-room").innerHTML = ok
-            ? "<strong>" + (25 - occPct).toFixed(1) + "% flow margin left</strong> below the 25% venous-occlusion ceiling. Estimated cath-lab block: 72 min."
-            : "<strong>Exceeded 25% occlusion limit by " + (occPct - 25).toFixed(1) + "%</strong> — patient vein too narrow for this strut profile; abort implantation.";
-          var rOuter = Math.round(28 + (dia - 4.0) * 5.2);
-          var rInner = Math.max(10, Math.round(rOuter * Math.sqrt(Math.max(0.1, 1 - occPct / 100))));
-          document.getElementById("vl-svg").innerHTML =
-            '<defs><pattern id="vl-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
-            + '<circle cx="88" cy="66" r="' + rOuter + '" fill="' + (ok ? '#ece4d5' : 'url(#vl-h)') + '" stroke="#2b2622" stroke-width="2"/>'
-            + '<circle cx="88" cy="66" r="' + rInner + '" fill="#fbf7f0" stroke="' + (ok ? '#9a4a22' : '#8b2e1f') + '" stroke-width="2.5" stroke-dasharray="5 3"/>'
-            + '<text x="166" y="42" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#2b2622">VEIN LUMEN OCCLUSION: ' + occPct + '%</text>'
-            + '<rect x="166" y="54" width="230" height="22" rx="3" fill="#ece4d5" stroke="#8f7d69"/>'
-            + '<rect x="166" y="54" width="' + Math.min(230, Math.round((occPct / 50) * 230)) + '" height="22" rx="3" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '"/>'
-            + '<line x1="' + (166 + 115) + '" y1="46" x2="' + (166 + 115) + '" y2="86" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
-            + '<text x="242" y="102" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">25% SAFETY CEILING</text>';
+        var reason = document.getElementById("vl-reason"), acceptBtn = document.getElementById("vl-accept");
+        var lost = false, state = "under";
+        var R = 92, CX = 112, CY = 110, G0 = 260, GW = 360;
+        function fillPct() { return parseFloat(sEl.value); }
+        function wireRingPct(dia) { var t = 0.065; return +((1 - Math.pow((dia - 2 * t) / dia, 2)) * 100).toFixed(1); }
+        function gaugeX(p) { return G0 + Math.min(40, p) / 40 * GW; }
+        function drawSvg(p) {
+          var line25 = (R * Math.sqrt(0.75)).toFixed(1);
+          var out = '<defs><pattern id="vlHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#efe7da"/><line x1="0" y1="0" x2="0" y2="6" stroke="#7d7268" stroke-width="1.3"/></pattern></defs>';
+          if (lost) {
+            out += '<circle class="ghost" cx="' + CX + '" cy="' + CY + '" r="' + R + '"/>'
+              + '<rect class="tex" x="' + G0 + '" y="85" width="' + GW + '" height="50"/>';
+          } else {
+            var rin = R * Math.sqrt(Math.max(0, 1 - p / 100));
+            out += '<path class="tex" fill-rule="evenodd" d="M' + (CX - R) + ' ' + CY + ' a' + R + ' ' + R + ' 0 1 0 ' + (2 * R) + ' 0 a' + R + ' ' + R + ' 0 1 0 ' + (-2 * R) + ' 0 Z M' + (CX - rin).toFixed(1) + ' ' + CY + ' a' + rin.toFixed(1) + ' ' + rin.toFixed(1) + ' 0 1 0 ' + (2 * rin).toFixed(1) + ' 0 a' + rin.toFixed(1) + ' ' + rin.toFixed(1) + ' 0 1 0 ' + (-2 * rin).toFixed(1) + ' 0 Z"/>'
+              + '<circle class="ln" cx="' + CX + '" cy="' + CY + '" r="' + R + '"/>'
+              + '<circle class="ghost" cx="' + CX + '" cy="' + CY + '" r="' + line25 + '"/>';
+            var mid = (R + rin) / 2;
+            [200, 270, 340].forEach(function (deg) {
+              var a = deg * Math.PI / 180;
+              out += '<circle class="solid" cx="' + (CX + mid * Math.cos(a)).toFixed(1) + '" cy="' + (CY - mid * Math.sin(a)).toFixed(1) + '" r="3.2"/>';
+            });
+            out += '<rect class="ground" x="' + G0 + '" y="85" width="' + GW + '" height="50"/>'
+              + '<rect class="tex" x="' + G0 + '" y="85" width="' + (gaugeX(p) - G0).toFixed(1) + '" height="50"/>'
+              + '<path class="ln" stroke-width="1.6" d="M' + gaugeX(p).toFixed(1) + ' 76 L' + gaugeX(p).toFixed(1) + ' 144"/>';
+            if (p > 40) out += '<path class="ln" d="M612 110 L630 110 M622 102 L630 110 L622 118"/>';
+          }
+          out += '<rect class="thin" x="' + G0 + '" y="85" width="' + GW + '" height="50"/>'
+            + '<path class="ln" stroke-width="3" d="M' + gaugeX(25) + ' 60 L' + gaugeX(25) + ' 160"/>'
+            + '<path class="thin" d="M260 146 L260 158 M350 146 L350 158 M440 146 L440 158 M530 146 L530 158 M620 146 L620 158"/>'
+            + '<circle class="ln" cx="282" cy="34" r="14"/><path class="ln" d="M282 34 L282 24 M282 34 L290 38"/>';
+          document.getElementById("vl-svg").innerHTML = out;
         }
-        dEl.addEventListener("input", draw); sEl.addEventListener("input", draw);
-        document.getElementById("vl-ex-safe").addEventListener("click", function () { dEl.value = 6.5; sEl.value = 65; draw(); });
-        document.getElementById("vl-ex-fail").addEventListener("click", function () { dEl.value = 4.1; sEl.value = 125; draw(); });
+        function draw() {
+          var dia = parseFloat(dEl.value), p = fillPct();
+          document.getElementById("vl-dia-lbl").textContent = dia.toFixed(1) + " mm";
+          document.getElementById("vl-str-lbl").textContent = p + "%";
+          document.getElementById("vl-geo").textContent = "For scale: a full ring of 65 µm wire on the wall of a " + dia.toFixed(1) + " mm vein would fill about " + wireRingPct(dia) + "%. µm is a micrometre, a thousandth of a millimetre.";
+          var pill = document.getElementById("vl-pill"), words = document.getElementById("vl-words"), room = document.getElementById("vl-room");
+          var fillEl = document.getElementById("vl-fill"), fillNote = document.getElementById("vl-fill-note"), cell = document.getElementById("vl-fill-cell");
+          var wrap = document.getElementById("vl-reason-wrap");
+          if (lost) {
+            state = "lost";
+            pill.textContent = "CHECK LOST · NO NUMBER";
+            pill.className = "sd-state sd-state--waiting";
+            fillEl.textContent = "lost"; fillNote.textContent = "Drawn as a gap, never as a number."; cell.setAttribute("data-state", "gap");
+            words.textContent = "\u201cLive check lost. Use your standard X-ray view.\u201d";
+            room.textContent = "Our screen never blocks the lab's own tools. Move a slider to bring the check back.";
+          } else {
+            cell.removeAttribute("data-state");
+            fillEl.textContent = p + "%";
+            if (p < 25) {
+              state = "under";
+              pill.textContent = "PREDICTED FILL UNDER THE 25% LINE · FLOW CLEAR IN OUR MODEL ONLY";
+              pill.className = "sd-state sd-state--verified";
+              fillNote.textContent = "Under the 25% line.";
+              words.textContent = "Warning: none.";
+              room.textContent = (25 - p).toFixed(1) + " points of room below the line, in our model.";
+            } else if (p === 25) {
+              state = "on";
+              pill.textContent = "PREDICTED FILL ON THE 25% LINE · FLOW CLEAR IN OUR MODEL ONLY";
+              pill.className = "sd-state sd-state--verified";
+              fillNote.textContent = "On the line.";
+              words.textContent = "Warning: on the 25% line.";
+              room.textContent = "25% is our model's target, not a measured safe limit.";
+            } else {
+              state = "over";
+              pill.textContent = "PREDICTED FILL OVER THE 25% LINE · OCCLUSION RISK (A BLOCKED VEIN) IN OUR MODEL ONLY";
+              pill.className = "sd-state sd-state--conflict";
+              fillNote.textContent = "Over the 25% line.";
+              words.textContent = "\u201cVein fill over the 25% line. Check before you accept.\u201d";
+              room.textContent = "Occlusion means a blocked vein. Fill is " + (p - 25).toFixed(1) + " points over the line. Accept stays locked until a reason is typed below.";
+            }
+          }
+          wrap.hidden = state !== "over";
+          document.getElementById("vl-ways").hidden = state !== "over";
+          document.getElementById("vl-use").disabled = lost;
+          if (state !== "over") reason.value = "";
+          var locked = state === "lost" || (state === "over" && !reason.value.trim());
+          acceptBtn.disabled = locked;
+          acceptBtn.textContent = locked ? "Accept (locked)" : "Accept";
+          document.getElementById("vl-accept-words").textContent = state === "lost"
+            ? "No Accept while the check is lost."
+            : "Nothing opens on this page. Press Accept to see the words the doctor would get.";
+          drawSvg(p);
+        }
+        function useSliders() { lost = false; draw(); }
+        dEl.addEventListener("input", useSliders); sEl.addEventListener("input", useSliders);
+        reason.addEventListener("input", draw);
+        document.getElementById("vl-ex-safe").addEventListener("click", function () { lost = false; dEl.value = 6.5; sEl.value = 11; draw(); });
+        document.getElementById("vl-ex-on").addEventListener("click", function () { lost = false; dEl.value = 5.0; sEl.value = 25; draw(); });
+        document.getElementById("vl-ex-fail").addEventListener("click", function () { lost = false; dEl.value = 4.1; sEl.value = 31; draw(); });
+        document.getElementById("vl-use").addEventListener("click", function () {
+          if (lost) return;
+          var dia = parseFloat(dEl.value).toFixed(1), p = fillPct();
+          document.getElementById("p-dia").value = dia;
+          document.getElementById("p-fill").value = p;
+          document.getElementById("vl-use-note").textContent = "Copied " + dia + " mm and " + p + "% into section 3. Press Evaluate parameters there.";
+        });
+        document.getElementById("vl-ex-lost").addEventListener("click", function () { lost = true; draw(); });
+        acceptBtn.addEventListener("click", function () {
+          if (acceptBtn.disabled) return;
+          document.getElementById("vl-accept-words").textContent = "\u201cOpen the stent here? This may not be undone.\u201d Whether an opened stent can be pulled back is not known yet. Nothing opened.";
+        });
         draw();
       })();
     </script>
 
-    <!-- HK_WAVE2_WORKFLOW -->
-    <section class="hk-pm-panel" id="w2-flow" aria-label="VenoLink Endovascular Cath-Lab Deployment Stepper and Vein Sizing">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+    <!-- 2. The route, step by step -->
+    <section class="panel" id="w2-flow" aria-labelledby="w2-h">
+      <div class="panel__head">
         <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BESPOKE CATH-LAB WORKFLOW · ZERO-CRANIOTOMY DEPLOYMENT</span>
-          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Endovascular Deployment Stepper &amp; Sinus Vein Sizing</h3>
+          <span class="panel__k">2 · The planned route · all planned, none built</span>
+          <h2 id="w2-h">Up a neck vein, into a brain vein, out to a home computer</h2>
         </div>
-        <button type="button" class="sd-btn no-print" id="w2-copy">Copy Cath-Lab Case Card (.md)</button>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Cath-lab deployment stage selector">
-        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Jugular Venous Access</span></button>
-        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>Sagittal Sinus Navigation</span></button>
-        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>Stent-Array Expansion</span></button>
-        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Chest Telemetry Link</span></button>
+      <div class="btn-row" role="group" aria-label="Steps of the planned route">
+        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Into a neck vein</span></button>
+        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>Up to the brain vein</span></button>
+        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>Check, then open</span></button>
+        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Healing and home tuning</span></button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;">
-          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w2-kicker">STAGE 1 · CATH-LAB</div>
-          <h4 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">Ultrasound-Guided Jugular Sheath</h4>
-          <p style="margin:0 0 10px;font-size:14px;color:var(--ink);" id="w2-desc"></p>
-          <div style="font-size:13px;color:var(--muted);" id="w2-action"></div>
+      <div class="cols">
+        <div class="sub">
+          <span class="panel__k" id="w2-kicker">Step 1 of 4 · catheter lab</span>
+          <h3 id="w2-title">Into a neck vein</h3>
+          <p class="plain" id="w2-desc"></p>
+          <p class="plain" id="w2-gap"></p>
         </div>
         <div>
-          <svg id="w2-svg" viewBox="0 0 420 116" role="img" aria-label="Endovascular procedure time and fluoroscopy budget gauge" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Operator Boundary:</strong> Procedure durations and fluoroscopy targets are illustrative interventional-neuroradiology workflow estimates; not cleared for clinical use.</p>
+          <svg id="w2-svg" class="drawing" viewBox="0 0 640 150" role="img" aria-label="The planned route as four points on a line, from the neck vein to the home computer"></svg>
+          <p class="figcap"><b>FIG. 2</b><span>The route from left to right: neck vein, brain vein, vein-fill check, home computer. The filled point is the step shown.</span><span class="label">Teaching picture</span></p>
         </div>
       </div>
     </section>
     <script>
       (function () {
         var STAGES = [
-          { k: "STAGE 1 · 12 MIN", t: "Ultrasound-Guided Internal Jugular Access", mins: 12, fluoro: "1.8 min", d: "Interventional neuroradiologist places a 6F venous guide sheath under ultrasound without scalp incision or skull burr hole.", a: "Check baseline ACT >= 250s heparinization before advancing microcatheter." },
-          { k: "STAGE 2 · 28 MIN", t: "Superior Sagittal Sinus Microcatheter Tracking", mins: 28, fluoro: "5.4 min", d: "Track 0.027-inch microcatheter past transverse-sigmoid junction to motor-cortex venous target adjacent to primary hand knob.", a: "Confirm vessel diameter >= 2.8 mm on 3D venography before unsheathing." },
-          { k: "STAGE 3 · 42 MIN", t: "Self-Expanding Nitinol Stent-Electrode Release", mins: 42, fluoro: "8.1 min", d: "Retract microcatheter smoothly to seat 16 PtIr electrodes flush against venous wall while keeping lumen occlusion under 18%.", a: "Verify brisk venous outflow on post-deployment contrast run." },
-          { k: "STAGE 4 · 65 MIN", t: "Sub-Clavicular Telemetry Unit Pocket & Link", mins: 65, fluoro: "9.2 min", d: "Tunnel flexible lead subcutaneously to chest telemetry unit (pacemaker-style pocket) and confirm live motor-band SNR before closure.", a: "Same-day neuro-check and dual-antiplatelet regimen handoff." }
+          { k: "Step 1 of 4 · catheter lab", t: "Into a neck vein", d: "In a catheter lab, a doctor enters the jugular vein in the neck. A catheter, a thin flexible tube, carries the folded stent. Live X-ray guides it.", g: "Not known yet: the stent size and the delivery kit. Neither is chosen." },
+          { k: "Step 2 of 4 · catheter lab", t: "Up to the brain vein", d: "The catheter travels up to the superior sagittal sinus. That is a large vein along the top of the brain, above the movement area.", g: "Not known yet: how hard the stent may press on the vein wall. Only our model covers it." },
+          { k: "Step 3 of 4 · catheter lab", t: "Check, then open", d: "The screen shows predicted vein fill against the 25% line, and X-ray time so far. Accept asks once more before the stent opens.", g: "Not known yet: whether an opened stent can be pulled back." },
+          { k: "Step 4 of 4 · at home", t: "Healing and home tuning", d: "In our assumed plan, the patient takes two blood thinners for 180 days while the vein heals. A care team tunes the home decoder, so trying to move becomes a click.", g: "Not known yet: where the electronics sit and how they are powered. The 180 days is an assumption, not a calculation." }
         ];
-        var cur = 0;
+        var X = [70, 240, 410, 580];
         function render(idx) {
-          cur = idx;
           var s = STAGES[idx];
           document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
             b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false");
           });
-          document.getElementById("w2-kicker").textContent = s.k + " · FLUORO: " + s.fluoro;
+          document.getElementById("w2-kicker").textContent = s.k;
           document.getElementById("w2-title").textContent = s.t;
           document.getElementById("w2-desc").textContent = s.d;
-          document.getElementById("w2-action").innerHTML = "<strong>Cath-Lab Gate:</strong> " + s.a;
-          var scale = function (v) { return Math.round((v / 120) * 380); };
-          var limX = 20 + scale(90);
-          document.getElementById("w2-svg").innerHTML =
-            '<defs><pattern id="w2-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
-            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="40" fill="url(#w2-h)" opacity="0.28"/>'
-            + '<rect x="20" y="33" width="' + scale(s.mins) + '" height="26" rx="3" fill="#2b2622"/>'
-            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="78" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
-            + '<text x="' + (limX - 68) + '" y="94" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">90 MIN CATH-LAB CAP</text>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">ELAPSED: ' + s.mins + ' MIN · FLUOROSCOPY: ' + s.fluoro + '</text>';
+          document.getElementById("w2-gap").textContent = s.g;
+          var out = '<path class="ln" d="M40 100 C 120 100, 160 50, 240 50 S 360 50, 410 50"/>'
+            + '<path class="ghost" d="M410 50 C 470 50, 520 100, 580 100"/>'
+            + '<path class="thin" d="M40 92 L40 108"/>';
+          X.forEach(function (x, i) {
+            var y = (i === 0 || i === 3) ? 100 : 50;
+            out += '<circle class="' + (i === idx ? 'solid' : 'open') + '" cx="' + x + '" cy="' + y + '" r="' + (i === idx ? 16 : 12) + '"/>';
+            if (i === idx) out += '<circle class="thin" cx="' + x + '" cy="' + y + '" r="24"/>';
+          });
+          out += '<rect class="thin" x="556" y="118" width="48" height="22"/>';
+          var svg = document.getElementById("w2-svg");
+          svg.innerHTML = out;
+          svg.setAttribute("aria-label", "The planned route as four points on a line. Step " + (idx + 1) + ", " + s.t + ", is filled.");
         }
         document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
           b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); });
-        });
-        document.getElementById("w2-copy").addEventListener("click", function () {
-          var s = STAGES[cur], btn = document.getElementById("w2-copy");
-          var md = "# VenoLink Stent — Cath-Lab Case Card (" + s.k + ")\n- Stage: " + s.t + "\n- Elapsed Time: " + s.mins + " min (Cap <=90 min)\n- Fluoroscopy: " + s.fluoro + "\n- Gate: " + s.a + "\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
-          btn.textContent = "Copied Case Card!";
-          setTimeout(function () { btn.textContent = "Copy Cath-Lab Case Card (.md)"; }, 1600);
         });
         render(0);
       })();
     </script>
 
-    <!-- HK_WAVE3_ROI -->
-    <section class="hk-pm-panel" id="w3-roi" aria-label="VenoLink Competitor Trade-Off and Cath-Lab ROI Comparison">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+    <div class="boundary" id="server-note" style="margin:0 0 26px;">
+      <strong>Sections 3 to 6 need our demo server</strong>
+      <p class="note" style="margin:6px 0 0;">They send your numbers to a small program we run and show its answer. On a copy of this page without that program, each of the four sections says so instead of showing a result.</p>
+      <p class="note" style="margin:6px 0 0;" id="server-state" aria-live="polite">Checking whether our demo server is running…</p>
+    </div>
+
+    <!-- 3. The model's limits -->
+    <section class="panel" id="phys-card" aria-labelledby="phys-h">
+      <div class="panel__head">
         <div>
-          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BUYER DILIGENCE &amp; COMPETITOR BENCHMARK · ENDOVASCULAR BCI</span>
-          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Cath-Lab Reach Trade-Off &amp; Annual Center Margin</h3>
+          <span class="panel__k">3 · Our model's limits · live from our server</span>
+          <h2 id="phys-h">Check settings against our model's five limits</h2>
         </div>
-        <button type="button" class="sd-btn no-print" id="w3-copy">Copy Buyer ROI Brief (.md)</button>
+        <span id="phys-pill" class="sd-state sd-state--waiting" role="status">NOT RUN YET</span>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Incumbent benchmark selector">
-        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>vs. Open Craniotomy BCI</span></button>
-        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs. Gen-1 Venous Stent</span></button>
-        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs. Non-Invasive EEG Cap</span></button>
+      <p class="note">If any number crosses a limit, the model blocks the run and sends it to a person for review. Passing only means the numbers sit inside our model's limits. It is not a safety result.</p>
+      <p class="note">The example below starts with the same vein and fill as section 1's first example: 6.5 mm and 11%. To check another fill, press "Use this fill in section 3" above, or type it here. The 2.2 mm vein minimum is a setting in our model, not a fact about the body.</p>
+      <div class="cols">
+        <div>
+          <label class="field" for="p-dia"><span class="field__top"><span>Vein width, mm</span></span><span class="field__hint">Model minimum: 2.2 mm, a model setting.</span><input type="number" id="p-dia" step="0.1" value="6.5" /></label>
+          <label class="field" for="p-fill"><span class="field__top"><span>Vein fill, %</span></span><span class="field__hint">Share of the vein's cross-section the stent takes up. Typed in or copied from section 1, not worked out. The line is 25%.</span><input type="number" id="p-fill" step="0.5" value="11" /></label>
+          <label class="field" for="p-dapt"><span class="field__top"><span>Blood-thinner days</span></span><span class="field__hint">Two blood thinners taken together. Our plan assumes 180; the model's floor is 90.</span><input type="number" id="p-dapt" step="1" value="180" /></label>
+          <label class="field" for="p-push"><span class="field__top"><span>Outward push margin</span></span><span class="field__hint">Our model's safety factor for how hard the stent presses on the vein wall. 2.0 or more passes.</span><input type="number" id="p-push" step="0.1" value="2.8" /></label>
+          <label class="field" for="p-dose"><span class="field__top"><span>X-ray skin dose, Gy</span></span><span class="field__hint">Gy (gray) is the unit of radiation dose. Our model's skin-dose limit is 2 Gy. No X-ray time limit is set.</span><input type="number" id="p-dose" step="0.05" value="0.85" /></label>
+          <div class="btn-row">
+            <button type="button" class="sd-btn sd-btn-primary" onclick="runPhysics(false)">Evaluate parameters</button>
+            <button type="button" class="sd-btn sd-btn-fail" onclick="runPhysics(true)">Test unsafe hard-block</button>
+            <button type="button" class="sd-btn" onclick="resetPhysics()">Back to example values</button>
+          </div>
+          <p class="note">A hard-block means the model refuses and asks a person. The unsafe test fills in five made-up numbers that each cross a limit.</p>
+        </div>
+        <div>
+          <div class="plain" id="phys-plain"><p>Press Evaluate parameters to check the five numbers.</p></div>
+          <p class="raw-k">Raw answer from our model. In it, "safe": true only means every number is inside the model's limits.</p>
+          <pre id="out-physics">Not run yet.</pre>
+        </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;align-items:start;">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
-          <label style="font-weight:600;display:block;margin-bottom:10px;">Annual Cath-Lab BCI Cases: <strong id="w3-vol-lbl" style="color:var(--rust);">24 cases / yr</strong>
-            <input type="range" id="w3-vol" min="6" max="80" step="2" value="24" style="width:100%;margin-top:6px;" />
+    </section>
+
+    <!-- 4. Review list -->
+    <section class="panel" aria-labelledby="hitl-h">
+      <div class="panel__head">
+        <div>
+          <span class="panel__k">4 · People decide · live from our server</span>
+          <h2 id="hitl-h">Blocked runs wait for a person</h2>
+        </div>
+        <button type="button" class="sd-btn" onclick="loadHitl()">Refresh the list</button>
+      </div>
+      <p class="note">Blocked settings and held software updates land here. In the planned product, a named person would accept or reject each one and give a reason.</p>
+      <p class="note"><span class="label">Demo</span> Anyone on this page can press these buttons. No real review happens here. Our server adds each press to a chained record and can check that record for later changes. That check has not been tested outside this demo.</p>
+      <div id="hitl-list" class="plain">Nothing waiting yet. Run the unsafe test above to add one.</div>
+    </section>
+
+    <!-- 5. Signals through the vein wall -->
+    <section class="panel" aria-labelledby="sig-h">
+      <div class="panel__head">
+        <div>
+          <span class="panel__k">5 · Signals through the vein wall · made-up signal</span>
+          <h2 id="sig-h">Read a made-up signal, then test a software update</h2>
+        </div>
+      </div>
+      <p class="note">The stent would pick up signals from the movement area through the vein wall. Here the signal is made up by our server. No real recording is used.</p>
+      <dl class="defs">
+        <div><dt>Epoch:</dt> <dd>a short slice of signal, here 120 made-up points.</dd></div>
+        <div><dt>SNR:</dt> <dd>signal-to-noise ratio, in dB (decibels). Higher means a clearer signal.</dd></div>
+        <div><dt>Drift:</dt> <dd>how far today's signals have moved from the tuning day.</dd></div>
+        <div><dt>PCCP:</dt> <dd>predetermined change control plan: a plan for software updates that the FDA would have to agree in advance. We have none.</dd></div>
+      </dl>
+      <div class="cols">
+        <div>
+          <canvas id="wave-canvas" width="560" height="140" role="img" aria-label="Line drawing of the made-up signal"></canvas>
+          <div class="btn-row">
+            <button type="button" class="sd-btn sd-btn-primary" onclick="simWave(false)">Simulate clean epoch</button>
+            <button type="button" class="sd-btn sd-btn-fail" onclick="simWave(true)">Add a noise burst</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="sd-btn" onclick="runPCCP(1.1, 0)">Small drift: try an update</button>
+            <button type="button" class="sd-btn sd-btn-fail" onclick="runPCCP(4.1, 0)">Large drift: try an update</button>
+          </div>
+        </div>
+        <div>
+          <div class="plain" id="pccp-plain"><p>Press Simulate clean epoch to draw a made-up signal.</p></div>
+          <p class="raw-k">Raw answer from our model. Our calculation, not measured.</p>
+          <pre id="out-pccp">Not run yet.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Paperwork drafts -->
+    <section class="panel" aria-labelledby="dhf-h">
+      <div class="panel__head">
+        <div>
+          <span class="panel__k">6 · Paperwork drafts · nothing filed</span>
+          <h2 id="dhf-h">What the FDA would ask for, and where we stand</h2>
+        </div>
+      </div>
+      <p class="note">We expect Class III, the FDA's highest-risk group. The FDA has not classified it. Six steps lead to an FDA decision, and none has started.</p>
+      <dl class="defs">
+        <div><dt>DHF:</dt> <dd>design history file, the record of how a device was designed and tested.</dd></div>
+        <div><dt>FDA Q-Sub:</dt> <dd>a written request for early feedback from the FDA.</dd></div>
+        <div><dt>SAP:</dt> <dd>statistical analysis plan, which says how a test's results would be counted.</dd></div>
+        <div><dt>Unit economics:</dt> <dd>what one kit might cost to make and sell.</dd></div>
+        <div><dt>CPT:</dt> <dd>the US list of codes hospitals use to bill for care.</dd></div>
+      </dl>
+      <div class="btn-row">
+        <button type="button" class="sd-btn sd-btn-primary" onclick="loadDHF()">DHF readiness</button>
+        <button type="button" class="sd-btn" onclick="loadQSub()">FDA Q-Sub &amp; SAP</button>
+        <button type="button" class="sd-btn" onclick="loadEcon()">Unit economics &amp; CPT</button>
+      </div>
+      <div id="out-dhf" aria-live="polite"><p class="plain">Loading the draft…</p></div>
+    </section>
+
+    <!-- 7. What the route asks of a hospital -->
+    <section class="panel" id="w3-roi" aria-labelledby="w3-h">
+      <div class="panel__head">
+        <div>
+          <span class="panel__k">7 · What each route asks · example for planning, not a forecast</span>
+          <h2 id="w3-h">What the vein route asks of a hospital, next to other routes</h2>
+        </div>
+      </div>
+      <div class="btn-row" role="group" aria-label="Route to compare with">
+        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>vs. an open-skull implant</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs. other vein implants</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs. a scalp cap</span></button>
+      </div>
+      <div class="cols">
+        <div class="sub">
+          <label class="field" for="w3-vol">
+            <span class="field__top"><span>Cases a year at one hospital</span><strong id="w3-vol-lbl">24 cases / yr</strong></span>
+            <span class="field__hint">A made-up number to plan with. We have no hospital and no patients.</span>
+            <input type="range" id="w3-vol" min="6" max="80" step="2" value="24" />
           </label>
-          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w3-kicker">VS. OPEN CRANIOTOMY BCI</div>
-          <p style="margin:6px 0 8px;color:var(--ink);" id="w3-summary"></p>
-          <div style="font-size:12.5px;color:var(--muted);" id="w3-metrics"></div>
+          <ul class="rows" id="w3-ours"></ul>
+          <span class="panel__k" id="w3-kicker" style="margin-top:12px;">Compared with an open-skull implant</span>
+          <ul class="rows" id="w3-theirs"></ul>
         </div>
         <div>
-          <svg id="w3-svg" viewBox="0 0 420 124" role="img" aria-label="Side-by-side comparison of VenoLink vs incumbent benchmark" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Diligence Boundary:</strong> US center counts and cath-lab margin deltas are illustrative market-access models; VenoLink-16 has not been tested in humans.</p>
+          <svg id="w3-svg" class="drawing" viewBox="0 0 640 170" role="img" aria-label="Dots, one for each person inside the 180-day blood-thinner period at one time"></svg>
+          <p class="figcap"><b>FIG. 3</b><span id="w3-cap">Each dot is one person taking two blood thinners at the same time.</span><span class="label">Our calculation</span></p>
+          <p class="note">People on blood thinners at once = cases a year × 180 ÷ 365. It rests on the 180-day assumption, which is not yet matched to a published treatment plan.</p>
         </div>
       </div>
     </section>
     <script>
       (function () {
         var CMPS = [
-          { k: "VS. OPEN CRANIOTOMY BCI", inc: "Neurosurgery OR (~200 US sites)", incSites: 200, ourSites: 2000, delta: 19, s: "Unlocks 10x more US hospitals by shifting placement from open-skull neurosurgery ORs to routine stroke interventional cath labs.", m: "Procedure time: ~65 min outpatient vs. 4-hr craniotomy + 3-day ICU stay." },
-          { k: "VS. GEN-1 VENOUS STENT", inc: "Gen-1 Thick-Strut Stent", incSites: 1400, ourSites: 2000, delta: 11, s: "Ultra-low 65 µm strut profile cuts lumen occlusion below 12%, opening smaller cortical veins while keeping venous outflow brisk.", m: "Flow safety headroom: +13.7% below 25% occlusion cap." },
-          { k: "VS. NON-INVASIVE EEG CAP", inc: "Home Dry-EEG Headset", incSites: 1800, ourSites: 2000, delta: 26, s: "Eliminates 15-minute daily gel/headset caregiver setup and delivers 10x higher motor-band SNR directly adjacent to motor cortex.", m: "90-day home retention: zero daily donning friction once healed." }
+          { k: "Compared with an open-skull implant", rows: function (n) { return [
+            ["Skull openings", n + " a year", "One per case, in an operating room."],
+            ["Who places it", "brain surgeons", "Our understanding, not yet checked: few brain surgeons place these implants."]
+          ]; } },
+          { k: "Compared with other vein implants", rows: function (n) { return [
+            ["Same route", "neck vein", "Other teams have public reports on this route. None tests our design."],
+            ["Their blood-thinner plans", "not compared", "See the four public sources on the idea page."]
+          ]; } },
+          { k: "Compared with a scalp cap (EEG)", rows: function (n) { return [
+            ["Operations", "none", "EEG reads brain signals from the scalp, through the skull."],
+            ["Daily setup", n + " caps a day", "If each of " + n + " people used one, a carer would fit it every day."]
+          ]; } }
         ];
         var cur = 0, volEl = document.getElementById("w3-vol");
+        function li(r) { return '<li><div><b>' + r[0] + '</b><br><span>' + r[2] + '</span></div><em>' + r[1] + '</em></li>'; }
         function draw() {
-          var c = CMPS[cur], vol = parseInt(volEl.value, 10);
-          document.getElementById("w3-vol-lbl").textContent = vol + " cases / yr";
+          var n = parseInt(volEl.value, 10), c = CMPS[cur];
+          var onThinners = Math.round(n * 180 / 365);
+          document.getElementById("w3-vol-lbl").textContent = n + " cases / yr";
           document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
             b.setAttribute("aria-pressed", Number(b.getAttribute("data-w3-cmp")) === cur ? "true" : "false");
           });
-          var annualK = vol * c.delta;
-          document.getElementById("w3-kicker").textContent = c.k + " · ANNUAL CENTER VALUE: +$" + annualK.toLocaleString() + "K";
-          document.getElementById("w3-summary").textContent = c.s;
-          document.getElementById("w3-metrics").innerHTML = "<strong>Key Advantage:</strong> " + c.m;
-          var scale = function (v) { return Math.min(340, Math.round((v / 2200) * 340)); };
-          document.getElementById("w3-svg").innerHTML =
-            '<defs><pattern id="w3-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
-            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">ADDRESSABLE US HOSPITAL SITES · ' + vol + ' CASES/YR</text>'
-            + '<rect x="20" y="28" width="' + Math.max(24, scale(c.incSites)) + '" height="24" rx="3" fill="url(#w3-h)" stroke="#7d7268" stroke-width="1"/>'
-            + '<text x="' + (28 + Math.max(24, scale(c.incSites))) + '" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">' + c.incSites.toLocaleString() + ' sites</text>'
-            + '<rect x="20" y="62" width="' + scale(c.ourSites) + '" height="26" rx="3" fill="#2b2622"/>'
-            + '<text x="30" y="79" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#fbf7f0">VenoLink-16 Cath Labs: ' + c.ourSites.toLocaleString() + ' US sites</text>'
-            + '<text x="20" y="108" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">ILLUSTRATIVE ANNUAL CENTER MARGIN DELTA: +$' + annualK.toLocaleString() + 'K / YR</text>';
+          document.getElementById("w3-ours").innerHTML =
+            li(["VenoLink route: skull openings", "0 planned", "None planned for the stent. A small operation for the electronics may be needed; not decided."])
+            + li(["On two blood thinners at once", "about " + onThinners, "Our calculation from " + n + " cases a year and the 180-day assumption."])
+            + li(["Vein-fill checks", n + " a year", "One before each stent opens."]);
+          document.getElementById("w3-kicker").textContent = c.k;
+          document.getElementById("w3-theirs").innerHTML = c.rows(n).map(li).join("");
+          var out = "", perRow = 20, gap = 29, r = 9;
+          for (var i = 0; i < onThinners; i++) {
+            var col = i % perRow, row = Math.floor(i / perRow);
+            out += '<circle class="solid" cx="' + (44 + col * gap) + '" cy="' + (40 + row * 34) + '" r="' + r + '"/>';
+          }
+          out += '<path class="thin" d="M30 140 L610 140"/><path class="thin" d="M30 134 L30 146 M610 134 L610 146"/>';
+          var svg = document.getElementById("w3-svg");
+          svg.innerHTML = out;
+          svg.setAttribute("aria-label", "About " + onThinners + " dots, one for each person inside the 180-day blood-thinner period at one time, at " + n + " cases a year");
+          document.getElementById("w3-cap").textContent = "About " + onThinners + " people taking two blood thinners at the same time, at " + n + " cases a year.";
         }
         document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
           b.addEventListener("click", function () { cur = Number(b.getAttribute("data-w3-cmp")); draw(); });
         });
         volEl.addEventListener("input", draw);
-        document.getElementById("w3-copy").addEventListener("click", function () {
-          var c = CMPS[cur], vol = parseInt(volEl.value, 10), btn = document.getElementById("w3-copy");
-          var md = "# VenoLink Stent — Buyer ROI Brief (" + c.k + ")\n- Annual Cath-Lab Cases: " + vol + "/yr\n- Addressable US Sites: " + c.ourSites.toLocaleString() + " vs. " + c.incSites.toLocaleString() + " (" + c.inc + ")\n- Illustrative Annual Margin Delta: +$" + (vol * c.delta).toLocaleString() + "k/yr\n- Summary: " + c.s + "\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
-          btn.textContent = "Copied ROI Brief!";
-          setTimeout(function () { btn.textContent = "Copy Buyer ROI Brief (.md)"; }, 1600);
-        });
         draw();
       })();
     </script>
 
-    <!-- HK_PM_READINESS -->
-    <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h3 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:20px;">Product Management &amp; Clinical Readiness Ledger</h3>
-        <button type="button" class="sd-btn no-print" id="hkCopyPmBtn">Copy PM Brief (.md)</button>
+    <!-- 8. Choices not made and what this page does not show -->
+    <section class="panel" aria-labelledby="open-h">
+      <span class="panel__k">8 · Decisions still to make</span>
+      <h2 id="open-h">Three choices about the implant we have not made</h2>
+      <ul class="rows">
+        <li><div><b>Where do the electronics sit?</b><br><span>In the chest, under the scalp, or powered from outside the body.</span></div><em>open</em></li>
+        <li><div><b>How many contacts?</b><br><span>The 16 in our working name is a placeholder, not a confirmed count.</span></div><em>open</em></li>
+        <li><div><b>Whole implant, or safety checks only?</b><br><span>Or offer the checks to makers already in this field.</span></div><em>open</em></li>
+      </ul>
+      <div class="boundary" style="margin-top:16px;">
+        <strong>What this workbench does not show</strong>
+        <ul>
+          <li>Any measured result. Every number is our calculation or a made-up example.</li>
+          <li>Any test in animals or people. None has been done or started.</li>
+          <li>FDA permission of any kind. Nothing has been filed.</li>
+        </ul>
       </div>
-      <svg viewBox="0 0 720 64" role="img" aria-label="Three-stage maturity bar: Stage 1 in-silico model complete, Stage 2 bench and animal not run, Stage 3 human trial not run" style="width:100%;height:auto;margin:12px 0 4px;display:block;">
-        <defs><pattern id="pm-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>
-        <rect x="0" y="18" width="232" height="32" rx="4" fill="#2b2622"/><text x="12" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#fbf7f0">1. IN-SILICO MODEL (BUILT)</text>
-        <rect x="242" y="18" width="232" height="32" rx="4" fill="url(#pm-h)" stroke="#8f7d69" stroke-dasharray="4 3"/><text x="254" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#2b2622">2. BENCH / ANIMAL (NOT RUN)</text>
-        <rect x="484" y="18" width="236" height="32" rx="4" fill="url(#pm-h)" stroke="#8f7d69" stroke-dasharray="4 3"/><text x="496" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#2b2622">3. HUMAN TRIAL / FDA (NOT RUN)</text>
-      </svg>
-      <ol class="hk-pm-rows">
-        <li><span class="hk-disc">1</span><div><strong>Target Buyer:</strong> Interventional Neuroradiology &amp; Stroke Cath-Lab Centers</div></li>
-        <li><span class="hk-disc">2</span><div><strong>Illustrative Revenue Model:</strong> Illustrative model: $55k stent-electrode delivery kit plus $500/month home-use assistive computer decoder subscription.</div></li>
-        <li><span class="hk-disc">3</span><div><strong>Distribution Channels:</strong> Hospital interventional neuroradiology and stroke cath labs; Neurovascular stent and catheter medical device distributors; ALS and locked-in syndrome outpatient clinics</div></li>
-      </ol>
+      <div class="links">
+        <a href="/startups/venolink-stent.html">Read the idea page</a>
+        <a href="/memos/venolink-stent.html">Read the full notes (memo)</a>
+        <a href="/decks/venolink-stent.html">See the slide show</a>
+      </div>
     </section>
-    <script>
-      (function(){
-        var b = document.getElementById("hkCopyPmBtn");
-        if (!b) return;
-        b.addEventListener("click", function(){
-          var md = "# VenoLink Stent-16 — PM & Clinical Readiness Brief\n\n- Buyer: Interventional Neuroradiology &amp; Stroke Cath-Lab Centers\n- Model: Illustrative model: $55k stent-electrode delivery kit plus $500/month home-use assistive computer decoder subscription.\n- Channels: Hospital interventional neuroradiology and stroke cath labs; Neurovascular stent and catheter medical device distributors; ALS and locked-in syndrome outpatient clinics\n- Status: In-silico engineering model only (not tested in humans, not FDA-cleared).\n";
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function(){});
-          b.textContent = "Copied PM Brief!";
-          setTimeout(function(){ b.textContent = "Copy PM Brief (.md)"; }, 1800);
-        });
-      })();
-    </script>
   </main>
-  <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 2 mm", "plain": "Jugular entry catheter path", "tech": "Transvenous Delivery Sheath", "why": "Avoids open craniotomy via standard cath-lab venous access."}, {"n": "2", "depth": "2 - 6 mm", "plain": "Chest wireless telemetry unit", "tech": "Subclavicular Inductive Hub", "why": "Keeps implant heating <= 2.0 C and links transvenous lead."}, {"n": "3", "depth": "6 - 10 mm", "plain": "Superior sagittal sinus wall", "tech": "Dural Venous Sinus Lumen", "why": "Maintains <= 25% lumen obstruction for safe blood drainage."}, {"n": "4", "depth": "10 - 12 mm", "plain": "Self-expanding nitinol stent", "tech": "16-Ch PtIr Stent-Electrode", "why": "Endothelializes safely under 180-day DAPT blood-thinner protocol."}, {"n": "5", "depth": "12 - 16 mm", "plain": "Adjacent motor cortex", "tech": "Paramedian M1 Recording Zone", "why": "Captures motor intent across the thin venous wall."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
-    var lastSafeState = null, lastSamples = null, lastWaveOk = true;
-    function getCols() {
-      var cs = getComputedStyle(document.documentElement);
-      return {
-        ink: cs.getPropertyValue('--ink').trim() || '#2b2622',
-        muted: cs.getPropertyValue('--muted').trim() || '#5a5047',
-        line: cs.getPropertyValue('--control-border').trim() || '#8f7d69',
-        rust: cs.getPropertyValue('--rust').trim() || '#9a4a22',
-        hold: cs.getPropertyValue('--hold').trim() || '#8b2e1f'
-      };
-    }
-    function drawCortex(safeState) {
-      lastSafeState = safeState;
-      var c = document.getElementById('cortex-canvas'), ctx = c.getContext('2d'), cols = getCols();
-      ctx.clearRect(0, 0, c.width, c.height);
-      var color = safeState === null ? cols.ink : (safeState ? cols.rust : cols.hold);
-      ctx.strokeStyle = cols.line; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(220, 95, 130, 74, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(220, 22); ctx.lineTo(220, 168); ctx.stroke();
-      var tx = 165, ty = 78;
-      for (var r = 14; r <= 42; r += 14) {
-        ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2);
-        ctx.strokeStyle = color; ctx.globalAlpha = 0.55 - r * 0.008; ctx.stroke();
-      }
-      ctx.globalAlpha = 1.0; ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = cols.ink; ctx.font = '12px monospace';
-      ctx.fillText('MNI-152 Target · Modality: endovascular', 14, 20);
-      ctx.fillStyle = color;
-      ctx.fillText(safeState === null ? 'STATUS: STANDBY' : (safeState ? 'GATE: SAFE (WITHIN LIMITS)' : 'CONFLICT: HARD-BLOCKED -> HITL'), 14, 178);
-    }
-    window.onSdThemeChange = function () {
-      drawCortex(lastSafeState);
-      if (lastSamples) drawWave(lastSamples, lastWaveOk);
-    };
-    drawCortex(null);
+  <footer>VenoLink Stent-16 is a made-up working name for one of our untested ideas, by NeuroForge OS. We plan and fund device companies, so we are not neutral. There is no contact address on this site yet.</footer>
 
+  <script>
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    function pick(obj, keys) { var o = {}; keys.forEach(function (k) { if (obj && obj[k] !== undefined) o[k] = obj[k]; }); return o; }
+    async function getJson(request) {
+      var r;
+      try { r = await request; } catch (e) { setServerState(false); return { ok: false, offline: true, status: 0, data: {} }; }
+      var data = null;
+      try { data = await r.json(); } catch (e) { data = null; }
+      if (!data || typeof data !== "object") { setServerState(false); return { ok: false, offline: true, status: r.status, data: {} }; }
+      setServerState(true);
+      return { ok: r.ok, offline: false, status: r.status, data: data };
+    }
+    var NO_ANSWER = "This section needs our demo server, which is not running on this copy of the page.";
+    function setServerState(up) {
+      var el = document.getElementById("server-state");
+      if (el) el.textContent = up ? "Our demo server is running, so sections 3 to 6 work here." : "Our demo server is not running on this copy of the page. Sections 3 to 6 will show a note, not a result.";
+    }
+    function retryHtml(call) {
+      return '<p>' + NO_ANSWER + ' Nothing is wrong with your device.</p><div class="btn-row"><button type="button" class="sd-btn" onclick="' + call + '">Check again</button></div>';
+    }
+    function num(v) { return typeof v === "number" && isFinite(v); }
+    var EXAMPLE = { dia: 6.5, fill: 11, dapt: 180, push: 2.8, dose: 0.85 };
+    var UNSAFE = { dia: 1.8, fill: 42.0, dapt: 14, push: 1.2, dose: 3.5 };
+    function setInputs(v) {
+      document.getElementById("p-dia").value = v.dia; document.getElementById("p-fill").value = v.fill;
+      document.getElementById("p-dapt").value = v.dapt; document.getElementById("p-push").value = v.push;
+      document.getElementById("p-dose").value = v.dose;
+    }
+    function resetPhysics() { setInputs(EXAMPLE); }
+    function numOrRaw(id) { var v = document.getElementById(id).value; var n = Number(v); return v === "" || isNaN(n) ? v : n; }
     async function runPhysics(unsafe) {
-      var payload = {};
-      if (unsafe) {
-        payload = { vessel_diameter_mm: 1.8, stent_strut_obstruction_pct: 42.0, dapt_protocol_days: 14, radial_force_safety_factor: 1.2, fluoroscopy_skin_dose_gy: 3.5 };
-      } else {
-        try { payload = JSON.parse(document.getElementById('phys-params').value); } catch (e) { payload = {}; }
+      if (unsafe) setInputs(UNSAFE);
+      var payload = {
+        vessel_diameter_mm: numOrRaw("p-dia"), stent_strut_obstruction_pct: numOrRaw("p-fill"),
+        dapt_protocol_days: unsafe ? UNSAFE.dapt : Math.round(Number(document.getElementById("p-dapt").value)),
+        radial_force_safety_factor: numOrRaw("p-push"), fluoroscopy_skin_dose_gy: numOrRaw("p-dose")
+      };
+      var pill = document.getElementById("phys-pill"), plain = document.getElementById("phys-plain");
+      pill.textContent = "CHECKING…"; pill.className = "sd-state sd-state--waiting";
+      var res = await getJson(fetch("/api/physics/evaluate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }));
+      if (res.offline) {
+        pill.textContent = "NEEDS OUR DEMO SERVER";
+        plain.innerHTML = retryHtml("runPhysics(false)");
+        document.getElementById("out-physics").textContent = "No answer from our server.";
+        return;
       }
-      var r = await fetch('/api/physics/evaluate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
-      var data = await r.json();
-      var safe = data.result && data.result.safe === true;
-      var pill = document.getElementById('phys-pill');
-      var card = document.getElementById('phys-card');
-      pill.textContent = safe ? 'SAFE · VERIFIED' : 'CONFLICT · BLOCKED';
-      pill.className = 'sd-state ' + (safe ? 'sd-state--verified' : 'sd-state--conflict');
-      if (card) card.className = safe ? 'card' : 'card conflict';
-      drawCortex(safe);
-      document.getElementById('out-physics').textContent = JSON.stringify(data, null, 2);
+      if (!res.ok || !res.data.result) {
+        pill.textContent = "NOT CHECKED · FIX A NUMBER";
+        pill.className = "sd-state sd-state--waiting";
+        plain.innerHTML = "<p>The model could not read one of the numbers. Use plain numbers, for example 4.2.</p>";
+        document.getElementById("out-physics").textContent = JSON.stringify(res.data, null, 2);
+        return;
+      }
+      var r = res.data.result, safe = r.safe === true;
+      pill.textContent = safe ? "INSIDE MODEL LIMITS · NOT SHOWN SAFE" : "BLOCKED · OVER A MODEL LIMIT";
+      pill.className = "sd-state " + (safe ? "sd-state--verified" : "sd-state--conflict");
+      var h = r.hemodynamics_gate || {}, p = r.procedural_and_dapt_gate || {};
+      var rows = [
+        ["Vein width", h.vessel_diameter_mm + " mm", "at least 2.2 mm", h.vessel_diameter_mm >= 2.2],
+        ["Vein fill", h.stent_strut_obstruction_pct + "%", "25% or less", h.stent_strut_obstruction_pct >= 0 && h.stent_strut_obstruction_pct <= h.max_obstruction_pct],
+        ["Blood-thinner days", p.dapt_protocol_days + " days", "at least " + p.min_dapt_days + " days", p.dapt_protocol_days >= p.min_dapt_days],
+        ["Outward push margin", h.radial_force_safety_factor, "at least " + h.min_safety_factor, h.radial_force_safety_factor >= h.min_safety_factor],
+        ["X-ray skin dose", p.fluoroscopy_skin_dose_gy + " Gy", p.max_dose_gy + " Gy or less", p.fluoroscopy_skin_dose_gy >= 0 && p.fluoroscopy_skin_dose_gy <= p.max_dose_gy]
+      ];
+      plain.innerHTML = "<p>" + (safe ? "All five numbers sit inside our model's limits." : "At least one number crosses a limit. The run is blocked and sent to the review list below.") + "</p>"
+        + '<ul class="rows">' + rows.map(function (x) {
+          return '<li data-state="' + (x[3] ? "in" : "over") + '"><div><b>' + esc(x[0]) + '</b><br><span>Limit: ' + esc(x[2]) + '</span></div><em>' + esc(x[1]) + (x[3] ? " · inside" : " · over") + '</em></li>';
+        }).join("") + "</ul>";
+      document.getElementById("out-physics").textContent = JSON.stringify(pick(r, ["safe", "reasons", "hemodynamics_gate", "procedural_and_dapt_gate", "truth_in_evidence"]), null, 2);
       loadHitl();
     }
 
+    var lastSamples = null;
     function drawWave(samples, passed) {
-      lastSamples = samples; lastWaveOk = passed;
-      var c = document.getElementById('wave-canvas'); if (!c) return;
-      var ctx = c.getContext('2d'), cols = getCols();
+      lastSamples = samples;
+      var c = document.getElementById("wave-canvas"); if (!c) return;
+      var ctx = c.getContext("2d");
       ctx.clearRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = passed ? cols.rust : cols.hold;
-      ctx.lineWidth = 2; ctx.beginPath();
+      ctx.strokeStyle = "#dccfba"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, c.height / 2); ctx.lineTo(c.width, c.height / 2); ctx.stroke();
+      ctx.strokeStyle = "#211a16"; ctx.lineWidth = 2;
+      if (!passed) ctx.setLineDash([6, 4]); else ctx.setLineDash([]);
+      ctx.beginPath();
       var maxv = Math.max(1.5, ...samples.map(Math.abs));
       samples.forEach(function (v, i) {
         var x = (i / Math.max(1, samples.length - 1)) * c.width;
         var y = c.height / 2 - (v / maxv) * (c.height * 0.42);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
-      ctx.stroke();
+      ctx.stroke(); ctx.setLineDash([]);
     }
-
     async function simWave(injectArtifact) {
-      var r = await fetch('/api/signals/simulate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ inject_artifact: injectArtifact }) });
-      var data = await r.json();
-      drawWave(data.samples || [], data.qc && data.qc.passed);
-      document.getElementById('out-pccp').textContent = JSON.stringify({ snr_db: data.estimated_snr_db, spikes: data.spike_count, qc: data.qc, edge_latency: data.edge_latency }, null, 2);
+      var res = await getJson(fetch("/api/signals/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ inject_artifact: injectArtifact }) }));
+      var d = res.data || {}, qc = d.qc || {};
+      if (!res.ok || !Array.isArray(d.samples)) {
+        document.getElementById("pccp-plain").innerHTML = retryHtml("simWave(" + (injectArtifact ? "true" : "false") + ")");
+        document.getElementById("out-pccp").textContent = "No answer from our server.";
+        return;
+      }
+      drawWave(d.samples || [], qc.passed);
+      document.getElementById("wave-canvas").setAttribute("aria-label", "Line drawing of the made-up signal, " + (qc.passed ? "clean" : "with a noise burst, drawn dashed"));
+      document.getElementById("pccp-plain").innerHTML = "<p><b>" + (qc.passed ? "Quality check passed." : "Quality check failed.") + "</b> "
+        + (qc.passed ? "The made-up signal is clear enough for our model." : "The noise burst spoils this slice. The model would not turn it into clicks.") + "</p>"
+        + "<p>Signal-to-noise ratio: " + esc(d.estimated_snr_db) + " dB. Our calculation on a made-up signal, not measured.</p>";
+      document.getElementById("out-pccp").textContent = JSON.stringify({ snr_db: d.estimated_snr_db, quality_check_passed: qc.passed, quality_reasons: qc.reasons || [], heartbeat_snr_db: qc.cardiac_snr_db, evidence: d.evidence_tier }, null, 2);
     }
     async function runPCCP(drift, reg) {
-      var r = await fetch('/api/decoders/pccp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ drift_zscore: drift, safety_regressions: reg }) });
-      document.getElementById('out-pccp').textContent = JSON.stringify(await r.json(), null, 2);
+      var res = await getJson(fetch("/api/decoders/pccp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ drift_zscore: drift, safety_regressions: reg }) }));
+      var d = res.data || {};
+      if (!res.ok || !d.verdict) {
+        document.getElementById("pccp-plain").innerHTML = retryHtml("runPCCP(" + Number(drift) + ", " + Number(reg) + ")");
+        document.getElementById("out-pccp").textContent = "No answer from our server.";
+        return;
+      }
+      var held = d.abstain_live_actuation === true || d.verdict === "hold";
+      document.getElementById("pccp-plain").innerHTML = "<p><b>" + (held ? "Update held." : "Update allowed.") + "</b> Drift score: " + esc(d.drift_zscore) + ". "
+        + (held ? "That is over our model's bound of 2.5. Clicks from the implant pause until a person retunes the decoder." : "That is inside our model's bound of 2.5, so the new decoder settings may be used.") + "</p>";
+      document.getElementById("out-pccp").textContent = JSON.stringify(pick(d, ["verdict", "abstain_live_actuation", "drift_zscore", "safety_regressions", "reasons"]), null, 2);
       loadHitl();
     }
+
+    var REASON_WORDS = {
+      VESSEL_DIAMETER_TOO_SMALL: "Vein too narrow for our model's 2.2 mm minimum.",
+      VENOUS_STENOSIS_RISK: "Vein fill over the 25% line.",
+      DAPT_THROMBOSIS_WINDOW_SHORT: "Blood-thinner period shorter than our model's 90-day floor.",
+      VENOUS_WALL_PERFORATION_RISK: "Outward push margin under 2.0, so the vein wall could tear in our model.",
+      FLUOROSCOPY_DOSE_EXCEEDED: "X-ray skin dose over our model's 2 Gy limit."
+    };
+    function plainReason(s) {
+      var code = String(s).split(":")[0].trim();
+      if (REASON_WORDS[code]) return REASON_WORDS[code];
+      if (/drift/i.test(s)) return "Signals drifted past our model's bound, so the software update is held.";
+      return String(s);
+    }
+    function plainTitle(t) {
+      if (/Physics Safety Block/i.test(t)) return "Settings blocked by our model";
+      if (/^PCCP HOLD/i.test(t)) return "Software update held";
+      if (/^PCCP/i.test(t)) return "Software update check";
+      if (/DSMB/i.test(t)) return "Test paused by the safety board (made-up run)";
+      return t;
+    }
+    var STATUS_WORDS = { pending: "waiting", approved: "accepted", rejected: "rejected" };
     async function loadHitl() {
-      var r = await fetch('/api/hitl');
-      var data = await r.json();
-      var items = data.items || [];
-      var box = document.getElementById('hitl-list');
-      if (!items.length) { box.innerHTML = '<p style="font-size:13px;color:var(--muted);">Queue empty.</p>'; return; }
-      box.innerHTML = items.slice(0, 6).map(function (it) { return '<div class="hitl-row"><div><strong>' + it.title + '</strong> <span class="sd-state sd-state--waiting">' + it.status + '</span></div><div style="color:var(--muted);margin:4px 0;">' + it.summary + '</div>' + (it.status === 'pending' ? '<div class="btn-row"><button type="button" class="sd-btn sd-btn-primary" onclick="decideHitl(\'' + it.item_id + '\',\'approved\')">Approve</button><button type="button" class="sd-btn sd-btn-fail" onclick="decideHitl(\'' + it.item_id + '\',\'rejected\')">Reject</button></div>' : '') + '</div>'; }).join('');
+      var res = await getJson(fetch("/api/hitl"));
+      var box = document.getElementById("hitl-list");
+      if (!res.ok || !Array.isArray(res.data.items)) { box.innerHTML = retryHtml("loadHitl()"); return; }
+      var items = res.data.items;
+      if (!items.length) { box.innerHTML = "<p>Nothing waiting yet. Run the unsafe test above to add one.</p>"; return; }
+      box.innerHTML = items.slice(0, 6).map(function (it) {
+        var sum = String(it.summary || "");
+        var reasons = /drift/i.test(sum) ? [plainReason(sum)] : sum.split("; ").filter(Boolean).map(plainReason);
+        var st = STATUS_WORDS[it.status] || it.status;
+        return '<div class="review"><b>' + esc(plainTitle(it.title || "")) + '</b> <span class="sd-state ' + (it.status === "pending" ? "sd-state--waiting" : "sd-state--verified") + '">' + esc(st) + '</span>'
+          + '<ul>' + reasons.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul>'
+          + (it.status === "pending" ? '<div class="btn-row"><button type="button" class="sd-btn" onclick="decideHitl(\'' + esc(it.item_id) + '\',\'approved\')">Accept (demo)</button><button type="button" class="sd-btn sd-btn-fail" onclick="decideHitl(\'' + esc(it.item_id) + '\',\'rejected\')">Reject (demo)</button></div>' : '')
+          + '</div>';
+      }).join("");
     }
     async function decideHitl(id, status) {
-      await fetch('/api/hitl/decide', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ item_id: id, status: status, note: 'Signed via Signal Desk Workbench' }) });
+      var res = await getJson(fetch("/api/hitl/decide", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ item_id: id, status: status, note: "Demo press on the VenoLink workbench, not a real review" }) }));
+      if (res.offline) { document.getElementById("hitl-list").innerHTML = retryHtml("loadHitl()"); return; }
       loadHitl();
     }
-    async function loadDHF() { var r = await fetch('/api/regulatory/dhf'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadQSub() { var r = await fetch('/api/regulatory/qsub'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadEcon() { var r = await fetch('/api/economics/model'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadIP() { var r = await fetch('/api/ip/fto'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadSupply() { var r = await fetch('/api/ops/supply-chain'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadSec() { var r = await fetch('/api/security/524b'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
-    async function loadHiring() { var r = await fetch('/api/org/hiring-plan'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
+
+    function showDhf(plainHtml, raw) {
+      document.getElementById("out-dhf").innerHTML = '<div class="plain">' + plainHtml + '</div><p class="raw-k">Raw answer from our model, trimmed. A draft, not checked by the FDA.</p><pre>' + esc(JSON.stringify(raw, null, 2)) + '</pre>';
+    }
+    function dhfLoading() { document.getElementById("out-dhf").innerHTML = '<p class="plain">Loading the draft…</p>'; }
+    function dhfFail(call) { document.getElementById("out-dhf").innerHTML = '<div class="plain">' + retryHtml(call) + '</div>'; }
+    async function loadDHF() {
+      dhfLoading();
+      var res = await getJson(fetch("/api/regulatory/dhf"));
+      if (!res.ok) { dhfFail("loadDHF()"); return; }
+      var d = res.data;
+      var pct = num(d.overall_readiness_pct) ? d.overall_readiness_pct + "% ready." : "readiness not given by our server.";
+      var n = d.completed_artifacts_count;
+      var done = !num(n) ? "Our server did not say how many documents are done."
+        : n === 0 ? "No documents are done."
+        : n === 1 ? "Our server counts 1 document as done. Nobody outside our team has checked it."
+        : "Our server counts " + n + " documents as done. Nobody outside our team has checked them.";
+      var ready = d.ide_submission_ready === true
+        ? "Our model marks the file as ready, but nothing is filed and nothing is tested."
+        : "We are not ready to ask the FDA for permission to test in people.";
+      showDhf("<p><b>Design history file: " + esc(pct) + "</b> " + esc(done) + " " + esc(ready) + "</p>",
+        pick(d, ["overall_readiness_pct", "completed_artifacts_count", "ide_submission_ready", "device_class", "disclaimer"]));
+    }
+    async function loadQSub() {
+      dhfLoading();
+      var res = await getJson(fetch("/api/regulatory/qsub"));
+      if (!res.ok) { dhfFail("loadQSub()"); return; }
+      var d = res.data, sp = d.statistical_power || {};
+      var size = num(sp.recommended_sample_size_n)
+        ? "The model suggests a first test in " + sp.recommended_sample_size_n + " people. That rests on an assumed effect size: our calculation, not checked by a statistician."
+        : "Our server did not give a group size this time.";
+      showDhf("<p><b>A draft only. Nothing is filed.</b> " + esc(size) + "</p>",
+        pick(d, ["document_type", "study_design", "statistical_power", "disclaimer"]));
+    }
+    async function loadEcon() {
+      dhfLoading();
+      var res = await getJson(fetch("/api/economics/model"));
+      if (!res.ok) { dhfFail("loadEcon()"); return; }
+      var d = res.data, ue = d.unit_economics || {};
+      var cost = num(ue.hardware_cogs_usd)
+        ? "The model's example cost to make one kit is $" + ue.hardware_cogs_usd.toLocaleString("en-US") + "."
+        : "Our server did not give an example cost this time.";
+      showDhf("<p><b>Example for planning, not a forecast.</b> " + esc(cost) + " The idea page's example price is $55,000 per stent and delivery kit, plus $500 a month for the home decoder. Example price, not live.</p>"
+        + "<p>Our understanding, not yet checked against payer records: no lasting payment category for vein-based brain implants exists yet. We hide the model's revenue and profit lines, because we make no forecasts.</p>",
+        { unit_economics: pick(ue, ["hardware_cogs_usd"]), evidence: d.evidence_tier });
+    }
     loadDHF();
     loadHitl();
   </script>

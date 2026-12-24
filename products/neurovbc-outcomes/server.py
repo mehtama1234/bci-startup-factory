@@ -21,8 +21,8 @@ MAX_ROWS_LIMIT = 1_000_000
 _STORE_LOCK = threading.RLock()
 
 PRICING = [
-    {"id": "neurovbc-outcomes_pro", "name": "NeuroVBC Outcomes Team", "price_usd_mo": 899, "seats": 10, "features": ["Row-by-row CSV verification", "Interactive status strip & threshold gauge", "SHA-256 run receipt (example price, not live)"]},
-    {"id": "neurovbc-outcomes_ent", "name": "NeuroVBC Outcomes Enterprise", "price_usd_mo": 3199, "seats": 50, "features": ["Multi-site audit exports (planned)", "SSO & org isolation (planned)"]},
+    {"id": "neurovbc-outcomes_pro", "name": "NeuroVBC Outcomes Team", "price_usd_mo": 899, "seats": 10, "features": ["Row-by-row status check", "Tally bar against the 85% line", "Saved result with a SHA-256 fingerprint", "Example price, not live"]},
+    {"id": "neurovbc-outcomes_ent", "name": "NeuroVBC Outcomes Enterprise", "price_usd_mo": 3199, "seats": 50, "features": ["Reports across several sites (planned, not built)", "Single sign-on and separate team spaces (planned, not built)", "Example price, not live"]},
 ]
 
 

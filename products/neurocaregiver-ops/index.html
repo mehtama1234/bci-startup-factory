@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroCaregiver Ops (prototype)</title>
+  <title>NeuroCaregiver Ops · Weekly check screen (software prototype)</title>
   <style>
     :root{
       --paper:#f4ede1;--card:#fbf8f2;--sand:#ece3d3;--espresso:#2a1f19;--ink:#211a16;--mute:#54493f;--quiet:#6b5f54;
@@ -38,9 +38,9 @@
     .skip:focus{top:var(--s1)}
     .appbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s3);min-height:var(--bar-h);padding:var(--s0) var(--s3);background:var(--bar);color:var(--on-bar)}
     .brand{display:inline-flex;align-items:center;gap:var(--s15);min-height:var(--hit);color:inherit;text-decoration:none}
-    .mark{display:block;color:inherit;overflow:visible;width:252px;height:40px}
+    .mark{display:block;color:inherit;overflow:visible;width:270px;max-width:100%;height:40px}
     .mark text{font-family:var(--font-display);font-size:1.15rem;fill:currentColor}
-    .mark .mark__tag{font-family:var(--font-mono);font-size:.72rem;letter-spacing:var(--track-kicker)}
+    .mark .mark__tag{font-family:var(--font-mono);font-size:.78rem;letter-spacing:var(--track-kicker)}
     .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.5 var(--font-ui);color:var(--on-bar-mute)}
     .appbar__end{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1);margin-left:auto}
     .bar-link{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--s15);font:400 var(--t-body)/1 var(--font-ui);color:var(--on-bar-mute);text-decoration:none}
@@ -53,7 +53,7 @@
     .steps li{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:400 var(--t-label)/1.2 var(--font-ui);color:var(--mute);border-bottom:3px solid transparent}
     .steps li .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.25px solid var(--ink);font:500 var(--t-label)/1 var(--font-mono);color:var(--ink)}
     .steps li[data-state=done] .n{background:var(--ink);color:var(--paper)}
-    .steps li[aria-current=step]{color:var(--ink);font-weight:600;border-bottom-color:var(--rust)}
+    .steps li[aria-current=step]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
     main{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s5)}
     .kicker{margin:0 0 var(--s1);font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
     h1{font:400 var(--t-board)/1.12 var(--font-display);margin:0 0 var(--s15);max-width:26ch}
@@ -75,7 +75,7 @@
     .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
     .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s3);align-items:start}
     @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-    @media (max-width:520px){.panel{padding:var(--s2)}.appbar,.where{padding:var(--s0) var(--s2)}.mark{width:210px;height:auto}}
+    @media (max-width:520px){.panel{padding:var(--s2)}.appbar,.where{padding:var(--s0) var(--s2)}.mark{width:240px;height:auto}}
     .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
     .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);margin-bottom:var(--s3)}
     .panel h2{font:400 var(--t-panel)/1.15 var(--font-display);margin:0 0 var(--s1)}
@@ -94,13 +94,33 @@
     .gauge{margin:0 0 var(--s2);padding:var(--s15) 0 0;border-top:1px solid var(--line)}
     .gauge__head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s1);flex-wrap:wrap}
     .gauge svg{display:block;width:100%;height:auto;margin:var(--s1) 0}
-    .pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px solid var(--hair-2);border-radius:999px;font:500 .8rem/1.5 var(--font-ui);background:var(--card);color:var(--ink)}
+    .pill{display:inline-flex;align-items:center;white-space:normal;max-width:100%;padding:2px var(--s15);border:1px solid var(--hair-2);border-radius:999px;font:500 .8rem/1.5 var(--font-ui);background:var(--card);color:var(--ink)}
     .pill--past{border:3px double var(--ink);font-weight:700}
     .pill--check{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
     .strip{display:flex;flex-wrap:wrap;gap:6px;margin:var(--s15) 0 var(--s2)}
     .tile{display:inline-flex;align-items:center;min-height:38px;padding:6px 12px;border-radius:4px;border:1.25px solid var(--ink);font:500 .82rem/1.2 var(--font-mono);cursor:pointer;background:var(--ink);color:var(--paper)}
-    .tile.is-fail{background:transparent;color:var(--ink);border:2px double var(--ink)}
-    .tile.is-check{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--hatch-line) 32%,transparent) 5px 6.5px),var(--card);color:var(--ink);border-style:dashed}
+    .tile .g{display:inline-block;width:1.1em;margin-right:4px;font-weight:700}
+    .tile.is-fail{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--hatch-line) 32%,transparent) 5px 6.5px),var(--card);color:var(--ink);border-style:dashed}
+    .tile.is-check{background:transparent;color:var(--ink);border:2px dotted var(--ink)}
+    .tile.is-whatif{background:var(--card);color:var(--ink);border:2.5px solid var(--ink);outline:1.25px solid var(--ink);outline-offset:2px}
+    .tile.is-whatif .w{font-style:italic;margin-right:4px}
+    .key{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);list-style:none;margin:var(--s1) 0 0;padding:0;font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute)}
+    .key li{display:inline-flex;align-items:center;gap:6px}
+    .key .tile{cursor:default;pointer-events:none}
+    .whatif{border:1.25px dashed var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s2);font:400 var(--t-body)/1.45 var(--font-ui)}
+    .whatif p{margin:0}
+    .gap-msg{border:1.25px dashed var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s2);background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card);font:400 var(--t-body)/1.45 var(--font-ui)}
+    .receipt{margin:var(--s1) 0 0;font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .receipt p{margin:0 0 var(--s0)}
+    .receipt code{word-break:break-all}
+    .figplate{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:baseline;margin:0 0 var(--s1);font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute)}
+    .figplate b{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);color:var(--ink)}
+    .label{display:inline-flex;padding:1px var(--s1);border:1px dashed var(--hair-2);border-radius:999px;font:500 .78rem/1.5 var(--font-ui);color:var(--mute)}
+    .sim-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+    .sim-ctl{display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px}
+    .sim-ctl input[type=range]{width:100%;margin-top:6px;accent-color:var(--ink)}
+    .charter{border-left:3px solid var(--ink)}
+    .charter p{max-width:var(--measure);margin:0 0 var(--s1)}
     table{width:100%;border-collapse:collapse;font:400 .92rem/1.4 var(--font-ui)}
     th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
     th{font:500 .78rem/1.3 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
@@ -110,57 +130,53 @@
   </style>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to main content</a>
+  <a class="skip" href="#main">Skip to the check</a>
   <svg width="0" height="0" class="sr" aria-hidden="true" focusable="false"><defs><pattern id="hk-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-width="1.2"></line></pattern></defs></svg>
 
   <header class="appbar no-print">
-    <a class="brand" href="/products/neurocaregiver-ops">
-      <svg class="mark" viewBox="0 0 252 40" aria-hidden="true">
-        <path d="M6 18 C6 10, 26 10, 26 18" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M26 18 C30 20, 28 24, 32 24" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="27" width="4" height="4" fill="currentColor"/><rect x="9" y="27" width="4" height="4" fill="currentColor"/><rect x="15" y="27" width="4" height="4" fill="none" stroke="currentColor" stroke-dasharray="1.5 1"/><rect x="21" y="27" width="4" height="4" fill="currentColor"/><rect x="27" y="27" width="4" height="4" fill="currentColor"/>
-        <text x="42" y="21">NeuroCaregiver</text>
-        <text x="42" y="34" class="mark__tag">OPS</text>
-      </svg>
+    <a class="brand" href="/docs/products/neurocaregiver-ops.html">
+      <svg class="mark" viewBox="0 0 270 40" role="img" aria-label="NeuroCaregiver Ops mark: a headset with a charging lead above a row of seven day boxes, six ticked and one left open"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 16.4 C7.1 8.1, 14.6 3.2, 23.6 3.3 C32.5 3.5, 39.6 8.2, 40.6 15.9" stroke-width="1.8"/><path d="M4.9 14.4 L5.3 19.8 M41.8 13.9 L42.1 19.3" stroke-width="2.6"/><path d="M42.1 19.3 C45.4 20.1, 48 17.6, 47 14.9 C46.4 13.1, 48.7 11.7, 50.4 13" stroke-width="1.4"/><path d="M0.9 22.8 L6.3 22.8 L6.2 33.5 L0.8 33.6 Z M7.2 23.0 L12.4 22.8 L12.6 33.8 L7.2 33.5 Z M13.9 23.2 L19.0 22.9 L19.2 33.4 L14.0 33.5 Z M20.0 22.8 L25.3 23.2 L25.2 33.6 L20.3 33.5 Z M26.6 22.8 L31.6 22.9 L31.9 33.6 L26.5 33.6 Z M33.0 22.9 L38.3 23.1 L38.1 33.6 L33.0 33.8 Z M39.5 22.9 L44.8 22.8 L44.6 33.7 L39.2 33.6 Z" stroke-width="1.1"/><path d="M2.2 28.6 L3.3 30.4 L5.1 26.0 M8.6 28.6 L9.7 30.4 L11.5 26.0 M15.0 28.6 L16.1 30.4 L17.9 26.0 M21.4 28.6 L22.5 30.4 L24.3 26.0 M34.2 28.6 L35.3 30.4 L37.1 26.0 M40.6 28.6 L41.7 30.4 L43.5 26.0" stroke-width="1.2"/></g><text x="62" y="27">NeuroCaregiver<tspan class="mark__tag" dx="10">OPS</tspan></text></svg>
     </a>
-    <span class="bar-pill">Prototype · not tested with users</span>
+    <span class="bar-pill">Software prototype · not tested with real users</span>
     <div class="appbar__end">
-      <a class="bar-link" href="/docs/products/neurocaregiver-ops.html">Overview</a>
-      <a class="bar-link" href="/explore.html">All 60 ideas</a>
+      <a class="bar-link" href="/docs/products/neurocaregiver-ops.html">About</a>
+      <a class="bar-link" href="/explore.html">Explore</a>
       <button type="button" class="bar-btn" id="themeBtn" aria-pressed="false">Dark mode</button>
     </div>
   </header>
 
   <nav class="where no-print" aria-label="Steps">
     <span class="where__k">You are at</span>
-    <b class="where__now">NeuroCaregiver Ops</b>
+    <b class="where__now">NeuroCaregiver Ops · weekly check</b>
     <ol class="steps" id="steps">
-      <li data-st="1" aria-current="step"><span class="n">1</span>Load or paste CSV</li>
-      <li data-st="2"><span class="n">2</span>Inspect gauge &amp; tiles</li>
-      <li data-st="3"><span class="n">3</span>Review server vs. screen</li>
+      <li data-st="1" aria-current="step"><span class="n">1</span>Paste a week</li>
+      <li data-st="2"><span class="n">2</span>Tap the tiles</li>
+      <li data-st="3"><span class="n">3</span>Saved on our server</li>
       <li data-st="4"><span class="n">4</span>Download or print</li>
     </ol>
   </nav>
 
   <main id="main">
-    <p class="kicker">Home Study Weekly Check · Prototype</p>
-    <h1>See how a caregiver's week of home device tasks went, <em>held to the 85% line.</em></h1>
-    <p class="lede">For study coordinators and research nurses running a home brain-device study. Paste one week of tasks, tap any missed tile to see how one task shifts the week, and spot overload early.</p>
+    <p class="kicker">Software prototype for home study teams</p>
+    <h1>See how a family caregiver's week of home device tasks went, <em>held to one line at 85%.</em></h1>
+    <p class="lede">For teams running home studies of BCIs (brain-computer interfaces, devices that read brain signals). Paste a made-up week of tasks. We tell you whether 85% or more were done.</p>
     <details class="fold">
-      <summary>What happens at the kitchen table in a home study?</summary>
-      <div class="fold__body"><p>A family member charges, fits, and reconnects the brain headset every day. When small tasks pile up, caregivers quietly drop out of the study. Counting tasks against an 85% line gives the study nurse an early prompt to call and help—never a grade.</p></div>
+      <summary>The headset work at the kitchen table</summary>
+      <div class="fold__body"><p>At home, a family member charges, fits and fixes the headset. We think study teams rarely see that work. How much time it takes is not known yet. A week below the line is a prompt to ask how things are going. It is not a grade.</p></div>
     </details>
 
     <dl class="counts">
-      <div><dt>Rows checked</dt><dd><b class="fig" id="c-total">0</b><span>from the pasted CSV list</span></dd></div>
-      <div><dt>Strict pass share</dt><dd><b class="fig" id="c-pct">0%</b><span>against 85% line</span></dd></div>
-      <div><dt>Unclear / blank</dt><dd><b class="fig" id="c-unclear">0</b><span>never auto-cleared</span></dd></div>
-      <div data-state="notrun"><dt>Real-world trials</dt><dd><b class="fig">None</b><span>prototype only; not approved</span></dd></div>
+      <div id="k-total"><dt>Tasks in the list</dt><dd><b class="fig" id="c-total">0</b><span>one row per task</span></dd></div>
+      <div id="k-pct"><dt>Share done</dt><dd><b class="fig" id="c-pct">Not run</b><span>on track at 85% or more</span></dd></div>
+      <div id="k-unclear"><dt>Words we do not know</dt><dd><b class="fig" id="c-unclear">0</b><span>held for a look, never counted as done</span></dd></div>
+      <div data-state="notrun"><dt>Tested with real users</dt><dd><b class="fig">Not yet</b><span>not approved by any regulator</span></dd></div>
     </dl>
 
     <div class="grid">
       <section class="panel">
-        <h2>1. Load an example or paste CSV</h2>
-        <p class="panel__sub">Use made-up rows only. Blocking words: <code>fail</code>, <code>error</code>, <code>rejected</code>, <code>denied</code>.</p>
-        <label for="csv-in">CSV rows (must include a <code>status</code> column)</label>
+        <h2>1. Paste one week of tasks</h2>
+        <p class="panel__sub">The list is a CSV (comma-separated values) file: plain text, with column names in the first row. It needs a column named <code>status</code>. Use made-up data only, with no names or birth dates.</p>
+        <label for="csv-in">One row per task, such as charging or fitting the headset</label>
         <textarea id="csv-in" rows="12">day,task,status
 Mon,Charge headset,done
 Mon,Fit headband,done
@@ -170,98 +186,115 @@ Thu,Charge headset,done
 Fri,Fit headband,done
 Sat,Charge headset,done
 Sun,Weekly check-in,done</textarea>
+        <p class="note">Do not use commas inside a task name. Each comma starts a new column.</p>
+        <p class="note">When this page opens, it checks the sample week above and saves its four counts on our server once. After that, only "Run the check and save" sends anything. The sample buttons check a week here, without saving.</p>
+        <p class="note">Not done: <code>fail</code>, <code>failed</code>, <code>error</code>, <code>rejected</code>, <code>denied</code>, <code>missed</code>, <code>skipped</code>, <code>no</code>, <code>not done</code>, or a blank. Done: <code>done</code>, <code>pass</code>, <code>passed</code>, <code>ok</code>, <code>yes</code>, <code>complete</code> or <code>completed</code>. Any other word, such as <code>pending</code> or a typo, is held for a look.</p>
         <div class="acts no-print">
-          <button type="button" class="btn" id="btn-run">Run check</button>
-          <button type="button" class="btn btn--ghost" id="btn-ex-pass">Use passing example</button>
-          <button type="button" class="btn btn--ghost" id="btn-ex-fail">Use flagged example</button>
+          <button type="button" class="btn" id="btn-run">Run the check and save</button>
+          <button type="button" class="btn btn--ghost" id="btn-ex-pass">Steady sample week</button>
+          <button type="button" class="btn btn--ghost" id="btn-ex-fail">Hard sample week</button>
         </div>
         <div class="acts no-print">
           <button type="button" class="btn btn--ghost" id="btn-dl">Download report (.txt)</button>
-          <button type="button" class="btn btn--ghost" id="btn-print" onclick="window.print()">Print PDF</button>
+          <button type="button" class="btn btn--ghost" id="btn-print" onclick="window.print()">Print or save as PDF</button>
         </div>
       </section>
 
       <section class="panel">
-        <h2>2. Live gauge &amp; interactive row strip</h2>
+        <h2>2. The week strip</h2>
         <div class="verdict" id="verdict-box" aria-live="polite">
-          <strong id="verdict-title">Run check to inspect rows</strong>
+          <strong id="verdict-title">Run the check to see the week</strong>
           <p id="verdict-desc"></p>
         </div>
 
-        <div class="gauge">
-          <div class="gauge__head"><b>Position against 85% line</b><span class="pill" id="gauge-pill">Checking</span></div>
-          <svg id="gauge-svg" viewBox="0 0 360 96" role="img" aria-label="Horizontal pass rate gauge against threshold line"></svg>
-          <p class="note" id="gauge-room"></p>
+        <div class="gap-msg" id="gap-msg" hidden></div>
+        <p class="note">Tap a tile to ask "what if?". Your pasted list stays as it is, and nothing is saved. Tap the tile again to try another answer.</p>
+        <ul class="key" aria-label="Tile key">
+          <li><span class="tile" aria-hidden="true"><span class="g">✓</span>Mon</span>Solid tick is done</li>
+          <li><span class="tile is-fail" aria-hidden="true"><span class="g">?</span>Wed</span>Hatched ? is not done: tap it</li>
+          <li><span class="tile is-check" aria-hidden="true"><span class="g">~</span>Thu</span>Dotted ~ is a word we do not know</li>
+          <li><span class="tile is-whatif" aria-hidden="true"><span class="g">✓</span>Wed</span>Outlined is your what-if, on the tile and on the bar</li>
+        </ul>
+        <div class="strip" id="row-strip" role="group" aria-label="Week strip: one tile per task, tap a tile to try a what-if"></div>
+        <div class="whatif" id="whatif-box" aria-live="polite" hidden><p id="whatif-line"></p></div>
+        <div class="acts no-print" style="margin-top:0;margin-bottom:var(--s2);">
+          <button type="button" class="btn btn--ghost" id="btn-reset" disabled>Back to my list</button>
         </div>
 
-        <p class="note">Tap any tile below to cycle its status (<code>pass</code> &rarr; <code>fail</code> &rarr; <code>pending</code> &rarr; <code>pass</code>) and watch the verdict and gauge redraw immediately:</p>
-        <div class="strip" id="row-strip" role="group" aria-label="Interactive weekly task tiles"></div>
-        <p class="note" id="server-receipt"></p>
+        <div class="gauge">
+          <div class="gauge__head"><b>Share done against the 85% line</b><span class="pill" id="gauge-pill">Checking</span></div>
+          <svg id="gauge-svg" viewBox="0 0 360 96" role="img" aria-label="Bar of tasks done, with a dashed mark at the 85% line. An outlined box shows a what-if when you try one."></svg>
+          <p class="note" id="gauge-room"></p>
+        </div>
+        <p class="figplate"><b>FIG. 1</b><span>The verdict above is worked out in your browser. When you save, our server checks the same four counts again and keeps them.</span><span class="label">Our calculation</span></p>
+        <div class="receipt" id="server-receipt" aria-live="polite"></div>
+        <p class="note">All visitors share one test space on our server, so use made-up data only. Only the four counts are saved, never task names.</p>
       </section>
     </div>
 
     <section class="panel">
-      <h2>3. Row-by-row breakdown: server rule vs. this screen</h2>
-      <p class="panel__sub">Notice the honest difference: the server blocks only on four explicit words, while this screen also flags blank or unclear words so nothing passes silently.</p>
-      <div class="table-wrap" role="region" aria-label="Row-by-row verification table" tabindex="0">
+      <h2>3. Task by task</h2>
+      <p class="panel__sub">How this screen reads each status word. Only the counts go to our server, not the task names.</p>
+      <div class="table-wrap" role="region" aria-label="Task by task table" tabindex="0">
         <table>
-          <thead><tr><th>Row</th><th>Item</th><th>Raw status</th><th>Server rule</th><th>This screen</th></tr></thead>
+          <thead><tr><th>Day</th><th>Task</th><th>Status word</th><th>Counts as</th></tr></thead>
           <tbody id="row-table"></tbody>
         </table>
       </div>
     </section>
 
-    <section class="panel" id="cg-sim" aria-label="Caregiver Setup Burden and 90-Day Abandonment Risk Simulator">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+    <section class="panel" id="cg-sim" aria-label="Teaching picture: how daily setup time adds up over a week">
+      <div class="sim-head">
         <div>
-          <p class="kicker" style="margin:0;">HOME-OPS BURDEN SIMULATOR · CAREGIVER RETENTION</p>
-          <h2 style="margin:2px 0 0;">Daily Setup Burden &amp; 90-Day Home Abandonment Risk</h2>
+          <p class="kicker" style="margin:0;">Teaching picture · example for planning, not a forecast</p>
+          <h2 style="margin:2px 0 0;">How small daily tasks add up over a week</h2>
         </div>
-        <span class="pill" id="cg-pill">LOW RISK · 22%</span>
+        <span class="pill" id="cg-pill">Under our example line</span>
       </div>
       <div class="grid" style="margin-bottom:0;">
-        <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
-          <label style="font-weight:600;">Daily Headband &amp; Charger Setup Time: <strong id="cg-min-lbl" style="color:var(--rust);">7 min / day</strong>
-            <input type="range" id="cg-min" min="2" max="30" step="1" value="7" aria-label="Daily headband and charger setup time in minutes" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+        <div class="sim-ctl">
+          <label style="font-weight:600;">Setup time each day: <strong id="cg-min-lbl">7 min / day</strong>
+            <input type="range" id="cg-min" min="2" max="30" step="1" value="7" aria-label="Headset setup and charging time each day, in minutes" />
           </label>
-          <label style="font-weight:600;">Unplanned Disconnects / Re-Pairings: <strong id="cg-dc-lbl" style="color:var(--rust);">1 / week</strong>
-            <input type="range" id="cg-dc" min="0" max="14" step="1" value="1" aria-label="Unplanned disconnects or re-pairings per week" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+          <label style="font-weight:600;">Lost connections each week: <strong id="cg-dc-lbl">1 / week</strong>
+            <input type="range" id="cg-dc" min="0" max="14" step="1" value="1" aria-label="Lost connections that need fixing each week" />
           </label>
           <div class="acts no-print" style="margin-top:2px;">
-            <button type="button" class="btn btn--ghost" id="cg-ex-safe">7 min Routine (Safe)</button>
-            <button type="button" class="btn" id="cg-ex-fail">22 min Fatigue Fault</button>
+            <button type="button" class="btn btn--ghost" id="cg-ex-safe">7 minutes a day</button>
+            <button type="button" class="btn btn--ghost" id="cg-ex-fail">22 minutes a day</button>
           </div>
           <p class="note" id="cg-room" aria-live="polite" style="margin:0;"></p>
         </div>
         <div>
-          <svg id="cg-svg" viewBox="0 0 420 124" role="img" aria-label="90-day abandonment risk gauge against 30 percent retention ceiling" style="width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
-          <p class="note" style="margin:8px 0 0;"><strong>PM Home-Ops Note:</strong> Hospital-to-home BCI dropout is driven by daily caregiver friction, not lab decoder accuracy. Crossing 30% predicted abandonment triggers proactive remote-support triage. <em>Illustrative model only; not clinical data.</em></p>
+          <svg id="cg-svg" viewBox="0 0 420 124" role="img" aria-label="Bar of weekly setup minutes against a dashed example line at 90 minutes" style="width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p class="note" style="margin:8px 0 0;">Our calculation, not measured. Weekly minutes are the daily setup time times seven, plus 15 minutes per lost connection. The 15 minutes and the 90-minute line are our guesses. Neither comes from any study. The capital-letter words in the label are only names for the two sides of that guessed line. They are not findings about anyone.</p>
         </div>
       </div>
     </section>
     <script>
       (function () {
         var minEl = document.getElementById("cg-min"), dcEl = document.getElementById("cg-dc");
+        var LINE = 90, PER_FIX = 15, MAX = 30 * 7 + 14 * PER_FIX;
         function draw() {
           var m = parseInt(minEl.value, 10), d = parseInt(dcEl.value, 10);
           document.getElementById("cg-min-lbl").textContent = m + " min / day";
           document.getElementById("cg-dc-lbl").textContent = d + " / week";
-          var risk = Math.min(98, Math.round(m * 2.4 + d * 5.5));
-          var ok = risk <= 30;
+          var wk = m * 7 + d * PER_FIX;
+          var ok = wk <= LINE;
           var pill = document.getElementById("cg-pill");
-          pill.textContent = ok ? ("RETENTION SAFE · " + risk + "%") : ("ABANDONMENT RISK · " + risk + "%");
+          pill.textContent = ok ? "Under our example line (the side we call RETENTION SAFE, a name only)" : "Over our example line: worth asking how the week felt (the side we call ABANDONMENT RISK, a name only)";
           pill.className = "pill " + (ok ? "" : "pill--past");
           document.getElementById("cg-room").innerHTML = ok
-            ? "<strong>" + (30 - risk) + " percentage points of headroom</strong> below the 30% 90-day dropout trigger (" + m + " min/day, " + d + " disconnects/wk)."
-            : "<strong>Predicted 90-day abandonment (" + risk + "%) exceeds 30% ceiling</strong> — dispatch caregiver coaching and magnetic quick-fit harness.";
-          var scale = function (v) { return Math.min(380, Math.round((v / 100) * 380)); };
-          var limX = 20 + scale(30);
+            ? "<strong>" + wk + " minutes a week.</strong> That is " + (LINE - wk) + " minutes under our example line of " + LINE + "."
+            : "<strong>" + wk + " minutes a week.</strong> That is " + (wk - LINE) + " minutes over our example line of " + LINE + ". A study nurse might ask how the week went.";
+          var scale = function (v) { return Math.min(380, Math.round((v / MAX) * 380)); };
+          var limX = 20 + scale(LINE);
           document.getElementById("cg-svg").innerHTML =
-            '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#hk-hatch)" opacity="0.55"/>'
-            + '<rect x="20" y="34" width="' + Math.max(8, scale(risk)) + '" height="28" rx="3" fill="' + (ok ? 'var(--ink)' : 'var(--rust)') + '"/>'
-            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
-            + '<text x="' + (limX - 24) + '" y="98" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">30% DROPOUT CEILING</text>'
-            + '<text x="20" y="18" font-family="var(--font-mono)" font-size="10.5" fill="var(--mute)">90-DAY ABANDONMENT RISK: ' + risk + '% · SETUP: ' + m + ' MIN/DAY</text>';
+            '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#hk-hatch)" opacity="0.45" style="color:var(--hatch-line)"/>'
+            + '<rect x="20" y="34" width="' + Math.max(8, scale(wk)) + '" height="28" rx="3" fill="var(--ink)"/>'
+            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + Math.max(4, limX - 30) + '" y="98" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink)">EXAMPLE LINE ' + LINE + ' MIN</text>'
+            + '<text x="20" y="18" font-family="var(--font-mono)" font-size="10.5" fill="var(--mute)">' + wk + ' MIN A WEEK · ' + m + ' MIN A DAY · ' + d + ' FIXES</text>';
         }
         minEl.addEventListener("input", draw); dcEl.addEventListener("input", draw);
         document.getElementById("cg-ex-safe").addEventListener("click", function () { minEl.value = 7; dcEl.value = 1; draw(); });
@@ -270,21 +303,39 @@ Sun,Weekly check-in,done</textarea>
       })();
     </script>
 
+    <section class="panel charter" aria-labelledby="charter-h">
+      <h2 id="charter-h">Truth-in-Evidence Charter</h2>
+      <p>Built: the task count and the 85% check; planned: a strain survey and device app links; unknown: whether it helps any caregiver.</p>
+      <p>The verdict on screen is worked out in your browser. When you save, our server checks the same counts again, and we show whether its answer matches.</p>
+      <p class="note">The 85% line is our choice, not taken from any study. Nobody has tested this screen with real caregivers or study teams. No regulator has reviewed it, and it is not meant for medical use.</p>
+    </section>
+
     <section class="notice">
-      <strong>What this check cannot show:</strong> A week can sit at 100% while the caregiver is exhausted. This check counts completed tasks only; it does not measure stress, sleep loss, or how hard each fitting felt.
+      <strong>What this check cannot show:</strong> A week can be on track while the caregiver is worn out. The check counts tasks only. It does not measure stress, sleep or how hard each fitting felt.
     </section>
   </main>
 
   <script>
     (function () {
-      var BLOCK = { fail: 1, error: 1, rejected: 1, denied: 1 };
-      var CLEAR = { pass: 1, done: 1, ok: 1, passed: 1 };
+      var NOT_DONE = { fail: 1, failed: 1, error: 1, rejected: 1, denied: 1, missed: 1, skipped: 1, no: 1, "not done": 1 };
+      var DONE = { done: 1, pass: 1, passed: 1, ok: 1, yes: 1, complete: 1, completed: 1 };
       var THRESH = 85.0;
-      var BLOCK_ANY = false;
       var SLUG = "neurocaregiver-ops";
       var SAMPLE_PASS = "day,task,status\nMon,Charge headset,done\nMon,Fit headband,done\nTue,Charge headset,done\nWed,Fix lost connection,fail\nThu,Charge headset,done\nFri,Fit headband,done\nSat,Charge headset,done\nSun,Weekly check-in,done";
       var SAMPLE_FAIL = "day,task,status\nMon,Charge headset,done\nMon,Fit headband,fail\nTue,Charge headset,done\nWed,Fix lost connection,fail\nThu,Charge headset,pending\nFri,Fit headband,done\nSat,Charge headset,done\nSun,Weekly check-in,fail";
       var csvEl = document.getElementById("csv-in");
+      var receiptEl = document.getElementById("server-receipt");
+
+      // What-if answers live here only. The pasted list is never changed by a tap.
+      var whatIf = {};
+      var lastRows = [];
+      var lastCounts = null;
+      var lastSave = null;
+      var saveSeq = 0;
+
+      function isNotDone(st) { return st === "" || NOT_DONE[st] === 1; }
+      function isDone(st) { return DONE[st] === 1; }
+      function kind(st) { return isNotDone(st) ? "notdone" : (isDone(st) ? "done" : "unknown"); }
 
       window.registerUser = function (email) { return Promise.resolve({ ok: true, email: email || "demo@local" }); };
       window.downloadFile = function (filename, text) {
@@ -303,54 +354,114 @@ Sun,Weekly check-in,done</textarea>
       }
 
       function esc(t) { return String(t || "").replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+      function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
 
       function parseRows() {
-        var lines = (csvEl.value || "").trim().split(/\r?\n/).filter(Boolean);
-        if (lines.length < 2) return [];
+        var lines = (csvEl.value || "").trim().split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
+        if (lines.length === 0) return { problem: "empty", rows: [] };
         var hdr = lines[0].split(",").map(function (h) { return h.trim().toLowerCase(); });
         var si = hdr.indexOf("status");
-        if (si < 0) si = hdr.length - 1;
-        return lines.slice(1).map(function (ln, idx) {
+        if (si < 0) return { problem: "nostatus", rows: [] };
+        for (var li = 1; li < lines.length; li++) {
+          if (lines[li].split(",").length > hdr.length) return { problem: "toomany", line: li + 1, rows: [] };
+        }
+        var rows = lines.slice(1).map(function (ln, idx) {
           var cols = ln.split(",");
-          var st = (cols[si] || "").trim().toLowerCase();
-          return { idx: idx, cols: cols, si: si, id: (cols[0] || ("Row " + (idx + 1))).trim(), item: (cols[1] || "").trim(), status: st };
+          var st = (cols[si] || "").trim().toLowerCase().replace(/\s+/g, " ");
+          return { idx: idx, id: (cols[0] || ("Row " + (idx + 1))).trim(), item: (cols[1] || "").trim(), status: st };
         });
+        return { problem: rows.length ? "" : "empty", rows: rows };
       }
 
-      function writeRows(rows) {
-        var lines = (csvEl.value || "").trim().split(/\r?\n/).filter(Boolean);
-        var header = lines[0] || "id,item,status";
-        csvEl.value = [header].concat(rows.map(function (r) {
-          r.cols[r.si] = r.status;
-          return r.cols.join(",");
-        })).join("\n");
+      function tally(rows, overrides) {
+        var c = { total: rows.length, passed: 0, blocked: 0, unclear: 0 };
+        rows.forEach(function (r, i) {
+          var st = (overrides && overrides.hasOwnProperty(i)) ? overrides[i] : r.status;
+          var k = kind(st);
+          if (k === "notdone") c.blocked++; else if (k === "done") c.passed++; else c.unclear++;
+        });
+        c.pct = c.total ? Math.round((c.passed / c.total) * 1000) / 10 : 0;
+        c.ok = c.total > 0 && c.unclear === 0 && c.pct >= THRESH;
+        return c;
       }
 
-      function drawGauge(total, passed, unclear, blocked, pct) {
+      function drawGauge(c, w) {
         var svg = document.getElementById("gauge-svg");
         var W = 336, X0 = 12;
-        var passW = total ? (passed / total) * W : 0;
-        var uncW = total ? (unclear / total) * W : 0;
-        var blkW = total ? (blocked / total) * W : 0;
-        var limX = X0 + (Math.min(99, THRESH) / 100) * W;
+        var limX = X0 + (THRESH / 100) * W;
+        var line = '<line x1="' + limX.toFixed(1) + '" y1="10" x2="' + limX.toFixed(1) + '" y2="68" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
+          + '<text x="' + Math.min(290, limX - 18).toFixed(1) + '" y="84" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">' + THRESH + '% LINE</text>';
+        if (!c) {
+          svg.innerHTML = '<rect x="' + X0 + '" y="22" width="' + W + '" height="34" rx="4" fill="url(#hk-hatch)" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 2" style="color:var(--hatch-line)"/>'
+            + '<text x="' + (X0 + 10) + '" y="44" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--ink)">NOT RUN</text>'
+            + line
+            + '<text x="' + X0 + '" y="14" font-family="var(--font-mono)" font-size="10" fill="var(--mute)">No tasks to count yet</text>';
+          document.getElementById("gauge-room").textContent = "Not run. Paste a list with a status column and at least one task row.";
+          return;
+        }
+        var passW = (c.passed / c.total) * W, uncW = (c.unclear / c.total) * W, blkW = (c.blocked / c.total) * W;
         svg.innerHTML =
           '<rect x="' + X0 + '" y="22" width="' + W + '" height="34" rx="4" fill="var(--sand)" stroke="var(--line-strong)" stroke-width="1"/>'
           + '<rect x="' + X0 + '" y="22" width="' + passW.toFixed(1) + '" height="34" fill="var(--ink)"/>'
-          + '<rect x="' + (X0 + passW).toFixed(1) + '" y="22" width="' + uncW.toFixed(1) + '" height="34" fill="url(#hk-hatch)" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="3 2"/>'
-          + '<rect x="' + (X0 + passW + uncW).toFixed(1) + '" y="22" width="' + blkW.toFixed(1) + '" height="34" fill="var(--card)" stroke="var(--ink)" stroke-width="1.4"/>'
-          + '<line x1="' + limX.toFixed(1) + '" y1="10" x2="' + limX.toFixed(1) + '" y2="68" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
-          + '<text x="' + Math.min(272, limX - 18).toFixed(1) + '" y="84" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">' + (BLOCK_ANY ? '100% CLEAN LINE' : THRESH + '% LINE') + '</text>'
-          + '<text x="' + X0 + '" y="14" font-family="var(--font-mono)" font-size="10" fill="var(--mute)">Solid = clear (' + passed + ') · Hatched = unclear (' + unclear + ') · Open = blocked (' + blocked + ')</text>';
-
-        var needed = BLOCK_ANY ? total : Math.ceil((THRESH / 100) * total);
-        var diff = passed - needed;
-        var meetsLine = total > 0 && diff >= 0 && unclear === 0 && (!BLOCK_ANY || blocked === 0);
-        document.getElementById("gauge-room").innerHTML = total === 0
-          ? 'Paste at least one data row with a status column to evaluate.'
-          : (meetsLine
-            ? '<strong>' + diff + ' row' + (diff === 1 ? '' : 's') + ' to spare</strong> above the required ' + needed + ' of ' + total + ' clean rows.'
-            : '<strong>Short by ' + Math.max(1, needed - passed) + ' clean row' + (Math.max(1, needed - passed) === 1 ? '' : 's') + '</strong> (need ' + needed + ' of ' + total + ' explicitly clear rows with zero unclear words).');
+          + '<rect x="' + (X0 + passW).toFixed(1) + '" y="22" width="' + blkW.toFixed(1) + '" height="34" fill="url(#hk-hatch)" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="3 2" style="color:var(--ink)"/>'
+          + '<rect x="' + (X0 + passW + blkW).toFixed(1) + '" y="22" width="' + uncW.toFixed(1) + '" height="34" fill="var(--card)" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="1 2"/>'
+          + (w ? '<rect x="' + X0 + '" y="18" width="' + Math.max(4, (w.passed / w.total) * W).toFixed(1) + '" height="42" rx="3" fill="none" stroke="var(--ink)" stroke-width="2.5"/>' : '')
+          + line
+          + '<text x="' + X0 + '" y="14" font-family="var(--font-mono)" font-size="10" fill="var(--mute)">Solid = done (' + c.passed + ') · Hatched = not done (' + c.blocked + ') · Dotted = unknown (' + c.unclear + ')</text>';
+        var needed = Math.ceil((THRESH / 100) * c.total);
+        var diff = c.passed - needed;
+        var short = Math.max(1, needed - c.passed);
+        document.getElementById("gauge-room").innerHTML = c.ok
+          ? "<strong>" + plural(diff, "task") + " to spare.</strong> The line needs " + needed + " of " + c.total + " tasks done."
+          : (diff >= 0
+            ? "<strong>Enough tasks done, but " + plural(c.unclear, "word") + " we do not know.</strong> Fix the word to finish the check."
+            : "<strong>Short by " + plural(short, "task") + ".</strong> The line needs " + needed + " of " + c.total + " tasks done.")
+          + (w ? " <em>The filled bar is your list. The outlined box is your what-if: " + w.passed + " of " + w.total + " done.</em>" : "");
       }
+
+      function setCounts(c) {
+        var notrun = !c;
+        ["k-total", "k-pct", "k-unclear"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (notrun) el.setAttribute("data-state", "notrun"); else el.removeAttribute("data-state");
+        });
+        document.getElementById("c-total").textContent = notrun ? "None" : String(c.total);
+        document.getElementById("c-pct").textContent = notrun ? "Not run" : c.pct.toFixed(1) + "%";
+        document.getElementById("c-unclear").textContent = notrun ? "None" : String(c.unclear);
+      }
+
+      function drawStrip() {
+        var keys = Object.keys(whatIf);
+        document.getElementById("row-strip").innerHTML = lastRows.map(function (r, i) {
+          var has = whatIf.hasOwnProperty(i);
+          var st = has ? whatIf[i] : r.status;
+          var k = kind(st);
+          var cls = has ? "tile is-whatif" : (k === "notdone" ? "tile is-fail" : (k === "done" ? "tile" : "tile is-check"));
+          var glyph = k === "notdone" ? "?" : (k === "done" ? "\u2713" : "~");
+          var stTxt = st || "blank";
+          var label = esc(r.id) + ", " + esc(r.item) + ": " + (has ? "what if " + esc(stTxt) + " (your list says " + esc(r.status || "blank") + ")" : esc(stTxt)) + ". Tap to try a what-if.";
+          return '<button type="button" class="' + cls + '" data-ri="' + i + '" aria-label="' + label + '" aria-pressed="' + (has ? "true" : "false") + '">'
+            + '<span class="g" aria-hidden="true">' + glyph + '</span>' + esc(r.id) + ': ' + (has ? '<span class="w">what if</span>' : '') + esc(stTxt) + '</button>';
+        }).join("");
+        var box = document.getElementById("whatif-box");
+        var reset = document.getElementById("btn-reset");
+        reset.disabled = keys.length === 0;
+        if (!keys.length || !lastCounts) { box.hidden = true; if (lastCounts) drawGauge(lastCounts, null); return; }
+        var w = tally(lastRows, whatIf);
+        drawGauge(lastCounts, w);
+        var parts = keys.map(function (k) {
+          var r = lastRows[k], st = whatIf[k], kk = kind(st);
+          var how = kk === "done" ? "had gone fine" : (kk === "notdone" ? "had not been done" : "had a word we do not know, such as " + st);
+          return r.id + ", " + (r.item || "this task") + " " + how;
+        });
+        var sentence = "If " + parts.join(", and ") + ", " + w.passed + " of " + w.total + " tasks would be done: " + w.pct.toFixed(1).replace(/\.0$/, "") + "%. ";
+        sentence += w.ok ? "That would meet the 85% line." : (w.unclear ? "The check would wait on the word we do not know." : "That would be under the 85% line.");
+        document.getElementById("whatif-line").textContent = sentence + " This is a what-if only. The outlined box on the bar below shows it; your list and the verdict above are unchanged.";
+        box.hidden = false;
+      }
+
+      // The order of answers a tap tries, by what your list says. The last tap goes back to your list.
+      var SEQ = { done: ["fail", "pending", "pass"], notdone: ["pass"], unknown: ["pass", "fail"] };
 
       var _tokenPromise = null;
       function getSessionToken() {
@@ -366,83 +477,147 @@ Sun,Weekly check-in,done</textarea>
         return _tokenPromise;
       }
 
-      function evaluate() {
-        var rows = parseRows();
-        var total = rows.length, blocked = 0, unclear = 0, passed = 0;
-        rows.forEach(function (r) {
-          if (BLOCK[r.status]) blocked++;
-          else if (CLEAR[r.status]) passed++;
-          else unclear++;
+      function showReceiptLine(html) { receiptEl.innerHTML = html; }
+
+      function failLine(why) {
+        showReceiptLine('<p><strong>Not saved:</strong> ' + esc(why) + ' Your check above still stands.</p>'
+          + '<button type="button" class="btn btn--ghost" id="btn-retry">Try again</button>');
+        document.getElementById("btn-retry").addEventListener("click", function () { save(lastCounts, false); });
+      }
+
+      function save(c, onLoad) {
+        receiptEl.textContent = "";
+        lastSave = null;
+        if (!c) {
+          showReceiptLine("<p>Nothing saved: there were no tasks to check.</p>");
+          return;
+        }
+        var seq = ++saveSeq;
+        var sent = { total_rows: c.total, passed_rows: c.passed, blocked_rows: c.blocked, unclear_rows: c.unclear };
+        showReceiptLine("<p>Saving the four counts on our server...</p>");
+        getSessionToken().then(function (tok) {
+          if (!tok) { _tokenPromise = null; throw new Error("noanswer"); }
+          return fetch("/api/neurocaregiver-ops/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok },
+            body: JSON.stringify(sent)
+          });
+        }).then(function (res) {
+          if (!res.ok) throw new Error("refused");
+          return res.json();
+        }).then(function (data) {
+          if (seq !== saveSeq) return;
+          if (!data || !data.receipt_sha256) throw new Error("refused");
+          var code = data.receipt_sha256.slice(0, 16);
+          var srvSays = data.passed ? "on track" : "needs a closer look";
+          var match = (data.passed === c.ok) && (Number(data.pass_pct) === c.pct);
+          lastSave = { code: code, counts: sent, serverPassed: data.passed, serverPct: data.pass_pct, match: match };
+          showReceiptLine(
+            "<p><strong>Saved on our server.</strong> " + (onLoad ? "We ran and saved the sample week when this page opened. " : "") + "Run receipt: fingerprint code <code>" + esc(code) + "</code></p>"
+            + "<p>The fingerprint code is made from the saved counts. If anyone changes them later, the code stops matching. It shows a change; it does not prevent one.</p>"
+            + "<p>Our server's own check: " + srvSays + " (" + Number(data.pass_pct).toFixed(1) + "% done). "
+            + (match ? "This matches the verdict above." : "This does not match the verdict above. Please run the check again.") + "</p>");
+          setStep(3);
+        }).catch(function (err) {
+          if (seq !== saveSeq) return;
+          failLine(err && err.message === "refused" ? "our server did not accept the counts." : "our server did not answer.");
         });
-        var pct = total ? Math.round((passed / total) * 1000) / 10 : 0;
-        var ok = BLOCK_ANY ? (blocked === 0 && unclear === 0 && total > 0) : (pct >= THRESH && unclear === 0 && total > 0);
-        document.getElementById("c-total").textContent = String(total);
-        document.getElementById("c-pct").textContent = pct.toFixed(1) + "%";
-        document.getElementById("c-unclear").textContent = String(unclear);
+      }
 
+      function evaluate(opts) {
+        opts = opts || {};
+        var parsed = parseRows();
+        lastRows = parsed.rows;
+        whatIf = {};
+        var gap = document.getElementById("gap-msg");
         var vb = document.getElementById("verdict-box");
-        vb.classList.toggle("fail", !ok);
         var gp = document.getElementById("gauge-pill");
-        gp.className = "pill " + (ok ? "" : (blocked > 0 ? "pill--past" : "pill--check"));
-        gp.textContent = ok ? "Meets line" : (blocked > 0 ? "Held / Flagged" : "Check needed");
+        if (parsed.problem) {
+          lastCounts = null;
+          gap.hidden = false;
+          gap.textContent = parsed.problem === "nostatus"
+            ? "Not run: the first row has no column named status. Add one, such as day,task,status, and run the check again."
+            : (parsed.problem === "toomany"
+              ? "Not run: line " + parsed.line + " has more columns than the first row. Take out any comma inside a task name and run the check again."
+              : "Not run: there are no task rows yet. Paste the column names and at least one task.");
+          setCounts(null);
+          drawGauge(null);
+          vb.classList.remove("fail");
+          gp.className = "pill pill--check";
+          gp.textContent = "Not run";
+          document.getElementById("verdict-title").textContent = parsed.problem === "nostatus" ? "Not run: no status column" : (parsed.problem === "toomany" ? "Not run: line " + parsed.line + " has too many columns" : "Not run: no tasks to check yet");
+          document.getElementById("verdict-desc").textContent = "";
+          document.getElementById("row-table").innerHTML = "";
+          drawStrip();
+          receiptEl.textContent = "";
+          lastSave = null;
+          saveSeq++;
+          if (opts.save) showReceiptLine("<p>Nothing saved: there was nothing to check.</p>");
+          setStep(1);
+          return;
+        }
+        gap.hidden = true;
+        var c = tally(lastRows, null);
+        lastCounts = c;
+        setCounts(c);
 
-        document.getElementById("verdict-title").textContent = total === 0
-          ? "No data rows to check"
-          : (ok
-            ? (BLOCK_ANY ? "No blocking or unclear rows found" : "Meets the " + THRESH + "% line (" + pct.toFixed(1) + "%)")
-            : (blocked > 0 ? "Hold / Flagged for review (" + blocked + " blocking row" + (blocked > 1 ? "s" : "") + ")" : "Not sure yet (" + unclear + " unclear or blank row" + (unclear > 1 ? "s" : "") + ")"));
+        vb.classList.toggle("fail", !c.ok);
+        gp.className = "pill " + (c.ok ? "" : (c.blocked > 0 ? "pill--past" : "pill--check"));
+        gp.textContent = c.ok ? "On track" : "Needs a closer look";
+        document.getElementById("verdict-title").textContent = c.ok
+          ? "On track. Meets the " + THRESH + "% line (" + c.pct.toFixed(1) + "% done)"
+          : (c.blocked > 0
+            ? "Needs a closer look (Hold / Flagged): " + plural(c.blocked, "task") + " not done"
+            : "Needs a closer look: " + plural(c.unclear, "status word") + " we do not know");
         document.getElementById("verdict-desc").textContent =
-          passed + " clear, " + blocked + " blocking, " + unclear + " unclear out of " + total + " rows.";
+          c.passed + " done, " + c.blocked + " not done, " + c.unclear + " unknown, out of " + plural(c.total, "task") + ". This is a count, not a judgement of the caregiver.";
 
-        drawGauge(total, passed, unclear, blocked, pct);
+        drawGauge(c);
+        drawStrip();
 
-        document.getElementById("row-strip").innerHTML = rows.map(function (r, i) {
-          var cls = BLOCK[r.status] ? "tile is-fail" : (CLEAR[r.status] ? "tile" : "tile is-check");
-          var stTxt = r.status || "blank";
-          return '<button type="button" class="' + cls + '" data-ri="' + i + '" aria-label="Cycle status for ' + esc(r.id) + ', currently ' + esc(stTxt) + '">' + esc(r.id) + ': ' + esc(stTxt) + '</button>';
-        }).join("");
-
-        document.getElementById("row-table").innerHTML = rows.map(function (r) {
-          var srv = BLOCK[r.status] ? "Blocked" : "Passed (non-blocking word)";
-          var scr = BLOCK[r.status] ? "Blocked" : (CLEAR[r.status] ? "Clear" : "Check needed (held)");
-          return '<tr><td><code>' + esc(r.id) + '</code></td><td>' + esc(r.item) + '</td><td><code>' + esc(r.status || "(blank)") + '</code></td><td>' + srv + '</td><td><strong>' + scr + '</strong></td></tr>';
+        document.getElementById("row-table").innerHTML = lastRows.map(function (r) {
+          var k = kind(r.status);
+          var as = k === "notdone" ? "Not done" : (k === "done" ? "Done" : "Held: word we do not know");
+          return '<tr><td><code>' + esc(r.id) + '</code></td><td>' + esc(r.item) + '</td><td><code>' + esc(r.status || "(blank)") + '</code></td><td><strong>' + as + '</strong></td></tr>';
         }).join("");
 
         setStep(2);
-
-        getSessionToken().then(function (tok) {
-          var hdrs = { "Content-Type": "application/json" };
-          if (tok) hdrs["Authorization"] = "Bearer " + tok;
-          return fetch("/api/" + SLUG + "/verify", {
-            method: "POST",
-            headers: hdrs,
-            body: JSON.stringify({ total_rows: total, passed_rows: passed, blocked_rows: blocked, unclear_rows: unclear })
-          });
-        }).then(function (res) { return res && res.ok ? res.json() : null; }).then(function (data) {
-          if (data && data.receipt_sha256) {
-            document.getElementById("server-receipt").textContent = "Saved on server · Run receipt: " + data.receipt_sha256.slice(0, 16) + "...";
-            setStep(3);
-          }
-        }).catch(function () {});
+        if (opts.save) {
+          save(c, !!opts.onLoad);
+        } else {
+          saveSeq++;
+          lastSave = null;
+          showReceiptLine('<p>Not saved. Press "Run the check and save" to keep these counts on our server.</p>');
+        }
       }
 
       document.getElementById("row-strip").addEventListener("click", function (e) {
         var btn = e.target.closest("[data-ri]");
         if (!btn) return;
         var idx = parseInt(btn.getAttribute("data-ri"), 10);
-        var rows = parseRows();
-        var cur = rows[idx].status;
-        rows[idx].status = CLEAR[cur] ? "fail" : (BLOCK[cur] ? "pending" : "pass");
-        writeRows(rows);
-        evaluate();
+        var r = lastRows[idx];
+        if (!r) return;
+        var seq = SEQ[kind(r.status)];
+        var pos = whatIf.hasOwnProperty(idx) ? seq.indexOf(whatIf[idx]) : -1;
+        if (pos + 1 < seq.length) whatIf[idx] = seq[pos + 1]; else delete whatIf[idx];
+        drawStrip();
+        var again = document.querySelector('#row-strip [data-ri="' + idx + '"]');
+        if (again) again.focus();
       });
 
-      document.getElementById("btn-run").addEventListener("click", evaluate);
+      document.getElementById("btn-reset").addEventListener("click", function () { whatIf = {}; drawStrip(); });
+      document.getElementById("btn-run").addEventListener("click", function () { evaluate({ save: true }); });
       document.getElementById("btn-ex-pass").addEventListener("click", function () { csvEl.value = SAMPLE_PASS; evaluate(); });
       document.getElementById("btn-ex-fail").addEventListener("click", function () { csvEl.value = SAMPLE_FAIL; evaluate(); });
       document.getElementById("btn-dl").addEventListener("click", function () {
         setStep(4);
-        window.downloadFile(SLUG + "-check-report.txt", document.getElementById("verdict-title").textContent + "\n" + document.getElementById("verdict-desc").textContent + "\n\n" + csvEl.value);
+        var saved = lastSave
+          ? "Saved on our server. Fingerprint code: " + lastSave.code + "\nThe fingerprint code is made from the saved counts. If anyone changes them later, the code stops matching.\nOur server's own check: " + (lastSave.serverPassed ? "on track" : "needs a closer look") + " (" + Number(lastSave.serverPct).toFixed(1) + "% done). " + (lastSave.match ? "This matches the verdict above." : "This does not match the verdict above.")
+          : "Not saved on our server. No fingerprint code for this list.";
+        window.downloadFile(SLUG + "-check-report.txt",
+          "NeuroCaregiver Ops weekly check\n" + document.getElementById("verdict-title").textContent.replace(" (Hold / Flagged)", "") + "\n" + document.getElementById("verdict-desc").textContent
+          + "\nThe verdict is worked out in your browser.\n" + saved
+          + "\n\n" + csvEl.value + "\n\nSoftware prototype by NeuroForge OS. Not tested with real users. Not for medical use.\n");
       });
 
       var tBtn = document.getElementById("themeBtn");
@@ -453,7 +628,7 @@ Sun,Weekly check-in,done</textarea>
         tBtn.setAttribute("aria-pressed", dark ? "false" : "true");
       });
 
-      evaluate();
+      evaluate({ save: true, onLoad: true });
     })();
   </script>
 </body>
