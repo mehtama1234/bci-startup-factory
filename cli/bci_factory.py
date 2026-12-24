@@ -1527,6 +1527,17 @@ def main(argv: List[str] | None = None) -> int:
     vn = sub.add_parser("venture", help="Run the 7-stage Autonomous BCI Venture Studio pipeline from a plain-English goal")
     vn.add_argument("goal", type=str)
     vn.add_argument("--name", type=str, default="")
+    bl = sub.add_parser("blocks", help="List or search reusable platform building blocks in packages/registry.json")
+    bl.add_argument("--search", type=str, default="")
+    bl.add_argument("--limit", type=int, default=25)
+    ns = sub.add_parser("new-startup", help="Scaffold a complete, hardened, House-styled startup + 6-dim QA suite from flags or startup.json")
+    ns.add_argument("--slug", type=str, required=True)
+    ns.add_argument("--name", type=str, required=True)
+    ns.add_argument("--problem", type=str, default="")
+    ns.add_argument("--spec-json", type=Path, default=None)
+    ns.add_argument("--out-dir", type=Path, default=None)
+    ns.add_argument("--test-file", type=Path, default=None)
+    ns.add_argument("--verify", action="store_true", help="Immediately run the generated 6-dimension + OWASP QA suite")
 
     args = parser.parse_args(argv)
     if args.cmd == "list":
@@ -1544,6 +1555,29 @@ def main(argv: List[str] | None = None) -> int:
         res = run_autonomous_bci_venture_pipeline(args.goal, proposed_name=args.name)
         print(json.dumps(res, indent=2))
         return 0 if res["all_stages_passed"] else 1
+    if args.cmd == "blocks":
+        if str(FACTORY_ROOT) not in sys.path:
+            sys.path.insert(0, str(FACTORY_ROOT))
+        from packages.bci_mcp.building_blocks import list_building_blocks
+        hits = list_building_blocks(query=args.search, limit=args.limit)
+        print(json.dumps({"count": len(hits), "blocks": hits}, indent=2))
+        return 0
+    if args.cmd == "new-startup":
+        if str(FACTORY_ROOT) not in sys.path:
+            sys.path.insert(0, str(FACTORY_ROOT))
+        import subprocess
+        from packages.kernel.startup_scaffolder import default_startup_spec, scaffold_startup
+        if args.spec_json and args.spec_json.is_file():
+            spec = json.loads(args.spec_json.read_text(encoding="utf-8"))
+        else:
+            spec = default_startup_spec(args.slug, args.name, args.problem)
+        target_dir = args.out_dir or (FACTORY_ROOT / "products" / spec["slug"])
+        test_file = args.test_file or (FACTORY_ROOT / "tests" / "products" / f"test_{spec['slug']}_full_suite.py")
+        created = scaffold_startup(spec, target_dir, test_file)
+        print(json.dumps({"status": "SCAFFOLDED", "slug": spec["slug"], "files": created}, indent=2))
+        if args.verify:
+            return subprocess.call([sys.executable, str(test_file)])
+        return 0
     return 1
 
 
