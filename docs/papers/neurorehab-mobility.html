@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroRehab &amp; Mobility OS · White paper</title>
+<meta name="description" content="A white paper on NeuroRehab &amp; Mobility OS, a software prototype that races a rehab device's planned delays against three deadlines. What it checks today, the fifteen limits, the gaps, and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* NeuroRehab & Mobility OS only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroRehab &amp; Mobility OS">
+ <a href="../products/neurorehab-mobility.html">Product page</a>
+ <a href="../decks/neurorehab-mobility.html">Slide deck</a>
+ <a href="neurorehab-mobility.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroRehab &amp; Mobility OS <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="hk-mark" width="272" height="40" viewBox="0 0 272 40" role="img" aria-label="NeuroRehab and Mobility mark: a calm line jumps into one spike, the wish to move, and a timing bracket arcs from it to a small wheel"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 28.3 C4.6 27.6, 7.4 28.6, 10.3 27.9 L12.6 28.1 L14.9 10.2 L17.3 31.2 L19.2 27.6 C20.6 28.2, 21.9 27.8, 23.4 28.1" stroke-width="1.6"/><path d="M15.6 7.4 C20.4 2.9, 29.1 2.4, 34.3 9.1" stroke-width="1.5"/><path d="M14.4 5.1 L16.9 9.6" stroke-width="1.5"/><path d="M32.1 10.2 L36.4 8.1" stroke-width="1.5"/><path d="M34.2 17.4 C39.1 17.2, 42.9 21.3, 42.6 26.2 C42.4 31.1, 38.6 34.8, 33.9 34.6 C29.1 34.5, 25.6 30.6, 25.8 25.8 C26.0 21.0, 29.6 17.5, 34.2 17.4 Z" stroke-width="1.6"/><path d="M34.1 19.6 L34.2 32.4 M27.9 26.1 L40.5 25.9" stroke-width="1.2"/></g><circle cx="34.2" cy="26.0" r="1.6" fill="currentColor"/><text x="52" y="27">NeuroRehab</text><text class="hk-mark__tag" x="186" y="27">MOBILITY</text></svg>
+ <h1>NeuroRehab &amp; Mobility OS: <em>three deadlines after one wish to move, and a check that races each planned delay against its own</em></h1>
+ <p class="hk-lede">For rehab device engineers and quality leads who want to know exactly what the prototype checks, and what it does not.</p>
+ <p class="hk-paper__by">A software prototype by NeuroForge OS; described here by Sense.Silicon, the guide site NeuroForge OS runs, December 2026. It runs on our own test server with example values.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">NeuroRehab &amp; Mobility OS in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>NeuroRehab &amp; Mobility OS checks a brain-controlled rehab design's planned delays before a bench test.</li>
+ <li>It covers stroke arm therapy, assisted walking after spinal injury and a brain-steered wheelchair, each with its own deadline.</li>
+ <li>An engineer types six numbers. Three checks hold them, with nine fixed example values, to fifteen of our own limits.</li>
+ <li>It is working software on our test server. No team, therapist, patient or device has tried it, and nobody outside has reviewed the limits.</li>
+ <li>We ask for a conversation with one device team and one expert reviewer. No contact route exists yet.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">A brain-controlled rehab device has to act within a deadline</h2>
+ <p>Some rehab devices read a person's wish to move from brain signals. Then they must act: pulse a muscle, stimulate the spine, or brake a chair.</p>
+ <p>If the device acts too late, the moment has passed. A therapy pulse may not link to the wish that caused it. A chair may not stop in time.</p>
+ <p>How timing shapes recovery is our summary. We have not checked it against any source.</p>
+ <h3>Three kinds of device, three deadlines</h3>
+ <p>Stroke arm therapy uses FES (functional electrical stimulation). The device reads the wish to move, then pulses the arm muscles.</p>
+ <p>Walking after spinal injury can use EES (epidural spinal stimulation). The device reads the wish to step and stimulates the spinal cord.</p>
+ <p>A brain-steered wheelchair lets the user steer with brain signals. Sensors on the chair can also brake on their own.</p>
+ <h3>The person who would use it</h3>
+ <p>The intended user is a rehab device engineer or a small team lead, before a bench test. They have planned or simulated numbers on a spreadsheet.</p>
+ <p>They want a quick, honest written check of those numbers. They would bring it to their therapist adviser and their quality lead.</p>
+ <p>The second reader is that quality or regulatory lead, who reads the saved record. Hospitals and clinics are not the intended user today.</p>
+ <h3>Why a written check is hard today</h3>
+ <p>Our summary, not an interview: the timing limits sit in different places for each device. A team building one device may never write the others down.</p>
+ <p>We have not spoken to any device team about how they check timing today. That is the first thing a conversation would tell us.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">Each planned delay races its own deadline from one shared start</h2>
+ <p>All three devices start their clock at the same moment: the wish to move. Each then has its own deadline to act.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:2.340"><svg class="dk" viewBox="-289.14 -89.00 593.08 253.40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Three deadlines after one wish to move: three lanes start at time zero, with gates at 80 ms for a step, 200 ms for an arm pulse and 250 ms for a wheelchair brake, and real patient data not connected"><title>Three deadlines after one wish to move: three lanes start at time zero, with gates at 80 ms for a step, 200 ms for an arm pulse and 250 ms for a wheelchair brake, and real patient data not connected</title><polygon class="sh" points="-2.1,1.2 3.1,4.2 -73.8,48.6 -79.0,45.6"/><polygon class="ft e" points="-10.4,-28.8 203.7,94.8 103.9,152.4 -110.2,28.8"/><polygon class="fl e" points="-110.2,34.8 103.9,158.4 103.9,152.4 -110.2,28.8"/><polygon class="fr e" points="203.7,100.8 103.9,158.4 103.9,152.4 203.7,94.8"/><polygon class="side-h" points="-110.2,34.8 103.9,158.4 103.9,152.4 -110.2,28.8"/><path class="gl" d="M15.6 -13.8L-84.2 43.8M41.6 1.2L-58.2 58.8M67.5 16.2L-32.2 73.8M93.5 31.2L-6.2 88.8M119.5 46.2L19.7 103.8M145.5 61.2L45.7 118.8M171.5 76.2L71.7 133.8M197.5 91.2L97.7 148.8M-36.4 -13.8L177.7 109.8M-62.4 1.2L151.7 124.8M-88.3 16.2L125.7 139.8"/><g data-state="notrun"><polygon class="tex" points="-83.1,18.0 -70.7,25.2 -83.1,32.4 -95.6,25.2"/><path class="ghost" d="M-83.1 18.0L-70.7 25.2M-70.7 25.2L-83.1 32.4M-83.1 32.4L-95.6 25.2M-95.6 25.2L-83.1 18.0M-83.1 6.0L-70.7 13.2M-70.7 13.2L-83.1 20.4M-83.1 20.4L-95.6 13.2M-95.6 13.2L-83.1 6.0M-83.1 18.0L-83.1 6.0M-70.7 25.2L-70.7 13.2M-83.1 32.4L-83.1 20.4M-95.6 25.2L-95.6 13.2"/></g><path class="dash" d="M-76.9 25.2L-74.8 26.4"/><g data-sp="wish to move"><polygon class="ft e" points="-2.1,-31.2 3.1,-28.2 -73.8,16.2 -79.0,13.2"/><polygon class="fl e" points="-79.0,32.4 -73.8,35.4 -73.8,16.2 -79.0,13.2"/><polygon class="fr e" points="3.1,-9.0 -73.8,35.4 -73.8,16.2 3.1,-28.2"/></g><g data-sp="wish to move"><path class="ln" d="M-5.2 -12.6 L-28.0 0.6 L-31.2 -6.0 L-34.3 9.0 L-37.4 6.0 L-65.5 22.2"/></g><g data-sp="walking lane"><polygon class="ft e" points="0.0,-7.0 143.4,75.8 133.0,81.8 -10.4,-1.0"/><polygon class="fl e" points="-10.4,0.0 133.0,82.8 133.0,81.8 -10.4,-1.0"/><polygon class="fr e" points="143.4,76.8 133.0,82.8 133.0,81.8 143.4,75.8"/></g><g data-sp="walking lane"><path class="ln" d="M-10.4 -1.0L-13.0 0.5"/></g><g data-sp="walking lane"><path class="ln" d="M15.6 14.0L13.0 15.5"/></g><g data-sp="walking lane"><path class="ln" d="M41.6 29.0L39.0 30.5"/></g><g data-sp="walking lane"><path class="ln" d="M67.5 44.0L65.0 45.5"/></g><g data-sp="walking lane"><path class="ln" d="M93.5 59.0L90.9 60.5"/></g><g data-sp="walking lane"><path class="ln" d="M119.5 74.0L116.9 75.5"/></g><g data-sp="walking planned delay"><polygon class="ft e" points="20.3,1.1 26.5,4.7 19.2,8.9 13.0,5.3"/><polygon class="fl e" points="13.0,10.7 19.2,14.3 19.2,8.9 13.0,5.3"/><polygon class="fr e" points="26.5,10.1 19.2,14.3 19.2,8.9 26.5,4.7"/></g><g data-sp="walking deadline"><g class="focus"><polygon class="ft e" points="42.6,-1.8 44.7,-0.6 42.6,0.6 40.5,-0.6"/><polygon class="fl e" points="40.5,17.4 42.6,18.6 42.6,0.6 40.5,-0.6"/><polygon class="fr e" points="44.7,17.4 42.6,18.6 42.6,0.6 44.7,-0.6"/></g></g><g data-sp="walking deadline"><g class="focus"><polygon class="ft e" points="30.1,5.4 32.2,6.6 30.1,7.8 28.1,6.6"/><polygon class="fl e" points="28.1,24.6 30.1,25.8 30.1,7.8 28.1,6.6"/><polygon class="fr e" points="32.2,24.6 30.1,25.8 30.1,7.8 32.2,6.6"/></g></g><g data-sp="walking deadline"><g class="focus"><polygon class="ft e" points="42.6,-4.0 44.7,-2.8 30.1,5.6 28.1,4.4"/><polygon class="fl e" points="28.1,6.6 30.1,7.8 30.1,5.6 28.1,4.4"/><polygon class="fr e" points="44.7,-0.6 30.1,7.8 30.1,5.6 44.7,-2.8"/></g></g><g data-sp="arm lane"><polygon class="ft e" points="-27.0,8.6 116.4,91.4 106.0,97.4 -37.4,14.6"/><polygon class="fl e" points="-37.4,15.6 106.0,98.4 106.0,97.4 -37.4,14.6"/><polygon class="fr e" points="116.4,92.4 106.0,98.4 106.0,97.4 116.4,91.4"/></g><g data-sp="arm lane"><path class="ln" d="M-37.4 14.6L-40.0 16.1"/></g><g data-sp="arm lane"><path class="ln" d="M-11.4 29.6L-14.0 31.1"/></g><g data-sp="arm lane"><path class="ln" d="M14.5 44.6L12.0 46.1"/></g><g data-sp="arm lane"><path class="ln" d="M40.5 59.6L37.9 61.1"/></g><g data-sp="arm lane"><path class="ln" d="M66.5 74.6L63.9 76.1"/></g><g data-sp="arm lane"><path class="ln" d="M92.5 89.6L89.9 91.1"/></g><g data-sp="arm planned delay"><polygon class="ft e" points="33.3,39.8 39.5,43.4 32.2,47.6 26.0,44.0"/><polygon class="fl e" points="26.0,49.4 32.2,53.0 32.2,47.6 26.0,44.0"/><polygon class="fr e" points="39.5,48.8 32.2,53.0 32.2,47.6 39.5,43.4"/></g><g data-sp="arm deadline"><polygon class="ft e" points="77.9,49.8 80.0,51.0 77.9,52.2 75.9,51.0"/><polygon class="fl e" points="75.9,69.0 77.9,70.2 77.9,52.2 75.9,51.0"/><polygon class="fr e" points="80.0,69.0 77.9,70.2 77.9,52.2 80.0,51.0"/></g><g data-sp="arm deadline"><polygon class="ft e" points="65.5,57.0 67.5,58.2 65.5,59.4 63.4,58.2"/><polygon class="fl e" points="63.4,76.2 65.5,77.4 65.5,59.4 63.4,58.2"/><polygon class="fr e" points="67.5,76.2 65.5,77.4 65.5,59.4 67.5,58.2"/></g><g data-sp="arm deadline"><polygon class="ft e" points="77.9,47.6 80.0,48.8 65.5,57.2 63.4,56.0"/><polygon class="fl e" points="63.4,58.2 65.5,59.4 65.5,57.2 63.4,56.0"/><polygon class="fr e" points="80.0,51.0 65.5,59.4 65.5,57.2 80.0,48.8"/></g><g data-sp="chair lane"><polygon class="ft e" points="-54.0,24.2 89.4,107.0 79.0,113.0 -64.4,30.2"/><polygon class="fl e" points="-64.4,31.2 79.0,114.0 79.0,113.0 -64.4,30.2"/><polygon class="fr e" points="89.4,108.0 79.0,114.0 79.0,113.0 89.4,107.0"/></g><g data-sp="chair lane"><path class="ln" d="M-64.4 30.2L-67.0 31.7"/></g><g data-sp="chair lane"><path class="ln" d="M-38.5 45.2L-41.0 46.7"/></g><g data-sp="chair lane"><path class="ln" d="M-12.5 60.2L-15.1 61.7"/></g><g data-sp="chair lane"><path class="ln" d="M13.5 75.2L10.9 76.7"/></g><g data-sp="chair lane"><path class="ln" d="M39.5 90.2L36.9 91.7"/></g><g data-sp="chair lane"><path class="ln" d="M65.5 105.2L62.9 106.7"/></g><g data-sp="spine"><polygon class="ft e" points="150.7,77.6 159.0,82.4 150.7,87.2 142.4,82.4"/><polygon class="fl e" points="142.4,87.0 150.7,91.8 150.7,87.2 142.4,82.4"/><polygon class="fr e" points="159.0,87.0 150.7,91.8 150.7,87.2 159.0,82.4"/></g><g data-sp="spine"><polygon class="ft e" points="150.7,71.6 159.0,76.4 150.7,81.2 142.4,76.4"/><polygon class="fl e" points="142.4,81.0 150.7,85.8 150.7,81.2 142.4,76.4"/><polygon class="fr e" points="159.0,81.0 150.7,85.8 150.7,81.2 159.0,76.4"/></g><g data-sp="chair planned delay"><polygon class="ft e" points="14.0,59.9 20.3,63.5 13.0,67.7 6.8,64.1"/><polygon class="fl e" points="6.8,69.5 13.0,73.1 13.0,67.7 6.8,64.1"/><polygon class="fr e" points="20.3,68.9 13.0,73.1 13.0,67.7 20.3,63.5"/></g><g data-sp="spine"><polygon class="ft e" points="150.7,65.6 159.0,70.4 150.7,75.2 142.4,70.4"/><polygon class="fl e" points="142.4,75.0 150.7,79.8 150.7,75.2 142.4,70.4"/><polygon class="fr e" points="159.0,75.0 150.7,79.8 150.7,75.2 159.0,70.4"/></g><g data-sp="spine"><polygon class="ft e" points="150.7,59.6 159.0,64.4 150.7,69.2 142.4,64.4"/><polygon class="fl e" points="142.4,69.0 150.7,73.8 150.7,69.2 142.4,64.4"/><polygon class="fr e" points="159.0,69.0 150.7,73.8 150.7,69.2 159.0,64.4"/></g><g data-sp="arm"><polygon class="fl e" points="110.7,92.1 110.7,91.2 110.9,90.3 111.2,89.3 111.6,88.4 112.0,87.5 112.6,86.6 113.2,85.8 113.9,85.1 114.6,84.5 115.3,84.0 116.1,83.6 116.8,83.4 117.5,83.4 118.1,83.4 118.7,83.7 143.6,98.1 144.1,98.4 144.5,98.9 144.7,99.6 144.9,100.3 145.0,101.1 144.9,102.0 144.7,102.9 144.5,103.8 144.1,104.8 143.6,105.7 143.0,106.6 142.4,107.4 141.7,108.1 141.0,108.7 140.3,109.2 139.6,109.6 138.8,109.8 138.2,109.8 137.6,109.8 137.0,109.5 112.0,95.1 111.6,94.8 111.2,94.3 110.9,93.6 110.7,92.9"/><polygon class="fr e" points="135.6,106.5 135.7,105.6 135.8,104.7 136.1,103.8 136.5,102.8 137.0,101.9 137.5,101.0 138.2,100.2 138.9,99.5 139.6,98.9 140.3,98.4 141.0,98.0 141.7,97.8 142.4,97.8 143.0,97.8 143.6,98.1 144.1,98.4 144.5,98.9 144.7,99.6 144.9,100.3 145.0,101.1 144.9,102.0 144.7,102.9 144.5,103.8 144.1,104.8 143.6,105.7 143.0,106.6 142.4,107.4 141.7,108.1 141.0,108.7 140.3,109.2 139.6,109.6 138.9,109.8 138.2,109.8 137.5,109.8 137.0,109.5 136.5,109.2 136.1,108.7 135.8,108.0 135.7,107.3"/></g><g data-sp="chair deadline"><polygon class="ft e" points="76.9,80.4 79.0,81.6 76.9,82.8 74.8,81.6"/><polygon class="fl e" points="74.8,99.6 76.9,100.8 76.9,82.8 74.8,81.6"/><polygon class="fr e" points="79.0,99.6 76.9,100.8 76.9,82.8 79.0,81.6"/></g><g data-sp="arm"><polygon class="fl e" points="115.9,96.3 115.9,95.2 116.2,94.1 116.5,92.9 117.0,91.8 117.5,90.7 118.2,89.6 119.0,88.6 119.8,87.7 120.7,87.0 121.6,86.4 122.5,86.0 123.4,85.7 124.2,85.6 125.0,85.7 125.6,86.0 131.9,89.6 132.4,90.0 132.9,90.7 133.3,91.4 133.5,92.3 133.5,93.3 133.5,94.4 133.3,95.5 132.9,96.7 132.4,97.8 131.9,98.9 131.2,100.0 130.4,101.0 129.6,101.9 128.7,102.6 127.8,103.2 126.9,103.6 126.1,103.9 125.2,104.0 124.5,103.9 123.8,103.6 117.5,100.0 117.0,99.5 116.5,98.9 116.2,98.2 115.9,97.3"/><polygon class="fr e" points="122.1,99.9 122.2,98.8 122.4,97.7 122.7,96.5 123.2,95.4 123.8,94.3 124.5,93.2 125.2,92.2 126.1,91.3 126.9,90.6 127.8,90.0 128.7,89.6 129.6,89.3 130.4,89.2 131.2,89.3 131.9,89.6 132.4,90.1 132.9,90.7 133.3,91.4 133.5,92.3 133.5,93.3 133.5,94.4 133.3,95.5 132.9,96.7 132.4,97.8 131.9,98.9 131.2,100.0 130.4,101.0 129.6,101.9 128.7,102.6 127.8,103.2 126.9,103.6 126.1,103.9 125.2,104.0 124.5,103.9 123.8,103.6 123.2,103.1 122.7,102.5 122.4,101.8 122.2,100.9"/></g><g data-sp="chair deadline"><polygon class="ft e" points="64.4,87.6 66.5,88.8 64.4,90.0 62.4,88.8"/><polygon class="fl e" points="62.4,106.8 64.4,108.0 64.4,90.0 62.4,88.8"/><polygon class="fr e" points="66.5,106.8 64.4,108.0 64.4,90.0 66.5,88.8"/></g><g data-sp="chair deadline"><polygon class="ft e" points="76.9,78.2 79.0,79.4 64.4,87.8 62.4,86.6"/><polygon class="fl e" points="62.4,88.8 64.4,90.0 64.4,87.8 62.4,86.6"/><polygon class="fr e" points="79.0,81.6 64.4,90.0 64.4,87.8 79.0,79.4"/></g><g data-sp="wheel"><polygon class="fr e" points="87.8,99.3 88.0,97.3 88.4,95.5 89.1,94.0 90.0,92.8 91.2,91.9 93.8,90.4 95.1,89.8 96.7,89.6 98.3,89.8 100.1,90.3 101.8,91.2 103.6,92.4 105.4,93.9 107.0,95.6 108.6,97.6 109.9,99.7 111.1,102.0 112.0,104.3 112.7,106.6 113.1,108.8 113.3,111.0 113.1,113.0 112.7,114.8 112.0,116.3 111.1,117.5 109.9,118.4 107.3,119.9 106.0,120.5 104.4,120.7 102.8,120.5 101.0,120.0 99.2,119.1 97.5,117.9 95.7,116.4 94.1,114.7 92.5,112.7 91.2,110.6 90.0,108.3 89.1,106.0 88.4,103.7 88.0,101.5"/><polygon class="fl e" points="110.7,112.5 110.5,110.4 110.1,108.1 109.4,105.8 108.5,103.5 107.3,101.2 106.0,99.1 104.4,97.1 102.8,95.4 101.0,93.9 99.2,92.7 97.5,91.8 95.7,91.3 94.1,91.1 92.5,91.3 91.2,91.9 90.0,92.8 89.1,94.0 88.4,95.5 88.0,97.3 87.8,99.3 88.0,101.4 88.4,103.7 89.1,106.0 90.0,108.3 91.2,110.6 92.5,112.7 94.1,114.7 95.7,116.4 97.5,117.9 99.2,119.1 101.0,120.0 102.8,120.5 104.4,120.7 106.0,120.5 107.3,119.9 108.5,119.0 109.4,117.8 110.1,116.3 110.5,114.5"/><polygon class="ln" points="101.8,107.4 101.8,106.9 101.7,106.4 101.6,105.9 101.3,105.4 101.1,104.8 100.8,104.4 100.4,103.9 100.0,103.5 99.7,103.2 99.2,102.9 98.8,102.7 98.4,102.6 98.1,102.5 97.7,102.6 97.4,102.7 97.1,102.9 96.9,103.2 96.8,103.5 96.7,103.9 96.6,104.4 96.7,104.9 96.8,105.4 96.9,105.9 97.1,106.4 97.4,107.0 97.7,107.4 98.1,107.9 98.4,108.3 98.8,108.6 99.2,108.9 99.7,109.1 100.0,109.2 100.4,109.3 100.8,109.2 101.1,109.1 101.3,108.9 101.6,108.6 101.7,108.3 101.8,107.9"/></g><g data-sp="chair deadline"><polygon class="halo" points="49.9,28.6 48.0,29.5 45.9,30.3 43.7,31.0 41.3,31.4 38.9,31.7 36.4,31.8 33.9,31.7 31.4,31.4 29.1,31.0 26.8,30.3 24.7,29.5 22.9,28.6 21.2,27.5 19.8,26.3 18.7,25.0 17.9,23.6 17.4,22.2 17.3,20.8 17.4,19.3 17.9,17.9 18.7,16.5 19.8,15.2 21.2,14.0 22.9,13.0 24.7,12.0 26.8,11.2 29.1,10.6 31.4,10.1 33.9,9.8 36.4,9.7 38.9,9.8 41.3,10.1 43.7,10.6 45.9,11.2 48.0,12.0 49.9,13.0 51.5,14.0 52.9,15.2 54.0,16.5 54.8,17.9 55.3,19.3 55.5,20.8 55.3,22.2 54.8,23.6 54.0,25.0 52.9,26.3 51.5,27.5"/></g><path class="co-l" d="M-31.2 -6.0L-111.2 -46.0"/><circle class="co-d" cx="-31.2" cy="-6.0" r="2.6"/><path class="co-l co-f" d="M42.6 -3.0L102.6 -53.0"/><circle class="co-d co-f" cx="42.6" cy="-3.0" r="2.6"/><path class="co-l" d="M77.9 48.6L147.9 -1.4"/><circle class="co-d" cx="77.9" cy="48.6" r="2.6"/><path class="co-l" d="M64.4 87.6L144.4 149.6"/><circle class="co-d" cx="64.4" cy="87.6" r="2.6"/><path class="co-l" d="M31.7 44.1L-98.3 94.1"/><circle class="co-d" cx="31.7" cy="44.1" r="2.6"/><path class="co-l" d="M-83.1 13.2L-133.1 33.2"/><circle class="co-d" cx="-83.1" cy="13.2" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:30.01%;--y:16.97%"><span class="hk-co__k" aria-hidden="true">A</span><b>Wish to move</b><span class="hk-co__v">time zero for all three</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:66.05%;--y:14.21%"><span class="hk-co__k" aria-hidden="true">B</span><b>Step deadline</b><span class="hk-co__v">spinal pulse within 80 ms</span></span><span class="hk-co" data-side="right" style="--x:73.70%;--y:34.57%"><span class="hk-co__k" aria-hidden="true">C</span><b>Arm deadline</b><span class="hk-co__v">muscle pulse within 200 ms</span></span><span class="hk-co" data-side="right" style="--x:73.10%;--y:94.16%"><span class="hk-co__k" aria-hidden="true">D</span><b>Brake deadline</b><span class="hk-co__v">brakes act within 250 ms</span></span><span class="hk-co" data-side="below" style="--x:32.18%;--y:72.26%"><span class="hk-co__k" aria-hidden="true">E</span><b>Planned delay</b><span class="hk-co__v">example: 48, 125, 140 ms</span></span><span class="hk-co" data-side="left" data-state="notrun" style="--x:26.30%;--y:48.22%"><span class="hk-co__k" aria-hidden="true">F</span><b>Real patient data</b><span class="hk-co__v">not connected; a gap</span></span></div></div><ul class="hk-sr"><li>A: Wish to move, time zero for all three</li><li>B: Step deadline, spinal pulse within 80 ms</li><li>C: Arm deadline, muscle pulse within 200 ms</li><li>D: Brake deadline, brakes act within 250 ms</li><li>E: Planned delay, example: 48, 125, 140 ms</li><li>F: Real patient data, not connected; a gap (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">Each lane is one device. Its gate is our own deadline, not a published one. B, the 80 ms step gate, is the tightest. F is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>In Figure 1, the wish to move (A) is time zero for all three lanes. The step gate (B) sits at 80 ms (milliseconds, thousandths of a second).</p>
+ <p>The arm gate (C) sits at 200 ms. The brake gate (D) sits at 250 ms. Each small block (E) is the example planned delay.</p>
+ <p>Real patient or device data (F) is never connected. The prototype only compares typed numbers with fixed limits.</p>
+ <h3>Six numbers you type</h3>
+ <p>The engineer types two numbers for each device. For the arm: the delay to the muscle pulse and therapy sessions per week.</p>
+ <p>For walking: the delay to spinal stimulation and the gain in walking speed over 10 metres. For the chair: time to brake and closest distance to an obstacle.</p>
+ <p>Walking speed gain is a patient outcome, not a design number. Before a bench test, a team would type an assumed target, a figure from earlier trial data, or a simulation result.</p>
+ <p>Sessions per week is not a limit itself. It feeds the arm guess, our estimate of arm gain over 12 weeks.</p>
+ <h3>The fifteen limits, typed and fixed</h3>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Check and limit</th><th scope="col">Where the value comes from</th><th scope="col">Example value</th><th scope="col">Our limit</th></tr></thead>
+ <tbody>
+ <tr><td>Arm: delay to muscle pulse</td><td>typed</td><td class="hk-mono">125 ms</td><td class="hk-mono">200 ms or less</td></tr>
+ <tr><td>Arm: guess of arm gain in 12 weeks</td><td>worked out from two typed numbers</td><td class="hk-mono">6.71 points</td><td class="hk-mono">5.25 or more</td></tr>
+ <tr><td>Arm: wish to move picked up</td><td>fixed example</td><td class="hk-mono">88%</td><td class="hk-mono">80% or more</td></tr>
+ <tr><td>Arm: false starts</td><td>fixed example</td><td class="hk-mono">4.5%</td><td class="hk-mono">10% or less</td></tr>
+ <tr><td>Arm: sessions kept</td><td>fixed example</td><td class="hk-mono">86%</td><td class="hk-mono">80% or more</td></tr>
+ <tr><td>Step: delay to spinal stimulation</td><td>typed</td><td class="hk-mono">48 ms</td><td class="hk-mono">80 ms or less</td></tr>
+ <tr><td>Step: gain in walking speed</td><td>typed</td><td class="hk-mono">0.24 m/s</td><td class="hk-mono">0.15 or more</td></tr>
+ <tr><td>Step: left and right out of step</td><td>fixed example</td><td class="hk-mono">2.8%</td><td class="hk-mono">5% or less</td></tr>
+ <tr><td>Step: blood pressure rise</td><td>fixed example</td><td class="hk-mono">9 mmHg</td><td class="hk-mono">20 or less</td></tr>
+ <tr><td>Step: stimulation cuts off on a fall</td><td>fixed example</td><td>yes</td><td>must be yes</td></tr>
+ <tr><td>Chair: time to brake</td><td>typed</td><td class="hk-mono">140 ms</td><td class="hk-mono">250 ms or less</td></tr>
+ <tr><td>Chair: closest to an obstacle</td><td>typed</td><td class="hk-mono">0.45 m</td><td class="hk-mono">0.35 m or more</td></tr>
+ <tr><td>Chair: top indoor speed</td><td>fixed example</td><td class="hk-mono">0.95 m/s</td><td class="hk-mono">1.2 or less</td></tr>
+ <tr><td>Chair: moves by mistake</td><td>fixed example</td><td class="hk-mono">0.01 an hour</td><td class="hk-mono">0.05 an hour or less</td></tr>
+ <tr><td>Chair: stops at a stair or kerb drop</td><td>fixed example</td><td>yes</td><td>must be yes</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">All fifteen limits with a worked example. Every example value is made up for teaching; the limits are our own. Nothing here is measured.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+ </figure>
+ <p>A design is ready in this model only if all fifteen limits pass. Nine of them rest on fixed example values, not the engineer's own numbers.</p>
+ <p>So part of every verdict rests on numbers that are not yours. The screen marks each one "Fixed example: Met" or "Fixed example: Not met".</p>
+ <h3>The verdict and the check code</h3>
+ <p>A pass reads "Ready in this model: all 15 limits met, 9 of them with fixed example values". A fail names each crossed limit and how late or short it is.</p>
+ <p>Each result is saved with a check code, a SHA-256 code made from the numbers and the result. If any number changes, the code changes.</p>
+ <p>A tool to check a code against a saved result is not built yet. Nothing stops edits to a saved result.</p>
+ <h3>The timing bench is a preview only</h3>
+ <p>On the check screen, the engineer can drag a delay. Three lanes redraw at once, with time to spare or late by in words.</p>
+ <p>The arm guess is made only on the server, so the bench shows it as a gap, not a number. The verdict and the saved record come only from the server check.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here is a measured result from a person, a device or a bench test.</p>
+ <h3>Public record: nothing checked yet</h3>
+ <p class="hk-zone"><span><b>No public source checked.</b> We have not matched any limit to a published study or standard.</span></p>
+ <p>Some limits look like figures used in stroke research, such as 5.25 points on the Fugl-Meyer arm score. We have not checked them against a source.</p>
+ <p>Other limits may also echo clinical figures, such as the 0.15 m/s walking speed gain or the 20 mmHg blood pressure rise. None is checked.</p>
+ <p>The code's notes also name a wheelchair standard, ISO 7176, beside the 250 ms brake limit. No section is given, and we have not checked it.</p>
+ <h3>Our calculation: what the code does with the numbers</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Fifteen limits, three checks.</b> <span>Five limits in each check, with six numbers typed and nine fixed examples.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>The working example passes.</b> <span>At 125 ms and 5 sessions a week, its arm guess is 6.71 points, 1.46 above the 5.25 limit. Every timing gate has time to spare.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>A delay inside 200 ms can still fail.</b> <span>At five sessions a week, the arm guess drops under 5.25 once the pulse delay passes about 185 ms.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>Sessions level off at six.</b> <span>At a 125 ms delay, four or more sessions a week pass. Above about six a week, the guess stops rising.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <p>The arm guess formula is our own and has no published source. It is not measured in anyone.</p>
+ <h3>Teaching picture: drawings and example prices</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>$799 a month for up to 10 engineers, or $2,799 a month for up to 50. Example price, not live; nothing is for sale.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>Figure 1.</b> <span>A teaching drawing of the three lanes and gates, not a picture of the screen.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">B</span><div><b>Figure 2.</b> <span>The example values in the table of limits. They show how a check reads, not a real design.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>No market size is given here. We have not worked one out, and we would show the inputs if we did.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users, patients or devices.</b> Only the software itself has run.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the limits the right ones?</b> <span>No therapist, doctor or regulator has checked them. Test: an expert compares each limit with the studies they trust.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the arm guess hold up?</b> <span>Test: an expert reads the formula. Only trials in people could show whether it predicts real gain.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does a written check help an engineer?</b> <span>Test: one device team runs its planned numbers through it and its own spreadsheet. It passes if the engineer finds something the spreadsheet missed.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do the fixed examples fit real designs?</b> <span>Test: ask the team which of the nine values it would need to type.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the timing bench read clearly?</b> <span>Test: watch engineers drag a delay, and note what they misread.</span></div></li>
+ </ol>
+ <p>No timeline is set for any of these tests.</p>
+ <p>During such a test, nobody would build or change a device because of a result. The results would only be compared with the team's own check.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: "ready" never means safe</h3>
+ <p>"Ready" means all fifteen of our own unreviewed limits pass. It never means clinically ready, and it is no reason to skip a bench test.</p>
+ <p>A fail reads "late by 60 ms", not "danger". The check compares numbers; it does not judge a device or a person.</p>
+ <p>If a number changes after a check, the screen marks the answer "numbers changed since this check".</p>
+ <h3>Privacy: planned numbers only, on our server</h3>
+ <p>Every checked result is saved on our test server. The prototype asks for design numbers only, never a patient's name or details.</p>
+ <p>The check code is meant to show if a stored result changed. Nobody can check a code on the screen yet.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>No one has assessed whether it counts as a medical device. This is our reading of the questions, not legal or regulatory advice.</p>
+ <p>The first question is whether design-checking software for engineers is a medical device at all. It never touches a patient. An expert would need to check this.</p>
+ <p>Its risk class is not known. If it were a lower-risk device, a 510(k) might apply when a similar device is on sale, or De Novo if not.</p>
+ <p>The devices it checks are another matter. A spinal stimulator or brain-steered chair would need its own FDA path, with its own tests in people.</p>
+ <p>NeuroRehab &amp; Mobility OS is not cleared by the FDA or any other regulator. We would ask a regulatory adviser before opening the screen to visitors.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Four questions the builders have not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>One product, or three?</b> <span>A team may build only one of these devices. Should each check stand alone? We would ask the first team which check it would use.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Who sets the limits?</b> <span>Should each team set its own limits, or keep one fixed set reviewed by experts?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Which expert reviews it first?</b> <span>A physical therapist, a spinal injury doctor, or a wheelchair safety tester?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Which extras are real?</b> <span>Shared history across teams and records for regulators are listed as plans. Neither is built.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>Wish to move</dt><dd>The brain signal a device reads when a person tries to move. Time zero for every deadline here.</dd></div>
+ <div><dt>ms</dt><dd>Milliseconds, thousandths of a second.</dd></div>
+ <div><dt>FES</dt><dd>Functional electrical stimulation: small pulses that make muscles move.</dd></div>
+ <div><dt>EES</dt><dd>Epidural spinal stimulation: pulses to the spinal cord, from a device placed over it, to help steps.</dd></div>
+ <div><dt>Fugl-Meyer arm score</dt><dd>A 66-point score of arm movement after stroke. The arm guess is given in its points.</dd></div>
+ <div><dt>Fixed example</dt><dd>One of nine design values the engineer cannot type. It still counts towards the verdict.</dd></div>
+ <div><dt>Check code</dt><dd>A SHA-256 code made from the numbers and the result. It changes if any number changes.</dd></div>
+ <div><dt>m/s and mmHg</dt><dd>Metres a second, a unit of speed. Millimetres of mercury, a unit of blood pressure.</dd></div>
+ <div><dt>Bench test</dt><dd>A test of real hardware on a lab bench, before any use in people.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>510(k) and De Novo</dt><dd>Two FDA routes. A 510(k) compares a device with a similar one already on sale. De Novo is for new kinds of lower-risk device.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neurorehab-mobility.html">NeuroRehab &amp; Mobility OS product page</a></li>
+ <li><a href="../decks/neurorehab-mobility.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

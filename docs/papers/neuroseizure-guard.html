@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroSeizure Guard · White paper</title>
+<meta name="description" content="A white paper on NeuroSeizure Guard, a software prototype that checks two implant timings against windows we chose. What it does today, the nine limits, the gaps, and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* NeuroSeizure Guard only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+/* The teaching picture of one ruler, copied from the landing page. Kit tokens only. */
+.hk-ruler{display:block;width:100%;height:auto;overflow:visible}
+.hk-ruler .w{fill:var(--sand);stroke:var(--ink);stroke-width:1}
+.hk-ruler .b{stroke:var(--ink);stroke-width:1.5;fill:none}
+.hk-ruler .t{stroke:var(--line-strong);stroke-width:1}
+.hk-ruler .tm{stroke:var(--ink);stroke-width:1}
+.hk-ruler .e{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3}
+.hk-ruler .p{stroke:var(--ink);stroke-width:5}
+.hk-ruler-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s1);margin:0 0 var(--s1)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroSeizure Guard">
+ <a href="../products/neuroseizure-guard.html">Product page</a>
+ <a href="../decks/neuroseizure-guard.html">Slide deck</a>
+ <a href="neuroseizure-guard.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroSeizure Guard <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="hk-mark" width="260" height="40" viewBox="0 0 260 40" role="img" aria-label="NeuroSeizure Guard mark: a flat brain trace with a short burst of spikes, a bracket under it for the window, and one upright pulse stroke landing inside the bracket"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 26.2 C6.1 25.8, 9.6 26.6, 13.2 26.1 L15.1 19.4 L17.0 29.6 L19.2 8.8 L21.3 31.2 L23.4 15.6 L25.2 27.9 C28.6 26.4, 33.9 25.9, 44.6 26.3" stroke-width="1.7"/><path d="M19.4 32.6 C19.2 34.1, 19.5 35.2, 19.3 36.4 C25.6 36.1, 33.4 36.6, 40.8 36.2 C40.6 35.0, 40.9 33.9, 40.7 32.5" stroke-width="1.2"/><path d="M34.2 25.9 C34.5 20.4, 33.9 14.8, 34.3 9.6" stroke-width="2.3"/></g><text x="52" y="27">NeuroSeizure<tspan class="hk-mark__tag" dx="7">GUARD</tspan></text></svg>
+ <h1>NeuroSeizure Guard: <em>two clocks, two windows, and a check that says which timing misses, and by how much</em></h1>
+ <p class="hk-lede">For implant design engineers and their reviewers who want to know exactly what the prototype checks, and what it does not.</p>
+ <p class="hk-paper__by">A software prototype by NeuroForge OS, which also runs Sense.Silicon; described here in December 2026. It runs on our test server with example values only.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">NeuroSeizure Guard in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>NeuroSeizure Guard checks two timings from an implant design against two windows we chose.</li>
+ <li>In our check, an epilepsy implant must notice a seizure within 100 ms. A stroke-rehab nerve pulse must land within 500 ms of an arm movement.</li>
+ <li>Seven more limits use fixed example values. One miss anywhere blocks the whole design, and each miss is given in ms.</li>
+ <li>It is working software on a test server. No engineer or real user has tried it, and nobody outside has reviewed the limits.</li>
+ <li>We ask for a free 30-minute pilot with one engineer, and an expert to review the nine limits.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">Two implants race two clocks that start at different moments</h2>
+ <p>Some implants watch a body signal and act on it within a set time. This prototype looks at two kinds.</p>
+ <p>The first is an epilepsy implant. It watches brain activity, spots a seizure starting and sends a pulse meant to stop it. Its clock starts when the seizure starts.</p>
+ <p>We believe the implant must notice quickly, or its pulse comes too late to help. No study is cited for this yet.</p>
+ <p>Published work on responsive stimulation for epilepsy and paired nerve stimulation for stroke is the place to look. We have not read it yet.</p>
+ <p>The second is a stroke-rehab stimulator. It sends a pulse to a nerve in the neck while the patient moves the arm. Its clock starts when the arm moves.</p>
+ <p>We believe the pulse must land close in time to the movement, or the brain may not link the two. No study is cited for this yet either.</p>
+ <p>The stroke-rehab design we check also has a powered hand brace. The brace helps the patient open and close the hand.</p>
+ <p>Why one tool covers both: we built it around one example design that holds both devices. No engineer asked for this pairing.</p>
+ <h3>The person who would use it</h3>
+ <p>The intended user is a design engineer at a company that builds one of these implants. They have two timings from a design review.</p>
+ <p>Our summary of their question, not a quote: before paying for bench tests, does either timing miss its window, and by how much?</p>
+ <p>We have not interviewed any engineer. That is the first thing a pilot would tell us.</p>
+ <h3>Why a quick answer is hard today</h3>
+ <p>In our guess, teams check timings with their own spreadsheets, scripts or design reviews. Each team sets its own limits.</p>
+ <p>A bench test gives a real answer, but it takes time and money. A desk check first could catch an obvious miss sooner. This is our guess; we have not checked it.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">Each timing is a post on its own ruler, and both must land inside</h2>
+ <p>The product screen draws each clock as a ruler in ms. The window is a shaded block from zero to its limit. Your typed timing is an upright post.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.597"><svg class="dk" viewBox="-252.19 -122.89 492.02 308.14" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Two clocks in NeuroSeizure Guard: a seizure ruler with a 100 ms window and a pairing ruler with a 500 ms window. Each typed timing is a post that lands inside its window or misses, and both must pass before a result is saved"><title>Two clocks in NeuroSeizure Guard: a seizure ruler with a 100 ms window and a pairing ruler with a 500 ms window. Each typed timing is a post that lands inside its window or misses, and both must pass before a result is saved</title><polygon class="sh" points="0.0,7.5 129.9,82.5 116.9,90.0 -13.0,15.0"/><polygon class="sh" points="-36.4,28.5 93.5,103.5 80.5,111.0 -49.4,36.0"/><polygon class="sh" points="123.4,99.8 144.2,111.8 131.2,119.2 110.4,107.2"/><polygon class="ft e" points="-7.8,-30.0 233.8,109.5 148.1,159.0 -93.5,19.5"/><polygon class="fl e" points="-93.5,27.0 148.1,166.5 148.1,159.0 -93.5,19.5"/><polygon class="fr e" points="233.8,117.0 148.1,166.5 148.1,159.0 233.8,109.5"/><polygon class="side-h" points="-93.5,27.0 148.1,166.5 148.1,159.0 -93.5,19.5"/><path class="gl" d="M11.7 -18.8L-74.0 30.8M31.2 -7.5L-54.6 42.0M50.7 3.8L-35.1 53.2M70.1 15.0L-15.6 64.5M89.6 26.2L3.9 75.8M109.1 37.5L23.4 87.0M128.6 48.7L42.9 98.2M148.1 60.0L62.4 109.5M167.6 71.2L81.8 120.7M187.1 82.5L101.3 132.0M206.5 93.8L120.8 143.2M226.0 105.0L140.3 154.5M-27.3 -18.8L214.3 120.8M-46.8 -7.5L194.9 132.0M-66.3 3.7L175.4 143.2M-85.7 15.0L155.9 154.5"/><g data-sp="seizure ruler"><polygon class="ft e" points="0.0,-10.5 129.9,64.5 116.9,72.0 -13.0,-3.0"/><polygon class="fl e" points="-13.0,0.0 116.9,75.0 116.9,72.0 -13.0,-3.0"/><polygon class="fr e" points="129.9,67.5 116.9,75.0 116.9,72.0 129.9,64.5"/></g><g data-sp="seizure ruler"><path class="ln" d="M0.0 -10.5L-7.1 -6.4"/></g><g data-sp="seizure ruler"><path class="ln" d="M13.0 -3.0L9.1 -0.8"/></g><g data-sp="seizure ruler"><path class="ln" d="M26.0 4.5L22.1 6.7"/></g><g data-sp="seizure ruler"><path class="ln" d="M39.0 12.0L35.1 14.2"/></g><g data-sp="seizure ruler"><path class="ln" d="M52.0 19.5L48.1 21.7"/></g><g data-sp="seizure ruler"><path class="ln" d="M65.0 27.0L57.8 31.1"/></g><g data-sp="seizure ruler"><path class="ln" d="M77.9 34.5L74.0 36.7"/></g><g data-sp="seizure ruler"><path class="ln" d="M90.9 42.0L87.0 44.2"/></g><g data-sp="seizure ruler"><path class="ln" d="M103.9 49.5L100.0 51.7"/></g><g data-sp="seizure ruler"><path class="ln" d="M116.9 57.0L113.0 59.2"/></g><g data-sp="seizure ruler"><path class="ln" d="M129.9 64.5L122.8 68.6"/></g><g data-sp="seizure starts"><path class="ln" d="M-24.7 -17.3 L-20.8 -24.0 L-18.2 -12.0 L-14.9 -28.1 L-12.3 -7.1 L-9.1 -30.8 L-6.5 -5.3 L-3.9 -5.3"/></g><g data-sp="seizure window"><polygon class="ft e" points="-1.6,-14.1 63.4,23.4 53.5,29.1 -11.4,-8.4"/><polygon class="fl e" points="-11.4,-3.9 53.5,33.6 53.5,29.1 -11.4,-8.4"/><polygon class="fr e" points="63.4,27.9 53.5,33.6 53.5,29.1 63.4,23.4"/></g><g data-sp="your detection time"><g class="focus"><polygon class="ft e" points="35.1,-18.0 39.0,-15.8 32.5,-12.0 28.6,-14.3"/><polygon class="fl e" points="28.6,12.7 32.5,15.0 32.5,-12.0 28.6,-14.3"/><polygon class="fr e" points="39.0,11.2 32.5,15.0 32.5,-12.0 39.0,-15.8"/></g></g><g data-sp="pairing ruler"><polygon class="ft e" points="-36.4,10.5 93.5,85.5 80.5,93.0 -49.4,18.0"/><polygon class="fl e" points="-49.4,21.0 80.5,96.0 80.5,93.0 -49.4,18.0"/><polygon class="fr e" points="93.5,88.5 80.5,96.0 80.5,93.0 93.5,85.5"/></g><g data-sp="pairing ruler"><path class="ln" d="M-36.4 10.5L-43.5 14.6"/></g><g data-sp="pairing ruler"><path class="ln" d="M-23.4 18.0L-27.3 20.2"/></g><g data-sp="pairing ruler"><path class="ln" d="M-10.4 25.5L-14.3 27.7"/></g><g data-sp="pairing ruler"><path class="ln" d="M2.6 33.0L-1.3 35.2"/></g><g data-sp="pairing ruler"><path class="ln" d="M15.6 40.5L11.7 42.7"/></g><g data-sp="pairing ruler"><path class="ln" d="M28.6 48.0L21.4 52.1"/></g><g data-sp="pairing ruler"><path class="ln" d="M41.6 55.5L37.7 57.7"/></g><g data-sp="pairing ruler"><path class="ln" d="M54.6 63.0L50.7 65.2"/></g><g data-sp="pairing ruler"><path class="ln" d="M67.5 70.5L63.7 72.7"/></g><g data-sp="pairing ruler"><path class="ln" d="M80.5 78.0L76.6 80.2"/></g><g data-sp="pairing ruler"><path class="ln" d="M93.5 85.5L86.4 89.6"/></g><g data-sp="arm movement starts"><polygon class="ft e" points="-54.6,-9.0 -44.2,-3.0 -54.6,3.0 -65.0,-3.0"/><polygon class="fl e" points="-65.0,10.5 -54.6,16.5 -54.6,3.0 -65.0,-3.0"/><polygon class="fr e" points="-44.2,10.5 -54.6,16.5 -54.6,3.0 -44.2,-3.0"/></g><g data-sp="pairing window"><polygon class="ft e" points="-37.9,6.9 66.0,66.9 56.1,72.6 -47.8,12.6"/><polygon class="fl e" points="-47.8,17.1 56.1,77.1 56.1,72.6 -47.8,12.6"/><polygon class="fr e" points="66.0,71.4 56.1,77.1 56.1,72.6 66.0,66.9"/></g><g data-sp="your pulse timing"><polygon class="ft e" points="8.4,8.6 12.3,10.9 5.8,14.6 1.9,12.4"/><polygon class="fl e" points="1.9,39.4 5.8,41.6 5.8,14.6 1.9,12.4"/><polygon class="fr e" points="12.3,37.9 5.8,41.6 5.8,14.6 12.3,10.9"/></g><g data-sp="saved record"><g data-state="notrun"><polygon class="tex" points="-75.3,13.5 -54.6,25.5 -66.3,32.3 -87.0,20.2"/><path class="ghost" d="M-75.3 13.5L-54.6 25.5M-54.6 25.5L-66.3 32.3M-66.3 32.3L-87.0 20.2M-87.0 20.2L-75.3 13.5M-75.3 0.0L-54.6 12.0M-54.6 12.0L-66.3 18.8M-66.3 18.8L-87.0 6.8M-87.0 6.8L-75.3 0.0M-75.3 13.5L-75.3 0.0M-54.6 25.5L-54.6 12.0M-66.3 32.3L-66.3 18.8M-87.0 20.2L-87.0 6.8"/></g></g><g data-sp="saved record"><path class="dash" d="M-65.0 15.0L-58.5 11.2"/></g><g data-sp="both must pass gate"><path class="tb tb-o" d="M123.4 69.8 L144.2 81.8 L132.5 88.5" stroke-width="5.8"/><path class="tb tb-i" d="M123.4 69.8 L144.2 81.8 L132.5 88.5" stroke-width="3.3"/></g><g data-sp="both must pass gate"><path class="tb tb-o" d="M87.0 90.8 L107.8 102.7 L119.5 96.0" stroke-width="5.8"/><path class="tb tb-i" d="M87.0 90.8 L107.8 102.7 L119.5 96.0" stroke-width="3.3"/></g><g data-sp="both must pass gate"><polygon class="ft e" points="123.4,68.2 144.2,80.2 131.2,87.8 110.4,75.8"/><polygon class="fl e" points="110.4,92.2 131.2,104.2 131.2,87.8 110.4,75.8"/><polygon class="fr e" points="144.2,96.8 131.2,104.2 131.2,87.8 144.2,80.2"/></g><g data-sp="saved record"><path class="tb tb-o" d="M137.7 97.5 L157.2 108.8" stroke-width="6.2"/><path class="tb tb-i" d="M137.7 97.5 L157.2 108.8" stroke-width="3.7"/></g><g data-sp="saved record"><polygon class="fr e" points="154.2,97.5 154.4,96.2 154.9,94.9 155.8,93.7 157.0,92.5 158.5,91.5 160.2,90.6 162.2,89.9 164.3,89.4 166.6,89.1 168.9,89.0 171.2,89.1 173.4,89.4 175.6,89.9 177.5,90.6 179.3,91.5 180.8,92.5 182.0,93.7 182.8,94.9 183.4,96.2 183.6,97.5 183.6,118.5 183.4,119.8 182.8,121.1 182.0,122.3 180.8,123.5 179.3,124.5 177.5,125.4 175.6,126.1 173.4,126.6 171.2,126.9 168.9,127.0 166.6,126.9 164.3,126.6 162.2,126.1 160.2,125.4 158.5,124.5 157.0,123.5 155.8,122.3 154.9,121.1 154.4,119.8 154.2,118.5"/><polygon class="ft e" points="179.3,103.5 177.5,104.4 175.5,105.1 173.4,105.6 171.2,105.9 168.9,106.0 166.6,105.9 164.3,105.6 162.2,105.1 160.2,104.4 158.5,103.5 157.0,102.5 155.8,101.4 154.9,100.1 154.4,98.8 154.2,97.5 154.4,96.2 154.9,94.9 155.8,93.6 157.0,92.5 158.5,91.5 160.2,90.6 162.2,89.9 164.3,89.4 166.6,89.1 168.9,89.0 171.2,89.1 173.4,89.4 175.5,89.9 177.5,90.6 179.3,91.5 180.8,92.5 182.0,93.6 182.9,94.9 183.4,96.2 183.6,97.5 183.4,98.8 182.9,100.1 182.0,101.4 180.8,102.5"/><polygon class="ln-fill" points="174.7,100.9 173.7,101.4 172.6,101.8 171.4,102.0 170.2,102.2 168.9,102.3 167.6,102.2 166.3,102.0 165.1,101.8 164.0,101.4 163.0,100.9 162.2,100.3 161.5,99.7 161.0,99.0 160.7,98.2 160.6,97.5 160.7,96.8 161.0,96.0 161.5,95.3 162.2,94.7 163.0,94.1 164.0,93.6 165.1,93.2 166.3,93.0 167.6,92.8 168.9,92.7 170.2,92.8 171.4,93.0 172.6,93.2 173.7,93.6 174.7,94.1 175.6,94.7 176.2,95.3 176.7,96.0 177.0,96.8 177.1,97.5 177.0,98.2 176.7,99.0 176.2,99.7 175.6,100.3"/></g><g data-sp="your detection time"><polygon class="halo" points="46.8,23.7 45.0,24.6 43.0,25.4 40.8,26.0 38.5,26.4 36.2,26.7 33.8,26.8 31.4,26.7 29.0,26.4 26.7,26.0 24.6,25.4 22.6,24.6 20.8,23.7 19.2,22.6 17.9,21.5 16.8,20.2 16.0,18.9 15.6,17.6 15.4,16.2 15.6,14.8 16.0,13.4 16.8,12.1 17.9,10.9 19.2,9.7 20.8,8.7 22.6,7.8 24.6,7.0 26.7,6.4 29.0,5.9 31.4,5.7 33.8,5.6 36.2,5.7 38.5,5.9 40.8,6.4 43.0,7.0 45.0,7.8 46.8,8.7 48.3,9.7 49.7,10.9 50.7,12.1 51.5,13.4 52.0,14.8 52.1,16.2 52.0,17.6 51.5,18.9 50.7,20.2 49.7,21.5 48.3,22.6"/></g><path class="co-l co-f" d="M37.0 -16.9L7.0 -86.9"/><circle class="co-d co-f" cx="37.0" cy="-16.9" r="2.6"/><path class="co-l" d="M63.4 23.4L123.4 -36.6"/><circle class="co-d" cx="63.4" cy="23.4" r="2.6"/><path class="co-l" d="M7.1 11.6L-52.9 71.6"/><circle class="co-d" cx="7.1" cy="11.6" r="2.6"/><path class="co-l co-off" d="M56.1 72.6L-53.9 127.6"/><circle class="co-d co-off" cx="56.1" cy="72.6" r="2.6"/><path class="co-l" d="M120.8 89.2L100.8 149.2"/><circle class="co-d" cx="120.8" cy="89.2" r="2.6"/><path class="co-l co-off" d="M168.9 97.5L148.9 37.5"/><circle class="co-d co-off" cx="168.9" cy="97.5" r="2.6"/><path class="co-l" d="M-81.2 9.4L-96.2 -15.6"/><circle class="co-d" cx="-81.2" cy="9.4" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" data-state="focus" style="--x:52.68%;--y:11.68%"><span class="hk-co__k" aria-hidden="true">A</span><b>Your detection time</b><span class="hk-co__v">inside, or it misses</span></span><span class="hk-co" data-side="above" style="--x:76.34%;--y:28.00%"><span class="hk-co__k" aria-hidden="true">B</span><b>Seizure window</b><span class="hk-co__v">100 ms from onset</span></span><span class="hk-co" data-side="left" style="--x:40.51%;--y:63.12%"><span class="hk-co__k" aria-hidden="true">C</span><b>Your pulse timing</b><span class="hk-co__v">inside, or it misses</span></span><span class="hk-co" data-side="below" data-phone="off" style="--x:40.31%;--y:81.29%"><span class="hk-co__k" aria-hidden="true">D</span><b>Pairing window</b><span class="hk-co__v">500 ms from the movement</span></span><span class="hk-co" data-side="below" style="--x:71.75%;--y:88.32%"><span class="hk-co__k" aria-hidden="true">E</span><b>Both must pass</b><span class="hk-co__v">plus seven fixed values</span></span><span class="hk-co" data-side="above" data-phone="off" style="--x:81.51%;--y:52.05%"><span class="hk-co__k" aria-hidden="true">F</span><b>Saved record</b><span class="hk-co__v">with a receipt</span></span><span class="hk-co" data-side="left" data-state="notrun" style="--x:31.71%;--y:34.81%"><span class="hk-co__k" aria-hidden="true">G</span><b>Device data</b><span class="hk-co__v">not connected; a gap</span></span></div></div><ul class="hk-sr"><li>A: Your detection time, inside, or it misses</li><li>B: Seizure window, 100 ms from onset</li><li>C: Your pulse timing, inside, or it misses</li><li>D: Pairing window, 500 ms from the movement</li><li>E: Both must pass, plus seven fixed values</li><li>F: Saved record, with a receipt</li><li>G: Device data, not connected; a gap (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A is in colour: a typed timing lands inside its window, or misses it. One clock starts at a seizure, one at an arm movement. G is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>In Figure 1, the seizure ruler starts at a burst of spikes. Its window (B) is 100 ms. Your detection time (A) is the post on it.</p>
+ <p>The pairing ruler starts at the arm movement. Its window (D) is 500 ms. Your pulse timing (C) is the post on it.</p>
+ <h3>What each clock starts and stops on</h3>
+ <p>Detection time runs from a seizure starting to the device noticing it. Movement-to-pulse timing runs from the start of the arm movement to the nerve pulse.</p>
+ <p>The prototype does not say what marks either start. That could be an expert or the device for a seizure; a muscle signal, sensor or cue for a movement.</p>
+ <p>Until it does, numbers from two teams may not compare, and neither window can be judged.</p>
+ <p>Both rulers feed one gate (E). It passes only if both timings land inside and all seven fixed values are within their limits.</p>
+ <p>Each run is saved (F) with a receipt. Device data (G) is not connected; the prototype never sees a real device or a brain recording.</p>
+ <h3>One ruler, as the product screen draws it</h3>
+ <figure class="hk-figure" aria-labelledby="ruler-cap">
+ <div class="hk-ruler-head"><b>The seizure window</b><span class="hk-pill hk-pill--notrun hk-hatch">Not run</span></div>
+ <svg class="hk-ruler" viewBox="0 0 600 64" role="img" aria-label="A ruler from 0 to 200 ms. The first half, up to the 100 ms limit, is shaded as the window. A dark post stands at 62 ms, inside it."><rect class="w" x="0" y="22" width="300" height="22"/><path class="b" d="M0 44H600"/><path class="t" d="M30 39V44"/><path class="t" d="M60 39V44"/><path class="t" d="M90 39V44"/><path class="t" d="M120 39V44"/><path class="tm" d="M150 34V44"/><path class="t" d="M180 39V44"/><path class="t" d="M210 39V44"/><path class="t" d="M240 39V44"/><path class="t" d="M270 39V44"/><path class="tm" d="M300 34V44"/><path class="t" d="M330 39V44"/><path class="t" d="M360 39V44"/><path class="t" d="M390 39V44"/><path class="t" d="M420 39V44"/><path class="tm" d="M450 34V44"/><path class="t" d="M480 39V44"/><path class="t" d="M510 39V44"/><path class="t" d="M540 39V44"/><path class="t" d="M570 39V44"/><path class="e" d="M300 6V58"/><path class="p" d="M186 4V44"/></svg>
+ <p><b>62 ms: 38 ms inside the 100 ms window.</b></p>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t" id="ruler-cap">One clock on the product screen, as a ruler from 0 to 200 ms. The window is shaded; the post is your timing.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+ </figure>
+ <p>A slider beside each number box moves the post. The screen says how far the post sits from the window edge. That is plain subtraction, not a verdict.</p>
+ <p>Only a run of the check gives a verdict, from our server. Before any run, each ruler reads "Not run" on a hatched ground, never a pass or a zero.</p>
+ <p>If a timing moves after a run, that ruler says "changed since this run". The old verdict stays hidden until the check runs again.</p>
+ <h3>What a miss looks like</h3>
+ <p>Each miss is one line that names the window and the gap. For a 620 ms pulse timing, the screen says the pulse comes 120 ms past the 500 ms window.</p>
+ <p>For a 140 ms detection time, it says 40 ms past the 100 ms window. Every such line adds "a limit we chose".</p>
+ <p>Above the two rulers, the screen asks "What are you checking?" with three choices. You can pick the seizure implant, the stroke-rehab stimulator, or both on one design.</p>
+ <p>Picking one device still runs and saves both checks. The other check then uses its example timing, 62 ms or 240 ms.</p>
+ <p>So that saved pass rests partly on our example timing, not on the engineer's own number. After the run, the screen says which example timing the saved record used.</p>
+ <h3>The nine limits, with the example design's space left</h3>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Limit we chose</th><th scope="col">Example value</th><th scope="col">Limit</th><th scope="col">Space left</th></tr></thead>
+ <tbody>
+ <tr><td>Detection time (typed)</td><td class="hk-mono">62 ms</td><td class="hk-mono">100 ms or less</td><td>38 ms inside</td></tr>
+ <tr><td>Seizures caught</td><td class="hk-mono">95.4%</td><td class="hk-mono">92% or more</td><td>3.4 points over</td></tr>
+ <tr><td>Unneeded pulses a day</td><td class="hk-mono">0.8</td><td class="hk-mono">2 or fewer</td><td>1.2 under</td></tr>
+ <tr><td>Battery life (worked out)</td><td class="hk-mono">about 10 years</td><td class="hk-mono">8 years or more</td><td>about 2 years over</td></tr>
+ <tr><td>Movement-to-pulse timing (typed)</td><td class="hk-mono">240 ms</td><td class="hk-mono">500 ms or less</td><td>260 ms inside</td></tr>
+ <tr><td>Hand brace grip force</td><td class="hk-mono">16 N</td><td class="hk-mono">25 N or less</td><td>9 N under</td></tr>
+ <tr><td>Movements per session</td><td class="hk-mono">320</td><td class="hk-mono">150 or more</td><td>170 over</td></tr>
+ <tr><td>Expected arm-score gain</td><td class="hk-mono">6.4 points</td><td class="hk-mono">5 points or more</td><td>1.4 points over</td></tr>
+ <tr><td>Hand release time</td><td class="hk-mono">150 ms</td><td class="hk-mono">300 ms or less</td><td>150 ms under</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 3</b><span class="hk-figplate__t">The example design held to all nine limits. The example values are made up. Space left is plain subtraction from the limit.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+ </figure>
+ <p>The first four limits belong to the seizure check. The other five belong to the stroke-rehab check.</p>
+ <p>Only the two timings can change. The other values are fixed in our code, describe no real device and are not results.</p>
+ <p>Seizures caught, unneeded pulses and arm-score gain are not design numbers. A design review cannot supply them. They are placeholders; see open question 3.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here is a measured result from a bench, a lab, a patient or a device.</p>
+ <h3>Public record: nothing checked yet</h3>
+ <p class="hk-zone"><span><b>No public source checked.</b> No number in this paper is backed by a public record yet.</span></p>
+ <p>The code's raw messages use phrases such as "cholinergic pairing window" and "clinical responder floor". These are labels in our code, not citations.</p>
+ <p>Each would need a published source before anyone relies on it. No year, study or section is named for any of the nine limits.</p>
+ <h3>Our calculation: what the code does with the numbers</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Nine limits, two checks.</b> <span>Four limits in the seizure check and five in the stroke-rehab check, with two timings typed.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>Battery life is worked out, not measured.</b> <span>A 1,200 mAh battery divided by a 13.7 µA drain gives about 87,600 hours, or about 10 years.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>Where the drain comes from.</b> <span>It is 9.5 µA at rest plus 4.2 µA for pulses, both fixed example values.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>The server checks twice.</b> <span>A design passes only if both checks report no problems and both timings sit above zero and inside their windows.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <p>The server also refuses bad input, such as text where a number belongs. It rejects timings above 60,000 ms, which is one minute.</p>
+ <h3>Teaching picture: drawings and example prices</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>Team, for one design team: $899 a month. Company, for several implant programs: $3,199 a month. Example price, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>Figures 1 to 3.</b> <span>Teaching drawings of the two clocks and one ruler, and a table of made-up example values. None is a screenshot or data.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>Our guess at the payer: an engineering manager, from a tools budget. Nobody has confirmed it.</p>
+ <p>No market size is given here. We have not worked one out, and we would show the inputs if we did.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users.</b> No engineer has tried it, and no pilot has run.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the two windows right?</b> <span>Test: an expert checks 100 ms and 500 ms against published work, and names a source or a better number.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the seven other limits right?</b> <span>Test: the same review, one limit at a time, marking any that no source supports.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does a quick check help an engineer?</b> <span>Test: a free 30-minute pilot where one engineer runs their own two timings and compares with their usual check.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do the rulers read clearly?</b> <span>Test: watch engineers slide a timing, then ask what "38 ms inside" told them.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do the fixed values fit real designs?</b> <span>Test: collect sample design shapes from pilot engineers, with no patient data, and count how many fit.</span></div></li>
+ </ol>
+ <p>During a pilot, nobody would change a design because of a result. The results would only be compared with the engineer's usual check.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in everyday words</h2>
+ <h3>Safety: a pass never means a design is ready</h3>
+ <p>A pass means both timings land inside windows we chose. Those limits are not yet checked for safety.</p>
+ <p>A pass does not clear a design for bench tests. The screen says so, and asks the team to review the limits first.</p>
+ <p>Some code messages give a medical reason, such as a pinch risk from the hand brace. Those reasons are our own; we believe them, but no study is cited yet.</p>
+ <p>The screen also tells patients, carers and nurses that it does not check a real person's device.</p>
+ <h3>Privacy: one shared demo workspace</h3>
+ <p>Every run is saved on our test server. Anyone using this demo shares one workspace and may see the saved runs.</p>
+ <p>So the screen asks people not to enter real device names. No patient or clinic data is involved at any point.</p>
+ <p>The receipt is a code meant to show if a saved record was changed. Today that code is kept only inside the record itself.</p>
+ <p>So today the receipt cannot prove that a record was not changed. Anyone who changed the record could change the code too.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the questions, not legal or regulatory advice. No regulator has looked at this tool.</p>
+ <p>We see it as a design aid for engineers, not a medical device. It never touches a patient or a working implant. No regulator has confirmed this view.</p>
+ <p>If it were treated as a device, a lower-risk route might apply. That could be a 510(k) if a similar tool is already on sale, or De Novo if not.</p>
+ <p>Open question, in our reading: a maker might use this tool inside its own quality system. A quality system is the set of rules a maker follows to design and build devices.</p>
+ <p>Then the more likely question is whether the maker must validate the tool under that system. Validate means show the tool does its job reliably for that use. No expert has checked this view.</p>
+ <p>Which route, if any, applies is not known. An expert would need to check the FDA's guidance on software before anyone outside uses it.</p>
+ <p>The implants it reasons about are a separate matter. They have their own, much stricter path, which this tool does not shorten.</p>
+ <p>It is not submitted to any regulator and is not cleared by the FDA.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Four choices the builders have not made yet</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>One tool or two?</b> <span>Epilepsy implants and stroke-rehab stimulators are different devices. Should one failed check block both?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Who reviews the limits?</b> <span>Which expert or published source should confirm each limit before anyone relies on it?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Do outcome numbers belong?</b> <span>The check uses a fixed expected gain in arm movement. That is a patient result, not a design number. Seizures caught and unneeded pulses raise the same question.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>How would people reach us?</b> <span>There is no contact route yet. The owner has not decided on one.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>ms</dt><dd>Milliseconds. 1,000 ms is one second.</dd></div>
+ <div><dt>Window</dt><dd>The time a device has to act after its clock starts. Here, 100 ms or 500 ms, limits we chose.</dd></div>
+ <div><dt>Post</dt><dd>The upright mark on a ruler that stands for your typed timing.</dd></div>
+ <div><dt>Bench test</dt><dd>Measuring a real device or part in a lab, before any use in people.</dd></div>
+ <div><dt>Fixed example value</dt><dd>A number set in our code that the user cannot change yet. It describes no real device.</dd></div>
+ <div><dt>Fugl-Meyer upper limb score</dt><dd>A common stroke arm scale. The arm-score gain limit uses it. The 5-point limit is our own choice, and no source is cited for it.</dd></div>
+ <div><dt>mAh and µA</dt><dd>Milliamp-hours, a unit of battery size, and microamps, a unit of small electric current.</dd></div>
+ <div><dt>N</dt><dd>Newtons, a unit of force. Here, how hard the hand brace can grip.</dd></div>
+ <div><dt>Receipt</dt><dd>A SHA-256 fingerprint code made from a saved run, meant to show if it was changed later. It is kept only inside the record, so today it cannot prove that.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>510(k) and De Novo</dt><dd>Two FDA routes for lower-risk devices: one for devices like one already on sale, one for new kinds.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neuroseizure-guard.html">NeuroSeizure Guard product page</a></li>
+ <li><a href="../decks/neuroseizure-guard.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

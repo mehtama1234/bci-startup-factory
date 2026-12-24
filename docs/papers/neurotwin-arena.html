@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroTwin Arena · White paper</title>
+<meta name="description" content="A white paper on NeuroTwin Arena, a software prototype that runs one made-up patient group through seven brain-device types side by side. What the model does, the averages behind it, the gaps, and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* NeuroTwin Arena only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroTwin Arena">
+ <a href="../products/neurotwin-arena.html">Product page</a>
+ <a href="../decks/neurotwin-arena.html">Slide deck</a>
+ <a href="neurotwin-arena.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroTwin Arena <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="hk-mark" width="240" height="40" viewBox="0 0 240 40" role="img" aria-label="NeuroTwin Arena mark: an implant needle with a brain-signal wave and its dashed twin, both fading over three month ticks"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5.4 3.6 C5.7 10.2, 5.2 17.4, 5.6 27.4" stroke-width="1.8"/><path d="M11.0 13.0 L11.6 10.4 L12.2 8.0 L12.8 6.7 L13.4 7.3 L14.0 8.7 L14.6 10.6 L15.2 13.2 L15.8 16.0 L16.4 17.7 L17.0 18.1 L17.6 18.0 L18.2 16.9 L18.9 14.6 L19.5 12.1 L20.1 10.4 L20.7 9.1 L21.3 8.2 L21.9 8.6 L22.5 10.3 L23.1 12.0 L23.7 13.6 L24.3 15.4 L24.9 16.8 L25.5 16.9 L26.1 16.1 L26.7 15.3 L27.3 13.9 L27.9 12.0 L28.5 10.6 L29.1 10.2 L29.7 10.1 L30.3 10.2 L30.9 11.3 L31.5 12.9 L32.1 13.9 L32.8 14.5 L33.4 15.3 L34.0 15.5 L34.6 14.7 L35.2 13.8 L35.8 13.3 L36.4 12.5 L37.0 11.5 L37.6 11.3 L38.2 11.7 L38.8 12.0 L39.4 12.2 L40.0 13.0" stroke-width="1.5"/><path d="M11.0 24.5 L11.6 22.4 L12.2 20.5 L12.8 19.5 L13.4 19.9 L14.0 21.1 L14.6 22.6 L15.2 24.7 L15.8 26.9 L16.4 28.2 L17.0 28.6 L17.6 28.5 L18.2 27.6 L18.9 25.8 L19.5 23.8 L20.1 22.4 L20.7 21.4 L21.3 20.7 L21.9 21.0 L22.5 22.3 L23.1 23.7 L23.7 25.0 L24.3 26.4 L24.9 27.6 L25.5 27.6 L26.1 27.0 L26.7 26.3 L27.3 25.2 L27.9 23.7 L28.5 22.6 L29.1 22.3 L29.7 22.1 L30.3 22.3 L30.9 23.1 L31.5 24.4 L32.1 25.2 L32.8 25.7 L33.4 26.4 L34.0 26.6 L34.6 25.9 L35.2 25.2 L35.8 24.7 L36.4 24.1 L37.0 23.3 L37.6 23.1 L38.2 23.4 L38.8 23.6 L39.4 23.8 L40.0 24.5" stroke-width="1.3" stroke-dasharray="2.4 2.2"/><path d="M14.2 33.4 L14.4 36.6 M25.6 33.2 L25.5 36.4 M36.9 33.5 L37.1 36.7 M11.8 35.1 C20.5 34.8, 29.4 35.3, 39.6 35.0" stroke-width="1.1"/></g><g fill="currentColor"><circle cx="5.6" cy="29.2" r="2"/><circle cx="5.4" cy="3.4" r="1.1"/></g><text x="48" y="27">NeuroTwin</text><text class="hk-mark__tag" x="167" y="27">ARENA</text></svg>
+ <h1>NeuroTwin Arena: <em>a fair race between seven brain-device types, run on made-up patients</em></h1>
+ <p class="hk-lede">For implant study planners and engineers who want to know exactly what the model does, which numbers it rests on, and what nobody has checked.</p>
+ <p class="hk-paper__by">A software prototype, made by NeuroForge OS, the studio that runs this site; described here by Sense.Silicon, December 2026. We describe our own work, so this is not an independent view. Who built the model, and what they know about implants, is not named here.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">NeuroTwin Arena in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>NeuroTwin Arena runs one made-up patient group through seven brain-device types, with the same group size and months each time.</li>
+ <li>Month by month, it adds scar tissue, signal loss and a chance of a serious device problem for each made-up patient.</li>
+ <li>Each run is read against two cut-offs we chose: 85 in 100 problem-free at month 12, and 68% signal kept, a ratio of decibel values.</li>
+ <li>It is working software on a test server. The averages behind each type have no published source, and no real user has tried it.</li>
+ <li>We ask for a meeting with an implant team, and an outside expert to check the averages.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">Year one of a brain implant is decided by scar tissue and a fading signal</h2>
+ <p>A BCI (brain-computer interface) reads brain signals and turns them into commands. Many BCIs are implants, placed in or on the brain.</p>
+ <p>Once an implant is in place, the body reacts. Scar tissue grows around it over the first months. That raises the electrical resistance at the contacts and weakens the signal.</p>
+ <p>These two paragraphs are our summary of the general picture. We have not checked them against a published source.</p>
+ <p>Some patients may also have a serious device problem, such as an infection or a part that fails. A study plan must expect some of these.</p>
+ <h3>The person who would use it</h3>
+ <p>The real user is a study planner or lead engineer on a brain-implant team. They are planning a first study in people.</p>
+ <p>Before that study, they want a rough sense of how their device type might hold up over one to three years. They also want to see it next to the other types.</p>
+ <p>They will take the result to their clinical lead. The first question will be "where do these averages come from?" Today the honest answer is: not published yet.</p>
+ <h3>Why a side-by-side view is hard today</h3>
+ <p>Each published study covers one device, in its own units, over its own months. Comparing types means lining them up by hand.</p>
+ <p>This is our summary, not quotes. We have not interviewed any implant team about how they plan today.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">The same made-up group runs through every device type, so only the device changes</h2>
+ <p>We call it an arena because the race is fair. Every lane gets the same group size, the same months and the same fixed patient numbers. Only the device type changes.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.494"><svg class="dk" viewBox="-103.69 -88.20 457.65 306.30" preserveAspectRatio="xMidYMid meet" role="img" aria-label="One made-up patient group run through seven brain-device types side by side: seven lanes of falling steps, a cut-off we chose, and a missing check against real patients"><title>One made-up patient group run through seven brain-device types side by side: seven lanes of falling steps, a cut-off we chose, and a missing check against real patients</title><polygon class="sh" points="-20.8,21.6 12.5,40.8 -20.8,60.0 -54.0,40.8"/><polygon class="ft e" points="-2.1,-19.2 230.7,115.2 135.1,170.4 -97.7,36.0"/><polygon class="fl e" points="-97.7,42.0 135.1,176.4 135.1,170.4 -97.7,36.0"/><polygon class="fr e" points="230.7,121.2 135.1,176.4 135.1,170.4 230.7,115.2"/><polygon class="side-h" points="-97.7,42.0 135.1,176.4 135.1,170.4 -97.7,36.0"/><path class="gl" d="M13.5 -10.2L-82.1 45.0M29.1 -1.2L-66.5 54.0M44.7 7.8L-50.9 63.0M60.3 16.8L-35.3 72.0M75.9 25.8L-19.7 81.0M91.5 34.8L-4.2 90.0M107.0 43.8L11.4 99.0M122.6 52.8L27.0 108.0M138.2 61.8L42.6 117.0M153.8 70.8L58.2 126.0M169.4 79.8L73.8 135.0M185.0 88.8L89.4 144.0M200.6 97.8L105.0 153.0M216.2 106.8L120.6 162.0M-17.7 -10.2L215.1 124.2M-33.3 -1.2L199.5 133.2M-48.8 7.8L183.9 142.2M-64.4 16.8L168.4 151.2M-80.0 25.8L152.8 160.2M-95.6 34.8L137.2 169.2"/><g data-sp="one made-up patient group"><g class="focus"><polygon class="fr e" points="-25.5,4.8 -25.4,4.4 -25.3,4.0 -25.0,3.6 -24.6,3.2 -24.1,2.9 -23.6,2.6 -22.9,2.4 -22.2,2.2 -21.5,2.1 -20.8,2.1 -20.1,2.1 -19.3,2.2 -18.6,2.4 -18.0,2.6 -17.5,2.9 -17.0,3.2 -16.6,3.6 -16.3,4.0 -16.1,4.4 -16.1,4.8 -16.1,15.6 -16.1,16.0 -16.3,16.4 -16.6,16.8 -17.0,17.2 -17.5,17.5 -18.0,17.8 -18.6,18.0 -19.3,18.2 -20.1,18.3 -20.8,18.3 -21.5,18.3 -22.2,18.2 -22.9,18.0 -23.6,17.8 -24.1,17.5 -24.6,17.2 -25.0,16.8 -25.3,16.4 -25.4,16.0 -25.5,15.6"/><polygon class="ft e" points="-17.5,6.7 -18.0,7.0 -18.6,7.2 -19.3,7.4 -20.0,7.5 -20.8,7.5 -21.5,7.5 -22.2,7.4 -22.9,7.2 -23.5,7.0 -24.1,6.7 -24.6,6.4 -25.0,6.0 -25.3,5.6 -25.4,5.2 -25.5,4.8 -25.4,4.4 -25.3,4.0 -25.0,3.6 -24.6,3.2 -24.1,2.9 -23.5,2.6 -22.9,2.4 -22.2,2.2 -21.5,2.1 -20.8,2.1 -20.0,2.1 -19.3,2.2 -18.6,2.4 -18.0,2.6 -17.5,2.9 -17.0,3.2 -16.6,3.6 -16.3,4.0 -16.1,4.4 -16.1,4.8 -16.1,5.2 -16.3,5.6 -16.6,6.0 -17.0,6.4"/></g></g><g data-sp="one made-up patient group"><g class="focus"><polygon class="fr e" points="-35.9,10.8 -35.8,10.4 -35.6,10.0 -35.4,9.6 -35.0,9.2 -34.5,8.9 -33.9,8.6 -33.3,8.4 -32.6,8.2 -31.9,8.1 -31.2,8.1 -30.4,8.1 -29.7,8.2 -29.0,8.4 -28.4,8.6 -27.9,8.9 -27.4,9.2 -27.0,9.6 -26.7,10.0 -26.5,10.4 -26.5,10.8 -26.5,21.6 -26.5,22.0 -26.7,22.4 -27.0,22.8 -27.4,23.2 -27.9,23.5 -28.4,23.8 -29.0,24.0 -29.7,24.2 -30.4,24.3 -31.2,24.3 -31.9,24.3 -32.6,24.2 -33.3,24.0 -33.9,23.8 -34.5,23.5 -35.0,23.2 -35.4,22.8 -35.6,22.4 -35.8,22.0 -35.9,21.6"/><polygon class="ft e" points="-27.9,12.7 -28.4,13.0 -29.0,13.2 -29.7,13.4 -30.4,13.5 -31.2,13.5 -31.9,13.5 -32.6,13.4 -33.3,13.2 -33.9,13.0 -34.5,12.7 -35.0,12.4 -35.4,12.0 -35.6,11.6 -35.8,11.2 -35.9,10.8 -35.8,10.4 -35.6,10.0 -35.4,9.6 -35.0,9.2 -34.5,8.9 -33.9,8.6 -33.3,8.4 -32.6,8.2 -31.9,8.1 -31.2,8.1 -30.4,8.1 -29.7,8.2 -29.0,8.4 -28.4,8.6 -27.9,8.9 -27.4,9.2 -27.0,9.6 -26.7,10.0 -26.5,10.4 -26.5,10.8 -26.5,11.2 -26.7,11.6 -27.0,12.0 -27.4,12.4"/></g></g><g data-sp="one made-up patient group"><g class="focus"><polygon class="fr e" points="-46.3,16.8 -46.2,16.4 -46.0,16.0 -45.8,15.6 -45.4,15.2 -44.9,14.9 -44.3,14.6 -43.7,14.4 -43.0,14.2 -42.3,14.1 -41.6,14.1 -40.8,14.1 -40.1,14.2 -39.4,14.4 -38.8,14.6 -38.2,14.9 -37.8,15.2 -37.4,15.6 -37.1,16.0 -36.9,16.4 -36.9,16.8 -36.9,27.6 -36.9,28.0 -37.1,28.4 -37.4,28.8 -37.8,29.2 -38.2,29.5 -38.8,29.8 -39.4,30.0 -40.1,30.2 -40.8,30.3 -41.6,30.3 -42.3,30.3 -43.0,30.2 -43.7,30.0 -44.3,29.8 -44.9,29.5 -45.4,29.2 -45.8,28.8 -46.0,28.4 -46.2,28.0 -46.3,27.6"/><polygon class="ft e" points="-38.2,18.7 -38.8,19.0 -39.4,19.2 -40.1,19.4 -40.8,19.5 -41.6,19.5 -42.3,19.5 -43.0,19.4 -43.7,19.2 -44.3,19.0 -44.9,18.7 -45.4,18.4 -45.8,18.0 -46.0,17.6 -46.2,17.2 -46.3,16.8 -46.2,16.4 -46.0,16.0 -45.8,15.6 -45.4,15.2 -44.9,14.9 -44.3,14.6 -43.7,14.4 -43.0,14.2 -42.3,14.1 -41.6,14.1 -40.8,14.1 -40.1,14.2 -39.4,14.4 -38.8,14.6 -38.2,14.9 -37.8,15.2 -37.4,15.6 -37.1,16.0 -36.9,16.4 -36.9,16.8 -36.9,17.2 -37.1,17.6 -37.4,18.0 -37.8,18.4"/></g></g><g data-sp="one made-up patient group"><g class="focus"><polygon class="fr e" points="-15.1,10.8 -15.0,10.4 -14.9,10.0 -14.6,9.6 -14.2,9.2 -13.7,8.9 -13.2,8.6 -12.5,8.4 -11.8,8.2 -11.1,8.1 -10.4,8.1 -9.7,8.1 -8.9,8.2 -8.3,8.4 -7.6,8.6 -7.1,8.9 -6.6,9.2 -6.2,9.6 -5.9,10.0 -5.8,10.4 -5.7,10.8 -5.7,21.6 -5.8,22.0 -5.9,22.4 -6.2,22.8 -6.6,23.2 -7.1,23.5 -7.6,23.8 -8.3,24.0 -8.9,24.2 -9.7,24.3 -10.4,24.3 -11.1,24.3 -11.8,24.2 -12.5,24.0 -13.2,23.8 -13.7,23.5 -14.2,23.2 -14.6,22.8 -14.9,22.4 -15.0,22.0 -15.1,21.6"/><polygon class="ft e" points="-7.1,12.7 -7.6,13.0 -8.3,13.2 -8.9,13.4 -9.7,13.5 -10.4,13.5 -11.1,13.5 -11.8,13.4 -12.5,13.2 -13.2,13.0 -13.7,12.7 -14.2,12.4 -14.6,12.0 -14.9,11.6 -15.0,11.2 -15.1,10.8 -15.0,10.4 -14.9,10.0 -14.6,9.6 -14.2,9.2 -13.7,8.9 -13.2,8.6 -12.5,8.4 -11.8,8.2 -11.1,8.1 -10.4,8.1 -9.7,8.1 -8.9,8.2 -8.3,8.4 -7.6,8.6 -7.1,8.9 -6.6,9.2 -6.2,9.6 -5.9,10.0 -5.7,10.4 -5.7,10.8 -5.7,11.2 -5.9,11.6 -6.2,12.0 -6.6,12.4"/></g></g><g data-sp="one made-up patient group"><g class="focus"><polygon class="fr e" points="-25.5,16.8 -25.4,16.4 -25.3,16.0 -25.0,15.6 -24.6,15.2 -24.1,14.9 -23.6,14.6 -22.9,14.4 -22.2,14.2 -21.5,14.1 -20.8,14.1 -20.1,14.1 -19.3,14.2 -18.6,14.4 -18.0,14.6 -17.5,14.9 -17.0,15.2 -16.6,15.6 -16.3,16.0 -16.1,16.4 -16.1,16.8 -16.1,27.6 -16.1,28.0 -16.3,28.4 -16.6,28.8 -17.0,29.2 -17.5,29.5 -18.0,29.8 -18.6,30.0 -19.3,30.2 -20.1,30.3 -20.8,30.3 -21.5,30.3 -22.2,30.2 -22.9,30.0 -23.6,29.8 -24.1,29.5 -24.6,29.2 -25.0,28.8 -25.3,28.4 -25.4,28.0 -25.5,27.6"/><polygon class="ft e" points="-17.5,18.7 -18.0,19.0 -18.6,19.2 -19.3,19.4 -20.0,19.5 -20.8,19.5 -21.5,19.5 -22.2,19.4 -22.9,19.2 -23.5,19.0 -24.1,18.7 -24.6,18.4 -25.0,18.0 -25.3,17.6 -25.4,17.2 -25.5,16.8 -25.4,16.4 -25.3,16.0 -25.0,15.6 -24.6,15.2 -24.1,14.9 -23.5,14.6 -22.9,14.4 -22.2,14.2 -21.5,14.1 -20.8,14.1 -20.0,14.1 -19.3,14.2 -18.6,14.4 -18.0,14.6 -17.5,14.9 -17.0,15.2 -16.6,15.6 -16.3,16.0 -16.1,16.4 -16.1,16.8 -16.1,17.2 -16.3,17.6 -16.6,18.0 -17.0,18.4"/></g></g><g data-sp="one made-up patient group"><g class="focus"><polygon class="fr e" points="-35.9,22.8 -35.8,22.4 -35.6,22.0 -35.4,21.6 -35.0,21.2 -34.5,20.9 -33.9,20.6 -33.3,20.4 -32.6,20.2 -31.9,20.1 -31.2,20.1 -30.4,20.1 -29.7,20.2 -29.0,20.4 -28.4,20.6 -27.9,20.9 -27.4,21.2 -27.0,21.6 -26.7,22.0 -26.5,22.4 -26.5,22.8 -26.5,33.6 -26.5,34.0 -26.7,34.4 -27.0,34.8 -27.4,35.2 -27.9,35.5 -28.4,35.8 -29.0,36.0 -29.7,36.2 -30.4,36.3 -31.2,36.3 -31.9,36.3 -32.6,36.2 -33.3,36.0 -33.9,35.8 -34.5,35.5 -35.0,35.2 -35.4,34.8 -35.6,34.4 -35.8,34.0 -35.9,33.6"/><polygon class="ft e" points="-27.9,24.7 -28.4,25.0 -29.0,25.2 -29.7,25.4 -30.4,25.5 -31.2,25.5 -31.9,25.5 -32.6,25.4 -33.3,25.2 -33.9,25.0 -34.5,24.7 -35.0,24.4 -35.4,24.0 -35.6,23.6 -35.8,23.2 -35.9,22.8 -35.8,22.4 -35.6,22.0 -35.4,21.6 -35.0,21.2 -34.5,20.9 -33.9,20.6 -33.3,20.4 -32.6,20.2 -31.9,20.1 -31.2,20.1 -30.4,20.1 -29.7,20.2 -29.0,20.4 -28.4,20.6 -27.9,20.9 -27.4,21.2 -27.0,21.6 -26.7,22.0 -26.5,22.4 -26.5,22.8 -26.5,23.2 -26.7,23.6 -27.0,24.0 -27.4,24.4"/></g></g><g data-sp="one made-up patient group"><g class="focus"><polygon class="fr e" points="-4.7,16.8 -4.7,16.4 -4.5,16.0 -4.2,15.6 -3.8,15.2 -3.3,14.9 -2.8,14.6 -2.1,14.4 -1.4,14.2 -0.7,14.1 0.0,14.1 0.7,14.1 1.4,14.2 2.1,14.4 2.8,14.6 3.3,14.9 3.8,15.2 4.2,15.6 4.5,16.0 4.7,16.4 4.7,16.8 4.7,27.6 4.7,28.0 4.5,28.4 4.2,28.8 3.8,29.2 3.3,29.5 2.8,29.8 2.1,30.0 1.4,30.2 0.7,30.3 0.0,30.3 -0.7,30.3 -1.4,30.2 -2.1,30.0 -2.8,29.8 -3.3,29.5 -3.8,29.2 -4.2,28.8 -4.5,28.4 -4.7,28.0 -4.7,27.6"/><polygon class="ft e" points="3.3,18.7 2.8,19.0 2.1,19.2 1.5,19.4 0.7,19.5 0.0,19.5 -0.7,19.5 -1.5,19.4 -2.1,19.2 -2.8,19.0 -3.3,18.7 -3.8,18.4 -4.2,18.0 -4.5,17.6 -4.6,17.2 -4.7,16.8 -4.6,16.4 -4.5,16.0 -4.2,15.6 -3.8,15.2 -3.3,14.9 -2.8,14.6 -2.1,14.4 -1.5,14.2 -0.7,14.1 0.0,14.1 0.7,14.1 1.5,14.2 2.1,14.4 2.8,14.6 3.3,14.9 3.8,15.2 4.2,15.6 4.5,16.0 4.6,16.4 4.7,16.8 4.6,17.2 4.5,17.6 4.2,18.0 3.8,18.4"/></g></g><g data-sp="one made-up patient group"><g class="focus"><polygon class="fr e" points="-15.1,22.8 -15.0,22.4 -14.9,22.0 -14.6,21.6 -14.2,21.2 -13.7,20.9 -13.2,20.6 -12.5,20.4 -11.8,20.2 -11.1,20.1 -10.4,20.1 -9.7,20.1 -8.9,20.2 -8.3,20.4 -7.6,20.6 -7.1,20.9 -6.6,21.2 -6.2,21.6 -5.9,22.0 -5.8,22.4 -5.7,22.8 -5.7,33.6 -5.8,34.0 -5.9,34.4 -6.2,34.8 -6.6,35.2 -7.1,35.5 -7.6,35.8 -8.3,36.0 -8.9,36.2 -9.7,36.3 -10.4,36.3 -11.1,36.3 -11.8,36.2 -12.5,36.0 -13.2,35.8 -13.7,35.5 -14.2,35.2 -14.6,34.8 -14.9,34.4 -15.0,34.0 -15.1,33.6"/><polygon class="ft e" points="-7.1,24.7 -7.6,25.0 -8.3,25.2 -8.9,25.4 -9.7,25.5 -10.4,25.5 -11.1,25.5 -11.8,25.4 -12.5,25.2 -13.2,25.0 -13.7,24.7 -14.2,24.4 -14.6,24.0 -14.9,23.6 -15.0,23.2 -15.1,22.8 -15.0,22.4 -14.9,22.0 -14.6,21.6 -14.2,21.2 -13.7,20.9 -13.2,20.6 -12.5,20.4 -11.8,20.2 -11.1,20.1 -10.4,20.1 -9.7,20.1 -8.9,20.2 -8.3,20.4 -7.6,20.6 -7.1,20.9 -6.6,21.2 -6.2,21.6 -5.9,22.0 -5.7,22.4 -5.7,22.8 -5.7,23.2 -5.9,23.6 -6.2,24.0 -6.6,24.4"/></g></g><g data-sp="one made-up patient group"><g class="focus"><polygon class="fr e" points="-25.5,28.8 -25.4,28.4 -25.3,28.0 -25.0,27.6 -24.6,27.2 -24.1,26.9 -23.6,26.6 -22.9,26.4 -22.2,26.2 -21.5,26.1 -20.8,26.1 -20.1,26.1 -19.3,26.2 -18.6,26.4 -18.0,26.6 -17.5,26.9 -17.0,27.2 -16.6,27.6 -16.3,28.0 -16.1,28.4 -16.1,28.8 -16.1,39.6 -16.1,40.0 -16.3,40.4 -16.6,40.8 -17.0,41.2 -17.5,41.5 -18.0,41.8 -18.6,42.0 -19.3,42.2 -20.1,42.3 -20.8,42.3 -21.5,42.3 -22.2,42.2 -22.9,42.0 -23.6,41.8 -24.1,41.5 -24.6,41.2 -25.0,40.8 -25.3,40.4 -25.4,40.0 -25.5,39.6"/><polygon class="ft e" points="-17.5,30.7 -18.0,31.0 -18.6,31.2 -19.3,31.4 -20.0,31.5 -20.8,31.5 -21.5,31.5 -22.2,31.4 -22.9,31.2 -23.5,31.0 -24.1,30.7 -24.6,30.4 -25.0,30.0 -25.3,29.6 -25.4,29.2 -25.5,28.8 -25.4,28.4 -25.3,28.0 -25.0,27.6 -24.6,27.2 -24.1,26.9 -23.5,26.6 -22.9,26.4 -22.2,26.2 -21.5,26.1 -20.8,26.1 -20.0,26.1 -19.3,26.2 -18.6,26.4 -18.0,26.6 -17.5,26.9 -17.0,27.2 -16.6,27.6 -16.3,28.0 -16.1,28.4 -16.1,28.8 -16.1,29.2 -16.3,29.6 -16.6,30.0 -17.0,30.4"/></g></g><g data-sp="seven device types"><path class="dash" d="M-2.1 38.3L55.6 33.8"/></g><g data-sp="seven device types"><path class="dash" d="M-2.1 38.3L45.2 39.8"/></g><g data-sp="seven device types"><path class="dash" d="M-2.1 38.3L34.8 45.8"/></g><g data-sp="seven device types"><path class="dash" d="M-2.1 38.3L24.4 51.8"/></g><g data-sp="seven device types"><path class="dash" d="M-2.1 38.3L14.0 57.8"/></g><g data-sp="seven device types"><path class="dash" d="M-2.1 38.3L3.6 63.8"/></g><g data-sp="seven device types"><path class="dash" d="M-2.1 38.3L-6.8 69.8"/></g><g data-sp="seven device types"><path class="ln" d="M55.6 33.8L157.4 92.6"/></g><g data-sp="seven device types"><path class="ln" d="M45.2 39.8L147.1 98.6"/></g><g data-sp="seven device types"><path class="ln" d="M34.8 45.8L136.7 104.6"/></g><g data-sp="seven device types"><path class="ln" d="M24.4 51.8L126.3 110.6"/></g><g data-sp="seven device types"><path class="ln" d="M14.0 57.8L115.9 116.6"/></g><g data-sp="seven device types"><path class="ln" d="M3.6 63.8L105.5 122.6"/></g><g data-sp="seven device types"><path class="ln" d="M-6.8 69.8L95.1 128.6"/></g><g data-sp="seven device types"><polygon class="ft e" points="62.4,20.4 75.9,28.2 70.7,31.2 57.2,23.4"/><polygon class="fl e" points="57.2,37.8 70.7,45.6 70.7,31.2 57.2,23.4"/><polygon class="fr e" points="75.9,42.6 70.7,45.6 70.7,31.2 75.9,28.2"/></g><g data-sp="seven device types"><polygon class="ft e" points="86.3,35.8 99.8,43.6 94.6,46.6 81.1,38.8"/><polygon class="fl e" points="81.1,51.6 94.6,59.4 94.6,46.6 81.1,38.8"/><polygon class="fr e" points="99.8,56.4 94.6,59.4 94.6,46.6 99.8,43.6"/></g><g data-sp="seven device types"><polygon class="ft e" points="110.2,51.2 123.7,59.0 118.5,62.0 105.0,54.2"/><polygon class="fl e" points="105.0,65.4 118.5,73.2 118.5,62.0 105.0,54.2"/><polygon class="fr e" points="123.7,70.2 118.5,73.2 118.5,62.0 123.7,59.0"/></g><g data-sp="seven device types"><polygon class="ft e" points="134.1,66.6 147.6,74.4 142.4,77.4 128.9,69.6"/><polygon class="fl e" points="128.9,79.2 142.4,87.0 142.4,77.4 128.9,69.6"/><polygon class="fr e" points="147.6,84.0 142.4,87.0 142.4,77.4 147.6,74.4"/></g><g data-sp="seven device types"><polygon class="ft e" points="52.0,26.4 65.5,34.2 60.3,37.2 46.8,29.4"/><polygon class="fl e" points="46.8,43.8 60.3,51.6 60.3,37.2 46.8,29.4"/><polygon class="fr e" points="65.5,48.6 60.3,51.6 60.3,37.2 65.5,34.2"/></g><g data-sp="seven device types"><polygon class="ft e" points="75.9,43.7 89.4,51.5 84.2,54.5 70.7,46.7"/><polygon class="fl e" points="70.7,57.6 84.2,65.4 84.2,54.5 70.7,46.7"/><polygon class="fr e" points="89.4,62.4 84.2,65.4 84.2,54.5 89.4,51.5"/></g><g data-sp="seven device types"><polygon class="ft e" points="99.8,61.0 113.3,68.8 108.1,71.8 94.6,64.0"/><polygon class="fl e" points="94.6,71.4 108.1,79.2 108.1,71.8 94.6,64.0"/><polygon class="fr e" points="113.3,76.2 108.1,79.2 108.1,71.8 113.3,68.8"/></g><g data-sp="seven device types"><polygon class="ft e" points="123.7,78.3 137.2,86.1 132.0,89.1 118.5,81.3"/><polygon class="fl e" points="118.5,85.2 132.0,93.0 132.0,89.1 118.5,81.3"/><polygon class="fr e" points="137.2,90.0 132.0,93.0 132.0,89.1 137.2,86.1"/></g><g data-sp="seven device types"><polygon class="ft e" points="41.6,32.4 55.1,40.2 49.9,43.2 36.4,35.4"/><polygon class="fl e" points="36.4,49.8 49.9,57.6 49.9,43.2 36.4,35.4"/><polygon class="fr e" points="55.1,54.6 49.9,57.6 49.9,43.2 55.1,40.2"/></g><g data-sp="seven device types"><polygon class="ft e" points="65.5,48.4 79.0,56.2 73.8,59.2 60.3,51.4"/><polygon class="fl e" points="60.3,63.6 73.8,71.4 73.8,59.2 60.3,51.4"/><polygon class="fr e" points="79.0,68.4 73.8,71.4 73.8,59.2 79.0,56.2"/></g><g data-sp="seven device types"><polygon class="ft e" points="89.4,64.4 102.9,72.2 97.7,75.2 84.2,67.4"/><polygon class="fl e" points="84.2,77.4 97.7,85.2 97.7,75.2 84.2,67.4"/><polygon class="fr e" points="102.9,82.2 97.7,85.2 97.7,75.2 102.9,72.2"/></g><g data-sp="seven device types"><polygon class="ft e" points="113.3,80.5 126.8,88.3 121.6,91.3 108.1,83.5"/><polygon class="fl e" points="108.1,91.2 121.6,99.0 121.6,91.3 108.1,83.5"/><polygon class="fr e" points="126.8,96.0 121.6,99.0 121.6,91.3 126.8,88.3"/></g><g data-sp="seven device types"><polygon class="ft e" points="31.2,38.4 44.7,46.2 39.5,49.2 26.0,41.4"/><polygon class="fl e" points="26.0,55.8 39.5,63.6 39.5,49.2 26.0,41.4"/><polygon class="fr e" points="44.7,60.6 39.5,63.6 39.5,49.2 44.7,46.2"/></g><g data-sp="seven device types"><polygon class="ft e" points="55.1,53.0 68.6,60.8 63.4,63.8 49.9,56.0"/><polygon class="fl e" points="49.9,69.6 63.4,77.4 63.4,63.8 49.9,56.0"/><polygon class="fr e" points="68.6,74.4 63.4,77.4 63.4,63.8 68.6,60.8"/></g><g data-sp="seven device types"><polygon class="ft e" points="79.0,67.6 92.5,75.4 87.3,78.4 73.8,70.6"/><polygon class="fl e" points="73.8,83.4 87.3,91.2 87.3,78.4 73.8,70.6"/><polygon class="fr e" points="92.5,88.2 87.3,91.2 87.3,78.4 92.5,75.4"/></g><g data-sp="seven device types"><polygon class="ft e" points="102.9,82.2 116.4,90.0 111.2,93.0 97.7,85.2"/><polygon class="fl e" points="97.7,97.2 111.2,105.0 111.2,93.0 97.7,85.2"/><polygon class="fr e" points="116.4,102.0 111.2,105.0 111.2,93.0 116.4,90.0"/></g><g data-sp="seven device types"><polygon class="ft e" points="20.8,44.4 34.3,52.2 29.1,55.2 15.6,47.4"/><polygon class="fl e" points="15.6,61.8 29.1,69.6 29.1,55.2 15.6,47.4"/><polygon class="fr e" points="34.3,66.6 29.1,69.6 29.1,55.2 34.3,52.2"/></g><g data-sp="seven device types"><polygon class="ft e" points="44.7,58.7 58.2,66.5 53.0,69.5 39.5,61.7"/><polygon class="fl e" points="39.5,75.6 53.0,83.4 53.0,69.5 39.5,61.7"/><polygon class="fr e" points="58.2,80.4 53.0,83.4 53.0,69.5 58.2,66.5"/></g><g data-sp="seven device types"><polygon class="ft e" points="68.6,73.0 82.1,80.8 76.9,83.8 63.4,76.0"/><polygon class="fl e" points="63.4,89.4 76.9,97.2 76.9,83.8 63.4,76.0"/><polygon class="fr e" points="82.1,94.2 76.9,97.2 76.9,83.8 82.1,80.8"/></g><g data-sp="seven device types"><polygon class="ft e" points="92.5,87.2 106.0,95.0 100.8,98.0 87.3,90.2"/><polygon class="fl e" points="87.3,103.2 100.8,111.0 100.8,98.0 87.3,90.2"/><polygon class="fr e" points="106.0,108.0 100.8,111.0 100.8,98.0 106.0,95.0"/></g><g data-sp="seven device types"><polygon class="ft e" points="10.4,50.4 23.9,58.2 18.7,61.2 5.2,53.4"/><polygon class="fl e" points="5.2,67.8 18.7,75.6 18.7,61.2 5.2,53.4"/><polygon class="fr e" points="23.9,72.6 18.7,75.6 18.7,61.2 23.9,58.2"/></g><g data-sp="seven device types"><polygon class="ft e" points="34.3,67.1 47.8,74.9 42.6,77.9 29.1,70.1"/><polygon class="fl e" points="29.1,81.6 42.6,89.4 42.6,77.9 29.1,70.1"/><polygon class="fr e" points="47.8,86.4 42.6,89.4 42.6,77.9 47.8,74.9"/></g><g data-sp="seven device types"><polygon class="ft e" points="58.2,83.7 71.7,91.5 66.5,94.5 53.0,86.7"/><polygon class="fl e" points="53.0,95.4 66.5,103.2 66.5,94.5 53.0,86.7"/><polygon class="fr e" points="71.7,100.2 66.5,103.2 66.5,94.5 71.7,91.5"/></g><g data-sp="seven device types"><polygon class="ft e" points="82.1,100.4 95.6,108.2 90.4,111.2 76.9,103.4"/><polygon class="fl e" points="76.9,109.2 90.4,117.0 90.4,111.2 76.9,103.4"/><polygon class="fr e" points="95.6,114.0 90.4,117.0 90.4,111.2 95.6,108.2"/></g><g data-sp="seven device types"><polygon class="ft e" points="0.0,56.4 13.5,64.2 8.3,67.2 -5.2,59.4"/><polygon class="fl e" points="-5.2,73.8 8.3,81.6 8.3,67.2 -5.2,59.4"/><polygon class="fr e" points="13.5,78.6 8.3,81.6 8.3,67.2 13.5,64.2"/></g><g data-sp="seven device types"><polygon class="ft e" points="23.9,72.1 37.4,79.9 32.2,82.9 18.7,75.1"/><polygon class="fl e" points="18.7,87.6 32.2,95.4 32.2,82.9 18.7,75.1"/><polygon class="fr e" points="37.4,92.4 32.2,95.4 32.2,82.9 37.4,79.9"/></g><g data-sp="seven device types"><polygon class="ft e" points="47.8,87.8 61.3,95.6 56.1,98.6 42.6,90.8"/><polygon class="fl e" points="42.6,101.4 56.1,109.2 56.1,98.6 42.6,90.8"/><polygon class="fr e" points="61.3,106.2 56.1,109.2 56.1,98.6 61.3,95.6"/></g><g data-sp="seven device types"><polygon class="ft e" points="71.7,103.5 85.2,111.3 80.0,114.3 66.5,106.5"/><polygon class="fl e" points="66.5,115.2 80.0,123.0 80.0,114.3 66.5,106.5"/><polygon class="fr e" points="85.2,120.0 80.0,123.0 80.0,114.3 85.2,111.3"/></g><g data-sp="cut-off we chose"><path class="dash" d="M164.7 78.9 L89.9 122.1"/></g><g data-sp="cut-off we chose"><path class="ln" d="M164.7 90.3 L164.7 78.9"/></g><g data-sp="cut-off we chose"><path class="ln" d="M89.9 133.5 L89.9 122.1"/></g><g data-state="notrun"><polygon class="tex" points="158.0,116.4 178.7,128.4 158.0,140.4 137.2,128.4"/><path class="ghost" d="M158.0 116.4L178.7 128.4M178.7 128.4L158.0 140.4M158.0 140.4L137.2 128.4M137.2 128.4L158.0 116.4M158.0 99.6L178.7 111.6M178.7 111.6L158.0 123.6M158.0 123.6L137.2 111.6M137.2 111.6L158.0 99.6M158.0 116.4L158.0 99.6M178.7 128.4L178.7 111.6M158.0 140.4L158.0 123.6M137.2 128.4L137.2 111.6"/></g><g data-sp="one made-up patient group"><polygon class="halo" points="1.0,40.0 -2.0,41.5 -5.4,42.8 -9.0,43.8 -12.8,44.6 -16.8,45.0 -20.8,45.2 -24.8,45.0 -28.8,44.6 -32.6,43.8 -36.2,42.8 -39.6,41.5 -42.6,40.0 -45.3,38.2 -47.5,36.3 -49.3,34.2 -50.6,32.0 -51.4,29.7 -51.6,27.4 -51.4,25.0 -50.6,22.7 -49.3,20.5 -47.5,18.5 -45.3,16.5 -42.6,14.8 -39.6,13.2 -36.2,11.9 -32.6,10.9 -28.8,10.1 -24.8,9.7 -20.8,9.5 -16.8,9.7 -12.8,10.1 -9.0,10.9 -5.4,11.9 -2.0,13.2 1.0,14.8 3.7,16.5 5.9,18.5 7.7,20.5 9.0,22.7 9.8,25.0 10.1,27.4 9.8,29.7 9.0,32.0 7.7,34.2 5.9,36.3 3.7,38.2"/></g><path class="co-l co-f" d="M-15.6 7.8L-45.6 -52.2"/><circle class="co-d co-f" cx="-15.6" cy="7.8" r="2.6"/><path class="co-l" d="M-6.8 69.8L-46.8 119.8"/><circle class="co-d" cx="-6.8" cy="69.8" r="2.6"/><path class="co-l" d="M93.0 39.3L203.0 -10.7"/><circle class="co-d" cx="93.0" cy="39.3" r="2.6"/><path class="co-l" d="M89.9 122.1L119.9 182.1"/><circle class="co-d" cx="89.9" cy="122.1" r="2.6"/><path class="co-l" d="M158.0 111.6L198.0 71.6"/><circle class="co-d" cx="158.0" cy="111.6" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" data-state="focus" style="--x:12.70%;--y:11.75%"><span class="hk-co__k" aria-hidden="true">A</span><b>One made-up group</b><span class="hk-co__v">the same for every type</span></span><span class="hk-co" data-side="below" style="--x:12.44%;--y:67.90%"><span class="hk-co__k" aria-hidden="true">B</span><b>Seven device types</b><span class="hk-co__v">one lane each</span></span><span class="hk-co" data-side="above" style="--x:67.02%;--y:25.30%"><span class="hk-co__k" aria-hidden="true">C</span><b>Problem-free share</b><span class="hk-co__v">falls month by month</span></span><span class="hk-co" data-side="below" style="--x:48.85%;--y:88.25%"><span class="hk-co__k" aria-hidden="true">D</span><b>Cut-off we chose</b><span class="hk-co__v">85 in 100 problem-free</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:65.91%;--y:52.17%"><span class="hk-co__k" aria-hidden="true">E</span><b>Real patient data</b><span class="hk-co__v">not compared; a gap</span></span></div></div><ul class="hk-sr"><li>A: One made-up group, the same for every type</li><li>B: Seven device types, one lane each</li><li>C: Problem-free share, falls month by month</li><li>D: Cut-off we chose, 85 in 100 problem-free</li><li>E: Real patient data, not compared; a gap (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A is one made-up group, run through all seven types in B. C falls at a different speed in each lane. Heights are a teaching picture. E is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>In Figure 1, one made-up group (A) is the starting point for every lane. Each of the seven lanes (B) holds one device type.</p>
+ <p>In each lane, the share still problem-free (C) falls month by month, at that type's own speed. The low wall (D) is the cut-off we chose.</p>
+ <p>The ghost box (E) stands for real patient data. Nothing has been compared with it. It is a gap, not a part.</p>
+ <h3>Three settings you choose</h3>
+ <p>You pick a device type from seven, a group of 5 to 200 made-up patients, and 6 to 36 months of follow-up. An example comes filled in: ECoG, 40 patients, 12 months.</p>
+ <p>The seven types are ECoG (electrocorticography, a thin sensor sheet on the brain surface), intracortical needles, and an endovascular sensor inside a blood vessel. They also include tFUS (transcranial focused ultrasound), fNIRS (functional near-infrared spectroscopy, light sensors on the scalp), optogenetics and a retinal implant.</p>
+ <h3>What the model does each month</h3>
+ <p>Each device type has its own set of averages, written into the code by the builders. Figure 2 shows the main ones.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Device type</th><th scope="col">Serious problem chance</th><th scope="col">Scar time scale</th><th scope="col">Signal, start to floor</th><th scope="col">Resistance, start to ceiling</th></tr></thead>
+ <tbody>
+ <tr><td>ECoG</td><td>0.45% a month</td><td>6-month scar scale</td><td>signal 15.2 to 10.8 dB</td><td>28 to 62 kilo-ohms</td></tr>
+ <tr><td>Intracortical</td><td>0.85% a month</td><td>4.5-month scar scale</td><td>signal 18.5 to 9.5 dB</td><td>180 to 460 kilo-ohms</td></tr>
+ <tr><td>Endovascular</td><td>0.38% a month</td><td>5.5-month scar scale</td><td>signal 13.8 to 10.2 dB</td><td>14 to 31 kilo-ohms</td></tr>
+ <tr><td>tFUS</td><td>0.12% a month</td><td>12-month scar scale</td><td>signal 14.0 to 13.2 dB</td><td>1.0 to 1.05 kilo-ohms</td></tr>
+ <tr><td>fNIRS</td><td>0.05% a month</td><td>12-month scar scale</td><td>signal 16.0 to 15.4 dB</td><td>1.0 to 1.02 kilo-ohms</td></tr>
+ <tr><td>Optogenetics</td><td>0.60% a month</td><td>7-month scar scale</td><td>signal 17.0 to 12.0 dB</td><td>45 to 95 kilo-ohms</td></tr>
+ <tr><td>Retinal</td><td>0.50% a month</td><td>6.5-month scar scale</td><td>signal 14.5 to 11.0 dB</td><td>35 to 72 kilo-ohms</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The builders' averages for each device type, as written in the model's code. Their source is not published yet.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <p>The scar time scale sets how fast resistance climbs toward its ceiling. After one scale, it has climbed about 63% of the way. The signal slides toward its floor more slowly, on a scale 1.4 times as long.</p>
+ <p>With re-tuning on, the model wins back about 28% of the lost signal. That figure comes from two fixed numbers in its code. The decoder is the software that turns brain signals into commands. The result counts how often the model re-tuned it.</p>
+ <p>The model has no random draw between runs. Each made-up patient gets a fixed number worked out from its patient number. If that number is below the chance of a problem over the run, the patient counts as having one.</p>
+ <p>That same number sets the problem month. The model spreads problems evenly from month 1 to the last month. So in a longer run, fewer problems land by month 12.</p>
+ <h3>What a run reports</h3>
+ <p>Each run reports six numbers. They are the share problem-free at month 12 and at the last month, and signal kept. The others are performance at the end, re-tunings, and tissue resistance in kilo-ohms.</p>
+ <p>For runs under 12 months, the month-12 share is taken at the last month instead. Signal kept divides the end signal by the start signal, both in decibels. It is a ratio of decibel values, not a share of signal power.</p>
+ <p>The run is saved on the server with a record code. This is the first 16 characters of a SHA-256 receipt, meant to show if the run was changed later. Only the builders have checked this.</p>
+ <h3>The arena map</h3>
+ <p>On the run screen, every finished run becomes one dot on a square map. Across is signal kept; up is problem-free at the last month.</p>
+ <p>The two cut-offs are dashed lines. The 85 line on the map tests the last month, not month 12. The corner under either line is hatched, never coloured. A type you have not run says "not run" and never shows as zero.</p>
+ <p>One button runs all seven types with the same group and months. Dots on the map live only in the browser tab and clear on reload. The run itself is saved on the server.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here is a measured result from a patient, a device or a study.</p>
+ <h3>Public record: two examples, no averages</h3>
+ <p class="hk-zone"><span><b>No public source for the averages.</b> We have not checked any average against a published study.</span></p>
+ <p>A note in the code says the averages are "literature" values. It names no paper, year or table. So we treat their source as not published yet.</p>
+ <p>Two public facts, cited elsewhere on our site, show why a year-one guess matters now. They are examples, not the whole field.</p>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Implants are reaching people.</b> <span>For example, Neuralink and Paradromics are in early studies, as of 18 December 2026. Neither is allowed for sale by the FDA.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>A brain-surface film is allowed for short use.</b> <span>For example, Precision Neuroscience&#8217;s film is allowed for up to 30 days (file K242618). Source: its news release, not checked against FDA records.</span></div><span class="hk-pill">Public record</span></li>
+ </ul>
+ <h3>Our calculation: what the code does with the numbers</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Two cut-offs, both chosen by the builders.</b> <span>A safety warning if under 85 in 100 are problem-free at month 12, or the last month in shorter runs. A signal warning if signal kept is under 68%. Neither comes from a guideline or a regulator.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>The expected share at month 12.</b> <span>From the monthly chance alone, intracortical expects about 90.3 in 100 problem-free, and fNIRS about 99.4.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>Small groups move the answer.</b> <span>With 40 made-up patients over 12 months, intracortical reads 87.5 in 100, not 90.3. One patient is 2.5 points.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>Run length moves month 12.</b> <span>The same intracortical group reads 92.5 at month 12 in a 36-month run. Problems are spread over the whole run.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Device type</th><th scope="col">Problem-free, month 12</th><th scope="col">Problem-free, month 36</th><th scope="col">Signal kept, month 36</th></tr></thead>
+ <tbody>
+ <tr><td>ECoG</td><td class="hk-mono">90.0 at month 12</td><td class="hk-mono">82.5 at month 36</td><td class="hk-mono">79.4% signal kept</td></tr>
+ <tr><td>Intracortical</td><td class="hk-mono">92.5 at month 12</td><td class="hk-mono">65.0 at month 36</td><td class="hk-mono">65.0% signal kept</td></tr>
+ <tr><td>Endovascular</td><td class="hk-mono">87.5 at month 12</td><td class="hk-mono">82.5 at month 36</td><td class="hk-mono">81.4% signal kept</td></tr>
+ <tr><td>tFUS</td><td class="hk-mono">100 at month 12</td><td class="hk-mono">100 at month 36</td><td class="hk-mono">96.4% signal kept</td></tr>
+ <tr><td>fNIRS</td><td class="hk-mono">100 at month 12</td><td class="hk-mono">97.5 at month 36</td><td class="hk-mono">97.6% signal kept</td></tr>
+ <tr><td>Optogenetics</td><td class="hk-mono">90.0 at month 12</td><td class="hk-mono">72.5 at month 36</td><td class="hk-mono">79.4% signal kept</td></tr>
+ <tr><td>Retinal</td><td class="hk-mono">90.0 at month 12</td><td class="hk-mono">82.5 at month 36</td><td class="hk-mono">82.9% signal kept</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 3</b><span class="hk-figplate__t">One 36-month run per type, 40 made-up patients, default settings. Shares are per 100 made-up patients. Signal kept is a ratio of decibel values, not a share of signal power. Planning guesses, not patient data.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <p>In Figure 3, all seven types sit at or above 85 in 100 at month 12, so none gets a safety warning. By month 36, five sit under 85, so their dots fall under the 85 line on the map. Only intracortical sits under 68% signal kept.</p>
+ <p>These are the model's outputs from the builders' averages. They say nothing about any real device yet.</p>
+ <h3>Teaching picture: the drawing and example prices</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>Figure 1.</b> <span>A teaching drawing of the arena. Its step heights are not computed numbers.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>$799 a month for up to 10 people, or $2,799 a month for up to 50. Example price, not live; nothing is on sale.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>No market size is given here. We have not worked one out, and we would show the inputs if we did.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users.</b> The builders ran it and checked outputs by hand; no outside test report is published.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the averages right?</b> <span>Test: the builders write down a source for each number, then an outside implant engineer checks each one.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does it match studies in people?</b> <span>Test: set up one device type to mirror a published study, then compare the shapes of the two curves.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does a side-by-side view help planning?</b> <span>Test: one implant team uses it on a past planning question and compares it with their own notes.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do readers take a pass as safety?</b> <span>Test: show a run to planners and clinical leads, and note what they think "Yes" means.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do accounts really keep teams apart?</b> <span>Test: an outside security check, before any team saves its own settings.</span></div></li>
+ </ol>
+ <p>During any test, nobody would act on a result. The results would only be compared with what a team already knows.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: a pass is a planning guess, never proof</h3>
+ <p>A run above both cut-offs means only that the model, with the builders' averages, stays above two lines we chose. It does not show that any device is safe.</p>
+ <p>The screen asks "Above our 85-in-100 cut-off at month 12?" on purpose. That wording keeps "Yes" from reading as a safety verdict.</p>
+ <p>It is not for patient care. It never sees a patient, a scan or a device.</p>
+ <h3>Privacy: made-up patients in a shared demo</h3>
+ <p>The model uses made-up patients only. No patient data goes in.</p>
+ <p>Accounts are meant to keep one team's runs apart from another's. The public demo puts every run in one shared test account, so this cannot be tried here.</p>
+ <p>The server also sends a fixed sample list of eight companies with each result. It ignores your settings, and the run screen hides it.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the questions, not legal or regulatory advice. Nobody has assessed it.</p>
+ <p>Our reading is that planning software for made-up patients may not be a medical device at all. It does not diagnose or treat anyone. An expert would need to confirm this.</p>
+ <p>If a team used its output in a filing to the FDA, the agency would ask how believable the model is. FDA guidance on computer models in device filings would need checking.</p>
+ <p>We do not know its risk class if it were ever judged a device. If it were lower-risk, a 510(k) or De Novo route could apply. A 510(k) needs a similar device on sale; De Novo is for new kinds.</p>
+ <p>It is not cleared by the FDA, and no regulator has reviewed or approved it. The code itself marks its export files as not for regulator submission.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Five questions the builders have not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Who checks the averages?</b> <span>Which clinician or lab should review the numbers for each device type?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Should month 12 depend on run length?</b> <span>Today a 36-month run spreads problems differently from a 12-month run. A planner may expect one answer.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Is "signal kept" a fair measure?</b> <span>It divides the end signal by the start signal, both in decibels. Intracortical's averages fall 9 dB, which leaves about one eighth of the signal power.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Drop the hidden sample company list?</b> <span>The run screen hides it, but the server still sends it with every result.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>Show the hidden settings?</b> <span>The model can also change scarring speed and turn re-tuning off. The screen does not offer these yet.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>BCI</dt><dd>Brain-computer interface: a device that reads brain signals and turns them into commands.</dd></div>
+ <div><dt>Made-up patients</dt><dd>Patients that exist only in the model. No real person's data is used.</dd></div>
+ <div><dt>Device type</dt><dd>One of seven ways to pick up brain signals, such as needles in the brain or light sensors on the scalp.</dd></div>
+ <div><dt>Problem-free</dt><dd>With no serious device-related event, called an SAE (serious adverse event) in studies.</dd></div>
+ <div><dt>Cut-off we chose</dt><dd>A line the builders set to flag a run. It does not come from a guideline or regulator.</dd></div>
+ <div><dt>Decibels (dB)</dt><dd>A scale used here for signal strength against background noise.</dd></div>
+ <div><dt>Re-tuning</dt><dd>Adjusting the decoder, the software that turns brain signals into commands, as the signal changes.</dd></div>
+ <div><dt>Record code</dt><dd>The first 16 characters of a SHA-256 receipt, a code made from the saved run, meant to show if it was changed.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>510(k) and De Novo</dt><dd>Two FDA routes for lower-risk devices: one for devices like one already on sale, one for new kinds.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neurotwin-arena.html">NeuroTwin Arena product page</a></li>
+ <li><a href="../decks/neurotwin-arena.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

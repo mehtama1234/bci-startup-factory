@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroShield RNS · White paper</title>
+<meta name="description" content="A white paper on NeuroShield RNS, our untested idea for a skull implant that listens for weeks, then answers a seizure start with a short pulse. The problem, how it would work, evidence by label, gaps, and the regulation path.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* NeuroShield RNS only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroShield RNS">
+ <a href="../startups/neuroshield-rns.html">Idea page</a>
+ <a href="../memos/neuroshield-rns.html">Full notes (memo)</a>
+ <a href="../decks/neuroshield-rns.html">Slide deck</a>
+ <a href="neuroshield-rns.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroShield RNS <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it would work</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Our idea, not a product</span><span>Untested</span></p>
+ <svg class="hk-mark" width="220" height="40" viewBox="0 0 220 40" role="img" aria-label="NeuroShield RNS mark: a calm brain trace, a short burst of sharp spikes as a seizure starts, one small pulse, then the trace calm again"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 23.8 c 1.7 -1.5, 3.3 -1.7, 4.9 -.2 s 3.2 1.6, 4.8 .1 s 3.1 -1.4, 4.6 .3" stroke-width="1.3"/><path d="M15.9 24 L17.6 15.2 L19.3 31.6 L21.2 9.4 L23.1 35.2 L24.8 17.8 L25.9 23.4" stroke-width="1.7"/><path d="M31.6 23.6 c 1.5 -.9, 2.9 -1, 4.3 -.1 s 2.9 .9, 4.3 0 s 2.8 -.7, 4.2 .1" stroke-width="1.3"/><path d="M1.8 4.6 h 22.6" stroke-width="1" stroke-dasharray="1.2 2.6"/></g><g fill="currentColor"><rect x="27.6" y="13.4" width="2.4" height="20.4" rx=".6"/></g><text x="56" y="26">NeuroShield<tspan class="hk-mark__tag" dx="7">RNS</tspan></text></svg>
+ <h1>NeuroShield RNS: <em>a skull implant plan that would listen for weeks before it answers a seizure</em></h1>
+ <p class="hk-lede">For epilepsy doctors, epilepsy nurses, brain surgeons and implant makers who want the plan, its numbers and its gaps in one place.</p>
+ <p class="hk-paper__by">Written by Sense.Silicon, December 2026. NeuroShield RNS is a made-up working name for an idea by NeuroForge OS. We plan brain-device companies and raise money for them, so we are not a neutral judge.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it would work</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">NeuroShield RNS in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>NeuroShield RNS is our untested plan for a skull implant for adults whose seizures keep coming despite drugs.</li>
+ <li>For weeks it would only log possible seizure starts for the epilepsy doctor to read. Only then would it pulse, and only at a seizure start.</li>
+ <li>NeuroPace's approved implant may already be run this way; we have not checked. Our only stated difference is scanner safety, which is untested, and NeuroPace's scanner rules are unchecked.</li>
+ <li>Nothing is built or tested on a bench, in an animal or in a person. It is not cleared by the FDA.</li>
+ <li>We want two conversations: an epilepsy centre about the need, and an implant maker about a bench heating test.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">Some adults keep having seizures on the best drugs</h2>
+ <p>Some adults have focal epilepsy: their seizures start in one part of the brain. For some of them, seizures keep coming despite drugs.</p>
+ <p>Our notes give a share of people with epilepsy in this group. The public source behind it is not linked yet, so we show no figure.</p>
+ <p>We have not interviewed any patients, carers, doctors or hospitals yet. What follows is our reading of their needs, not their words.</p>
+ <h3>Three groups meet this problem</h3>
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Patients and carers.</b> <span>Seizures that keep coming risk injury and, rarely, sudden unexpected death. Source: a 2017 American Academy of Neurology guideline.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Epilepsy doctors and nurses.</b> <span>They need a device that reacts fast but does not fire at everything. They also need time to judge what it logs.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Hospitals and scanner staff.</b> <span>They need to know whether a patient with an implant can go into a strong MRI (magnetic resonance imaging) scanner tonight.</span></div></li>
+ </ol>
+ <h3>Three demands pull against each other</h3>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">A</span><div><b>Speed.</b> <span>Our own design target is to catch a seizure start within 100 milliseconds. No doctor or regulator has set it.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">B</span><div><b>Battery.</b> <span>Every false alarm wastes a pulse. Too many would drain a battery meant to last 10 years.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">C</span><div><b>Scanner heating.</b> <span>A 3 tesla (3 T) scanner is a strong kind, common in hospitals. Metal leads can heat up inside one.</span></div></li>
+ </ol>
+ <p>A faster, more eager detector catches more starts but logs more false alarms. More false alarms mean more pulses and a shorter battery life.</p>
+ <p>That is why listening comes first. The doctor sees how often the detector would fire before any pulse is allowed.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">A strip on the brain that listens first and pulses only at a start</h2>
+ <p>RNS means responsive neurostimulation. "Responsive" means the implant acts only when it detects a seizure, not on a fixed timer.</p>
+ <p>Use would start with one operation. A brain surgeon places a thin strip on the brain surface and a deeper lead. A small sealed implant is set into the skull.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.619"><svg class="dk" viewBox="-344.04 -193.60 620.09 383.00" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Scalp, skull and brain drawn as separate layers, with an implant in the skull, two leads, a review screen and a test not yet run"><title>Scalp, skull and brain drawn as separate layers, with an implant in the skull, two leads, a review screen and a test not yet run</title><polygon class="sh" points="0.0,14.0 84.9,63.0 24.2,98.0 -60.6,49.0"/><polygon class="ft e" points="0.0,-28.0 200.1,87.5 97.0,147.0 -103.1,31.5"/><polygon class="fl e" points="-103.1,38.5 97.0,154.0 97.0,147.0 -103.1,31.5"/><polygon class="fr e" points="200.1,94.5 97.0,154.0 97.0,147.0 200.1,87.5"/><polygon class="side-h" points="-103.1,38.5 97.0,154.0 97.0,147.0 -103.1,31.5"/><path class="gl" d="M18.2 -17.5L-84.9 42.0M36.4 -7.0L-66.7 52.5M54.6 3.5L-48.5 63.0M72.7 14.0L-30.3 73.5M90.9 24.5L-12.1 84.0M109.1 35.0L6.1 94.5M127.3 45.5L24.2 105.0M145.5 56.0L42.4 115.5M163.7 66.5L60.6 126.0M181.9 77.0L78.8 136.5M-18.2 -17.5L181.9 98.0M-36.4 -7.0L163.7 108.5M-54.6 3.5L145.5 119.0M-72.7 14.0L127.3 129.5M-90.9 24.5L109.1 140.0"/><path class="dash" d="M-60.6 25.2L-60.6 -156.8"/><path class="dash" d="M24.2 74.2L24.2 -107.8"/><path class="dash" d="M84.9 39.2L84.9 -142.8"/><g data-sp="brain"><polygon class="ft e" points="0.0,-26.6 84.9,22.4 24.2,57.4 -60.6,8.4"/><polygon class="fl e" points="-60.6,28.0 24.2,77.0 24.2,57.4 -60.6,8.4"/><polygon class="fr e" points="84.9,42.0 24.2,77.0 24.2,57.4 84.9,22.4"/></g><g data-sp="brain"><path class="ln-fill" d="M-9.1 -14.4 L5.5 -1.8 L31.5 5.6 L44.3 20.6 L64.9 28.3"/></g><g data-sp="brain"><path class="ln-fill" d="M-24.2 -5.6 L-9.7 7.0 L16.4 14.3 L29.1 29.4 L49.7 37.1"/></g><g data-sp="brain"><path class="ln-fill" d="M-39.4 3.1 L-24.9 15.7 L1.2 23.1 L13.9 38.1 L34.6 45.8"/></g><g data-sp="depth lead"><path class="tb tb-o" d="M21.8 14.0 L21.8 35.7" stroke-width="6.6"/><path class="tb tb-i" d="M21.8 14.0 L21.8 35.7" stroke-width="4.1"/></g><g data-sp="depth lead"><path class="dash" d="M21.8 36.4 L21.8 51.1"/></g><g data-sp="brain-surface strip"><g class="focus"><polygon class="ft e" points="-14.5,-12.9 24.2,9.5 13.3,15.8 -25.5,-6.6"/><polygon class="fl e" points="-25.5,-4.9 13.3,17.5 13.3,15.8 -25.5,-6.6"/><polygon class="fr e" points="24.2,11.2 13.3,17.5 13.3,15.8 24.2,9.5"/></g></g><g data-sp="strip contacts"><polygon class="ln-fill" points="-12.5,-5.5 -12.8,-5.3 -13.2,-5.2 -13.6,-5.1 -14.1,-5.0 -14.5,-5.0 -15.0,-5.0 -15.4,-5.1 -15.9,-5.2 -16.3,-5.3 -16.6,-5.5 -16.9,-5.7 -17.1,-5.9 -17.3,-6.1 -17.4,-6.4 -17.5,-6.7 -17.4,-6.9 -17.3,-7.2 -17.1,-7.4 -16.9,-7.7 -16.6,-7.9 -16.3,-8.0 -15.9,-8.2 -15.4,-8.3 -15.0,-8.3 -14.5,-8.3 -14.1,-8.3 -13.6,-8.3 -13.2,-8.2 -12.8,-8.0 -12.5,-7.9 -12.2,-7.7 -12.0,-7.4 -11.8,-7.2 -11.7,-6.9 -11.6,-6.7 -11.7,-6.4 -11.8,-6.1 -12.0,-5.9 -12.2,-5.7"/></g><g data-sp="strip contacts"><polygon class="ln-fill" points="-3.0,-0.0 -3.4,0.2 -3.8,0.3 -4.2,0.4 -4.6,0.5 -5.1,0.5 -5.5,0.5 -6.0,0.4 -6.4,0.3 -6.8,0.2 -7.2,-0.0 -7.5,-0.2 -7.7,-0.4 -7.9,-0.7 -8.0,-0.9 -8.0,-1.2 -8.0,-1.5 -7.9,-1.7 -7.7,-2.0 -7.5,-2.2 -7.2,-2.4 -6.8,-2.6 -6.4,-2.7 -6.0,-2.8 -5.5,-2.9 -5.1,-2.9 -4.6,-2.9 -4.2,-2.8 -3.8,-2.7 -3.4,-2.6 -3.0,-2.4 -2.7,-2.2 -2.5,-2.0 -2.3,-1.7 -2.2,-1.5 -2.2,-1.2 -2.2,-0.9 -2.3,-0.7 -2.5,-0.4 -2.7,-0.2"/></g><g data-sp="strip contacts"><polygon class="ln-fill" points="6.4,5.4 6.1,5.6 5.7,5.8 5.3,5.9 4.8,5.9 4.4,5.9 3.9,5.9 3.5,5.9 3.0,5.8 2.7,5.6 2.3,5.4 2.0,5.2 1.8,5.0 1.6,4.8 1.5,4.5 1.4,4.3 1.5,4.0 1.6,3.7 1.8,3.5 2.0,3.3 2.3,3.1 2.7,2.9 3.0,2.8 3.5,2.7 3.9,2.6 4.4,2.6 4.8,2.6 5.3,2.7 5.7,2.8 6.1,2.9 6.4,3.1 6.7,3.3 7.0,3.5 7.1,3.7 7.2,4.0 7.3,4.3 7.2,4.5 7.1,4.8 7.0,5.0 6.7,5.2"/></g><g data-sp="strip contacts"><polygon class="ln-fill" points="15.9,10.9 15.5,11.1 15.1,11.2 14.7,11.3 14.3,11.4 13.8,11.4 13.4,11.4 12.9,11.3 12.5,11.2 12.1,11.1 11.8,10.9 11.5,10.7 11.2,10.5 11.0,10.2 10.9,10.0 10.9,9.7 10.9,9.5 11.0,9.2 11.2,9.0 11.5,8.7 11.8,8.5 12.1,8.4 12.5,8.2 12.9,8.1 13.4,8.1 13.8,8.0 14.3,8.1 14.7,8.1 15.1,8.2 15.5,8.4 15.9,8.5 16.2,8.7 16.4,9.0 16.6,9.2 16.7,9.5 16.7,9.7 16.7,10.0 16.6,10.2 16.4,10.5 16.2,10.7"/></g><g data-sp="skull"><polygon class="ft e" points="0.0,-134.4 84.9,-85.4 24.2,-50.4 -60.6,-99.4"/><polygon class="fl e" points="-60.6,-89.6 24.2,-40.6 24.2,-50.4 -60.6,-99.4"/><polygon class="fr e" points="84.9,-75.6 24.2,-40.6 24.2,-50.4 84.9,-85.4"/></g><g data-sp="skull"><polygon class="tex" points="-60.6,-91.3 24.2,-42.3 24.2,-48.7 -60.6,-97.7"/></g><g data-sp="implant in the skull"><polygon class="ft e" points="12.1,-113.4 43.6,-95.2 24.2,-84.0 -7.3,-102.2"/><polygon class="fl e" points="-7.3,-97.3 24.2,-79.1 24.2,-84.0 -7.3,-102.2"/><polygon class="fr e" points="43.6,-90.3 24.2,-79.1 24.2,-84.0 43.6,-95.2"/></g><g data-sp="implant in the skull"><polygon class="fr e" points="12.2,-100.1 12.3,-100.6 12.5,-101.2 12.8,-101.7 13.3,-102.1 13.9,-102.5 14.7,-102.9 15.5,-103.2 16.3,-103.4 17.2,-103.5 18.2,-103.6 19.1,-103.5 20.0,-103.4 20.9,-103.2 21.7,-102.9 22.4,-102.5 23.0,-102.1 23.5,-101.7 23.9,-101.2 24.1,-100.6 24.2,-100.1 24.2,-98.7 24.1,-98.2 23.9,-97.6 23.5,-97.1 23.0,-96.7 22.4,-96.2 21.7,-95.9 20.9,-95.6 20.0,-95.4 19.1,-95.3 18.2,-95.2 17.2,-95.3 16.3,-95.4 15.5,-95.6 14.7,-95.9 13.9,-96.2 13.3,-96.7 12.8,-97.1 12.5,-97.6 12.3,-98.2 12.2,-98.7"/><polygon class="ft e" points="22.4,-97.7 21.7,-97.3 20.9,-97.0 20.0,-96.8 19.1,-96.7 18.2,-96.6 17.2,-96.7 16.3,-96.8 15.5,-97.0 14.7,-97.3 13.9,-97.7 13.3,-98.1 12.8,-98.5 12.5,-99.0 12.3,-99.6 12.2,-100.1 12.3,-100.6 12.5,-101.2 12.8,-101.7 13.3,-102.1 13.9,-102.5 14.7,-102.9 15.5,-103.2 16.3,-103.4 17.2,-103.5 18.2,-103.6 19.1,-103.5 20.0,-103.4 20.9,-103.2 21.7,-102.9 22.4,-102.5 23.0,-102.1 23.5,-101.7 23.9,-101.2 24.1,-100.6 24.2,-100.1 24.1,-99.6 23.9,-99.0 23.5,-98.5 23.0,-98.1"/><polygon class="ln-fill" points="20.4,-98.8 20.0,-98.7 19.6,-98.5 19.1,-98.4 18.7,-98.3 18.2,-98.3 17.7,-98.3 17.2,-98.4 16.8,-98.5 16.4,-98.7 16.0,-98.8 15.7,-99.1 15.4,-99.3 15.3,-99.5 15.1,-99.8 15.1,-100.1 15.1,-100.4 15.3,-100.7 15.4,-100.9 15.7,-101.1 16.0,-101.4 16.4,-101.5 16.8,-101.7 17.2,-101.8 17.7,-101.9 18.2,-101.9 18.7,-101.9 19.1,-101.8 19.6,-101.7 20.0,-101.5 20.4,-101.4 20.7,-101.1 20.9,-100.9 21.1,-100.7 21.2,-100.4 21.3,-100.1 21.2,-99.8 21.1,-99.5 20.9,-99.3 20.7,-99.1"/></g><g data-sp="implant in the skull"><path class="tb tb-o" d="M-2.4 -96.6 L-13.3 -74.9 L-17.6 -8.8" stroke-width="5.9"/><path class="tb tb-i" d="M-2.4 -96.6 L-13.3 -74.9 L-17.6 -8.8" stroke-width="3.4"/></g><g data-sp="implant in the skull"><path class="tb tb-o" d="M19.4 -84.0 L21.8 -53.2 L21.8 14.0" stroke-width="5.9"/><path class="tb tb-i" d="M19.4 -84.0 L21.8 -53.2 L21.8 14.0" stroke-width="3.4"/></g><g data-sp="scalp"><polygon class="ft e" points="0.0,-187.6 84.9,-138.6 24.2,-103.6 -60.6,-152.6"/><polygon class="fl e" points="-60.6,-148.4 24.2,-99.4 24.2,-103.6 -60.6,-152.6"/><polygon class="fr e" points="84.9,-134.4 24.2,-99.4 24.2,-103.6 84.9,-138.6"/></g><g data-sp="clinician review screen"><polygon class="ft e" points="118.8,16.8 150.3,35.0 128.5,47.6 97.0,29.4"/><polygon class="fl e" points="97.0,77.0 128.5,95.2 128.5,47.6 97.0,29.4"/><polygon class="fr e" points="150.3,82.6 128.5,95.2 128.5,47.6 150.3,35.0"/></g><g data-sp="clinician review screen"><polygon class="fd" points="100.0,62.0 125.5,76.7 125.5,50.1 100.0,35.4"/></g><g data-sp="clinician review screen"><path class="ln-fill" d="M101.7 49.1 L107.8 51.2 L110.2 44.2 L112.6 63.8 L115.1 55.4 L122.3 61.0"/></g><g data-sp="clinician review screen"><path class="dash" d="M72.7 -129.5 L94.6 -100.8 L123.7 32.2"/></g><g data-sp="test in people"><g data-state="notrun"><polygon class="tex" points="72.7,85.4 114.0,109.2 84.9,126.0 43.6,102.2"/><path class="ghost" d="M72.7 85.4L114.0 109.2M114.0 109.2L84.9 126.0M84.9 126.0L43.6 102.2M43.6 102.2L72.7 85.4M72.7 68.6L114.0 92.4M114.0 92.4L84.9 109.2M84.9 109.2L43.6 85.4M43.6 85.4L72.7 68.6M72.7 85.4L72.7 68.6M114.0 109.2L114.0 92.4M84.9 126.0L84.9 109.2M43.6 102.2L43.6 85.4"/></g></g><g data-sp="brain-surface strip"><polygon class="halo" points="24.9,16.2 21.3,17.9 17.4,19.5 13.2,20.7 8.7,21.5 4.1,22.1 -0.6,22.2 -5.3,22.1 -9.9,21.5 -14.4,20.7 -18.6,19.5 -22.5,17.9 -26.1,16.2 -29.2,14.1 -31.8,11.9 -33.9,9.4 -35.4,6.8 -36.3,4.2 -36.6,1.5 -36.3,-1.3 -35.4,-3.9 -33.9,-6.5 -31.8,-8.9 -29.2,-11.2 -26.1,-13.2 -22.5,-15.0 -18.6,-16.5 -14.4,-17.8 -9.9,-18.6 -5.3,-19.2 -0.6,-19.3 4.1,-19.2 8.7,-18.6 13.2,-17.8 17.4,-16.5 21.3,-15.0 24.9,-13.2 28.0,-11.2 30.6,-8.9 32.7,-6.5 34.2,-3.9 35.1,-1.3 35.4,1.5 35.1,4.2 34.2,6.8 32.7,9.4 30.6,11.9 28.0,14.1"/></g><path class="co-l" d="M-36.4 -164.5L-106.4 -164.5"/><circle class="co-d" cx="-36.4" cy="-164.5" r="2.6"/><path class="co-l" d="M2.4 -105.7L-92.6 -105.7"/><circle class="co-d" cx="2.4" cy="-105.7" r="2.6"/><path class="co-l co-f" d="M-23.0 -7.7L-118.0 -23.7"/><circle class="co-d co-f" cx="-23.0" cy="-7.7" r="2.6"/><path class="co-l" d="M-36.4 5.6L-106.4 19.6"/><circle class="co-d" cx="-36.4" cy="5.6" r="2.6"/><path class="co-l" d="M132.2 27.3L152.2 -12.7"/><circle class="co-d" cx="132.2" cy="27.3" r="2.6"/><path class="co-l" d="M63.0 113.4L63.0 153.4"/><circle class="co-d" cx="63.0" cy="113.4" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:38.33%;--y:7.60%"><span class="hk-co__k" aria-hidden="true">A</span><b>Scalp</b><span class="hk-co__v">closed over the implant</span></span><span class="hk-co" data-side="left" style="--x:40.55%;--y:22.95%"><span class="hk-co__k" aria-hidden="true">B</span><b>Implant in the skull</b><span class="hk-co__v">battery and detector</span></span><span class="hk-co" data-side="left" data-state="focus" style="--x:36.45%;--y:44.36%"><span class="hk-co__k" aria-hidden="true">C</span><b>Brain-surface strip</b><span class="hk-co__v">listens first, pulses later</span></span><span class="hk-co" data-side="left" style="--x:38.33%;--y:55.67%"><span class="hk-co__k" aria-hidden="true">D</span><b>Brain</b><span class="hk-co__v">a deeper lead reaches in</span></span><span class="hk-co" data-side="above" style="--x:80.02%;--y:47.23%"><span class="hk-co__k" aria-hidden="true">E</span><b>Clinician screen</b><span class="hk-co__v">reviews logged events</span></span><span class="hk-co" data-side="below" data-state="notrun" style="--x:65.65%;--y:90.60%"><span class="hk-co__k" aria-hidden="true">F</span><b>Test in people</b><span class="hk-co__v">not run; not a part</span></span></div></div><ul class="hk-sr"><li>A: Scalp, closed over the implant</li><li>B: Implant in the skull, battery and detector</li><li>C: Brain-surface strip, listens first, pulses later</li><li>D: Brain, a deeper lead reaches in</li><li>E: Clinician screen, reviews logged events</li><li>F: Test in people, not run; not a part</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A to E show where each part would sit. C, ringed and coloured, is the strip that would listen for weeks before any pulse.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>Figure 1 shows the layers of the head lifted apart. The scalp (A) closes over everything. The implant (B) sits in the skull and holds the battery and the seizure detector.</p>
+ <p>The strip (C) lies on the brain surface. It is the part in colour, because it is where listening happens. A deeper lead reaches into the brain (D).</p>
+ <p>The clinician screen (E) is online review software. There the doctor reads logged events and changes settings inside fixed safety limits.</p>
+ <p>How data leaves the implant is not chosen yet, so it is drawn as a dashed line. The test in people (F) has not run, so it is drawn as a ghost box.</p>
+ <h3>From listening to pulsing, step by step</h3>
+ <p>The order matters more than any single part. Each step below has one person who decides.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Step</th><th scope="col">What the implant does</th><th scope="col">Who decides</th><th scope="col">Patient screen says</th></tr></thead>
+ <tbody>
+ <tr><td>After the operation</td><td>Detection on, pulses off</td><td>Epilepsy doctor</td><td>Your implant is listening.</td></tr>
+ <tr><td>Listen-only weeks</td><td>Logs possible seizure starts</td><td>Epilepsy doctor sets the length; how many weeks is not decided</td><td>For the first weeks it only listens.</td></tr>
+ <tr><td>Event review</td><td>Nothing new</td><td>Doctor marks each event: seizure, false alarm or unsure</td><td>Your doctor will see this at your next review.</td></tr>
+ <tr><td>Ready check</td><td>Nothing new</td><td>Doctor reads the false alarm count</td><td>Pulses are still off.</td></tr>
+ <tr><td>Pulses on</td><td>Short pulse at a seizure start</td><td>Doctor, inside fixed limits</td><td>Today we turned pulses on.</td></tr>
+ <tr><td>Something in doubt</td><td>Keeps listening, holds pulses off</td><td>Doctor checks</td><td>Your implant has paused pulses as a safety step.</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The planned order, from operation to pulses on. Screen words are planned wording for a clinician to check. None is built.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+ </figure>
+ <p>The patient keeps a diary on a phone screen or in a paper booklet. A carer can log seizures too, from their own phone.</p>
+ <p>During review, each logged event sits beside any diary entry from the same time. An event with a diary entry naming a seizure should not be marked a false alarm without a second look.</p>
+ <p>Two safety parts are planned, not built. A pulse balance record logs that each pulse puts in and takes back the same electric charge. A separate hardware cut-off, with its own power, would stop a software fault from pulsing.</p>
+ <p>The contacts would be graphene, a sheet of carbon one atom thick, full of tiny pores. Whether graphene changes scanner heating at all is open question 7.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Public record numbers are about others, not about us. Nothing here is a measured result of NeuroShield RNS.</p>
+ <h3>Public record: what others have shown</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>An approved responsive implant.</b> <span>NeuroPace's RNS System got full approval from the FDA in 2013, as approval P100026. It is for adults with focal epilepsy that drugs do not control.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>A study after approval.</b> <span>Study NCT02403843, on the US public list of tests in people, followed 324 patients with that implant.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>A review of results.</b> <span>A 2020 review of 150 patients at 8 US epilepsy centres (Razavi and others, Epilepsia). Of those followed 3 years or more, half had seizures cut by 82% or more.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Graphene in a brain device, for example.</b> <span>Inbrain Neuroelectronics uses graphene and holds an FDA Breakthrough Device designation for Parkinson's disease. That speeds review; it is not an approval.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Hospital payment.</b> <span>Medicare has a payment group, MS-DRG 023, that covers some brain implant surgery. Our implant would still need its own approval first.</span></div><span class="hk-pill">Public record</span></li>
+ </ul>
+ <p>Items 1 to 3 describe a different, approved device. Its results say nothing about ours.</p>
+ <p>Our summary: other approved epilepsy stimulators exist too. Their scanner rules are not checked here, so we cannot yet compare against them.</p>
+ <h3>Our calculation: our own model, never measured</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Time to spot a seizure.</b> <span>62 milliseconds or less, catching 95.4 in 100 seizures in the model. Our notes do not say what signals or recordings the model was run on. Not run on real brain recordings; the false alarm rate is not known.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>Scanner heating.</b> <span>Under 0.5 °C near the leads in a 3 T scanner. Not run to the ASTM F2182 test method. The lead length and scan settings behind it are not stated.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>Battery life.</b> <span>10 years from a planned 1,200 mAh battery. It rests on the unknown false alarm rate, and no battery has been built.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>Patent crowding.</b> <span>Our rough screen scored this area 78 out of 100 for crowding, and 72 out of 100 for room to design around.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">5</span><div><b>Lead times.</b> <span>About 26 weeks for sealed wire openings, and about 24 weeks for a medical chip run. Guesses from our supply model, not quotes.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <h3>Teaching picture: examples to show scale</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>$42,000 per system, and $1,200 a year per clinician for review software. Example price, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example money to a first sale.</b> <span>About $58 million over about 64 months. That rests on a faster route we guessed and have not checked.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>The typical full-approval route.</b> <span>About 6.5 years and $65 million of evidence. A planning example; real programmes vary widely.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>These money figures are not a forecast. Nothing can be sold before full approval, so a slower route pushes any first sale later.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and the first test for each</h2>
+ <p class="hk-zone"><span><b>Not tested: all of it.</b> No bench, animal or human test has run.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>False alarms on real signals.</b> <span>How often would the detector fire with no seizure? First test: run it on public recorded seizure data and count false alarms per day.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Scanner heating in a body model.</b> <span>Does heating stay under the line? First test: a dummy implant in a gel body model, to the ASTM F2182 method.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Graphene over years.</b> <span>Do porous graphene contacts last? First test: age them in warm salt water and pulse them millions of times.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Battery life with real false alarms.</b> <span>First test: feed the power model with the false alarm counts from the first test above.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether doctors would switch.</b> <span>First test: ten interviews with epilepsy doctors who already use NeuroPace's implant.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>The screen words.</b> <span>Can patients tell listening from pulsing? First test: printed screens, talked through with 5 adults with epilepsy and their carers.</span></div></li>
+ </ol>
+ <p>We would treat a failed first test as a reason to change the plan, not to explain it away.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: when in doubt, the implant does less</h3>
+ <p>In our design, any doubt leads to less action. The implant keeps listening, holds pulses off and says so in words, never a blank or a zero.</p>
+ <p>Only the epilepsy team changes settings, inside fixed limits. A setting outside those limits is refused, and the old settings stay.</p>
+ <p>Before any scan, the epilepsy team switches the implant to scan mode. A wallet card tells scanner staff not to scan until that is confirmed.</p>
+ <p>What to do when a scan is urgent and cannot wait is not designed yet. The treating doctor decides. That is a gap, and we say so.</p>
+ <p>The app and the implant call no one for help. The planned screens say this plainly, with words for a clinician to check.</p>
+ <h3>Privacy: brain signals and diaries are health data</h3>
+ <p>The implant would log brain signals, and the diary would log seizures. Both are health data about one person.</p>
+ <p>In our design, the epilepsy team reads them, and a carer added by the patient can see past logs. A carer cannot change any setting.</p>
+ <p>How the carer's phone links to the patient is not known yet. Which privacy laws apply, and how data is secured, would need checking by an expert.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the FDA path, not legal or regulatory advice. A regulatory expert would need to check it.</p>
+ <p>A permanent brain implant like this would most likely be Class III, the FDA's highest-risk group. The usual route is a PMA (premarket approval), the FDA's full review.</p>
+ <p>NeuroPace's implant took that route, as approval P100026. We do not expect the 510(k) route to fit, because that route is for devices similar to ones already cleared.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.129"><svg class="dk" viewBox="-58.39 -111.30 331.13 293.30" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Five gates on one lane, from bench and animal tests to full approval by the FDA; every gate is drawn shut, because none has started"><title>Five gates on one lane, from bench and animal tests to full approval by the FDA; every gate is drawn shut, because none has started</title><polygon class="ft e" points="-4.8,-11.6 266.7,145.2 219.1,172.7 -52.4,15.9"/><polygon class="fl e" points="-52.4,19.2 219.1,176.0 219.1,172.7 -52.4,15.9"/><polygon class="fr e" points="266.7,148.5 219.1,176.0 219.1,172.7 266.7,145.2"/><path class="dash" d="M-28.6 2.1 L242.9 158.8"/><g data-sp="gate 1"><polygon class="ft e" points="11.4,-38.5 15.2,-36.3 11.4,-34.1 7.6,-36.3"/><polygon class="fl e" points="7.6,3.3 11.4,5.5 11.4,-34.1 7.6,-36.3"/><polygon class="fr e" points="15.2,3.3 11.4,5.5 11.4,-34.1 15.2,-36.3"/></g><g data-sp="gate 1"><polygon class="ft e" points="8.6,-29.1 10.5,-28.0 -23.8,-8.2 -25.7,-9.3"/><polygon class="fl e" points="-25.7,21.5 -23.8,22.6 -23.8,-8.2 -25.7,-9.3"/><polygon class="fr e" points="10.5,2.8 -23.8,22.6 -23.8,-8.2 10.5,-28.0"/></g><g data-sp="gate 1"><polygon class="tex" points="10.5,2.8 -23.8,22.6 -23.8,-8.2 10.5,-28.0"/></g><g data-sp="gate 1"><polygon class="ft e" points="-26.7,-16.5 -22.9,-14.3 -26.7,-12.1 -30.5,-14.3"/><polygon class="fl e" points="-30.5,25.3 -26.7,27.5 -26.7,-12.1 -30.5,-14.3"/><polygon class="fr e" points="-22.9,25.3 -26.7,27.5 -26.7,-12.1 -22.9,-14.3"/></g><g data-sp="gate 2"><polygon class="ft e" points="63.8,-8.2 67.6,-6.0 63.8,-3.8 60.0,-6.0"/><polygon class="fl e" points="60.0,33.6 63.8,35.8 63.8,-3.8 60.0,-6.0"/><polygon class="fr e" points="67.6,33.6 63.8,35.8 63.8,-3.8 67.6,-6.0"/></g><g data-sp="gate 2"><polygon class="ft e" points="61.0,1.1 62.9,2.2 28.6,22.0 26.7,20.9"/><polygon class="fl e" points="26.7,51.7 28.6,52.8 28.6,22.0 26.7,20.9"/><polygon class="fr e" points="62.9,33.0 28.6,52.8 28.6,22.0 62.9,2.2"/></g><g data-sp="gate 2"><polygon class="tex" points="62.9,33.0 28.6,52.8 28.6,22.0 62.9,2.2"/></g><g data-sp="gate 2"><polygon class="ft e" points="25.7,13.8 29.5,15.9 25.7,18.2 21.9,15.9"/><polygon class="fl e" points="21.9,55.5 25.7,57.8 25.7,18.2 21.9,15.9"/><polygon class="fr e" points="29.5,55.5 25.7,57.8 25.7,18.2 29.5,15.9"/></g><g data-sp="gate 3"><polygon class="ft e" points="116.2,22.0 120.0,24.2 116.2,26.4 112.4,24.2"/><polygon class="fl e" points="112.4,63.8 116.2,66.0 116.2,26.4 112.4,24.2"/><polygon class="fr e" points="120.0,63.8 116.2,66.0 116.2,26.4 120.0,24.2"/></g><g data-sp="gate 3"><polygon class="ft e" points="113.4,31.3 115.3,32.4 81.0,52.2 79.1,51.2"/><polygon class="fl e" points="79.1,82.0 81.0,83.0 81.0,52.2 79.1,51.2"/><polygon class="fr e" points="115.3,63.2 81.0,83.0 81.0,52.2 115.3,32.4"/></g><g data-sp="gate 3"><polygon class="tex" points="115.3,63.3 81.0,83.1 81.0,52.3 115.3,32.5"/></g><g data-sp="gate 3"><polygon class="ft e" points="78.1,44.0 81.9,46.2 78.1,48.4 74.3,46.2"/><polygon class="fl e" points="74.3,85.8 78.1,88.0 78.1,48.4 74.3,46.2"/><polygon class="fr e" points="81.9,85.8 78.1,88.0 78.1,48.4 81.9,46.2"/></g><g data-sp="gate 4"><polygon class="ft e" points="168.6,52.3 172.4,54.4 168.6,56.6 164.8,54.4"/><polygon class="fl e" points="164.8,94.0 168.6,96.2 168.6,56.6 164.8,54.4"/><polygon class="fr e" points="172.4,94.0 168.6,96.2 168.6,56.6 172.4,54.4"/></g><g data-sp="gate 4"><polygon class="ft e" points="165.8,61.6 167.7,62.7 133.4,82.5 131.5,81.4"/><polygon class="fl e" points="131.5,112.2 133.4,113.3 133.4,82.5 131.5,81.4"/><polygon class="fr e" points="167.7,93.5 133.4,113.3 133.4,82.5 167.7,62.7"/></g><g data-sp="gate 4"><polygon class="tex" points="167.7,93.5 133.4,113.3 133.4,82.5 167.7,62.7"/></g><g data-sp="gate 4"><polygon class="ft e" points="130.5,74.2 134.3,76.4 130.5,78.6 126.7,76.4"/><polygon class="fl e" points="126.7,116.0 130.5,118.2 130.5,78.6 126.7,76.4"/><polygon class="fr e" points="134.3,116.0 130.5,118.2 130.5,78.6 134.3,76.4"/></g><g data-sp="gate 5"><polygon class="ft e" points="221.0,82.5 224.8,84.7 221.0,86.9 217.2,84.7"/><polygon class="fl e" points="217.2,124.3 221.0,126.5 221.0,86.9 217.2,84.7"/><polygon class="fr e" points="224.8,124.3 221.0,126.5 221.0,86.9 224.8,84.7"/></g><g data-sp="gate 5"><polygon class="ft e" points="218.2,91.9 220.1,93.0 185.8,112.8 183.9,111.7"/><polygon class="fl e" points="183.9,142.5 185.8,143.6 185.8,112.8 183.9,111.7"/><polygon class="fr e" points="220.1,123.8 185.8,143.6 185.8,112.8 220.1,93.0"/></g><g data-sp="gate 5"><polygon class="tex" points="220.1,123.8 185.8,143.6 185.8,112.8 220.1,93.0"/></g><g data-sp="gate 5"><polygon class="ft e" points="182.9,104.5 186.7,106.7 182.9,108.9 179.1,106.7"/><polygon class="fl e" points="179.1,146.3 182.9,148.5 182.9,108.9 179.1,106.7"/><polygon class="fr e" points="186.7,146.3 182.9,148.5 182.9,108.9 186.7,106.7"/></g><path class="co-l" d="M-7.6 -25.3L-7.6 -75.3"/><circle class="co-d" cx="-7.6" cy="-25.3" r="2.6"/><path class="co-l" d="M44.8 4.9L44.8 54.9"/><circle class="co-d" cx="44.8" cy="4.9" r="2.6"/><path class="co-l" d="M97.2 35.2L97.2 -14.8"/><circle class="co-d" cx="97.2" cy="35.2" r="2.6"/><path class="co-l" d="M149.6 65.4L149.6 115.4"/><circle class="co-d" cx="149.6" cy="65.4" r="2.6"/><path class="co-l" d="M202.0 95.7L202.0 45.7"/><circle class="co-d" cx="202.0" cy="95.7" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:15.33%;--y:12.27%"><span class="hk-co__k" aria-hidden="true">1</span><b>Bench and animal tests</b><span class="hk-co__v">heat, sealing, wear</span></span><span class="hk-co" data-side="below" style="--x:31.16%;--y:56.68%"><span class="hk-co__k" aria-hidden="true">2</span><b>Permission to test</b><span class="hk-co__v">an IDE from the FDA</span></span><span class="hk-co" data-side="above" style="--x:46.98%;--y:32.90%"><span class="hk-co__k" aria-hidden="true">3</span><b>Early small test</b><span class="hk-co__v">usually 5 to 15 people</span></span><span class="hk-co" data-side="below" style="--x:62.80%;--y:77.31%"><span class="hk-co__k" aria-hidden="true">4</span><b>Large test</b><span class="hk-co__v">several hospitals</span></span><span class="hk-co" data-side="above" style="--x:78.63%;--y:53.53%"><span class="hk-co__k" aria-hidden="true">5</span><b>Full approval</b><span class="hk-co__v">a PMA</span></span></div></div><ul class="hk-sr"><li>1: Bench and animal tests, heat, sealing, wear</li><li>2: Permission to test, an IDE from the FDA</li><li>3: Early small test, usually 5 to 15 people</li><li>4: Large test, several hospitals</li><li>5: Full approval, a PMA</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 3</b><span class="hk-figplate__t">Five gates, in order. Each is drawn shut: none has started. The order is our reading of the FDA path for a Class III implant.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>Permission to test in people is an IDE (investigational device exemption), under US rule 21 CFR 812. The early test is usually 5 to 15 patients, mainly to check safety.</p>
+ <p>The evidence would include scanner heating tests, detection checked on real recordings, contact wear, battery tests, and software and security records.</p>
+ <p>If the detector were to update itself, it might also need a PCCP (predetermined change control plan). None is agreed. Whether the first version needs one is a question for a regulatory expert.</p>
+ <p>Our main barrier is paying for a large test against NeuroPace's more than 10 years of data.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Seven questions we have not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>How does data leave the implant?</b> <span>A wand held over the head, or a wireless link. This shapes the screens, scan mode and the battery.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Is scanner safety reason enough to switch?</b> <span>Doctors know NeuroPace's implant well. Its current scanner rules: source not checked here.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Seizure prediction now or later?</b> <span>It is left out of the first version. The answer shapes the battery and the screens.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Which epilepsy centre first?</b> <span>Our notes name UC San Francisco only as a possible fit. It has not been approached.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>Share the sealed case with our other implant ideas?</b> <span>Our supply notes suggest it.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">6</span><div><b>What source backs how many patients drugs fail?</b> <span>Until it is linked, we show no figure.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">7</span><div><b>How would graphene contacts cut scanner heating?</b> <span>Our notes claim it but give no reason. Heating mostly comes from the lead's wire and length. First test: the gel body model heating test.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>RNS</dt><dd>Responsive neurostimulation: a pulse sent only when the implant detects a seizure.</dd></div>
+ <div><dt>Focal epilepsy</dt><dd>Epilepsy where seizures start in one part of the brain.</dd></div>
+ <div><dt>Logged event</dt><dd>A possible seizure start that the implant recorded for the doctor to read.</dd></div>
+ <div><dt>False alarm</dt><dd>A logged event that was not a seizure.</dd></div>
+ <div><dt>Ready check</dt><dd>The doctor's review of the listen-only weeks before pulses are turned on.</dd></div>
+ <div><dt>MRI</dt><dd>Magnetic resonance imaging: a hospital scanner that uses a strong magnet and radio waves.</dd></div>
+ <div><dt>3 T</dt><dd>3 tesla: a strong MRI scanner, common in hospitals.</dd></div>
+ <div><dt>ASTM F2182</dt><dd>A standard lab method to measure heating near an implant in a scanner.</dd></div>
+ <div><dt>Graphene</dt><dd>A sheet of carbon one atom thick.</dd></div>
+ <div><dt>Charge-balanced pulse</dt><dd>A pulse that puts in and takes back the same electric charge.</dd></div>
+ <div><dt>mAh</dt><dd>Milliamp-hours: how much charge a battery holds.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>Class III</dt><dd>The FDA's highest-risk group of medical devices.</dd></div>
+ <div><dt>IDE</dt><dd>Investigational device exemption: FDA permission to test an unapproved device in people.</dd></div>
+ <div><dt>PMA</dt><dd>Premarket approval: the FDA's full review for highest-risk devices.</dd></div>
+ <div><dt>510(k)</dt><dd>An FDA route that clears a device similar to one already on sale. Clearance is not approval.</dd></div>
+ <div><dt>PCCP</dt><dd>Predetermined change control plan: an agreed plan for how self-updating software may change.</dd></div>
+ <div><dt>MS-DRG 023</dt><dd>A Medicare payment group that covers some brain implant surgery.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../startups/neuroshield-rns.html">NeuroShield RNS idea page</a></li>
+ <li><a href="../memos/neuroshield-rns.html">Full notes (memo)</a></li>
+ <li><a href="../decks/neuroshield-rns.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

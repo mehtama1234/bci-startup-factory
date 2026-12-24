@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseDot Neuro · White paper</title>
+<meta name="description" content="A white paper on PulseDot Neuro, our untested idea for a pea-sized brain implant that a wearable cap would power through the skull. The problem, how it would work, evidence by label, gaps, and the regulation path.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* PulseDot Neuro only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about PulseDot Neuro">
+ <a href="../startups/pulsedot-neuro.html">Idea page</a>
+ <a href="../memos/pulsedot-neuro.html">Full notes (memo)</a>
+ <a href="../decks/pulsedot-neuro.html">Slide deck</a>
+ <a href="pulsedot-neuro.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">PulseDot Neuro <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it would work</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Our idea, not a company</span><span>Untested</span></p>
+ <svg class="hk-mark" width="196" height="40" viewBox="0 0 196 40" role="img" aria-label="PulseDot Neuro mark: a cap above a band of bone, with dashed lines of power crossing the bone to one small dot below"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.2 C 9.8 4.1, 30.6 3.6, 37.8 9.8" stroke-width="1.8"/><path d="M1.8 16.1 C 9.4 15.2, 16.8 15.6, 21.6 15.4 S 33.6 15.1, 40.6 16.3" stroke-width="1.3"/><path d="M2.2 21.4 C 9.6 20.6, 15.8 21.1, 21.4 20.8 S 33.2 20.5, 40.2 21.6" stroke-width="1.3"/><path d="M6.8 20.3 l2.3 -3.5 M14.6 20.2 l2.4 -3.6 M27.2 20 l2.3 -3.5 M34.6 20.3 l2.3 -3.5" stroke-width=".9"/><path d="M14.2 9.6 L15.9 13.6 M21.2 8.1 L21.3 13.3 M28.3 9.4 L26.6 13.6" stroke-width="1.3" stroke-dasharray="1.6 2.2"/><path d="M16.9 23.4 L18.8 27.2 M21.3 23.3 L21.3 26.6 M25.6 23.4 L23.8 27.2" stroke-width="1.3" stroke-dasharray="1.6 2.2"/><path d="M3.4 35.4 c 2 -1.6, 4.2 -1.4, 6 0 s 4 1.5, 6 0 s 4.1 -1.5, 6 0 s 4 1.4, 6 0 s 4 -1.5, 6 0 s 3.4 1.2, 5 .2" stroke-width="1.1"/></g><circle cx="21.3" cy="30.4" r="2.7" fill="currentColor"/><text x="50" y="26">PulseDot<tspan class="hk-mark__tag" dx="7">Neuro</tspan></text></svg>
+ <h1>PulseDot Neuro: <em>a planned brain implant with no battery, powered through the skull by a cap</em></h1>
+ <p class="hk-lede">For neurosurgeons, psychiatrists and device engineers who want the plan, its numbers and its gaps in one place.</p>
+ <p class="hk-paper__by">Written by Sense.Silicon, December 2026. PulseDot Neuro is a made-up working name, close to Motif Neurotech's implant, so it will change. We plan and fund device companies, so we are not a neutral judge. If you are struggling now, talk to your own doctor or call your local crisis line.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it would work</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">PulseDot Neuro in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>PulseDot Neuro is our untested plan for a brain implant, which we aim to make pea-sized, for severe depression that other treatments have not helped.</li>
+ <li>The plan: an implant with no battery, powered through the skull bone by a wearable cap. Motif Neurotech's implant may be battery-free too, so what sets PulseDot apart is still open.</li>
+ <li>That would remove the neck wire and chest battery of today's brain stimulators. The cap would act as the on switch.</li>
+ <li>Nothing is built or tested on a bench, in an animal or in a person. It is not cleared by the FDA.</li>
+ <li>We want advice from a university neurosurgery centre and from psychiatrists who treat severe depression.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">Today's brain stimulators need a neck wire and a chest battery</h2>
+ <p>A deep brain stimulator sends small electrical pulses into the brain. Today's versions run a wire under the skin of the neck to a battery in the chest.</p>
+ <p>They are used for Parkinson's disease. For depression they are still being tested, and as far as we know they are not approved in the US. This is general background; we have not checked a source.</p>
+ <p>We have not interviewed any patients, carers, psychiatrists or surgeons yet. What follows is our reading of their needs, not their words.</p>
+ <h3>Three groups meet this problem</h3>
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Patients.</b> <span>Our first choice is people with severe depression that other treatments have not helped. Many are tired and low in energy, so every extra step at home costs them.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Neurosurgeons.</b> <span>Neck wires can break or get infected, which means more surgery (Fenoy and Simpson, Journal of Neurosurgery, 2014).</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Psychiatrists.</b> <span>They refer patients and set the therapy. A device that needs a long operation and battery care is a hard thing to offer.</span></div></li>
+ </ol>
+ <p>The battery brings its own burden. Some need surgery to replace every few years. Rechargeable ones last longer but must be charged often. This is general background; source not checked here.</p>
+ <p>The operation itself is long. Today's deep brain stimulator surgery can take several hours, again general background that we have not checked.</p>
+ <h3>Three design lines pull against each other</h3>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">A</span><div><b>Enough power.</b> <span>The cap should send at least 1.25 times the power the node needs, even when the cap slips a little.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">B</span><div><b>Head heat.</b> <span>We borrowed the US phone limit of 1.6 watts absorbed per kilogram of tissue, averaged over 1 gram of tissue, as our line. The right limit for this power link is not chosen yet.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">C</span><div><b>Brain warming.</b> <span>Brain tissue should warm by under 2.0 °C. This is a line we set, not a result.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ol>
+ <p>More power makes the node easier to reach through bone, but more power also means more heat. A slipped cap needs more power to make up the gap. That is the heart of the design problem.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">A cap above the bone feeds a node below it</h2>
+ <p>Use would start with one short operation. A surgeon places the node just under the skull bone, above the dura, the brain's tough outer cover. It would not go into the brain.</p>
+ <p>Our plan aims for a 20-minute placement, to save operating-room time. That time has never been measured, and who would check it is an open question.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.689"><svg class="dk" viewBox="-307.56 -212.00 591.25 350.00" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A wearable cap would send power through the skull to a planned node we aim to make pea-sized, sitting just above the brain&#x27;s outer cover, drawn as layers lifted apart, with the clinic software dashed because it is not built"><title>A wearable cap would send power through the skull to a planned node we aim to make pea-sized, sitting just above the brain&#x27;s outer cover, drawn as layers lifted apart, with the clinic software dashed because it is not built</title><polygon class="sh" points="0.0,14.4 83.1,62.4 20.8,98.4 -62.4,50.4"/><polygon class="ft e" points="0.0,-24.0 166.3,72.0 72.7,126.0 -93.5,30.0"/><polygon class="fl e" points="-93.5,36.0 72.7,132.0 72.7,126.0 -93.5,30.0"/><polygon class="fr e" points="166.3,78.0 72.7,132.0 72.7,126.0 166.3,72.0"/><polygon class="side-h" points="-93.5,36.0 72.7,132.0 72.7,126.0 -93.5,30.0"/><path class="gl" d="M15.6 -15.0L-77.9 39.0M31.2 -6.0L-62.4 48.0M46.8 3.0L-46.8 57.0M62.4 12.0L-31.2 66.0M77.9 21.0L-15.6 75.0M93.5 30.0L0.0 84.0M109.1 39.0L15.6 93.0M124.7 48.0L31.2 102.0M140.3 57.0L46.8 111.0M155.9 66.0L62.4 120.0M-15.6 -15.0L150.7 81.0M-31.2 -6.0L135.1 90.0M-46.8 3.0L119.5 99.0M-62.4 12.0L103.9 108.0M-77.9 21.0L88.3 117.0"/><path class="dash" d="M-62.4 27.6L-62.4 -164.4"/><path class="dash" d="M20.8 75.6L20.8 -116.4"/><path class="dash" d="M83.1 39.6L83.1 -152.4"/><g data-sp="brain surface"><polygon class="ft e" points="0.0,-20.4 83.1,27.6 20.8,63.6 -62.4,15.6"/><polygon class="fl e" points="-62.4,30.0 20.8,78.0 20.8,63.6 -62.4,15.6"/><polygon class="fr e" points="83.1,42.0 20.8,78.0 20.8,63.6 83.1,27.6"/></g><g data-sp="brain surface"><path class="ln-fill" d="M-7.3 -10.2 L12.0 -3.3 L21.8 10.2 L46.8 17.4 L64.4 32.4"/></g><g data-sp="brain surface"><path class="ln-fill" d="M-19.7 -3.0 L-0.5 3.9 L9.4 17.4 L34.3 24.6 L52.0 39.6"/></g><g data-sp="brain surface"><path class="ln-fill" d="M-32.2 4.2 L-13.0 11.1 L-3.1 24.6 L21.8 31.8 L39.5 46.8"/></g><g data-sp="brain surface"><path class="ln-fill" d="M-44.7 11.4 L-25.5 18.3 L-15.6 31.8 L9.4 39.0 L27.0 54.0"/></g><g data-sp="dura"><polygon class="ft e" points="0.0,-71.4 83.1,-23.4 20.8,12.6 -62.4,-35.4"/><polygon class="fl e" points="-62.4,-32.4 20.8,15.6 20.8,12.6 -62.4,-35.4"/><polygon class="fr e" points="83.1,-20.4 20.8,15.6 20.8,12.6 83.1,-23.4"/></g><g data-sp="node"><g class="focus"><polygon class="fr e" points="-0.6,-35.4 -0.5,-36.4 -0.1,-37.4 0.6,-38.3 1.5,-39.1 2.6,-39.9 3.9,-40.5 5.4,-41.1 7.0,-41.5 8.7,-41.7 10.4,-41.8 12.1,-41.7 13.8,-41.5 15.4,-41.1 16.9,-40.5 18.2,-39.9 19.3,-39.1 20.2,-38.3 20.9,-37.4 21.3,-36.4 21.4,-35.4 21.4,-29.4 21.3,-28.4 20.9,-27.4 20.2,-26.5 19.3,-25.7 18.2,-24.9 16.9,-24.2 15.4,-23.7 13.8,-23.4 12.1,-23.1 10.4,-23.0 8.7,-23.1 7.0,-23.4 5.4,-23.7 3.9,-24.2 2.6,-24.9 1.5,-25.7 0.6,-26.5 -0.1,-27.4 -0.5,-28.4 -0.6,-29.4"/><polygon class="ft e" points="18.2,-30.9 16.9,-30.3 15.4,-29.7 13.8,-29.3 12.1,-29.1 10.4,-29.0 8.7,-29.1 7.0,-29.3 5.4,-29.7 3.9,-30.3 2.6,-30.9 1.5,-31.7 0.6,-32.5 -0.1,-33.4 -0.5,-34.4 -0.6,-35.4 -0.5,-36.4 -0.1,-37.4 0.6,-38.3 1.5,-39.1 2.6,-39.9 3.9,-40.5 5.4,-41.1 7.0,-41.5 8.7,-41.7 10.4,-41.8 12.1,-41.7 13.8,-41.5 15.4,-41.1 16.9,-40.5 18.2,-39.9 19.3,-39.1 20.2,-38.3 20.9,-37.4 21.3,-36.4 21.4,-35.4 21.3,-34.4 20.9,-33.4 20.2,-32.5 19.3,-31.7"/><polygon class="ln" points="14.5,-33.0 13.8,-32.7 13.1,-32.4 12.2,-32.2 11.3,-32.0 10.4,-32.0 9.5,-32.0 8.6,-32.2 7.7,-32.4 6.9,-32.7 6.2,-33.0 5.6,-33.4 5.2,-33.9 4.8,-34.4 4.6,-34.9 4.5,-35.4 4.6,-35.9 4.8,-36.4 5.2,-36.9 5.6,-37.4 6.2,-37.8 6.9,-38.1 7.7,-38.4 8.6,-38.6 9.5,-38.8 10.4,-38.8 11.3,-38.8 12.2,-38.6 13.1,-38.4 13.8,-38.1 14.5,-37.8 15.1,-37.4 15.6,-36.9 16.0,-36.4 16.2,-35.9 16.3,-35.4 16.2,-34.9 16.0,-34.4 15.6,-33.9 15.1,-33.4"/></g></g><g data-sp="skull"><path class="dash" d="M-1.2 -95.5L2.6 -39.9"/></g><g data-sp="skull"><path class="dash" d="M22.0 -82.1L18.2 -30.9"/></g><g data-sp="skull"><path class="dash" d="M22.0 -95.5L18.2 -39.9"/></g><g data-sp="skull"><path class="dash" d="M-1.2 -82.1L2.6 -30.9"/></g><g data-state="notrun"><polygon class="tex" points="79.0,70.8 110.2,88.8 85.2,103.2 54.0,85.2"/><path class="ghost" d="M79.0 70.8L110.2 88.8M110.2 88.8L85.2 103.2M85.2 103.2L54.0 85.2M54.0 85.2L79.0 70.8M79.0 46.8L110.2 64.8M110.2 64.8L85.2 79.2M85.2 79.2L54.0 61.2M54.0 61.2L79.0 46.8M79.0 70.8L79.0 46.8M110.2 88.8L110.2 64.8M85.2 103.2L85.2 79.2M54.0 85.2L54.0 61.2"/></g><g data-sp="skull"><polygon class="ft e" points="0.0,-142.8 83.1,-94.8 20.8,-58.8 -62.4,-106.8"/><polygon class="fl e" points="-62.4,-94.8 20.8,-46.8 20.8,-58.8 -62.4,-106.8"/><polygon class="fr e" points="83.1,-82.8 20.8,-46.8 20.8,-58.8 83.1,-94.8"/></g><g data-sp="skull"><polygon class="tex" points="-62.4,-96.6 20.8,-48.6 20.8,-57.0 -62.4,-105.0"/></g><g data-sp="skull"><path class="dash" d="M-4.2 -159.6L-1.2 -107.5"/></g><g data-sp="skull"><path class="dash" d="M24.9 -142.8L22.0 -94.1"/></g><g data-sp="skull"><path class="dash" d="M24.9 -159.6L22.0 -107.5"/></g><g data-sp="skull"><path class="dash" d="M-4.2 -142.8L-1.2 -94.1"/></g><g data-sp="wearable cap"><polygon class="ft e" points="0.0,-189.6 70.7,-148.8 20.8,-120.0 -49.9,-160.8"/><polygon class="fl e" points="-49.9,-157.2 20.8,-116.4 20.8,-120.0 -49.9,-160.8"/><polygon class="fr e" points="70.7,-145.2 20.8,-116.4 20.8,-120.0 70.7,-148.8"/></g><g data-sp="wearable cap"><polygon class="fr e" points="-13.1,-157.8 -12.8,-159.9 -12.0,-162.0 -10.6,-164.0 -8.6,-165.8 -6.2,-167.4 -3.4,-168.8 -0.3,-169.9 3.1,-170.7 6.7,-171.2 10.4,-171.4 14.1,-171.2 17.7,-170.7 21.1,-169.9 24.2,-168.8 27.0,-167.4 29.4,-165.8 31.3,-164.0 32.8,-162.0 33.6,-159.9 33.9,-157.8 33.9,-154.8 33.6,-152.7 32.8,-150.6 31.3,-148.6 29.4,-146.8 27.0,-145.2 24.2,-143.8 21.1,-142.7 17.7,-141.9 14.1,-141.4 10.4,-141.2 6.7,-141.4 3.1,-141.9 -0.3,-142.7 -3.4,-143.8 -6.2,-145.2 -8.6,-146.8 -10.6,-148.6 -12.0,-150.6 -12.8,-152.7 -13.1,-154.8"/><polygon class="ft e" points="27.0,-148.2 24.2,-146.8 21.1,-145.7 17.7,-144.9 14.1,-144.4 10.4,-144.2 6.7,-144.4 3.1,-144.9 -0.3,-145.7 -3.4,-146.8 -6.2,-148.2 -8.6,-149.8 -10.6,-151.6 -12.0,-153.6 -12.8,-155.7 -13.1,-157.8 -12.8,-159.9 -12.0,-162.0 -10.6,-164.0 -8.6,-165.8 -6.2,-167.4 -3.4,-168.8 -0.3,-169.9 3.1,-170.7 6.7,-171.2 10.4,-171.4 14.1,-171.2 17.7,-170.7 21.1,-169.9 24.2,-168.8 27.0,-167.4 29.4,-165.8 31.3,-164.0 32.8,-162.0 33.6,-159.9 33.9,-157.8 33.6,-155.7 32.8,-153.6 31.3,-151.6 29.4,-149.8"/><polygon class="ln-fill" points="22.3,-150.9 20.3,-149.9 18.1,-149.1 15.6,-148.5 13.0,-148.2 10.4,-148.0 7.7,-148.2 5.2,-148.5 2.7,-149.1 0.5,-149.9 -1.6,-150.9 -3.3,-152.1 -4.7,-153.4 -5.7,-154.8 -6.3,-156.3 -6.5,-157.8 -6.3,-159.3 -5.7,-160.8 -4.7,-162.2 -3.3,-163.5 -1.6,-164.7 0.5,-165.7 2.7,-166.5 5.2,-167.1 7.7,-167.4 10.4,-167.6 13.0,-167.4 15.6,-167.1 18.1,-166.5 20.3,-165.7 22.3,-164.7 24.1,-163.5 25.5,-162.2 26.5,-160.8 27.1,-159.3 27.3,-157.8 27.1,-156.3 26.5,-154.8 25.5,-153.4 24.1,-152.1"/><polygon class="ln-fill" points="17.7,-153.6 16.4,-153.0 15.1,-152.5 13.6,-152.2 12.0,-151.9 10.4,-151.9 8.8,-151.9 7.2,-152.2 5.7,-152.5 4.3,-153.0 3.1,-153.6 2.1,-154.3 1.2,-155.1 0.6,-156.0 0.2,-156.9 0.1,-157.8 0.2,-158.7 0.6,-159.6 1.2,-160.5 2.1,-161.3 3.1,-162.0 4.3,-162.6 5.7,-163.1 7.2,-163.4 8.8,-163.7 10.4,-163.7 12.0,-163.7 13.6,-163.4 15.1,-163.1 16.4,-162.6 17.7,-162.0 18.7,-161.3 19.6,-160.5 20.2,-159.6 20.6,-158.7 20.7,-157.8 20.6,-156.9 20.2,-156.0 19.6,-155.1 18.7,-154.3"/></g><g data-sp="wearable cap"><polygon class="ft e" points="20.8,-140.4 30.1,-135.0 20.8,-129.6 11.4,-135.0"/><polygon class="fl e" points="11.4,-129.0 20.8,-123.6 20.8,-129.6 11.4,-135.0"/><polygon class="fr e" points="30.1,-129.0 20.8,-123.6 20.8,-129.6 30.1,-135.0"/></g><g data-sp="node"><polygon class="halo" points="28.1,-19.2 25.6,-18.0 22.9,-16.9 20.0,-16.1 16.9,-15.5 13.7,-15.1 10.4,-15.0 7.1,-15.1 3.9,-15.5 0.8,-16.1 -2.1,-16.9 -4.8,-18.0 -7.3,-19.2 -9.4,-20.6 -11.2,-22.2 -12.7,-23.9 -13.7,-25.7 -14.4,-27.5 -14.6,-29.4 -14.4,-31.3 -13.7,-33.1 -12.7,-34.9 -11.2,-36.6 -9.4,-38.2 -7.3,-39.6 -4.8,-40.8 -2.1,-41.9 0.8,-42.7 3.9,-43.3 7.1,-43.7 10.4,-43.8 13.7,-43.7 16.9,-43.3 20.0,-42.7 22.9,-41.9 25.6,-40.8 28.1,-39.6 30.2,-38.2 32.0,-36.6 33.5,-34.9 34.5,-33.1 35.2,-31.3 35.4,-29.4 35.2,-27.5 34.5,-25.7 33.5,-23.9 32.0,-22.2 30.2,-20.6"/></g><path class="co-l" d="M-24.9 -174.0L-94.9 -174.0"/><circle class="co-d" cx="-24.9" cy="-174.0" r="2.6"/><path class="co-l co-off" d="M-31.2 -118.8L-101.2 -118.8"/><circle class="co-d co-off" cx="-31.2" cy="-118.8" r="2.6"/><path class="co-l co-f" d="M-1.6 -35.7L-151.6 -31.7"/><circle class="co-d co-f" cx="-1.6" cy="-35.7" r="2.6"/><path class="co-l co-off" d="M-31.2 -51.8L-101.2 -65.8"/><circle class="co-d co-off" cx="-31.2" cy="-51.8" r="2.6"/><path class="co-l co-off" d="M-31.2 4.8L-101.2 4.8"/><circle class="co-d co-off" cx="-31.2" cy="4.8" r="2.6"/><path class="co-l" d="M97.7 84.0L127.7 114.0"/><circle class="co-d" cx="97.7" cy="84.0" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:35.96%;--y:10.86%"><span class="hk-co__k" aria-hidden="true">A</span><b>Wearable cap</b><span class="hk-co__v">sends power by a magnetic field</span></span><span class="hk-co" data-side="left" data-phone="off" style="--x:34.91%;--y:26.63%"><span class="hk-co__k" aria-hidden="true">B</span><b>Skull</b><span class="hk-co__v">bone the power passes through</span></span><span class="hk-co" data-side="left" data-state="focus" style="--x:26.38%;--y:51.51%"><span class="hk-co__k" aria-hidden="true">C</span><b>PulseDot node</b><span class="hk-co__v">pea-sized is our aim; would give small pulses</span></span><span class="hk-co" data-side="left" data-phone="off" style="--x:34.91%;--y:41.76%"><span class="hk-co__k" aria-hidden="true">D</span><b>Dura</b><span class="hk-co__v">the brain&#x27;s tough outer cover</span></span><span class="hk-co" data-side="left" data-phone="off" style="--x:34.91%;--y:61.94%"><span class="hk-co__k" aria-hidden="true">E</span><b>Brain surface</b><span class="hk-co__v">the area the pulses reach</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:73.62%;--y:93.14%"><span class="hk-co__k" aria-hidden="true">F</span><b>Clinic software</b><span class="hk-co__v">not built yet; a gap, not a part</span></span></div></div><ul class="hk-sr"><li>A: Wearable cap, sends power by a magnetic field</li><li>B: Skull, bone the power passes through</li><li>C: PulseDot node, pea-sized is our aim; would give small pulses</li><li>D: Dura, the brain&#x27;s tough outer cover</li><li>E: Brain surface, the area the pulses reach</li><li>F: Clinic software, not built yet; a gap, not a part</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A to E show how our planned parts would stack, not to scale. C is in colour: the node, with no battery, fed only through the bone. F is not built.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>Figure 1 shows the planned parts as layers lifted apart. The wearable cap (A) holds a flat coil. It would send power down by a magnetic field.</p>
+ <p>The power passes through the skull (B). The node (C) would turn it into electricity with a magnetoelectric layer: a material that makes a voltage when a magnetic field squeezes it.</p>
+ <p>The node then gives small pulses through the dura (D) to a chosen area of the brain surface (E). Which area to target is not chosen yet.</p>
+ <p>This is not the same therapy as a deep brain stimulator. The node would reach only the brain surface, not the deep targets those stimulators use. Whether surface stimulation helps depression is not known.</p>
+ <p>The psychiatrist would set the pulses in clinic software (F). It is not built, so it is drawn as a dashed box.</p>
+ <h3>The cap would be the on switch</h3>
+ <p>With no battery, the node could only work while the cap sits over it. Take the cap off, and the design aims for the node to go quiet. That is a design aim, not tested.</p>
+ <p>Powering an implant from outside, with no battery, is not new. Our notes say Motif Neurotech's implant is battery-free too; we have not checked this.</p>
+ <h3>What a home session would look like</h3>
+ <p>The patient would use a lent tablet paired with the cap. Each screen has one large button, and status is always shown in words.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Moment</th><th scope="col">The tablet says</th><th scope="col">Cap</th><th scope="col">At the node</th></tr></thead>
+ <tbody>
+ <tr><td>Ready</td><td>"Cap found. Ready to start."</td><td>cap in place</td><td>node found, no pulses yet</td></tr>
+ <tr><td>Running</td><td>Time left, and "Working" in large text</td><td>cap in place</td><td>power crosses the bone; node gives small pulses</td></tr>
+ <tr><td>Heat pause</td><td>"Your session paused to keep your head cool."</td><td>cap in place</td><td>node paused to cool</td></tr>
+ <tr><td>Cap slipped</td><td>"The cap has moved. Your session has paused. Put it back as the picture shows."</td><td>cap moved</td><td>too little power; node paused</td></tr>
+ <tr><td>Cap off in a heat pause</td><td>"If you take the cap off, put it back within [2] minutes or the session ends early."</td><td>cap off</td><td>node quiet, as a design aim</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">One made-up home session. Tablet words come from our draft screens; the node column is our plain summary. Words in square brackets are not decided.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+ </figure>
+ <p>Three heat pauses would end the session, and the clinic is told. The screen then says: "You did nothing wrong. Your clinic will see this."</p>
+ <p>Stop and "I feel unwell" would always work. A missed day brings no streaks and no blame. These words are drafts that psychiatrists and patients must check.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each item below carries one label. Public record items are about others, not about us. Nothing here is a measured result of PulseDot Neuro.</p>
+ <h3>Public record: what others have shown</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Neck wires cause trouble.</b> <span>A 2014 review reported that brain stimulator wires can break or get infected, needing more surgery (Fenoy and Simpson, Journal of Neurosurgery).</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>A wireless implant over the dura worked in one person.</b> <span>A man with paralysis of all four limbs moved a body frame with it (Benabid and others, The Lancet Neurology, 2019). It recorded signals; it did not stimulate.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>A tiny magnetoelectric implant stimulated nerves.</b> <span>A lab study, on nerves and not the brain (Chen, Robinson and others, Nature Biomedical Engineering, 2022).</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">4</span><div><b>A similar implant is in a test in people.</b> <span>Motif Neurotech's RESONATE study, for depression. Registry number NCT07594483, sponsor Motif Neurotech. The number is from our data files; source not checked here.</span></div><span class="hk-pill">Public record</span></li>
+ </ul>
+ <p>We chose which papers count. They show that parts of the idea have worked in other designs, not that ours works.</p>
+ <h3>Our calculation: lines, scores and planning sums we set, never measured</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Power margin line.</b> <span>At least 1.25 times the power the node needs. A target, not a result.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>Head heat line.</b> <span>1.6 watts per kilogram, averaged over 1 gram of tissue, the US phone limit (source not checked here). The choice to borrow it is ours.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>Brain warming line.</b> <span>Under 2.0 °C. Our power model has not yet been run against these lines.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>Patent scores.</b> <span>78 out of 100 for crowding in the busiest area, and 64 out of 100 for room to design around it.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">5</span><div><b>Money before a first sale.</b> <span>Our spreadsheet model gives about $64 million and 70 months. Its inputs are not published on this site yet.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <p>The power model sits in our shared studio software. Its starting numbers are made up, such as 12 millimetres from cap to node. It also assumes four nodes, while the idea page describes one. The node count does not enter its power or warming sums, so both lines are checked for one node. The planned bench model also uses one sample node.</p>
+ <h3>Teaching picture: example prices and wait times</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Example prices.</b> <span>$28,000 per implant and $3,500 per cap. Example numbers we made up, not live prices and not a quote. The care plan price is not set.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Wait times for parts and labs.</b> <span>About 26 weeks for sealed wire passages, 24 for a shared chip run and 22 for an animal lab. Planning guesses, not quotes.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>These figures are not a forecast. They are inputs for thinking about scale. Nothing is on sale, and we have no customers, partners or measured results.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and the first test for each</h2>
+ <p class="hk-zone"><span><b>Not tested: all of it.</b> No bench, animal or human test has run.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Power when the cap slips.</b> <span>How far can the cap move before power drops too low? First test: a coil and sample node in salt water, moved step by step.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Heat in the scalp and bone.</b> <span>Does the head stay under our lines? First test: our heat model, checked by an outside expert, then tissue-like gel.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>The seal.</b> <span>Does body fluid get into the node? First test: soak sample sealed cases in warm salt water and watch for leaks.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Quiet without the cap.</b> <span>Does the node stop when the cap is off? First test: the same bench model, with the cap lifted away.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether it helps anyone.</b> <span>Never tested. First step: read published results and talk with psychiatrists, long before any test in people.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Daily use by tired people.</b> <span>Can patients place the cap alone and wear it daily? First test: paper screens with a few people and their carers.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Referrals.</b> <span>Would psychiatrists send patients to surgeons for this? First test: interviews about how referrals work today.</span></div></li>
+ </ol>
+ <p>Some settings cannot be guessed on paper. Pulse settings, session length and node size would come from bench, animal and early human tests.</p>
+ <p>We would treat a failed first test as a reason to change the plan, not to explain it away.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: the design aims to stop when anything fails</h3>
+ <p>With no battery in the head, the design aims for therapy to stop if the cap or tablet fails. This is not tested.</p>
+ <p>The cap would have limits on heat in the head. A heat pause would start again by itself, and three pauses would end the session.</p>
+ <p>Our patent notes point to a separate hardware cut-off that removes power if anything goes wrong. Whether we build it is an open question.</p>
+ <p>A crisis answer on the weekly check-in would show a crisis line and an emergency number. Who sees that alert at night is not decided. That is a gap.</p>
+ <p>Three more safety questions have no answer yet. Our plan does not yet cover infection at the implant site, taking the node out again, or MRI scans.</p>
+ <p>MRI (magnetic resonance imaging) is a common hospital scan that uses strong magnets. A person with the node may one day need one, so this would need testing.</p>
+ <h3>Privacy: the patient decides what a carer sees</h3>
+ <p>The clinic would see when a session is done, if it ends early, and the mood answers. A carer would see only what the patient allows.</p>
+ <p>A carer's text invite would never name the treatment. The settings screen where the patient changes this is not designed yet.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the FDA path, not legal or regulatory advice. A regulatory expert would need to check it.</p>
+ <p>A permanent brain implant would most likely be Class III, the FDA's highest-risk group. The usual route is a PMA (premarket approval), the FDA's full review.</p>
+ <p>We do not expect the 510(k) route to fit. It clears a device similar to one already on sale, and Motif's similar implant is still in testing.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.185"><svg class="dk" viewBox="-58.39 -111.30 383.52 323.55" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Six planned steps on one lane, from an early FDA meeting to full approval; every gate is drawn shut, because none has started"><title>Six planned steps on one lane, from an early FDA meeting to full approval; every gate is drawn shut, because none has started</title><polygon class="ft e" points="-4.8,-11.6 319.1,175.4 271.5,202.9 -52.4,15.9"/><polygon class="fl e" points="-52.4,19.2 271.5,206.2 271.5,202.9 -52.4,15.9"/><polygon class="fr e" points="319.1,178.8 271.5,206.2 271.5,202.9 319.1,175.4"/><path class="dash" d="M-28.6 2.1 L295.3 189.1"/><g data-sp="gate 1"><polygon class="ft e" points="11.4,-38.5 15.2,-36.3 11.4,-34.1 7.6,-36.3"/><polygon class="fl e" points="7.6,3.3 11.4,5.5 11.4,-34.1 7.6,-36.3"/><polygon class="fr e" points="15.2,3.3 11.4,5.5 11.4,-34.1 15.2,-36.3"/></g><g data-sp="gate 1"><polygon class="ft e" points="8.6,-29.1 10.5,-28.0 -23.8,-8.2 -25.7,-9.3"/><polygon class="fl e" points="-25.7,21.5 -23.8,22.6 -23.8,-8.2 -25.7,-9.3"/><polygon class="fr e" points="10.5,2.8 -23.8,22.6 -23.8,-8.2 10.5,-28.0"/></g><g data-sp="gate 1"><polygon class="tex" points="10.5,2.8 -23.8,22.6 -23.8,-8.2 10.5,-28.0"/></g><g data-sp="gate 1"><polygon class="ft e" points="-26.7,-16.5 -22.9,-14.3 -26.7,-12.1 -30.5,-14.3"/><polygon class="fl e" points="-30.5,25.3 -26.7,27.5 -26.7,-12.1 -30.5,-14.3"/><polygon class="fr e" points="-22.9,25.3 -26.7,27.5 -26.7,-12.1 -22.9,-14.3"/></g><g data-sp="gate 2"><polygon class="ft e" points="63.8,-8.2 67.6,-6.0 63.8,-3.8 60.0,-6.0"/><polygon class="fl e" points="60.0,33.6 63.8,35.8 63.8,-3.8 60.0,-6.0"/><polygon class="fr e" points="67.6,33.6 63.8,35.8 63.8,-3.8 67.6,-6.0"/></g><g data-sp="gate 2"><polygon class="ft e" points="61.0,1.1 62.9,2.2 28.6,22.0 26.7,20.9"/><polygon class="fl e" points="26.7,51.7 28.6,52.8 28.6,22.0 26.7,20.9"/><polygon class="fr e" points="62.9,33.0 28.6,52.8 28.6,22.0 62.9,2.2"/></g><g data-sp="gate 2"><polygon class="tex" points="62.9,33.0 28.6,52.8 28.6,22.0 62.9,2.2"/></g><g data-sp="gate 2"><polygon class="ft e" points="25.7,13.8 29.5,15.9 25.7,18.2 21.9,15.9"/><polygon class="fl e" points="21.9,55.5 25.7,57.8 25.7,18.2 21.9,15.9"/><polygon class="fr e" points="29.5,55.5 25.7,57.8 25.7,18.2 29.5,15.9"/></g><g data-sp="gate 3"><polygon class="ft e" points="116.2,22.0 120.0,24.2 116.2,26.4 112.4,24.2"/><polygon class="fl e" points="112.4,63.8 116.2,66.0 116.2,26.4 112.4,24.2"/><polygon class="fr e" points="120.0,63.8 116.2,66.0 116.2,26.4 120.0,24.2"/></g><g data-sp="gate 3"><polygon class="ft e" points="113.4,31.3 115.3,32.4 81.0,52.2 79.1,51.2"/><polygon class="fl e" points="79.1,82.0 81.0,83.0 81.0,52.2 79.1,51.2"/><polygon class="fr e" points="115.3,63.2 81.0,83.0 81.0,52.2 115.3,32.4"/></g><g data-sp="gate 3"><polygon class="tex" points="115.3,63.3 81.0,83.1 81.0,52.3 115.3,32.5"/></g><g data-sp="gate 3"><polygon class="ft e" points="78.1,44.0 81.9,46.2 78.1,48.4 74.3,46.2"/><polygon class="fl e" points="74.3,85.8 78.1,88.0 78.1,48.4 74.3,46.2"/><polygon class="fr e" points="81.9,85.8 78.1,88.0 78.1,48.4 81.9,46.2"/></g><g data-sp="gate 4"><polygon class="ft e" points="168.6,52.3 172.4,54.4 168.6,56.6 164.8,54.4"/><polygon class="fl e" points="164.8,94.0 168.6,96.2 168.6,56.6 164.8,54.4"/><polygon class="fr e" points="172.4,94.0 168.6,96.2 168.6,56.6 172.4,54.4"/></g><g data-sp="gate 4"><polygon class="ft e" points="165.8,61.6 167.7,62.7 133.4,82.5 131.5,81.4"/><polygon class="fl e" points="131.5,112.2 133.4,113.3 133.4,82.5 131.5,81.4"/><polygon class="fr e" points="167.7,93.5 133.4,113.3 133.4,82.5 167.7,62.7"/></g><g data-sp="gate 4"><polygon class="tex" points="167.7,93.5 133.4,113.3 133.4,82.5 167.7,62.7"/></g><g data-sp="gate 4"><polygon class="ft e" points="130.5,74.2 134.3,76.4 130.5,78.6 126.7,76.4"/><polygon class="fl e" points="126.7,116.0 130.5,118.2 130.5,78.6 126.7,76.4"/><polygon class="fr e" points="134.3,116.0 130.5,118.2 130.5,78.6 134.3,76.4"/></g><g data-sp="gate 5"><polygon class="ft e" points="221.0,82.5 224.8,84.7 221.0,86.9 217.2,84.7"/><polygon class="fl e" points="217.2,124.3 221.0,126.5 221.0,86.9 217.2,84.7"/><polygon class="fr e" points="224.8,124.3 221.0,126.5 221.0,86.9 224.8,84.7"/></g><g data-sp="gate 5"><polygon class="ft e" points="218.2,91.9 220.1,93.0 185.8,112.8 183.9,111.7"/><polygon class="fl e" points="183.9,142.5 185.8,143.6 185.8,112.8 183.9,111.7"/><polygon class="fr e" points="220.1,123.8 185.8,143.6 185.8,112.8 220.1,93.0"/></g><g data-sp="gate 5"><polygon class="tex" points="220.1,123.8 185.8,143.6 185.8,112.8 220.1,93.0"/></g><g data-sp="gate 5"><polygon class="ft e" points="182.9,104.5 186.7,106.7 182.9,108.9 179.1,106.7"/><polygon class="fl e" points="179.1,146.3 182.9,148.5 182.9,108.9 179.1,106.7"/><polygon class="fr e" points="186.7,146.3 182.9,148.5 182.9,108.9 186.7,106.7"/></g><g data-sp="gate 6"><polygon class="ft e" points="273.4,112.8 277.2,114.9 273.4,117.1 269.6,114.9"/><polygon class="fl e" points="269.6,154.5 273.4,156.7 273.4,117.1 269.6,114.9"/><polygon class="fr e" points="277.2,154.5 273.4,156.7 273.4,117.1 277.2,114.9"/></g><g data-sp="gate 6"><polygon class="ft e" points="270.5,122.1 272.5,123.2 238.2,143.0 236.3,141.9"/><polygon class="fl e" points="236.3,172.7 238.2,173.8 238.2,143.0 236.3,141.9"/><polygon class="fr e" points="272.5,154.0 238.2,173.8 238.2,143.0 272.5,123.2"/></g><g data-sp="gate 6"><polygon class="tex" points="272.5,154.0 238.2,173.8 238.2,143.0 272.5,123.2"/></g><g data-sp="gate 6"><polygon class="ft e" points="235.3,134.7 239.1,136.9 235.3,139.2 231.5,137.0"/><polygon class="fl e" points="231.5,176.6 235.3,178.8 235.3,139.2 231.5,137.0"/><polygon class="fr e" points="239.1,176.5 235.3,178.8 235.3,139.2 239.1,136.9"/></g><path class="co-l" d="M-7.6 -25.3L-7.6 -75.3"/><circle class="co-d" cx="-7.6" cy="-25.3" r="2.6"/><path class="co-l" d="M44.8 4.9L44.8 54.9"/><circle class="co-d" cx="44.8" cy="4.9" r="2.6"/><path class="co-l" d="M97.2 35.2L97.2 -14.8"/><circle class="co-d" cx="97.2" cy="35.2" r="2.6"/><path class="co-l" d="M149.6 65.4L149.6 115.4"/><circle class="co-d" cx="149.6" cy="65.4" r="2.6"/><path class="co-l" d="M202.0 95.7L202.0 45.7"/><circle class="co-d" cx="202.0" cy="95.7" r="2.6"/><path class="co-l" d="M254.4 125.9L254.4 175.9"/><circle class="co-d" cx="254.4" cy="125.9" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:13.24%;--y:11.13%"><span class="hk-co__k" aria-hidden="true">1</span><b>Early FDA meeting</b><span class="hk-co__v">show plan and models</span></span><span class="hk-co" data-side="below" style="--x:26.90%;--y:51.38%"><span class="hk-co__k" aria-hidden="true">2</span><b>Bench and animal tests</b><span class="hk-co__v">power, heat, seal</span></span><span class="hk-co" data-side="above" style="--x:40.56%;--y:29.83%"><span class="hk-co__k" aria-hidden="true">3</span><b>Permission to test</b><span class="hk-co__v">an IDE from the FDA</span></span><span class="hk-co" data-side="below" style="--x:54.22%;--y:70.08%"><span class="hk-co__k" aria-hidden="true">4</span><b>Small test in people</b><span class="hk-co__v">mainly safety</span></span><span class="hk-co" data-side="above" style="--x:67.88%;--y:48.52%"><span class="hk-co__k" aria-hidden="true">5</span><b>Test against a sham</b><span class="hk-co__v">the hardest step</span></span><span class="hk-co" data-side="below" style="--x:81.55%;--y:88.78%"><span class="hk-co__k" aria-hidden="true">6</span><b>Full approval</b><span class="hk-co__v">a PMA</span></span></div></div><ul class="hk-sr"><li>1: Early FDA meeting, show plan and models</li><li>2: Bench and animal tests, power, heat, seal</li><li>3: Permission to test, an IDE from the FDA</li><li>4: Small test in people, mainly safety</li><li>5: Test against a sham, the hardest step</li><li>6: Full approval, a PMA</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 3</b><span class="hk-figplate__t">Six planned steps, in order. Each gate is drawn shut: none has started. The order is our reading of the FDA path for a Class III implant.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>Before a test in people, the FDA must grant an IDE (investigational device exemption). Materials next to the brain must pass body-safety tests under a standard called ISO 10993.</p>
+ <p>Our notes guess that approval would come after 2031. That is a guess, not a forecast. Nothing has been filed.</p>
+ <p>Getting paid is a separate hurdle. Our notes name existing hospital payment groups for brain implant surgery. Whether they would cover this is not known.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Eight questions we have not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Is severe depression the right first use?</b> <span>Or another condition.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Keep the magnetic power method?</b> <span>Or design around its patents with coils, sound or light.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>How do we stay clearly apart from Motif Neurotech?</b> <span>It is the closest real company, and our name is close to its implant. First step: compare our design with its public patents and papers.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Do we build a separate hardware cut-off?</b> <span>It would remove power if anything goes wrong.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>Who would make our chip and sealed case?</b> <span>No supplier is chosen.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">6</span><div><b>Who would check the 20-minute placement goal?</b> <span>It decides whether same-day surgery clinics could use PulseDot.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">7</span><div><b>Who gets a crisis alert out of clinic hours?</b> <span>The night-time words are drafted, but no one is named to answer.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">8</span><div><b>Can carers start a session?</b> <span>For a patient who cannot use the screen.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>Cap</dt><dd>The planned wearable that would send power to the node through the skull.</dd></div>
+ <div><dt>Node</dt><dd>The planned implant, which we aim to make pea-sized. It would give small pulses.</dd></div>
+ <div><dt>Dura</dt><dd>The brain's tough outer cover. The node would sit just above it.</dd></div>
+ <div><dt>Magnetoelectric layer</dt><dd>A material that makes a voltage when a magnetic field squeezes it.</dd></div>
+ <div><dt>Deep brain stimulator</dt><dd>Today's implant that sends pulses into the brain, wired to a chest battery.</dd></div>
+ <div><dt>Sham</dt><dd>A fake treatment used in a test, to compare against the real one.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>Class III</dt><dd>The FDA's highest-risk group of medical devices.</dd></div>
+ <div><dt>IDE</dt><dd>Investigational device exemption: FDA permission to test an unapproved device in people.</dd></div>
+ <div><dt>PMA</dt><dd>Premarket approval: the FDA's full review for highest-risk devices.</dd></div>
+ <div><dt>510(k)</dt><dd>An FDA route that clears a device similar to one already on sale. Clearance is not approval.</dd></div>
+ <div><dt>MRI</dt><dd>Magnetic resonance imaging: a hospital scan that uses strong magnets.</dd></div>
+ <div><dt>ISO 10993</dt><dd>A standard for testing how device materials affect the body they sit in.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../startups/pulsedot-neuro.html">PulseDot Neuro idea page</a></li>
+ <li><a href="../memos/pulsedot-neuro.html">Full notes (memo)</a></li>
+ <li><a href="../decks/pulsedot-neuro.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or lines we set. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

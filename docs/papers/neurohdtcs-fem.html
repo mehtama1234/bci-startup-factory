@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroHD-tDCS FEM · White paper</title>
+<meta name="description" content="A white paper on NeuroHD-tDCS FEM, a software prototype that checks a typed target field and added operating-room minutes against nine example limits. What it does today, the gaps, and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* NeuroHD-tDCS FEM only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hf-mark{display:block;color:var(--ink);height:auto;max-width:100%;margin:0 0 var(--s2)}
+.hf-mark__word{font-family:var(--font-display);font-size:var(--t-h3)}
+.hf-mark__sub{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroHD-tDCS FEM">
+ <a href="../products/neurohdtcs-fem.html">Product page</a>
+ <a href="../decks/neurohdtcs-fem.html">Slide deck</a>
+ <a href="neurohdtcs-fem.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroHD-tDCS FEM <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="hf-mark" viewBox="0 0 250 50" width="250" height="50" role="img" aria-labelledby="hf-mark-t"><title id="hf-mark-t">NeuroHD-tDCS FEM: the ring and the window</title><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 31.6 C7.4 18.9 15.6 10.6 26.1 9.8 C36.9 9.1 44.9 16.8 49.7 31.0"/><circle cx="26.2" cy="5.7" r="3.1" fill="currentColor"/><circle cx="13.2" cy="12.4" r="2.3"/><circle cx="39.7" cy="12.1" r="2.2"/><circle cx="5.9" cy="21.4" r="2.1"/><circle cx="47.0" cy="20.9" r="2.0"/><path d="M23.3 13.9 C23.8 23.6 25.0 30.4 26.1 35.4"/><path d="M29.2 13.7 C28.6 23.3 27.3 30.2 26.3 35.4"/><path d="M17.6 37.6 L17.9 43.4 L34.8 43.0 L34.5 37.4"/></g><text class="hf-mark__word" x="62" y="27" fill="currentColor">NeuroHD-tDCS</text><text class="hf-mark__sub" x="63" y="45" fill="currentColor">FEM · PLAN CHECK</text></svg>
+ <h1>NeuroHD-tDCS FEM: <em>a window for the field, a clock for the operating room, and nine example limits</em></h1>
+ <p class="hk-lede">For methods leads and postdocs in stimulation research who want to know exactly what the prototype checks, and what it does not.</p>
+ <p class="hk-paper__by">A software prototype by NeuroForge OS, the team behind this site; described here by Sense.Silicon, December 2026. We describe our own work, so we are not an independent judge. Who is on the team, and their skills, is not stated yet.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">NeuroHD-tDCS FEM in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>NeuroHD-tDCS FEM checks a draft brain-stimulation plan against nine example limits, and keeps a written verdict.</li>
+ <li>A researcher types two numbers: the target field and the operating-room minutes the setup adds.</li>
+ <li>The field must land between 0.28 and 2.0 V/m, and the added minutes must be 45 or fewer.</li>
+ <li>It is working software on our own machines. No head model is built, no team has tried it, and no expert has reviewed the limits.</li>
+ <li>We ask for a conversation with a research group about sample plans, and an expert to review the limits.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">A plan&#8217;s field needs a floor, a ceiling and written reasons</h2>
+ <p>HD-tDCS (high-definition transcranial direct current stimulation) passes a weak current through many small electrodes on the scalp. A ring of electrodes surrounds a centre one, so the field gathers under the centre.</p>
+ <p>The electric field at the target is measured in volts per metre (V/m). In our reading, a plan states the field it aims for at the target.</p>
+ <p>Our reading of the planner&#8217;s worry, not a quote: is the field strong enough at the target? Is it stronger there than nearby? Is it under a ceiling?</p>
+ <p>If the session happens during an operation, a second question follows. How many minutes does the setup add to the operation?</p>
+ <h3>The person who would use it</h3>
+ <p>The intended user is a methods lead or postdoc in a stimulation research group. They write a session plan before ethics review or a pilot.</p>
+ <p>We assume they already have a target field from their own modelling. If the session happens in surgery, they also have an estimate of added minutes.</p>
+ <p>They want a written yes or no, with the broken limit named. A second reader is the colleague who asks where the limits came from.</p>
+ <h3>What we do not know about the problem</h3>
+ <p>We have interviewed no one. Everything in this section is our summary of the problem, not something a research group told us.</p>
+ <p>We have not confirmed that teams stimulate around surgery. HD-tDCS is given through the scalp. We do not know whether any team gives it during surgery, so the operating-room clock may rarely matter.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">Two numbers in, nine limits checked, one verdict kept</h2>
+ <p>The researcher types a name for the montage (the electrode layout), the target field and the added operating-room minutes. Two rule checks then run on the server.</p>
+ <p>The first check covers field strength, focus and current, with five limits. The second covers operating-room time and setup, with four limits. Both must pass, or the plan is blocked.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.586"><svg class="dk" viewBox="-215.49 -113.30 506.68 319.55" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The window under the centre electrode: a simplified ring of scalp electrodes over a target spot in the brain, where the typed field must land between 0.28 and 2.0 V/m, beside a 45-minute operating-room clock and an MRI head model that is not built"><title>The window under the centre electrode: a simplified ring of scalp electrodes over a target spot in the brain, where the typed field must land between 0.28 and 2.0 V/m, beside a 45-minute operating-room clock and an MRI head model that is not built</title><polygon class="sh" points="0.0,10.5 83.1,58.5 10.4,100.5 -72.7,52.5"/><polygon class="sh" points="85.7,84.0 119.5,103.5 85.7,123.0 52.0,103.5"/><polygon class="ft e" points="-46.8,-46.5 166.3,76.5 72.7,130.5 -140.3,7.5"/><polygon class="fl e" points="-140.3,15.0 72.7,138.0 72.7,130.5 -140.3,7.5"/><polygon class="fr e" points="166.3,84.0 72.7,138.0 72.7,130.5 166.3,76.5"/><polygon class="side-h" points="-140.3,15.0 72.7,138.0 72.7,130.5 -140.3,7.5"/><path class="gl" d="M-27.3 -35.2L-120.8 18.8M-7.8 -24.0L-101.3 30.0M11.7 -12.8L-81.8 41.2M31.2 -1.5L-62.4 52.5M50.7 9.8L-42.9 63.8M70.1 21.0L-23.4 75.0M89.6 32.2L-3.9 86.2M109.1 43.5L15.6 97.5M128.6 54.7L35.1 108.8M148.1 66.0L54.6 120.0M-66.3 -35.2L146.8 87.7M-85.7 -24.0L127.3 99.0M-105.2 -12.8L107.8 110.2M-124.7 -1.5L88.3 121.5"/><g data-sp="head model"><g data-state="notrun"><polygon class="tex" points="-63.7,-29.2 -31.2,-10.5 -67.5,10.5 -100.0,-8.2"/><path class="ghost" d="M-63.7 -29.2L-31.2 -10.5M-31.2 -10.5L-67.5 10.5M-67.5 10.5L-100.0 -8.2M-100.0 -8.2L-63.7 -29.2M-63.7 -50.2L-31.2 -31.5M-31.2 -31.5L-67.5 -10.5M-67.5 -10.5L-100.0 -29.2M-100.0 -29.2L-63.7 -50.2M-63.7 -29.2L-63.7 -50.2M-31.2 -10.5L-31.2 -31.5M-67.5 10.5L-67.5 -10.5M-100.0 -8.2L-100.0 -29.2"/></g></g><g data-sp="head model"><path class="dash" d="M-49.4 -7.5L-31.2 3.0"/></g><g data-sp="brain"><polygon class="ft e" points="0.0,-24.0 83.1,24.0 10.4,66.0 -72.7,18.0"/><polygon class="fl e" points="-72.7,34.5 10.4,82.5 10.4,66.0 -72.7,18.0"/><polygon class="fr e" points="83.1,40.5 10.4,82.5 10.4,66.0 83.1,24.0"/></g><g data-sp="field nearby"><path class="dash" d="M33.8 37.5 L29.0 39.9 L23.5 41.8 L17.7 43.2 L11.5 44.0 L5.2 44.3 L-1.1 44.0 L-7.3 43.2 L-13.2 41.8 L-18.6 39.9 L-23.4 37.5 L-27.5 34.7 L-30.8 31.6 L-33.2 28.2 L-34.7 24.7 L-35.2 21.0 L-34.7 17.3 L-33.2 13.8 L-30.8 10.4 L-27.5 7.3 L-23.4 4.5 L-18.6 2.1 L-13.2 0.2 L-7.3 -1.2 L-1.1 -2.0 L5.2 -2.3 L11.5 -2.0 L17.7 -1.2 L23.5 0.2 L29.0 2.1 L33.8 4.5 L37.9 7.3 L41.2 10.4 L43.6 13.8 L45.1 17.3 L45.6 21.0 L45.1 24.7 L43.6 28.2 L41.2 31.6 L37.9 34.7 L33.8 37.5"/></g><g data-sp="target spot"><polygon class="halo" points="18.2,28.5 16.4,29.4 14.4,30.2 12.2,30.8 10.0,31.2 7.6,31.5 5.2,31.6 2.8,31.5 0.4,31.2 -1.8,30.8 -4.0,30.2 -6.0,29.4 -7.8,28.5 -9.4,27.5 -10.7,26.3 -11.8,25.1 -12.5,23.7 -13.0,22.4 -13.2,21.0 -13.0,19.6 -12.5,18.3 -11.8,16.9 -10.7,15.7 -9.4,14.5 -7.8,13.5 -6.0,12.6 -4.0,11.8 -1.8,11.2 0.4,10.8 2.8,10.5 5.2,10.4 7.6,10.5 10.0,10.8 12.2,11.2 14.4,11.8 16.4,12.6 18.2,13.5 19.8,14.5 21.1,15.7 22.2,16.9 22.9,18.3 23.4,19.6 23.6,21.0 23.4,22.4 22.9,23.7 22.2,25.1 21.1,26.3 19.8,27.5"/></g><g data-sp="target spot"><g class="focus"><polygon class="ft e" points="5.2,11.7 15.6,17.7 5.2,23.7 -5.2,17.7"/><polygon class="fl e" points="-5.2,21.0 5.2,27.0 5.2,23.7 -5.2,17.7"/><polygon class="fr e" points="15.6,21.0 5.2,27.0 5.2,23.7 15.6,17.7"/></g></g><g data-sp="electrodes"><path class="dash" d="M29.9 -2.2L5.2 17.7"/></g><g data-sp="electrodes"><path class="dash" d="M-19.5 -2.2L5.2 17.7"/></g><g data-sp="electrodes"><path class="dash" d="M-19.5 -30.7L5.2 17.7"/></g><g data-sp="electrodes"><path class="dash" d="M29.9 -30.7L5.2 17.7"/></g><g data-sp="electrodes"><path class="ln" d="M5.2 -16.5L5.2 17.7"/></g><g data-sp="electrodes"><path class="ln" d="M29.9 -2.2 L-19.5 -2.2 L-19.5 -30.7 L29.9 -30.7 L29.9 -2.2"/></g><g data-sp="electrodes"><polygon class="fr e" points="24.4,-8.6 24.4,-9.1 24.6,-9.5 25.0,-10.0 25.4,-10.4 26.0,-10.8 26.6,-11.1 27.4,-11.4 28.2,-11.6 29.0,-11.7 29.9,-11.7 30.7,-11.7 31.6,-11.6 32.4,-11.4 33.1,-11.1 33.8,-10.8 34.3,-10.4 34.8,-10.0 35.1,-9.5 35.3,-9.1 35.4,-8.6 35.4,-2.2 35.3,-1.8 35.1,-1.3 34.8,-0.8 34.3,-0.4 33.8,0.0 33.1,0.3 32.4,0.6 31.6,0.8 30.7,0.9 29.9,0.9 29.0,0.9 28.2,0.8 27.4,0.6 26.6,0.3 26.0,0.0 25.4,-0.4 25.0,-0.8 24.6,-1.3 24.4,-1.8 24.4,-2.2"/><polygon class="ft e" points="33.8,-6.3 33.1,-6.0 32.4,-5.7 31.6,-5.5 30.7,-5.4 29.9,-5.4 29.0,-5.4 28.2,-5.5 27.4,-5.7 26.6,-6.0 26.0,-6.3 25.4,-6.7 25.0,-7.1 24.6,-7.6 24.4,-8.1 24.4,-8.5 24.4,-9.0 24.6,-9.5 25.0,-10.0 25.4,-10.4 26.0,-10.8 26.6,-11.1 27.4,-11.4 28.2,-11.6 29.0,-11.7 29.9,-11.7 30.7,-11.7 31.6,-11.6 32.4,-11.4 33.1,-11.1 33.8,-10.8 34.3,-10.4 34.8,-10.0 35.1,-9.5 35.3,-9.0 35.4,-8.6 35.3,-8.1 35.1,-7.6 34.8,-7.1 34.3,-6.7"/></g><g data-sp="electrodes"><polygon class="fr e" points="-25.0,-8.6 -24.9,-9.1 -24.7,-9.5 -24.4,-10.0 -23.9,-10.4 -23.4,-10.8 -22.7,-11.1 -22.0,-11.4 -21.2,-11.6 -20.4,-11.7 -19.5,-11.7 -18.6,-11.7 -17.8,-11.6 -17.0,-11.4 -16.2,-11.1 -15.6,-10.8 -15.0,-10.4 -14.6,-10.0 -14.2,-9.5 -14.0,-9.1 -14.0,-8.6 -14.0,-2.2 -14.0,-1.8 -14.2,-1.3 -14.6,-0.8 -15.0,-0.4 -15.6,0.0 -16.2,0.3 -17.0,0.6 -17.8,0.8 -18.6,0.9 -19.5,0.9 -20.4,0.9 -21.2,0.8 -22.0,0.6 -22.7,0.3 -23.4,0.0 -23.9,-0.4 -24.4,-0.8 -24.7,-1.3 -24.9,-1.8 -25.0,-2.2"/><polygon class="ft e" points="-15.6,-6.3 -16.2,-6.0 -17.0,-5.7 -17.8,-5.5 -18.6,-5.4 -19.5,-5.4 -20.3,-5.4 -21.2,-5.5 -22.0,-5.7 -22.7,-6.0 -23.4,-6.3 -23.9,-6.7 -24.4,-7.1 -24.7,-7.6 -24.9,-8.1 -25.0,-8.6 -24.9,-9.0 -24.7,-9.5 -24.4,-10.0 -23.9,-10.4 -23.4,-10.8 -22.7,-11.1 -22.0,-11.4 -21.2,-11.6 -20.3,-11.7 -19.5,-11.7 -18.6,-11.7 -17.8,-11.6 -17.0,-11.4 -16.2,-11.1 -15.6,-10.8 -15.0,-10.4 -14.6,-10.0 -14.2,-9.5 -14.0,-9.0 -14.0,-8.6 -14.0,-8.1 -14.2,-7.6 -14.6,-7.1 -15.0,-6.7"/></g><g data-sp="electrodes"><polygon class="fr e" points="-25.0,-37.0 -24.9,-37.5 -24.7,-38.0 -24.4,-38.5 -23.9,-38.9 -23.4,-39.3 -22.7,-39.6 -22.0,-39.9 -21.2,-40.1 -20.4,-40.2 -19.5,-40.2 -18.6,-40.2 -17.8,-40.1 -17.0,-39.9 -16.2,-39.6 -15.6,-39.3 -15.0,-38.9 -14.6,-38.5 -14.2,-38.0 -14.0,-37.5 -14.0,-37.0 -14.0,-30.8 -14.0,-30.2 -14.2,-29.8 -14.6,-29.3 -15.0,-28.9 -15.6,-28.5 -16.2,-28.2 -17.0,-27.9 -17.8,-27.7 -18.6,-27.6 -19.5,-27.6 -20.4,-27.6 -21.2,-27.7 -22.0,-27.9 -22.7,-28.2 -23.4,-28.5 -23.9,-28.9 -24.4,-29.3 -24.7,-29.8 -24.9,-30.2 -25.0,-30.8"/><polygon class="ft e" points="-15.6,-34.8 -16.2,-34.5 -17.0,-34.2 -17.8,-34.0 -18.6,-33.9 -19.5,-33.9 -20.3,-33.9 -21.2,-34.0 -22.0,-34.2 -22.7,-34.5 -23.4,-34.8 -23.9,-35.2 -24.4,-35.6 -24.7,-36.1 -24.9,-36.6 -25.0,-37.0 -24.9,-37.5 -24.7,-38.0 -24.4,-38.5 -23.9,-38.9 -23.4,-39.3 -22.7,-39.6 -22.0,-39.9 -21.2,-40.1 -20.3,-40.2 -19.5,-40.2 -18.6,-40.2 -17.8,-40.1 -17.0,-39.9 -16.2,-39.6 -15.6,-39.3 -15.0,-38.9 -14.6,-38.5 -14.2,-38.0 -14.0,-37.5 -14.0,-37.0 -14.0,-36.6 -14.2,-36.1 -14.6,-35.6 -15.0,-35.2"/></g><g data-sp="electrodes"><polygon class="fr e" points="24.4,-37.0 24.4,-37.5 24.6,-38.0 25.0,-38.5 25.4,-38.9 26.0,-39.3 26.6,-39.6 27.4,-39.9 28.2,-40.1 29.0,-40.2 29.9,-40.2 30.7,-40.2 31.6,-40.1 32.4,-39.9 33.1,-39.6 33.8,-39.3 34.3,-38.9 34.8,-38.5 35.1,-38.0 35.3,-37.5 35.4,-37.0 35.4,-30.8 35.3,-30.2 35.1,-29.8 34.8,-29.3 34.3,-28.9 33.8,-28.5 33.1,-28.2 32.4,-27.9 31.6,-27.7 30.7,-27.6 29.9,-27.6 29.0,-27.6 28.2,-27.7 27.4,-27.9 26.6,-28.2 26.0,-28.5 25.4,-28.9 25.0,-29.3 24.6,-29.8 24.4,-30.2 24.4,-30.8"/><polygon class="ft e" points="33.8,-34.8 33.1,-34.5 32.4,-34.2 31.6,-34.0 30.7,-33.9 29.9,-33.9 29.0,-33.9 28.2,-34.0 27.4,-34.2 26.6,-34.5 26.0,-34.8 25.4,-35.2 25.0,-35.6 24.6,-36.1 24.4,-36.6 24.4,-37.0 24.4,-37.5 24.6,-38.0 25.0,-38.5 25.4,-38.9 26.0,-39.3 26.6,-39.6 27.4,-39.9 28.2,-40.1 29.0,-40.2 29.9,-40.2 30.7,-40.2 31.6,-40.1 32.4,-39.9 33.1,-39.6 33.8,-39.3 34.3,-38.9 34.8,-38.5 35.1,-38.0 35.3,-37.5 35.4,-37.0 35.3,-36.6 35.1,-36.1 34.8,-35.6 34.3,-35.2"/></g><g data-sp="electrodes"><polygon class="fr e" points="-1.8,-25.5 -1.7,-26.1 -1.4,-26.8 -1.0,-27.3 -0.5,-27.9 0.3,-28.4 1.1,-28.8 2.0,-29.1 3.0,-29.3 4.1,-29.5 5.2,-29.5 6.3,-29.5 7.3,-29.3 8.4,-29.1 9.3,-28.8 10.1,-28.4 10.8,-27.9 11.4,-27.3 11.8,-26.8 12.1,-26.1 12.2,-25.5 12.2,-16.5 12.1,-15.9 11.8,-15.2 11.4,-14.7 10.8,-14.1 10.1,-13.7 9.3,-13.2 8.4,-12.9 7.3,-12.7 6.3,-12.5 5.2,-12.5 4.1,-12.5 3.0,-12.7 2.0,-12.9 1.1,-13.2 0.3,-13.7 -0.5,-14.1 -1.0,-14.7 -1.4,-15.2 -1.7,-15.9 -1.8,-16.5"/><polygon class="ft e" points="10.1,-22.6 9.3,-22.2 8.4,-21.9 7.4,-21.7 6.3,-21.5 5.2,-21.5 4.1,-21.5 3.0,-21.7 2.0,-21.9 1.1,-22.2 0.3,-22.6 -0.5,-23.1 -1.0,-23.7 -1.4,-24.3 -1.7,-24.9 -1.8,-25.5 -1.7,-26.1 -1.4,-26.7 -1.0,-27.3 -0.5,-27.9 0.3,-28.3 1.1,-28.8 2.0,-29.1 3.0,-29.3 4.1,-29.5 5.2,-29.5 6.3,-29.5 7.4,-29.3 8.4,-29.1 9.3,-28.8 10.1,-28.3 10.8,-27.9 11.4,-27.3 11.8,-26.7 12.1,-26.1 12.2,-25.5 12.1,-24.9 11.8,-24.3 11.4,-23.7 10.8,-23.1"/></g><g data-sp="operating room clock"><polygon class="fr e" points="61.9,81.8 62.1,79.6 63.0,77.5 64.5,75.5 66.4,73.7 68.8,72.0 71.7,70.6 74.9,69.5 78.4,68.6 82.0,68.1 85.7,68.0 89.5,68.1 93.1,68.6 96.6,69.5 99.8,70.6 102.6,72.0 105.1,73.7 107.0,75.5 108.5,77.5 109.3,79.6 109.6,81.8 109.6,87.0 109.3,89.2 108.5,91.3 107.0,93.3 105.1,95.1 102.6,96.8 99.8,98.2 96.6,99.3 93.1,100.1 89.5,100.6 85.7,100.8 82.0,100.6 78.4,100.1 74.9,99.3 71.7,98.2 68.8,96.8 66.4,95.1 64.5,93.3 63.0,91.3 62.1,89.2 61.9,87.0"/><polygon class="ft e" points="102.6,91.5 99.8,92.9 96.6,94.0 93.1,94.9 89.5,95.4 85.7,95.5 82.0,95.4 78.4,94.9 74.9,94.0 71.7,92.9 68.8,91.5 66.4,89.9 64.5,88.0 63.0,86.0 62.1,83.9 61.9,81.8 62.1,79.6 63.0,77.5 64.5,75.5 66.4,73.6 68.8,72.0 71.7,70.6 74.9,69.5 78.4,68.6 82.0,68.1 85.7,68.0 89.5,68.1 93.1,68.6 96.6,69.5 99.8,70.6 102.6,72.0 105.1,73.6 107.0,75.5 108.5,77.5 109.3,79.6 109.6,81.8 109.3,83.9 108.5,86.0 107.0,88.0 105.1,89.9"/></g><g data-sp="operating room clock"><polygon class="fd" points="85.7,81.6 99.4,73.7 101.3,75.1 102.9,76.5 104.1,78.2 104.8,79.9 105.0,81.6 104.8,83.3 104.1,85.0 102.9,86.7 101.3,88.1 99.4,89.5 97.1,90.6 94.5,91.5 91.7,92.2 88.8,92.6 85.7,92.7 82.7,92.6 79.8,92.2 77.0,91.5 74.4,90.6 72.1,89.5 70.1,88.1 68.5,86.7 67.4,85.0 66.7,83.3 66.4,81.6 66.7,79.9 67.4,78.2 68.5,76.5 70.1,75.1 72.1,73.7"/></g><g data-sp="operating room clock"><path class="ln" d="M100.0 73.3L102.0 72.2"/></g><g data-sp="operating room clock"><path class="ln" d="M105.3 78.6L107.9 78.2"/></g><g data-sp="operating room clock"><path class="ln" d="M105.3 84.6L107.9 85.0"/></g><g data-sp="operating room clock"><path class="ln" d="M100.0 89.8L102.0 91.0"/></g><g data-sp="operating room clock"><path class="ln" d="M91.0 92.9L91.7 94.4"/></g><g data-sp="operating room clock"><path class="ln" d="M80.5 92.9L79.8 94.4"/></g><g data-sp="operating room clock"><path class="ln" d="M71.4 89.8L69.5 91.0"/></g><g data-sp="operating room clock"><path class="ln" d="M66.2 84.6L63.6 85.0"/></g><g data-sp="operating room clock"><path class="ln" d="M66.2 78.6L63.6 78.2"/></g><g data-sp="operating room clock"><path class="ln" d="M71.4 73.3L69.5 72.2"/></g><g data-sp="operating room clock"><path class="ln" d="M80.5 70.3L79.8 68.8"/></g><g data-sp="operating room clock"><path class="ln" d="M91.0 70.3L91.7 68.8"/></g><path class="co-l" d="M-19.5 -37.0L-59.5 -67.0"/><circle class="co-d" cx="-19.5" cy="-37.0" r="2.6"/><path class="co-l co-f" d="M5.2 17.7L135.2 -107.3"/><circle class="co-d co-f" cx="5.2" cy="17.7" r="2.6"/><path class="co-l co-off" d="M5.2 44.2L-34.8 124.2"/><circle class="co-d co-off" cx="5.2" cy="44.2" r="2.6"/><path class="co-l" d="M85.7 95.2L175.7 170.2"/><circle class="co-d" cx="85.7" cy="95.2" r="2.6"/><path class="co-l" d="M-83.1 -1.5L-123.1 38.5"/><circle class="co-d" cx="-83.1" cy="-1.5" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:30.79%;--y:14.47%"><span class="hk-co__k" aria-hidden="true">A</span><b>Scalp electrodes</b><span class="hk-co__v">a simplified ring; the code fixes eight</span></span><span class="hk-co" data-side="right" data-state="focus" style="--x:69.21%;--y:1.88%"><span class="hk-co__k" aria-hidden="true">B</span><b>Target spot</b><span class="hk-co__v">your field must land at 0.28 to 2.0 V/m</span></span><span class="hk-co" data-side="below" data-phone="off" style="--x:35.66%;--y:74.34%"><span class="hk-co__k" aria-hidden="true">C</span><b>Field nearby</b><span class="hk-co__v">fixed in code at 0.14 V/m</span></span><span class="hk-co" data-side="below" style="--x:77.21%;--y:88.73%"><span class="hk-co__k" aria-hidden="true">D</span><b>Operating-room clock</b><span class="hk-co__v">45 added minutes at most</span></span><span class="hk-co" data-side="below" data-state="notrun" style="--x:18.23%;--y:47.50%"><span class="hk-co__k" aria-hidden="true">E</span><b>MRI head model</b><span class="hk-co__v">not built; the field is typed, not computed</span></span></div></div><ul class="hk-sr"><li>A: Scalp electrodes, a simplified ring; the code fixes eight</li><li>B: Target spot, your field must land at 0.28 to 2.0 V/m</li><li>C: Field nearby, fixed in code at 0.14 V/m</li><li>D: Operating-room clock, 45 added minutes at most</li><li>E: MRI head model, not built; the field is typed, not computed (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">Diagram, not a screenshot. B is the one idea: the field you type must land in a window. D is the time limit. E, the head model, is not built.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>In Figure 1, the ring of scalp electrodes (A) is simplified to five. The code fixes the number of active electrodes at eight.</p>
+ <p>The target spot (B) is where the window applies. The dashed ring (C) stands for the field nearby, which is fixed in code at 0.14 V/m.</p>
+ <p>The dial (D) is the operating-room clock: 45 added minutes at most. The ghost box (E) is the head model, which is not built.</p>
+ <h3>The window: four zones for one typed field</h3>
+ <p>The typed field is held to three limits at once: a floor, a focus line and a ceiling. Together they split the scale into four zones.</p>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">&lt;</span><div><b>Below 0.25 V/m: too weak.</b> <span>Fails the floor (F1), and also fails focus.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">~</span><div><b>From 0.25 to about 0.28 V/m: not focused enough.</b> <span>Passes the floor but fails focus (F3). Rounding in the code puts the real edge at about 0.2793 V/m.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">✓</span><div><b>From about 0.28 to 2.0 V/m: inside the window.</b> <span>Passes all three field limits that use your number.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">&gt;</span><div><b>Above 2.0 V/m: too strong.</b> <span>Fails the ceiling (F2).</span></div></li>
+ </ul>
+ <p>The focus line comes from a ratio. The target field divided by the field nearby must be at least 2. With the nearby field fixed at 0.14 V/m, that line sits at 0.28 V/m before rounding.</p>
+ <h3>The nine limits, and which ones can fail today</h3>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Limit</th><th scope="col">Value checked</th><th scope="col">Example limit</th><th scope="col">Can it fail today?</th></tr></thead>
+ <tbody>
+ <tr><td>F1 Weakest field at the target</td><td>typed</td><td class="hk-mono">0.25 V/m or more</td><td>yes</td></tr>
+ <tr><td>F2 Strongest field at the target</td><td>typed</td><td class="hk-mono">2.0 V/m or less</td><td>yes</td></tr>
+ <tr><td>F3 Focus: target over nearby field</td><td>typed, over a fixed 0.14 V/m</td><td class="hk-mono">2 or more</td><td>yes</td></tr>
+ <tr><td>F4 Current through one electrode</td><td class="hk-mono">1.6 mA, fixed</td><td class="hk-mono">2.0 mA or less</td><td>no</td></tr>
+ <tr><td>F5 Total current</td><td class="hk-mono">3.4 mA, fixed</td><td class="hk-mono">4.0 mA or less</td><td>no</td></tr>
+ <tr><td>R1 Added operating-room time</td><td>typed</td><td class="hk-mono">45 min or less</td><td>yes</td></tr>
+ <tr><td>R2 Electrode test during surgery</td><td class="hk-mono">2.5 min, fixed</td><td class="hk-mono">5 min or less</td><td>no</td></tr>
+ <tr><td>R3 Uncovered cable crossings of the sterile area</td><td class="hk-mono">0, fixed</td><td class="hk-mono">none</td><td>no</td></tr>
+ <tr><td>R4 Cases for a surgeon to learn the setup</td><td class="hk-mono">3, fixed</td><td class="hk-mono">6 or fewer</td><td>no</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The nine limits as written in the code. Four use a typed number. Five check a fixed value, so they always pass. R2 to R4 apply only when a session happens in an operating room; for scalp-only sessions they mean nothing.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <p>On the plan screen, the field is drawn as one bar from 0 to 3 V/m. A stretched close-up of 0 to 0.5 V/m gives the floor and the focus line their own tick.</p>
+ <p>Dragging a slider or typing a number moves a marker on the bar. The screen says which side of each line it is on, and by how much.</p>
+ <p>A second bar does the same for the 45-minute clock. Both bars are only a preview. The verdict and the saved record come only from the server.</p>
+ <p>Each result is saved with a fingerprint code, a SHA-256 code made from the result. Checking that code is not built. Anyone who edits a record could also redo the code.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here is a measured result from a research group, a person or a device.</p>
+ <h3>Public record: nothing checked yet</h3>
+ <p class="hk-zone"><span><b>No public source checked.</b> We have not checked any of the nine limits against published work.</span></p>
+ <p>Three things would need checking first. Published field strengths for HD-tDCS at the target. Published current limits per electrode and in total. Whether any time rule exists for stimulation during surgery.</p>
+ <p>The 45-minute clock is borrowed from a rule written for an implant placed through a blood vessel. That rule is not named here, and its source is not checked here. It was not chosen for HD-tDCS.</p>
+ <h3>Our calculation: what the code does with the numbers</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Four limits move, five do not.</b> <span>Only F1, F2, F3 and R1 use a typed number. The other five check fixed values that pass.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>The floor never decides alone.</b> <span>Any field under 0.25 V/m also fails the focus line at 0.28 V/m. So F1 adds a reason, never a new stop.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>The focus line is a little lower than it looks.</b> <span>The code rounds the ratio to two decimal places. A typed 0.2794 V/m already passes.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>The sample plan passes.</b> <span>Its default 0.48 V/m gives a focus ratio of 3.43. Its default 34 minutes leaves 11 minutes on the clock.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <h3>Teaching picture: drawings and example money</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>$799 a month for one team of up to 10, or $2,699 a month for up to 40 across sites. Example price, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example operating-room cost.</b> <span>The screen uses $125 a minute, an example. 34 added minutes gives $4,250; the 45-minute clock gives $5,625.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>Figure 1.</b> <span>A teaching drawing of the electrodes, the target spot and the clock, not a picture of the screen.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>No market size is given here. We have not worked one out, and we would show the inputs if we did.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users.</b> No research group, expert or regulator has used or reviewed it.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the nine limits the right ones?</b> <span>Test: a stimulation expert checks each against published work, and names a source or a better value.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is a typed field enough to be useful?</b> <span>Test: ask research groups where their target number comes from, and whether a check of it helps.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the operating-room clock matter to anyone?</b> <span>Test: ask groups whether they ever stimulate during surgery, and what time limit they work to.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do the fixed values fit real plans?</b> <span>Test: collect example plan shapes from a research group, with no participant data, and type them in.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the written verdict help in ethics review?</b> <span>Test: show a sample verdict to a methods lead, and ask what a reviewer would still ask.</span></div></li>
+ </ol>
+ <p>During such a trial, nobody would stimulate anyone because of a result. The verdicts would only be compared with the group&#8217;s usual written check.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: a pass is a note, not a go-ahead</h3>
+ <p>A pass means the typed numbers meet these example limits. It is not a safety finding, and it is not a go-ahead to stimulate anyone.</p>
+ <p>The server&#8217;s raw reply still uses old internal words such as &#8220;safety&#8221;. The plan screen says plainly that no limit is a reviewed safety limit.</p>
+ <p>If the numbers change after a check, the screen says the numbers changed since this check.</p>
+ <h3>Privacy: example plans only</h3>
+ <p>Every check is saved on our own machines, with the plan name and the typed numbers.</p>
+ <p>So a plan name should be an example name, never a participant&#8217;s name or details. No participant data would be used in a trial.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>No one has assessed whether it counts as a medical device. This is our reading of the questions, not legal or regulatory advice.</p>
+ <p>The first question is whether this planning software is a medical device at all. FDA (US Food and Drug Administration) guidance on software that supports clinical decisions would need checking by an expert.</p>
+ <p>If it is a device, a lower-risk route might apply. That could be a 510(k), if a similar device is already on sale, or De Novo, if not.</p>
+ <p>A research study that stimulates people may also need its own device approval for the stimulator. That question belongs to the study, not to this software.</p>
+ <p>The example price list names exports for FDA filings. Those exports are not built. It is not cleared by the FDA or any other regulator.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Four choices the team has not made</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Build the head model, or rename?</b> <span>The name promises FEM. Should we build it from a scan, or call the product a plan check?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Scalp sessions or surgery?</b> <span>HD-tDCS is given through the scalp. Does any team give it during surgery, so that operating-room time matters?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Who sets the limits?</b> <span>Should each team set its own, or keep one fixed set reviewed by an expert?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>When do fixed values become typed?</b> <span>Typing the five fixed values would let those limits fail. Each would then need review.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>HD-tDCS</dt><dd>High-definition transcranial direct current stimulation: a weak current through many small scalp electrodes.</dd></div>
+ <div><dt>FEM</dt><dd>Finite element method: a computer head model that works out where the current goes. Not built here.</dd></div>
+ <div><dt>MRI</dt><dd>Magnetic resonance imaging: a body scan a head model could be built from.</dd></div>
+ <div><dt>Montage</dt><dd>The layout of electrodes on the scalp.</dd></div>
+ <div><dt>V/m</dt><dd>Volts per metre, the unit of electric field strength.</dd></div>
+ <div><dt>mA</dt><dd>Milliamps, a unit of electric current.</dd></div>
+ <div><dt>Window</dt><dd>The range the target field must land in: from the focus line, 0.28 V/m, to the ceiling, 2.0 V/m. Rounding moves the focus line to about 0.2793 V/m.</dd></div>
+ <div><dt>Focus ratio</dt><dd>The target field divided by the field nearby. It must be 2 or more.</dd></div>
+ <div><dt>Fingerprint code</dt><dd>A short SHA-256 code made from the saved result. Checking it is not built.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>510(k) and De Novo</dt><dd>Two FDA routes for lower-risk devices: one for devices like one already on sale, one for new kinds.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neurohdtcs-fem.html">NeuroHD-tDCS FEM product page</a></li>
+ <li><a href="../decks/neurohdtcs-fem.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

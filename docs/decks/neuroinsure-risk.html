@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroInsure Risk Desk · Slide deck</title>
+<meta name="description" content="Nine slides on NeuroInsure Risk Desk, a software prototype that counts a brain implant's bench-test failures against a fixed 90% line. What it does today, the gaps, and the meeting we ask for.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/deck.css">
+<style>
+/* NeuroInsure Risk Desk only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+<script src="../sd-kit/house-kit/deck.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the slides</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroInsure Risk Desk">
+ <a href="../products/neuroinsure-risk.html">Product page</a>
+ <a href="neuroinsure-risk.html" aria-current="page">Slide deck</a>
+ <a href="../papers/neuroinsure-risk.html">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroInsure Risk Desk <span>· slide deck, 9 slides</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the deck: slide 1 of 9">
+ <li data-state="here"><span class="hk-sr">The product</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">What it does</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">What exists today</span></li>
+ <li><span class="hk-sr">Why now</span></li>
+ <li><span class="hk-sr">Risks</span></li>
+ <li><span class="hk-sr">The plan</span></li>
+ <li><span class="hk-sr">What we ask for</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-deck">
+ <div class="hk-deck__intro">
+ <p>Nine slides for a first meeting with a trial insurer, an actuary or a partner. Printing gives one slide per page.</p>
+ <p class="hk-deck__keys">Use <kbd>←</kbd> and <kbd>→</kbd> to move one slide.</p>
+ </div>
+
+ <section id="s1" class="hk-slide hk-slide--title" data-hk-scope data-hk-step aria-labelledby="s1-h">
+ <p class="hk-kicker"><span>Software prototype</span><span>For trial insurers</span></p>
+ <svg class="hk-mark" width="288" height="40" viewBox="0 0 288 40" role="img" aria-label="NeuroInsure Risk Desk mark: a hand-drawn test log sheet with ticked rows, a dashed pass line across it, and one crossed-out row under the line"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 3.6 C13.8 3.1, 22.1 3.4, 29.7 3.2 C29.9 14.4, 30.2 25.7, 30.1 36.5 C22.4 36.9, 14.1 36.6, 5.9 36.8 C6.1 25.6, 6.3 14.7, 6.4 3.6 Z" stroke-width="1.4"/><path d="M9.2 9.3 L10.5 10.8 L12.6 7.6 M9.2 14.3 L10.5 15.8 L12.6 12.6 M9.2 19.3 L10.5 20.8 L12.6 17.6 M9.2 24.3 L10.5 25.8 L12.6 22.6" stroke-width="1.3"/><path d="M15.3 9.4 C19.2 9.1, 23.4 9.6, 26.9 9.2 M15.2 14.5 C18.6 14.2, 22.9 14.7, 25.8 14.3 M15.4 19.3 C19.6 19.6, 23.1 19.1, 27.1 19.4 M15.2 24.4 C18.3 24.1, 21.7 24.6, 24.6 24.3" stroke-width="1.2"/><path d="M1.8 28.6 C12.4 28.2, 24.1 28.9, 34.6 28.4" stroke-width="1.5" stroke-dasharray="2.6 2.1"/><path d="M9.3 31.2 L12.4 34.1 M12.5 31.1 L9.2 34.2 M15.3 32.7 C18.1 32.4, 20.6 32.9, 23.4 32.6" stroke-width="1.2"/></g><text x="44" y="27">NeuroInsure<tspan class="hk-mark__tag" dx="10">RISK DESK</tspan></text></svg>
+ <h1 id="s1-h" class="hk-slide__head">NeuroInsure Risk Desk: <em>count a brain implant's bench-test failures against one line, before you cover its trial.</em></h1>
+ <p class="hk-slide__lede">Paste the implant's bench-test log, the lab tests run before it goes into people. See whether it meets a fixed 90% line.</p>
+ <div class="hk-slide__body">
+ <dl class="hk-kv hk-slide__wide" aria-label="Where this prototype stands">
+ <div><dt>Stage</dt><dd>working software, private test server</dd></div>
+ <div><dt>Tested with real users or insurers</dt><dd>not yet</dd></div>
+ <div><dt>Approved by a regulator</dt><dd>no; not cleared by the FDA (US Food and Drug Administration)</dd></div>
+ <div><dt>Insurance quote or advice</dt><dd>none; a licensed actuary must review</dd></div>
+ <div><dt>Money</dt><dd>no sales, no customers</dd></div>
+ </dl>
+ </div>
+ <p class="hk-slide__foot">A software prototype by NeuroForge OS; described here by Sense.Silicon. We describe our own prototype, so we are not an independent judge.</p>
+ <p class="hk-slide__plate">01 <span>/ 09</span></p>
+ </section>
+
+ <section id="s2" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s2-h">
+ <p class="hk-kicker"><span>The problem</span><span>Who has it</span></p>
+ <h2 id="s2-h" class="hk-slide__head">A first implant trial needs cover, but <em>there is no claims history to price from</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>A new brain implant.</b> <span>A start-up asks an insurer to cover the first trial of its device in people.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>No past claims.</b> <span>There are no claims for devices like it, so there is nothing to price from.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>A spreadsheet of lab tests.</b> <span>What the insurer does hold is the maker's bench-test log, one test per row.</span></div></li>
+ </ol>
+ <ol class="hk-rows" start="4">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>Who has the problem.</b> <span>The underwriter asked to cover the trial. Second, the actuary who reviews the decision.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">5</span><div><b>What they may want.</b> <span>Our guess, not checked with any insurer: a quick, repeatable first look they can hand on.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">6</span><div><b>What may happen without it.</b> <span>Our guess, not checked with any insurer: an insurer may price high or say no.</span></div></li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">Our summary, not quotes. We have not interviewed any insurer, underwriter or actuary.</p>
+ <p class="hk-slide__plate">02 <span>/ 09</span></p>
+ </section>
+
+ <section id="s3" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s3-h">
+ <p class="hk-kicker"><span>What NeuroInsure Risk Desk does</span><span>Built, on a test server</span></p>
+ <h2 id="s3-h" class="hk-slide__head">Paste the log, count the failures, and <em>keep the run number</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-slide__steps hk-slide__wide">
+ <li><b>Paste the test log</b>A CSV table (comma-separated values), one test per row, with a column named status. Up to 5,000 test rows, not counting the header.</li>
+ <li><b>Count the failures</b>Rows marked fail, error, rejected or denied are failures. Every other word counts as a pass, even "failed" or a blank. <span class="hk-pill">Our calculation</span></li>
+ <li><b>Read one of four verdicts</b>Meets the 90% line, please check first, flagged for review, or not sure yet. Save any but "not sure yet" as a PDF, a printable file.</li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">Nothing is measured. The tool counts status words in a file it trusts. It gives no quote and no premium.</p>
+ <p class="hk-slide__plate">03 <span>/ 09</span></p>
+ </section>
+
+ <section id="s4" class="hk-slide hk-slide--figure" data-hk-scope data-hk-step aria-labelledby="s4-h">
+ <p class="hk-kicker"><span>How it works</span><span>Parts A to G</span></p>
+ <h2 id="s4-h" class="hk-slide__head">Passed rows stack up to the 90% line, and <em>one row written "failed" still props it up</em></h2>
+ <div class="hk-slide__body">
+ <figure class="hk-figure hk-drawn "><div class="hk-stage" style="--ar:2.254"><svg class="dk" viewBox="-223.57 -51.90 540.51 239.80" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ten rows from one implant test log in NeuroInsure Risk Desk: nine counted as passed reach the 90% line, one marked fail lies apart, and one written &quot;failed&quot; was counted as a pass"><title>Ten rows from one implant test log in NeuroInsure Risk Desk: nine counted as passed reach the 90% line, one marked fail lies apart, and one written &quot;failed&quot; was counted as a pass</title><polygon class="sh" points="-7.3,14.0 33.9,37.8 -4.8,60.2 -46.1,36.4"/><polygon class="sh" points="50.9,56.0 80.0,72.8 50.9,89.6 21.8,72.8"/><polygon class="sh" points="-1.2,76.3 27.9,93.1 7.5,104.9 -21.6,88.1"/><polygon class="sh" points="107.9,86.1 129.7,98.7 107.9,111.3 86.1,98.7"/><polygon class="ft e" points="0.0,-21.0 201.3,95.2 104.3,151.2 -97.0,35.0"/><polygon class="fl e" points="-97.0,42.0 104.3,158.2 104.3,151.2 -97.0,35.0"/><polygon class="fr e" points="201.3,102.2 104.3,158.2 104.3,151.2 201.3,95.2"/><polygon class="side-h" points="-97.0,42.0 104.3,158.2 104.3,151.2 -97.0,35.0"/><path class="gl" d="M17.0 -11.2L-80.0 44.8M33.9 -1.4L-63.0 54.6M50.9 8.4L-46.1 64.4M67.9 18.2L-29.1 74.2M84.9 28.0L-12.1 84.0M101.8 37.8L4.8 93.8M118.8 47.6L21.8 103.6M135.8 57.4L38.8 113.4M152.8 67.2L55.8 123.2M169.7 77.0L72.7 133.0M186.7 86.8L89.7 142.8M-17.0 -11.2L184.3 105.0M-33.9 -1.4L167.3 114.8M-50.9 8.4L150.3 124.6M-67.9 18.2L133.4 134.4M-84.9 28.0L116.4 144.2"/><g data-sp="test log"><polygon class="ft e" points="-7.3,-5.9 33.9,17.9 -4.8,40.3 -46.1,16.5"/><polygon class="fl e" points="-46.1,19.6 -4.8,43.4 -4.8,40.3 -46.1,16.5"/><polygon class="fr e" points="33.9,21.0 -4.8,43.4 -4.8,40.3 33.9,17.9"/></g><g data-sp="test log"><path class="ln" d="M-7.9 -0.6L24.9 18.3"/></g><g data-sp="test log"><path class="ln" d="M-13.3 2.5L19.4 21.4"/></g><g data-sp="test log"><path class="ln" d="M-18.8 5.7L13.9 24.6"/></g><g data-sp="test log"><path class="ln" d="M-24.2 8.8L8.5 27.7"/></g><g data-sp="test log"><path class="ln" d="M-29.7 12.0L3.0 30.9"/></g><g data-sp="test log"><path class="ln" d="M-35.2 15.1L-2.4 34.0"/></g><g data-sp="test log"><path class="ln-fill" d="M20.6 13.0L-13.3 32.6"/></g><g data-sp="passed rows"><path class="dash" d="M14.5 29.4L36.4 42.0"/></g><g data-sp="row marked fail"><path class="dash" d="M33.9 58.8L7.3 64.4"/></g><g data-sp="row marked fail"><polygon class="ft e" points="-1.2,55.3 27.9,72.1 7.5,83.9 -21.6,67.1"/><polygon class="fl e" points="-21.6,74.1 7.5,90.9 7.5,83.9 -21.6,67.1"/><polygon class="fr e" points="27.9,79.1 7.5,90.9 7.5,83.9 27.9,72.1"/></g><g data-sp="row marked fail"><path class="ln" d="M-1.2 58.0L3.6 77.6"/></g><g data-sp="row marked fail"><path class="ln" d="M18.2 69.2L-15.8 66.4"/></g><g data-sp="passed rows"><polygon class="ft e" points="50.9,29.4 80.0,46.2 50.9,63.0 21.8,46.2"/><polygon class="fl e" points="21.8,53.2 50.9,70.0 50.9,63.0 21.8,46.2"/><polygon class="fr e" points="80.0,53.2 50.9,70.0 50.9,63.0 80.0,46.2"/></g><g data-sp="passed rows"><polygon class="ft e" points="50.9,22.4 80.0,39.2 50.9,56.0 21.8,39.2"/><polygon class="fl e" points="21.8,46.2 50.9,63.0 50.9,56.0 21.8,39.2"/><polygon class="fr e" points="80.0,46.2 50.9,63.0 50.9,56.0 80.0,39.2"/></g><g data-sp="passed rows"><polygon class="ft e" points="50.9,15.4 80.0,32.2 50.9,49.0 21.8,32.2"/><polygon class="fl e" points="21.8,39.2 50.9,56.0 50.9,49.0 21.8,32.2"/><polygon class="fr e" points="80.0,39.2 50.9,56.0 50.9,49.0 80.0,32.2"/></g><g data-sp="passed rows"><polygon class="ft e" points="50.9,8.4 80.0,25.2 50.9,42.0 21.8,25.2"/><polygon class="fl e" points="21.8,32.2 50.9,49.0 50.9,42.0 21.8,25.2"/><polygon class="fr e" points="80.0,32.2 50.9,49.0 50.9,42.0 80.0,25.2"/></g><g data-sp="row written failed"><polygon class="ft e" points="46.7,3.9 75.8,20.6 46.7,37.5 17.6,20.6"/><polygon class="fl e" points="17.6,27.6 46.7,44.5 46.7,37.5 17.6,20.6"/><polygon class="fr e" points="75.8,27.6 46.7,44.5 46.7,37.5 75.8,20.6"/></g><g data-sp="row written failed"><polygon class="tex" points="17.6,27.6 46.7,44.5 46.7,37.5 17.6,20.6"/></g><g data-sp="row written failed"><polygon class="tex" points="75.8,27.6 46.7,44.5 46.7,37.5 75.8,20.6"/></g><g data-sp="passed rows"><polygon class="ft e" points="50.9,-5.6 80.0,11.2 50.9,28.0 21.8,11.2"/><polygon class="fl e" points="21.8,18.2 50.9,35.0 50.9,28.0 21.8,11.2"/><polygon class="fr e" points="80.0,18.2 50.9,35.0 50.9,28.0 80.0,11.2"/></g><g data-sp="passed rows"><polygon class="ft e" points="50.9,-12.6 80.0,4.2 50.9,21.0 21.8,4.2"/><polygon class="fl e" points="21.8,11.2 50.9,28.0 50.9,21.0 21.8,4.2"/><polygon class="fr e" points="80.0,11.2 50.9,28.0 50.9,21.0 80.0,4.2"/></g><g data-sp="passed rows"><polygon class="ft e" points="50.9,-19.6 80.0,-2.8 50.9,14.0 21.8,-2.8"/><polygon class="fl e" points="21.8,4.2 50.9,21.0 50.9,14.0 21.8,-2.8"/><polygon class="fr e" points="80.0,4.2 50.9,21.0 50.9,14.0 80.0,-2.8"/></g><g data-sp="passed rows"><polygon class="ft e" points="50.9,-26.6 80.0,-9.8 50.9,7.0 21.8,-9.8"/><polygon class="fl e" points="21.8,-2.8 50.9,14.0 50.9,7.0 21.8,-9.8"/><polygon class="fr e" points="80.0,-2.8 50.9,14.0 50.9,7.0 80.0,-9.8"/></g><g data-sp="ninety per cent line"><polygon class="ft e" points="78.8,-10.5 84.3,-7.3 78.8,-4.2 73.4,-7.3"/><polygon class="fl e" points="73.4,66.9 78.8,70.0 78.8,-4.2 73.4,-7.3"/><polygon class="fr e" points="84.3,66.9 78.8,70.0 78.8,-4.2 84.3,-7.3"/></g><g data-sp="ninety per cent line"><path class="ln" d="M78.8 70.0L75.2 72.1"/></g><g data-sp="ninety per cent line"><path class="ln" d="M78.8 63.0L75.2 65.1"/></g><g data-sp="ninety per cent line"><path class="ln" d="M78.8 56.0L75.2 58.1"/></g><g data-sp="ninety per cent line"><path class="ln" d="M78.8 49.0L75.2 51.1"/></g><g data-sp="ninety per cent line"><path class="ln" d="M78.8 42.0L75.2 44.1"/></g><g data-sp="ninety per cent line"><path class="ln" d="M78.8 35.0L75.2 37.1"/></g><g data-sp="ninety per cent line"><path class="ln" d="M78.8 28.0L75.2 30.1"/></g><g data-sp="ninety per cent line"><path class="ln" d="M78.8 21.0L75.2 23.1"/></g><g data-sp="ninety per cent line"><path class="ln" d="M78.8 14.0L75.2 16.1"/></g><g data-sp="ninety per cent line"><path class="ln" d="M78.8 7.0L75.2 9.1"/></g><g data-sp="ninety per cent line"><path class="ln" d="M78.8 0.0L75.2 2.1"/></g><g data-sp="ninety per cent line"><g class="focus"><polygon class="ft e" points="50.9,-31.2 97.0,-4.6 61.8,15.7 15.8,-10.9"/><polygon class="fl e" points="15.8,-9.8 61.8,16.8 61.8,15.7 15.8,-10.9"/><polygon class="fr e" points="97.0,-3.5 61.8,16.8 61.8,15.7 97.0,-4.6"/></g></g><g data-sp="saved result"><path class="dash" d="M81.8 65.5L97.0 74.2"/></g><g data-sp="saved result"><polygon class="fr e" points="92.5,67.9 92.7,66.5 93.2,65.2 94.2,63.9 95.4,62.7 97.0,61.6 98.8,60.7 100.9,60.0 103.1,59.4 105.5,59.1 107.9,59.0 110.3,59.1 112.7,59.4 114.9,60.0 117.0,60.7 118.8,61.6 120.4,62.7 121.7,63.9 122.6,65.2 123.2,66.5 123.3,67.9 123.3,83.3 123.2,84.7 122.6,86.0 121.7,87.3 120.4,88.5 118.8,89.6 117.0,90.5 114.9,91.2 112.7,91.8 110.3,92.1 107.9,92.2 105.5,92.1 103.1,91.8 100.9,91.2 98.8,90.5 97.0,89.6 95.4,88.5 94.2,87.3 93.2,86.0 92.7,84.7 92.5,83.3"/><polygon class="ft e" points="118.8,74.2 117.0,75.1 114.9,75.8 112.7,76.4 110.3,76.7 107.9,76.8 105.5,76.7 103.1,76.4 100.9,75.8 98.8,75.1 97.0,74.2 95.4,73.1 94.2,71.9 93.2,70.7 92.7,69.3 92.5,67.9 92.7,66.5 93.2,65.1 94.2,63.9 95.4,62.7 97.0,61.6 98.8,60.7 100.9,60.0 103.1,59.4 105.5,59.1 107.9,59.0 110.3,59.1 112.7,59.4 114.9,60.0 117.0,60.7 118.8,61.6 120.4,62.7 121.7,63.9 122.6,65.1 123.1,66.5 123.3,67.9 123.1,69.3 122.6,70.7 121.7,71.9 120.4,73.1"/><polygon class="ln-fill" points="115.2,72.1 114.0,72.7 112.6,73.2 111.1,73.5 109.5,73.8 107.9,73.8 106.3,73.8 104.7,73.5 103.2,73.2 101.9,72.7 100.6,72.1 99.6,71.4 98.7,70.6 98.1,69.7 97.7,68.8 97.6,67.9 97.7,67.0 98.1,66.1 98.7,65.2 99.6,64.4 100.6,63.7 101.9,63.1 103.2,62.6 104.7,62.3 106.3,62.0 107.9,62.0 109.5,62.0 111.1,62.3 112.6,62.6 114.0,63.1 115.2,63.7 116.2,64.4 117.1,65.2 117.7,66.1 118.1,67.0 118.2,67.9 118.1,68.8 117.7,69.7 117.1,70.6 116.2,71.4"/></g><g data-sp="saved result"><path class="dash" d="M118.8 86.8L130.9 93.8"/></g><g data-sp="saved result"><g data-state="notrun"><polygon class="tex" points="143.1,89.6 167.3,103.6 143.1,117.6 118.8,103.6"/><path class="ghost" d="M143.1 89.6L167.3 103.6M167.3 103.6L143.1 117.6M143.1 117.6L118.8 103.6M118.8 103.6L143.1 89.6M143.1 72.8L167.3 86.8M167.3 86.8L143.1 100.8M143.1 100.8L118.8 86.8M118.8 86.8L143.1 72.8M143.1 89.6L143.1 72.8M167.3 103.6L167.3 86.8M143.1 117.6L143.1 100.8M118.8 103.6L118.8 86.8"/></g></g><path class="co-l" d="M-6.1 16.8L-56.1 91.8"/><circle class="co-d" cx="-6.1" cy="16.8" r="2.6"/><path class="co-l" d="M36.4 9.1L-53.6 -45.9"/><circle class="co-d" cx="36.4" cy="9.1" r="2.6"/><path class="co-l co-f" d="M81.2 0.7L121.2 -44.3"/><circle class="co-d co-f" cx="81.2" cy="0.7" r="2.6"/><path class="co-l" d="M22.4 27.0L-67.6 27.0"/><circle class="co-d" cx="22.4" cy="27.0" r="2.6"/><path class="co-l" d="M1.2 67.9L21.2 127.9"/><circle class="co-d" cx="1.2" cy="67.9" r="2.6"/><path class="co-l co-off" d="M97.0 81.9L117.0 151.9"/><circle class="co-d co-off" cx="97.0" cy="81.9" r="2.6"/><path class="co-l" d="M130.9 93.8L160.9 48.8"/><circle class="co-d" cx="130.9" cy="93.8" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:30.99%;--y:59.92%"><span class="hk-co__k" aria-hidden="true">A</span><b>Test log</b><span class="hk-co__v">ten bench tests, one per row</span></span><span class="hk-co" data-side="left" style="--x:31.44%;--y:2.50%"><span class="hk-co__k" aria-hidden="true">B</span><b>Counted as passed</b><span class="hk-co__v">nine rows stacked</span></span><span class="hk-co" data-side="right" data-state="focus" style="--x:63.79%;--y:3.17%"><span class="hk-co__k" aria-hidden="true">C</span><b>90% line</b><span class="hk-co__v">the stack must reach it</span></span><span class="hk-co" data-side="left" style="--x:28.86%;--y:32.88%"><span class="hk-co__k" aria-hidden="true">D</span><b>Written &quot;failed&quot;</b><span class="hk-co__v">an unknown word, counted as a pass</span></span><span class="hk-co" data-side="below" style="--x:45.29%;--y:74.98%"><span class="hk-co__k" aria-hidden="true">E</span><b>Marked fail</b><span class="hk-co__v">pulled out of the count</span></span><span class="hk-co" data-side="below" data-phone="off" style="--x:63.01%;--y:84.99%"><span class="hk-co__k" aria-hidden="true">F</span><b>Saving held back</b><span class="hk-co__v">not sure yet, so this log cannot be saved</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:71.14%;--y:41.99%"><span class="hk-co__k" aria-hidden="true">G</span><b>Pricing</b><span class="hk-co__v">not built; an actuary must still review</span></span></div></div><ul class="hk-sr"><li>A: Test log, ten bench tests, one per row</li><li>B: Counted as passed, nine rows stacked</li><li>C: 90% line, the stack must reach it</li><li>D: Written &quot;failed&quot;, an unknown word, counted as a pass</li><li>E: Marked fail, pulled out of the count</li><li>F: Saving held back, not sure yet, so this log cannot be saved</li><li>G: Pricing, not built; an actuary must still review (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">Nine of ten rows reach the 90% line only through the row written &quot;failed&quot;, an unclear word. So the screen says &quot;not sure yet&quot; and does not let you save it. C, the line, is in colour.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ </div>
+ <p class="hk-slide__plate">04 <span>/ 09</span></p>
+ </section>
+
+ <section id="s5" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s5-h">
+ <p class="hk-kicker"><span>What exists today, and what does not</span><span>Honest state</span></p>
+ <h2 id="s5-h" class="hk-slide__head">The count runs on a test server, but <em>no insurer or actuary has looked at it</em></h2>
+ <div class="hk-slide__body">
+ <div>
+ <h3>Exists today</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>One screen, three example logs.</b> <span>One of them is the ten rows in the drawing.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>A server check with a run number.</b> <span>It receives four counts, never the log. It saves them in a shared demo workspace, or in an optional account.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>The stress ruler.</b> <span>Tap a row to try it as a failure. Watch how many more failures the log can take before it drops under the line.</span></div></li>
+ </ul>
+ </div>
+ <div>
+ <h3>Does not exist yet</h3>
+ <ul class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Use by any insurer.</b> <span>No underwriter, actuary or real user has tried it on a log.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Pricing and reliability models.</b> <span>Planned, not built. It gives no premium.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Catching an edited report.</b> <span>The tamper check cannot yet do this. A ZIP bundle (a compressed folder) and payment are not built.</span></div></li>
+ </ul>
+ </div>
+ <ol class="hk-gates hk-gates--row hk-slide__wide" aria-label="Four gates before an insurer relies on it, none passed">
+ <li><b>An actuary reviews the 90% line</b><span>not started</span></li>
+ <li><b>An insurer tries made-up logs</b><span>not started</span></li>
+ <li><b>Storage and access decided</b><span>not started</span></li>
+ <li><b>Records rule question answered</b><span>not started</span></li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">The 90% line is a fixed number we chose in the code. No insurer, actuary or regulator set it.</p>
+ <p class="hk-slide__plate">05 <span>/ 09</span></p>
+ </section>
+
+ <section id="s6" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s6-h">
+ <p class="hk-kicker"><span>Why now: no evidence yet</span><span>What underwriters use today</span></p>
+ <h2 id="s6-h" class="hk-slide__head">We have <em>no checked evidence yet for why now</em>, only two guesses</h2>
+ <div class="hk-slide__body">
+ <div>
+ <h3>Why now: two guesses, no evidence</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>New implants may reach trials.</b> <span>Our guess: each first trial in people needs cover, with no claims behind it. Not checked against any source.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Test logs may come as spreadsheets.</b> <span>Our guess: so a simple count can run on the file as it arrives. Not checked against any source.</span></div></li>
+ </ul>
+ <p class="hk-zone"><span><b>No public record checked.</b> No fact on this slide comes from a public source.</span></p>
+ </div>
+ <div>
+ <h3>What underwriters may use today, our summary</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">A</span><div><b>Reading the maker's report.</b> <span>Row by row, by eye.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">B</span><div><b>Their own spreadsheet filter.</b> <span>Each underwriter writes it a little differently.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">C</span><div><b>An engineer's review of test methods.</b> <span>This stays, whatever tool is used.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">D</span><div><b>The actuary's judgement.</b> <span>This stays too. The tool gives no advice.</span></div></li>
+ </ul>
+ </div>
+ </div>
+ <p class="hk-slide__foot">We have not spoken to any insurer about how they read test logs today. A first meeting would tell us.</p>
+ <p class="hk-slide__plate">06 <span>/ 09</span></p>
+ </section>
+
+ <section id="s7" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s7-h">
+ <p class="hk-kicker"><span>Risks</span><span>What would prove us wrong</span></p>
+ <h2 id="s7-h" class="hk-slide__head">Six ways a simple count could be the wrong tool, and <em>the cheapest test for each</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>A count is too simple.</b> <span>A serious failure weighs the same as a small one. Test: ask an actuary if the count changes any decision.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The line is wrong.</b> <span>The 90% line is a fixed number we chose in the code. Test: ask two actuaries what line they would set, if any.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Unclear words hide failures.</b> <span>"Failed" counts as a pass. Test: count how many rows of a made-up log in a maker's format land hatched.</span></div></li>
+ </ol>
+ <ol class="hk-rows" start="4">
+ <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Makers want it, not insurers.</b> <span>Test: ask one insurer and one implant maker which side would run it first.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">5</span><div><b>The PDF is mistaken for proof.</b> <span>Test: ask a reader what the saved PDF proves, and note what they misread.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">6</span><div><b>A real log ends up in the shared demo.</b> <span>Others there can see the checks. Test: a privacy review before any real log is used.</span></div></li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">Each risk is our own reading. None has been tested with an insurer.</p>
+ <p class="hk-slide__plate">07 <span>/ 09</span></p>
+ </section>
+
+ <section id="s8" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s8-h">
+ <p class="hk-kicker"><span>The plan</span><span>Next three steps</span></p>
+ <h2 id="s8-h" class="hk-slide__head">The next three steps are an actuary review, a made-up-log trial and a storage decision, and <em>none has started</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-slide__steps hk-slide__wide">
+ <li data-state="notrun"><b>Have an actuary review the line and the words</b>Is 90% a useful line? Which status words should count as failures? <span class="hk-pill hk-pill--notrun">Not started</span></li>
+ <li data-state="notrun"><b>Try made-up logs with one insurer</b>Compare the tool's first look with the underwriter's usual one. No real log. <span class="hk-pill hk-pill--notrun">Not started</span></li>
+ <li data-state="notrun"><b>Decide storage, access and keeping time</b>Then ask an adviser about the US electronic records rule. <span class="hk-pill hk-pill--notrun">Not started</span></li>
+ </ol>
+ <ul class="hk-rows hk-slide__wide">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">$</span><div><b>Example prices, if it is ever sold.</b> <span>$999 a month for up to 10 people, or $3,499 a month for up to 50. Example price, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>More than a counter.</b> <span>Our guess, not checked with any insurer: an insurer would pay for pricing and reliability models. They are planned, not built.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>No market size yet.</b> <span>We have not worked one out. If we do, we will show the inputs.</span></div></li>
+ </ul>
+ </div>
+ <p class="hk-slide__foot">Plans, not promises. The prices show scale only; payment is not built and nothing is on sale.</p>
+ <p class="hk-slide__plate">08 <span>/ 09</span></p>
+ </section>
+
+ <section id="s9" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s9-h">
+ <p class="hk-kicker"><span>What we are asking for</span><span>A first meeting</span></p>
+ <h2 id="s9-h" class="hk-slide__head">We are asking for <em>one meeting with an underwriter or actuary</em>, not for money</h2>
+ <div class="hk-slide__body">
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>An underwriter who covers device trials.</b> <span>Look at the three example logs. Tell the NeuroForge OS team what is wrong or missing.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>An actuary.</b> <span>Tell us whether a fixed line helps at all, and what it should rest on.</span></div></li>
+ </ol>
+ <div>
+ <p><b>Who is building this.</b> NeuroForge OS is the team that builds these prototypes. We name no person here. No insurance, actuarial or device-testing expert is named on the team, and no actuary has reviewed the work.</p>
+ <p class="hk-zone"><span><b>No contact route yet.</b> There is no sign-up, contact form or public demo. The owner has not decided on one.</span></p>
+ <p class="hk-panel__acts"><a class="hk-btn" href="../papers/neuroinsure-risk.html">Read the white paper</a><a class="hk-btn hk-btn--ghost" href="../products/neuroinsure-risk.html">Back to the product page</a></p>
+ </div>
+ </div>
+ <p class="hk-slide__foot">We name no amount. Any meeting would use made-up or anonymised logs only.</p>
+ <p class="hk-slide__plate">09 <span>/ 09</span></p>
+ </section>
+
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neuroinsure-risk.html">NeuroInsure Risk Desk product page</a></li>
+ <li><a href="../papers/neuroinsure-risk.html">White paper</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

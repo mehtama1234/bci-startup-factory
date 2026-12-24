@@ -1,564 +1,244 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
- <meta charset="utf-8" />
- <meta name="viewport" content="width=device-width, initial-scale=1" />
- <title>VagusPulse Bio — 9-Slide Deal Deck</title>
- <link rel="stylesheet" href="../sd-kit/tokens.css" />
- <link rel="stylesheet" href="../sd-kit/fonts.css" />
- <link rel="stylesheet" href="../sd-kit/signal-desk-ui.css" />
- <link rel="stylesheet" href="../sd-kit/bci-sense-board.css" />
- <link rel="stylesheet" href="../sd-kit/premium-wow.css" />
-  <script src="../sd-kit/sense-cmdk.js" defer></script>
-  <script src="../sd-kit/sense-cloud.js" defer></script>
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("sd_theme");
-        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
-      } catch (_) {}
-    })();
-  </script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
-      background: var(--page); color: var(--ink);
-      font-family: var(--font-body); font-size: 16px; line-height: 1.58;
-    }
-    .pub-top {
-      position: sticky; top: 0; z-index: 40;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 18px; background: var(--espresso); color: var(--on-espresso);
-      border-bottom: 1px solid var(--band-line); font-family: var(--font-label);
-    }
-    .pub-top a { color: var(--peach); text-decoration: none; font-weight: 600; font-size: 13.5px; margin-right: 12px; }
-    .pub-top a:hover { text-decoration: underline; }
-    .pub-btn {
-      min-height: 36px; padding: 6px 12px; border-radius: 4px;
-      border: 1px solid var(--band-accent); background: transparent; color: var(--peach);
-      font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; cursor: pointer;
-    }
-    .pub-btn:hover { background: var(--paper); color: var(--ink); }
-    .pub-badge {
-      display: inline-block; padding: 2px 9px; border-radius: 999px;
-      border: 1px solid var(--line-strong); background: var(--sand); color: var(--ink);
-      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; margin: 0 6px 4px 0;
-    }
-    .pub-badge--rust { background: var(--rust); color: var(--on-rust); border-color: var(--rust); }
-    .pub-badge--espresso { background: var(--espresso); color: var(--on-espresso); border-color: var(--espresso); }
-    .pub-notice {
-      padding: 12px 14px; border: 1.5px dashed var(--control-border);
-      background: var(--sand); border-radius: var(--radius-inner); font-size: 13.5px;
-    }
-    table.pub-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    table.pub-table th, table.pub-table td {
-      text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line);
-    }
-    table.pub-table th {
-      font-family: var(--font-label); font-size: 12px; text-transform: uppercase;
-      letter-spacing: 0.04em; background: var(--sand); color: var(--ink);
-    }
-    .pub-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-inner); background: var(--paper); }
-    .pub-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .pub-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .pub-box {
-      background: var(--sand); border: 1px solid var(--line);
-      border-radius: var(--radius-inner); padding: 14px 16px;
-    }
-    .pub-box h3, .pub-box h4 { margin: 0 0 6px; font-family: var(--font-display); font-size: 17px; }
-    .pub-box p, .pub-box ul { margin: 0; font-size: 14.5px; }
-    .pub-box ul { padding-left: 18px; }
-    .cover-split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr); gap: 18px; align-items: start; }
-    .cover-figure {
-      margin: 0; padding: 10px; border-radius: 6px;
-      background: rgba(251, 247, 240, 0.08);
-      border: 1px solid rgba(227, 185, 143, 0.42);
-    }
-    .cover-figure img {
-      width: 100%; max-height: 220px; object-fit: cover; border-radius: 6px; display: block;
-      border: 1px solid rgba(227, 185, 143, 0.35);
-    }
-    .cover-figure figcaption {
-      margin-top: 8px; font-size: 12.5px; line-height: 1.45; color: var(--on-espresso-muted);
-    }
-    .chart-frame {
-      margin-top: 14px; padding: 12px 14px; border-radius: 6px;
-      background: #fbf7f0; border: 1px solid #d9cdba; color: #241c17;
-    }
-    .chart-frame-head {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px;
-      margin-bottom: 6px;
-    }
-    .chart-frame-title {
-      font-family: var(--font-label); font-size: 12px; font-weight: 700;
-      letter-spacing: 0.04em; text-transform: uppercase; color: #241c17;
-    }
-    .chart-frame-sub { font-size: 12px; color: #5a5047; }
-    .chart-frame svg { width: 100%; height: auto; display: block; }
-    .horizon-box {
-      margin-top: 14px; padding: 14px 16px; border-radius: 6px;
-      background: var(--paper); border: 1.5px solid var(--rust);
-      border-left: 5px solid var(--rust);
-    }
-    .horizon-box h4 {
-      margin: 0 0 8px; font-family: var(--font-display); font-size: 17px; color: var(--rust-dark);
-    }
-    .horizon-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    .horizon-step {
-      padding: 10px 12px; border-radius: 4px; background: var(--sand); border: 1px solid var(--line);
-      font-size: 13.5px;
-    }
-    .horizon-step strong { display: block; font-family: var(--font-mono); font-size: 12px; color: var(--rust-dark); margin-bottom: 3px; }
-    .deck-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .deck-link-pill {
-      display: inline-block; padding: 5px 10px; border-radius: 4px;
-      border: 1px solid var(--line-strong); background: var(--paper); color: var(--rust-dark);
-      font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-decoration: none;
-    }
-    .deck-link-pill:hover { background: var(--espresso); color: var(--on-espresso); border-color: var(--espresso); }
-    @media (max-width: 820px) {
-      .pub-grid-2, .pub-grid-3, .cover-split, .horizon-grid { grid-template-columns: 1fr; }
-    }
-    @media print {
-      .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #14100d !important; font-size: 10.5pt; }
-      .pub-box, .wp-chapter, .slide { break-inside: avoid; page-break-inside: avoid; border-color: #3a2e26 !important; }
-    }
-
-    .deck-shell { max-width: 1080px; margin: 0 auto; padding: 22px 18px 64px; display: flex; flex-direction: column; gap: 20px; }
-    .slide {
-      background: var(--paper); border: 1.5px solid var(--line-strong); border-top: 4px solid var(--espresso);
-      border-radius: var(--radius); padding: 26px 30px; min-height: 460px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
-    }
-    .slide--cover {
-      border-top: 5px solid var(--rust);
-      background: var(--espresso);
-      color: var(--on-espresso);
-      border-color: var(--espresso-deep, #241c17);
-    }
-    .slide--cover .slide-kicker { color: var(--peach); }
-    .slide--cover .slide-h { color: var(--on-espresso); }
-    .slide--cover p, .slide--cover li { color: var(--on-espresso-muted); }
-    .slide--cover .pub-box { background: rgba(251,247,240,0.08); border-color: rgba(227,185,143,0.35); color: var(--on-espresso); }
-    .slide--cover .pub-box h3, .slide--cover .pub-box h4 { color: var(--peach); }
-    .slide--cover .pub-notice { background: rgba(251,247,240,0.08); border-color: var(--peach); color: var(--on-espresso); }
-    .slide--cover .slide-foot { border-top-color: rgba(227,185,143,0.28); color: var(--on-espresso-muted); }
-    body.stage-mode .deck-shell { min-height: calc(100vh - 110px); justify-content: center; padding-bottom: 84px; }
-    body.stage-mode .slide { display: none; min-height: 540px; }
-    body.stage-mode .slide.is-active { display: flex; }
-    body.grid-mode .deck-shell { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    body.grid-mode .slide { display: flex !important; min-height: 240px; cursor: pointer; }
-    .stage-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 8px 18px; background: var(--espresso); color: var(--on-espresso);
-      border-top: 1px solid var(--band-line); font-family: var(--font-mono); font-size: 12.5px;
-    }
-    .stage-progress { flex: 1 1 200px; height: 5px; background: var(--band-line); border-radius: 999px; overflow: hidden; }
-    .stage-progress__fill { height: 100%; background: var(--peach); transition: width 160ms ease; }
-    .slide-kicker { margin: 0 0 6px; font-family: var(--font-mono); font-size: 12px; color: var(--rust-dark); letter-spacing: 0.05em; }
-    .slide-h { margin: 0 0 10px; font-family: var(--font-display); font-size: 30px; line-height: 1.18; }
-    .slide-foot {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding-top: 10px; border-top: 1px solid var(--line);
-      font-family: var(--font-mono); font-size: 11.5px; color: var(--muted);
-    }
-    @media print {
-      @page { size: landscape; margin: 0.4in; }
-      body.stage-mode .deck-shell, body.grid-mode .deck-shell { display: block !important; max-width: 100%; padding: 0; gap: 0; }
-      body.stage-mode .slide, body.grid-mode .slide { display: flex !important; page-break-after: always; break-after: page; min-height: 6.4in; border-width: 1px; }
-      .stage-bar { display: none !important; }
-    }
-  </style>
-  <link rel="stylesheet" href="../sd-kit/house-finish.css" data-hf />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VagusPulse Bio · Slide deck</title>
+<meta name="description" content="Nine slides on VagusPulse Bio, our untested idea for a neck implant that would set each dose from the vagus nerve's reply. The problem, the plan, the gaps and what we ask for.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/deck.css">
+<style>
+/* VagusPulse Bio only: the mark and wordmark, copied from the idea page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+<script src="../sd-kit/house-kit/deck.js" defer></script>
 </head>
-<body class="stage-mode">
- <header class="pub-top sd-espresso-bar no-print">
- <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
- <a href="index.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/columns.svg');mask-image:url('../sd-kit/icons/columns.svg');" aria-hidden="true"></span> All 19 Decks</a>
- <a href="../BCI_ATLAS_WHITEPAPER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/document.svg');mask-image:url('../sd-kit/icons/document.svg');" aria-hidden="true"></span> White Paper</a>
- <a href="../BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/compass.svg');mask-image:url('../sd-kit/icons/compass.svg');" aria-hidden="true"></span> 7-Layer Atlas</a>
- <a href="../BCI_KNOWLEDGE_GRAPH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/flow.svg');mask-image:url('../sd-kit/icons/flow.svg');" aria-hidden="true"></span> Knowledge Graph</a>
- <a href="../memos/vaguspulse-bio.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/citation.svg');mask-image:url('../sd-kit/icons/citation.svg');" aria-hidden="true"></span> Full Memo</a>
- </div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;">
- <button type="button" class="pub-btn" id="deckModeBtn">Scroll view</button>
- <button type="button" class="pub-btn" id="deckGridBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/layers.svg');mask-image:url('../sd-kit/icons/layers.svg');" aria-hidden="true"></span> Grid (G)</button>
- <button type="button" class="pub-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/print.svg');mask-image:url('../sd-kit/icons/print.svg');" aria-hidden="true"></span> Print PDF</button>
- <button type="button" class="pub-btn" id="pubThemeBtn">Warm dark</button>
- </div>
- </header>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the slides</a>
 
- <main class="deck-shell">
- <div class="pub-notice no-print" id="deckIntroBanner">
- <strong>VagusPulse Bio — 9-Slide Deal Deck</strong> — A brief for VagusPulse Bio (Nerve-Response Vagus Nerve Stimulator), synced from studio Atlas records. Untested studio concept by NeuroForge OS. Use <strong>&larr; / &rarr;</strong> keys to present, <strong>G</strong> for grid, <strong>F</strong> for fullscreen, or <strong>Print PDF</strong>.
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about VagusPulse Bio">
+ <a href="../startups/vaguspulse-bio.html">Idea page</a>
+ <a href="../memos/vaguspulse-bio.html">Full notes (memo)</a>
+ <a href="vaguspulse-bio.html" aria-current="page">Slide deck</a>
+ <a href="../papers/vaguspulse-bio.html">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">VagusPulse Bio <span>· slide deck, 9 slides</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the deck: slide 1 of 9">
+ <li data-state="here"><span class="hk-sr">The idea</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">What it would do</span></li>
+ <li><span class="hk-sr">How it would work</span></li>
+ <li><span class="hk-sr">What exists today</span></li>
+ <li><span class="hk-sr">Why now</span></li>
+ <li><span class="hk-sr">Risks</span></li>
+ <li><span class="hk-sr">The plan</span></li>
+ <li><span class="hk-sr">What we ask for</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-deck">
+ <div class="hk-deck__intro">
+ <p>Nine slides for a first meeting with an arthritis centre, a joint doctor or a nerve-implant team. Printing gives one slide per page.</p>
+ <p class="hk-deck__keys">Use <kbd>←</kbd> and <kbd>→</kbd> to move one slide.</p>
  </div>
 
- <section class="slide slide--cover" id="slide-1">
- <div>
- <p class="slide-kicker">SLIDE 01 OF 09 · STARTUP DEAL DECK · NERVE-RESPONSE VAGUS NERVE STIMULATOR</p>
- <h2 class="slide-h">VagusPulse Bio — Executive Brief</h2>
- <div class="cover-split">
- <div>
- <p style="font-size:17.5px;margin-top:4px;">
- Biologic drugs for rheumatoid arthritis and Crohn's disease can cost over $60,000 a year (example figure from our notes, not a checked price), quiet down the whole immune system, and stop working for many patients.
- </p>
- <div class="pub-box" style="margin-top:14px;">
- <h4>Current stage (computer model only, untested in people)</h4>
- <p>
- <strong>Computer-model (in-silico) NeuroForge studio concept only, not tested in people</strong> — not cleared by the FDA, no human clinical trials, and no revenue. Modeled engineering gates check nerve-cuff blood flow safety (1.29x ratio; what it compares is not recorded), automatic heart-rate shutoff (&ge;45 beats/min), and &le;6.5% off-target pain-fiber activation.
- </p>
- <p style="margin-top:6px;"><strong>Planned route, not filed:</strong> Class III (US human-trial safety rules human safety trial / permanent-implant approval)</p>
- <p style="margin-top:8px;"><a href="../startups/vaguspulse-bio.html" style="color:var(--rust-dark);font-weight:700;">Product plan and page</a></p>
+ <section id="s1" class="hk-slide hk-slide--title" data-hk-scope data-hk-step aria-labelledby="s1-h">
+ <p class="hk-kicker"><span>Our idea, not a product</span><span>Untested</span></p>
+ <p><svg class="hk-mark" width="232" height="40" viewBox="0 0 232 40" role="img" aria-label="VagusPulse Bio mark: a cuff round the vagus nerve, a square pulse going in, and a smaller wave, the nerve's reply, coming back"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.4 25.6 C 9 24.6, 15 25.8, 22.4 25.2 S 36.2 24.4, 45.6 25.4" stroke-width="1.5"/><path d="M1.8 31.4 C 9.6 30.6, 15.8 31.8, 22.8 31.2 S 36.4 30.6, 45.2 31.6" stroke-width="1.5"/><path d="M3 28.5 C 12 28, 30 28.8, 44 28.4" stroke-width=".9" stroke-dasharray="1 2.6"/><path d="M19.2 21.6 C 18.4 25, 18.4 31.6, 19.4 35.2 M26.6 21.4 C 27.6 25, 27.4 31.8, 26.4 35.4 M19.2 21.6 C 21.6 20.6, 24.4 20.6, 26.6 21.4 M19.4 35.2 C 21.8 36.2, 24.2 36.2, 26.4 35.4" stroke-width="1.7"/><path d="M2.2 14.6 L7.4 14.5 L7.6 5.2 L12.2 5.4 L12.3 14.4 L17.6 14.6" stroke-width="1.5"/><path d="M28.6 14.4 C 31 14.4, 31.8 10.2, 33.6 10.3 C 35.6 10.4, 36.2 17.6, 38.6 17.5 C 40.8 17.4, 41.4 14.2, 43.4 14.3 L 46 14.4" stroke-width="1.3"/></g><text x="56" y="27">VagusPulse<tspan class="hk-mark__tag" dx="7">BIO</tspan></text></svg></p>
+ <h1 id="s1-h" class="hk-slide__head">VagusPulse Bio: <em>a small neck implant that would pulse a nerve to calm rheumatoid arthritis, and listen to the nerve's reply before each dose</em></h1>
+ <p class="hk-slide__lede">An approved implant already pulses this nerve. Nobody has shown that ours would do better.</p>
+ <div class="hk-slide__body">
+ <dl class="hk-kv hk-slide__wide" aria-label="Where this idea stands">
+ <div><dt>Stage</dt><dd>untested idea on paper</dd></div>
+ <div><dt>Built</dt><dd>nothing yet</dd></div>
+ <div><dt>Tried in people or animals</dt><dd>not yet</dd></div>
+ <div><dt>Allowed for sale by the US regulator (FDA, the Food and Drug Administration)</dt><dd>no; not approved by the FDA</dd></div>
+ </dl>
  </div>
- </div>
- <figure class="cover-figure">
- <img src="../sd-kit/illustrations/course_06_titanium_mri_seal.jpg" alt="Watertight titanium implant housing and ceramic wire seals built for safe medical scans" />
- <figcaption>
- <strong>Sealed Titanium &amp; Ceramic Housing:</strong> Cutaway concept of a watertight neck-implant case and sealed wire exits designed to protect electronics from body fluid and stay safe during hospital MRI scans.
- </figcaption>
- </figure>
- </div>
- </div>
- <!-- pw:hero:start --><figure class="pw-hero pw-cover-art"><img src="../sd-kit/illustrations/course_05_closed_loop_stim.jpg" alt="2.5D illustration for VagusPulse Bio: A lead with separate electrode segments sends small, balanced electrical pulses in one chosen direction." width="1344" height="756" loading="lazy" decoding="async" /><figcaption><b>FIG.</b><span>A lead with separate electrode segments sends small, balanced electrical pulses in one chosen direction. Why this picture: small balanced pulses on a nerve change how the body&#x27;s immune and organ signals behave.</span></figcaption></figure><!-- pw:hero:end -->
- <div class="slide-foot">
- <span>VagusPulse Bio — 9-Slide Deal Deck</span>
- <span>First Principles · Provenance Tagged · 1/9</span>
- </div>
+ <p class="hk-slide__foot">VagusPulse Bio is a made-up working name. We plan brain-device companies and raise money for them, so we are not a neutral judge.</p>
+ <p class="hk-slide__plate">01 <span>/ 09</span></p>
  </section>
 
- <section class="slide" id="slide-2">
- <div>
- <p class="slide-kicker">SLIDE 02 OF 09 · WHY IT IS HARD &amp; OUR POSITION</p>
- <h2 class="slide-h">The Real Engineering Bottleneck — And How We Plan to Address It</h2>
- <div class="pub-grid-2">
- <div class="pub-box">
- <h4>Why It Is Actually Hard</h4>
- <p>Sending too much electricity to the neck's vagus nerve causes hoarse voice or unsafe drops in heart rate, so every pulse must stay inside a narrow nerve-fiber window.</p>
+ <section id="s2" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s2-h">
+ <p class="hk-kicker"><span>The problem</span><span>Who has it</span></p>
+ <h2 id="s2-h" class="hk-slide__head">Arthritis drugs can stop working, and <em>the next drug is not always better</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-rows hk-slide__wide">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Patients: drugs that fade.</b> <span>Adults with rheumatoid arthritis, where the immune system attacks the joints. Biologic drugs, made from living cells, can slowly stop working.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Patients and payers: a high cost.</b> <span>Our notes give an example cost of over $60,000 a year for these drugs. It is not a checked price.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Joint doctors: a narrow dose window.</b> <span>The vagus nerve also moves the voice box and slows the heart. Too strong a pulse can cause a hoarse voice or a slow heart.</span></div></li>
+ </ol>
  </div>
- <div class="pub-box">
- <h4>Our Planned Advantage (computer model only)</h4>
- <p>Plans to read the nerve's own electrical echo after each pulse (ECAP dosing) and pair it with a hardwired heart-rate cutoff switch, aiming to keep pulses on anti-inflammatory fibers; computer-modelled only, not tested in people.</p>
- </div>
- </div>
- <div class="chart-frame">
- <div class="chart-frame-head">
- <span class="chart-frame-title">2x2 Position &amp; Readiness Map — Surgical Depth vs. Signal Clarity</span>
- <span class="chart-frame-sub">Studio Coordinates: VagusPulse Bio (50 Depth, 42 Clarity) · SetPoint Medical Peer (48 Depth, 38 Clarity)</span>
- </div>
- <svg viewBox="0 0 640 175" role="img" aria-label="2x2 Position and Readiness Chart showing Surgical Depth versus Signal Clarity for VagusPulse Bio at 50 depth and 42 clarity">
- <rect x="0" y="0" width="640" height="175" rx="6" fill="#fbf7f0" stroke="#d9cdba" stroke-width="1" />
- <!-- Quadrant backgrounds -->
- <rect x="78" y="18" width="236" height="62" fill="#f3ede2" />
- <rect x="314" y="18" width="246" height="62" fill="#ece4d5" />
- <rect x="78" y="80" width="236" height="62" fill="#f5e6d3" fill-opacity="0.7" />
- <rect x="314" y="80" width="246" height="62" fill="#f3ede2" />
- <!-- Gridlines & 2x2 center crosshairs -->
- <line x1="78" y1="80" x2="560" y2="80" stroke="#8f7d69" stroke-width="1" stroke-dasharray="4 3" />
- <line x1="314" y1="18" x2="314" y2="142" stroke="#8f7d69" stroke-width="1" stroke-dasharray="4 3" />
- <!-- Axes -->
- <line x1="78" y1="18" x2="78" y2="142" stroke="#241c17" stroke-width="1.6" />
- <line x1="78" y1="142" x2="560" y2="142" stroke="#241c17" stroke-width="1.6" />
- <!-- Quadrant corner notes -->
- <text x="86" y="31" font-size="9.5" fill="#5a5047" font-family="sans-serif">Low surgery · High detail</text>
- <text x="444" y="31" font-size="9.5" fill="#5a5047" font-family="sans-serif">Brain surgery · Single-cell</text>
- <text x="86" y="135" font-size="9.5" fill="#6e3214" font-family="sans-serif" font-weight="600">Neck / peripheral window (no skull opening)</text>
- <text x="442" y="135" font-size="9.5" fill="#5a5047" font-family="sans-serif">Deep brain · Moderate band</text>
- <!-- Axis labels -->
- <text x="319" y="164" text-anchor="middle" font-size="10.5" fill="#241c17" font-family="sans-serif" font-weight="700">Surgical Depth (0 = External Skin · 50 = Neck Nerve Cuff · 100 = Open Brain)</text>
- <text x="20" y="80" text-anchor="middle" font-size="10.5" fill="#241c17" font-family="sans-serif" font-weight="700" transform="rotate(-90 20 80)">Signal Clarity (0–100)</text>
- <!-- Scale ticks -->
- <text x="74" y="145" text-anchor="end" font-size="9" fill="#5a5047" font-family="monospace">0</text>
- <text x="74" y="83" text-anchor="end" font-size="9" fill="#5a5047" font-family="monospace">50</text>
- <text x="74" y="23" text-anchor="end" font-size="9" fill="#5a5047" font-family="monospace">100</text>
- <text x="78" y="153" text-anchor="middle" font-size="9" fill="#5a5047" font-family="monospace">0</text>
- <text x="319" y="153" text-anchor="middle" font-size="9" fill="#5a5047" font-family="monospace">50</text>
- <text x="560" y="153" text-anchor="middle" font-size="9" fill="#5a5047" font-family="monospace">100</text>
- <!-- Context reference points (x = 78 + depth*4.82, y = 142 - clarity*1.24) -->
- <!-- OptiNeuro ICU (8, 54) -> x=116.6, y=75.0 -->
- <circle cx="117" cy="75" r="4" fill="#e3b98f" stroke="#241c17" stroke-width="1.2" />
- <text x="125" y="73" font-size="9.5" fill="#5a5047" font-family="sans-serif">External cap (8, 54)</text>
- <!-- SpikeLink OS (90, 95) -> x=511.8, y=24.2 -->
- <circle cx="512" cy="24" r="4" fill="#e3b98f" stroke="#241c17" stroke-width="1.2" />
- <text x="415" y="27" font-size="9.5" fill="#5a5047" font-family="sans-serif">Brain implant (90, 95)</text>
- <!-- Peer: SetPoint Medical (48, 38) -> x=309.4, y=94.9 -->
- <rect x="304" y="90" width="9" height="9" transform="rotate(45 308.5 94.5)" fill="#241c17" stroke="#fbf7f0" stroke-width="1.2" />
- <text x="297" y="109" text-anchor="end" font-size="10" fill="#241c17" font-family="sans-serif" font-weight="600">SetPoint Medical (48, 38 · real peer, not ours)</text>
- <!-- Focal: VagusPulse Bio (50, 42) -> x=319.0, y=89.9 -->
- <circle cx="319" cy="90" r="11" fill="#9a4a22" fill-opacity="0.18" stroke="#9a4a22" stroke-width="1.2" />
- <circle cx="319" cy="90" r="6" fill="#9a4a22" stroke="#fbf7f0" stroke-width="1.6" />
- <text x="334" y="88" font-size="11" fill="#9a4a22" font-family="sans-serif" font-weight="700">VagusPulse Bio (50, 42)</text>
- <text x="334" y="101" font-size="9.5" fill="#241c17" font-family="sans-serif">Neck cuff + nerve-echo dosing</text>
- </svg>
- </div>
- </div>
- <div class="slide-foot">
- <span>VagusPulse Bio — 9-Slide Deal Deck</span>
- <span>First Principles · Provenance Tagged · 2/9</span>
- </div>
+ <p class="hk-slide__foot">Our summary of each need, not quotes from people. We have not interviewed any patients, doctors or buyers yet.</p>
+ <p class="hk-slide__plate">02 <span>/ 09</span></p>
  </section>
 
- <section class="slide" id="slide-3">
- <div>
- <p class="slide-kicker">SLIDE 03 OF 09 · BUYER, MONEY &amp; CHANNELS</p>
- <h2 class="slide-h">Who Pays, Why They Care &amp; How We Reach Them</h2>
- <div class="pub-grid-2">
- <div class="pub-box">
- <h4>Target Buyer &amp; Intended Value</h4>
- <p><strong>Rheumatology, Gut-Inflammation &amp; Bioelectronic Centers</strong> — Intended benefit (a goal, not a measured result): Health plans and self-insured employers might be interested if a one-time implant could reduce lifelong biologic drug use; whether it would save money is not known yet.</p>
+ <section id="s3" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s3-h">
+ <p class="hk-kicker"><span>What VagusPulse Bio would do</span><span>Planned, not built</span></p>
+ <h2 id="s3-h" class="hk-slide__head">One short neck operation, then doses that <em>follow the nerve's own reply</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-slide__steps hk-slide__wide">
+ <li data-state="notrun"><b>A small neck operation.</b> A surgeon wraps a soft cuff round the vagus nerve. A wire runs to a small implant under the skin.</li>
+ <li data-state="notrun"><b>The doctor sets a dose window.</b> At a clinic visit, the joint doctor (rheumatologist) chooses a dose range, below where the voice turns hoarse.</li>
+ <li data-state="notrun"><b>Pulse, then listen.</b> The implant reads the nerve's reply to each pulse and sets the next dose from it. No clear reply means no dose.</li>
+ </ol>
  </div>
- <div class="pub-box">
- <h4>How it could make money (example figures, not a forecast)</h4>
- <p><strong>Example figure for planning, not a forecast or sales:</strong> a $32,000 micro-stimulator implant kit plus a $300/month digital dosing and patient tracking service (example prices only).</p>
- <ul style="margin-top:8px;">
- <li>Specialty rheumatology and Crohn's / colitis hospital clinics</li>
- <li>Self-insured employers and health plans (planned channel; any savings not known yet)</li>
- <li>Ear-nose-throat (ENT) and functional neurosurgery implant teams</li>
+ <p class="hk-slide__foot">Dashed lines: planned, not built. Only a doctor would change the dose window; the patient cannot.</p>
+ <p class="hk-slide__plate">03 <span>/ 09</span></p>
+ </section>
+
+ <section id="s4" class="hk-slide hk-slide--figure" data-hk-scope data-hk-step aria-labelledby="s4-h">
+ <p class="hk-kicker"><span>How it would work</span><span>Parts A to F</span></p>
+ <h2 id="s4-h" class="hk-slide__head">The cuff sends each pulse, and <em>the same cuff listens for the reply</em></h2>
+ <div class="hk-slide__body">
+<figure class="hk-figure hk-drawn "><div class="hk-stage" style="--ar:1.837"><svg class="dk" viewBox="-330.22 -104.10 655.11 356.70" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A cuff on the vagus nerve in the neck, wired to a small implant with a heart-rate watchdog, a clinician tablet and a test not yet run"><title>A cuff on the vagus nerve in the neck, wired to a small implant with a heart-rate watchdog, a clinician tablet and a test not yet run</title><polygon class="sh" points="29.4,122.4 79.5,151.3 50.1,168.3 0.0,139.4"/><polygon class="sh" points="-76.6,69.7 -23.6,100.3 -58.9,120.7 -111.9,90.1"/><polygon class="ft e" points="0.0,-34.0 235.6,102.0 73.6,195.5 -161.9,59.5"/><polygon class="fl e" points="-161.9,68.0 73.6,204.0 73.6,195.5 -161.9,59.5"/><polygon class="fr e" points="235.6,110.5 73.6,204.0 73.6,195.5 235.6,102.0"/><polygon class="side-h" points="-161.9,68.0 73.6,204.0 73.6,195.5 -161.9,59.5"/><path class="gl" d="M22.1 -21.2L-139.9 72.2M44.2 -8.5L-117.8 85.0M66.3 4.2L-95.7 97.8M88.3 17.0L-73.6 110.5M110.4 29.8L-51.5 123.2M132.5 42.5L-29.4 136.0M154.6 55.2L-7.4 148.8M176.7 68.0L14.7 161.5M198.8 80.8L36.8 174.2M220.8 93.5L58.9 187.0M-22.1 -21.2L213.5 114.8M-44.2 -8.5L191.4 127.5M-66.3 4.2L169.3 140.2M-88.3 17.0L147.2 153.0M-110.4 29.8L125.1 165.8M-132.5 42.5L103.1 178.5M-154.6 55.2L81.0 191.2"/><g data-sp="vagus nerve"><polygon class="ft e" points="-4.4,1.7 7.4,8.5 -7.4,17.0 -19.1,10.2"/><polygon class="fl e" points="-19.1,23.0 -7.4,29.8 -7.4,17.0 -19.1,10.2"/><polygon class="fr e" points="7.4,21.2 -7.4,29.8 -7.4,17.0 7.4,8.5"/></g><g data-sp="vagus nerve"><polygon class="fl e" points="-39.8,-9.3 -39.6,-11.3 -39.2,-13.3 -38.6,-15.4 -37.8,-17.5 -36.7,-19.5 -35.5,-21.4 -34.1,-23.2 -32.6,-24.8 -31.1,-26.1 -29.4,-27.2 -27.8,-28.0 -26.3,-28.5 -24.8,-28.6 -23.4,-28.4 -22.2,-27.9 154.5,74.1 155.6,74.9 156.4,76.0 157.0,77.4 157.4,79.0 157.5,80.8 157.4,82.7 157.0,84.7 156.4,86.8 155.6,88.9 154.5,90.9 153.3,92.8 151.9,94.6 150.4,96.2 148.8,97.5 147.2,98.6 145.6,99.4 144.0,99.9 142.6,100.0 141.2,99.8 139.9,99.3 -36.7,-2.7 -37.8,-3.5 -38.6,-4.6 -39.2,-6.0 -39.6,-7.6"/><polygon class="fr e" points="136.9,92.6 137.0,90.7 137.4,88.7 138.0,86.6 138.9,84.5 139.9,82.5 141.2,80.6 142.5,78.8 144.0,77.2 145.6,75.9 147.2,74.8 148.8,74.0 150.4,73.5 151.9,73.4 153.3,73.6 154.5,74.1 155.6,74.9 156.4,76.0 157.0,77.4 157.4,79.0 157.5,80.8 157.4,82.7 157.0,84.7 156.4,86.8 155.6,88.9 154.5,90.9 153.3,92.8 151.9,94.6 150.4,96.2 148.8,97.5 147.2,98.6 145.6,99.4 144.0,99.9 142.5,100.0 141.2,99.8 139.9,99.3 138.9,98.5 138.0,97.4 137.4,96.0 137.0,94.4"/><polygon class="ln-fill" points="144.6,88.2 144.6,87.7 144.7,87.2 144.9,86.7 145.1,86.1 145.4,85.6 145.7,85.1 146.0,84.7 146.4,84.3 146.8,83.9 147.2,83.6 147.6,83.4 148.0,83.3 148.4,83.3 148.8,83.3 149.1,83.5 149.4,83.7 149.6,83.9 149.7,84.3 149.8,84.7 149.9,85.2 149.8,85.7 149.7,86.2 149.6,86.7 149.4,87.3 149.1,87.8 148.8,88.3 148.4,88.7 148.0,89.1 147.6,89.5 147.2,89.8 146.8,90.0 146.4,90.1 146.0,90.1 145.7,90.1 145.4,89.9 145.1,89.7 144.9,89.5 144.7,89.1 144.6,88.7"/><polygon class="ln-fill" points="141.9,89.8 142.0,88.8 142.2,87.7 142.5,86.6 142.9,85.6 143.5,84.5 144.1,83.5 144.8,82.6 145.6,81.8 146.4,81.1 147.2,80.6 148.1,80.2 148.9,79.9 149.6,79.9 150.3,80.0 151.0,80.2 151.5,80.6 151.9,81.2 152.3,81.9 152.5,82.7 152.5,83.6 152.5,84.6 152.3,85.7 151.9,86.8 151.5,87.8 151.0,88.9 150.3,89.9 149.6,90.8 148.9,91.6 148.1,92.3 147.2,92.8 146.4,93.2 145.6,93.5 144.8,93.5 144.1,93.4 143.5,93.2 142.9,92.8 142.5,92.2 142.2,91.5 142.0,90.7"/></g><g data-sp="vagus nerve"><polygon class="ft e" points="116.3,71.4 128.1,78.2 113.4,86.7 101.6,79.9"/><polygon class="fl e" points="101.6,92.7 113.4,99.5 113.4,86.7 101.6,79.9"/><polygon class="fr e" points="128.1,91.0 113.4,99.5 113.4,86.7 128.1,78.2"/></g><g data-sp="nerve cuff"><g class="focus"><polygon class="fl e" points="23.6,32.3 23.7,29.5 24.3,26.6 25.2,23.7 26.4,20.7 27.9,17.8 29.6,15.0 31.6,12.5 33.7,10.3 36.0,8.3 38.3,6.8 40.6,5.7 42.8,5.0 45.0,4.8 46.9,5.0 48.7,5.8 81.1,24.5 82.6,25.6 83.8,27.2 84.7,29.2 85.2,31.4 85.4,34.0 85.2,36.8 84.7,39.7 83.8,42.6 82.6,45.6 81.1,48.5 79.3,51.3 77.3,53.8 75.2,56.0 73.0,58.0 70.7,59.5 68.4,60.6 66.1,61.3 64.0,61.5 62.0,61.2 60.3,60.5 27.9,41.8 26.4,40.7 25.2,39.1 24.3,37.1 23.7,34.9"/><polygon class="fr e" points="55.9,51.0 56.1,48.2 56.7,45.3 57.5,42.4 58.8,39.4 60.3,36.5 62.0,33.7 64.0,31.2 66.1,29.0 68.4,27.0 70.7,25.5 73.0,24.4 75.2,23.7 77.4,23.5 79.3,23.8 81.1,24.5 82.6,25.6 83.8,27.2 84.7,29.2 85.2,31.4 85.4,34.0 85.2,36.8 84.7,39.7 83.8,42.6 82.6,45.6 81.1,48.5 79.3,51.3 77.4,53.8 75.2,56.0 73.0,58.0 70.7,59.5 68.4,60.6 66.1,61.3 64.0,61.5 62.0,61.2 60.3,60.5 58.8,59.4 57.5,57.8 56.7,55.8 56.1,53.6"/><polygon class="ln-fill" points="60.4,48.5 60.5,46.5 60.9,44.5 61.5,42.4 62.3,40.3 63.4,38.3 64.6,36.4 66.0,34.6 67.5,33.0 69.1,31.7 70.7,30.6 72.3,29.8 73.9,29.3 75.3,29.2 76.7,29.4 78.0,29.9 79.0,30.7 79.9,31.8 80.5,33.2 80.8,34.8 81.0,36.5 80.8,38.5 80.5,40.5 79.9,42.6 79.0,44.7 78.0,46.7 76.7,48.6 75.3,50.4 73.9,52.0 72.3,53.3 70.7,54.4 69.1,55.2 67.5,55.7 66.0,55.8 64.6,55.6 63.4,55.1 62.3,54.3 61.5,53.2 60.9,51.8 60.5,50.2"/></g></g><g data-sp="small implant"><path class="tb tb-o" d="M39.8 46.7 L33.9 73.9 L19.1 104.5" stroke-width="8.3"/><path class="tb tb-i" d="M39.8 46.7 L33.9 73.9 L19.1 104.5" stroke-width="5.8"/></g><g data-sp="small implant"><polygon class="ft e" points="29.4,88.4 79.5,117.3 50.1,134.3 0.0,105.4"/><polygon class="fl e" points="0.0,120.7 50.1,149.6 50.1,134.3 0.0,105.4"/><polygon class="fr e" points="79.5,132.6 50.1,149.6 50.1,134.3 79.5,117.3"/></g><g data-sp="heart-rate watchdog"><path class="ln-fill" d="M16.2 101.1 L23.6 105.4 L32.4 103.7 L23.6 112.2 L32.4 110.5 L38.3 113.9"/></g><g data-sp="heart-rate watchdog"><polygon class="ft e" points="53.0,102.8 67.7,111.4 53.0,119.9 38.3,111.4"/><polygon class="fl e" points="38.3,117.3 53.0,125.8 53.0,119.9 38.3,111.4"/><polygon class="fr e" points="67.7,117.3 53.0,125.8 53.0,119.9 67.7,111.4"/></g><g data-sp="clinician tablet"><polygon class="ft e" points="-76.6,47.6 -23.6,78.2 -58.9,98.6 -111.9,68.0"/><polygon class="fl e" points="-111.9,73.1 -58.9,103.7 -58.9,98.6 -111.9,68.0"/><polygon class="fr e" points="-23.6,83.3 -58.9,103.7 -58.9,98.6 -23.6,78.2"/></g><g data-sp="clinician tablet"><polygon class="fd" points="-76.6,52.7 -32.4,78.2 -58.9,93.5 -103.1,68.0"/></g><g data-sp="clinician tablet"><path class="ln-fill" d="M-91.3 66.3 L-70.7 68.0 L-58.9 74.8 L-55.9 86.7"/></g><g data-sp="test in people"><g data-state="notrun"><polygon class="tex" points="82.4,151.3 111.9,168.3 76.6,188.7 47.1,171.7"/><path class="ghost" d="M82.4 151.3L111.9 168.3M111.9 168.3L76.6 188.7M76.6 188.7L47.1 171.7M47.1 171.7L82.4 151.3M82.4 127.5L111.9 144.5M111.9 144.5L76.6 164.9M76.6 164.9L47.1 147.9M47.1 147.9L82.4 127.5M82.4 151.3L82.4 127.5M111.9 168.3L111.9 144.5M76.6 188.7L76.6 164.9M47.1 171.7L47.1 147.9"/></g></g><g data-sp="nerve cuff"><polygon class="halo" points="82.4,73.1 78.6,75.1 74.3,76.7 69.6,78.1 64.7,79.0 59.6,79.6 54.5,79.8 49.3,79.6 44.2,79.0 39.3,78.1 34.7,76.7 30.4,75.1 26.5,73.1 23.1,70.9 20.2,68.4 17.9,65.7 16.3,62.9 15.3,59.9 14.9,56.9 15.3,54.0 16.3,51.0 17.9,48.2 20.2,45.5 23.1,43.0 26.5,40.8 30.4,38.8 34.7,37.2 39.3,35.8 44.2,34.9 49.3,34.3 54.5,34.1 59.6,34.3 64.7,34.9 69.6,35.8 74.3,37.2 78.6,38.8 82.4,40.8 85.9,43.0 88.7,45.5 91.0,48.2 92.7,51.0 93.7,54.0 94.0,56.9 93.7,59.9 92.7,62.9 91.0,65.7 88.7,68.4 85.9,70.9"/></g><path class="co-l" d="M-28.0 -2.5L-88.0 27.5"/><circle class="co-d" cx="-28.0" cy="-2.5" r="2.6"/><path class="co-l co-f" d="M47.1 11.9L37.1 -68.1"/><circle class="co-d co-f" cx="47.1" cy="11.9" r="2.6"/><path class="co-l" d="M23.6 130.9L-66.4 180.9"/><circle class="co-d" cx="23.6" cy="130.9" r="2.6"/><path class="co-l co-off" d="M58.9 119.0L128.9 139.0"/><circle class="co-d co-off" cx="58.9" cy="119.0" r="2.6"/><path class="co-l co-off" d="M-94.2 57.8L-134.2 87.8"/><circle class="co-d co-off" cx="-94.2" cy="57.8" r="2.6"/><path class="co-l" d="M94.2 166.6L124.2 216.6"/><circle class="co-d" cx="94.2" cy="166.6" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:36.98%;--y:36.88%"><span class="hk-co__k" aria-hidden="true">A</span><b>Vagus nerve</b><span class="hk-co__v">in the neck</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:56.07%;--y:10.09%"><span class="hk-co__k" aria-hidden="true">B</span><b>Nerve cuff</b><span class="hk-co__v">pulses, then listens</span></span><span class="hk-co" data-side="below" style="--x:40.26%;--y:79.90%"><span class="hk-co__k" aria-hidden="true">C</span><b>Small implant</b><span class="hk-co__v">makes and times pulses</span></span><span class="hk-co" data-side="right" data-phone="off" style="--x:70.08%;--y:68.15%"><span class="hk-co__k" aria-hidden="true">D</span><b>Heart-rate watchdog</b><span class="hk-co__v">stops pulses if the heart slows</span></span><span class="hk-co" data-side="left" data-phone="off" style="--x:29.92%;--y:53.80%"><span class="hk-co__k" aria-hidden="true">E</span><b>Clinician tablet</b><span class="hk-co__v">sets the dose window</span></span><span class="hk-co" data-side="below" data-state="notrun" style="--x:69.37%;--y:89.91%"><span class="hk-co__k" aria-hidden="true">F</span><b>Test in people</b><span class="hk-co__v">not run; not a part</span></span></div></div><ul class="hk-sr"><li>A: Vagus nerve, in the neck</li><li>B: Nerve cuff, pulses, then listens</li><li>C: Small implant, makes and times pulses</li><li>D: Heart-rate watchdog, stops pulses if the heart slows</li><li>E: Clinician tablet, sets the dose window</li><li>F: Test in people, not run; not a part</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">B is in colour: the cuff sends a pulse, then listens for the nerve&#x27;s reply before the next dose. F is a gap: no test in people has run.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ </div>
+ <p class="hk-slide__plate">04 <span>/ 09</span></p>
+ </section>
+
+ <section id="s5" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s5-h">
+ <p class="hk-kicker"><span>What exists today, and what does not</span><span>Honest state</span></p>
+ <h2 id="s5-h" class="hk-slide__head">Today there is a plan and one computer model. <em>Nothing is built or tested.</em></h2>
+ <div class="hk-slide__body">
+ <div>
+ <h3>Exists today</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>This plan, an idea page and full notes.</b> <span>Written by us. No outside expert has reviewed them.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>A model of blood flow under the cuff.</b> <span>It gave a ratio of 1.29. What the ratio compares is not recorded yet.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>A safety line in our notes.</b> <span>Pulses would stop below 45 beats a minute. Who chose that line, and why, is not recorded.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ </div>
+ <div>
+ <h3>Does not exist yet</h3>
+ <ul class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Any hardware.</b> <span>No cuff, implant or heart check. The power source, battery or outside charging, is not chosen.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Any test.</b> <span>Not on a bench, not in an animal, not in a person.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>A team or a test site.</b> <span>Our notes list two possible US hospitals. Neither has been approached.</span></div></li>
+ </ul>
+ </div>
+ <ol class="hk-gates hk-gates--row hk-slide__wide" aria-label="Six gates before sale in the US, none started">
+ <li><b>Bench tests.</b> <span>not started</span></li>
+ <li><b>Animal tests.</b> <span>not started</span></li>
+ <li><b>Permission to test in people.</b> <span>not started</span></li>
+ <li><b>Small test in people.</b> <span>not started</span></li>
+ <li><b>Large test against a sham.</b> <span>not started</span></li>
+ <li><b>Full approval.</b> <span>not started</span></li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">Six gates stand before any sale in the US. It is not approved by the FDA, and none of the gates has started.</p>
+ <p class="hk-slide__plate">05 <span>/ 09</span></p>
+ </section>
+
+ <section id="s6" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s6-h">
+ <p class="hk-kicker"><span>Why now</span><span>What people use today</span></p>
+ <h2 id="s6-h" class="hk-slide__head">Why now: a 2025 FDA approval shows <em>a route already exists for implants on this nerve</em></h2>
+ <p class="hk-slide__lede">It also means a rival is already on sale.</p>
+ <div class="hk-slide__body">
+ <div>
+ <h3>Shown by others, not by us</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>An approved neck implant for this illness.</b> <span>SetPoint Medical's implant was approved by the FDA on 30 July 2025, approval P240039. We checked this on 22 December 2026.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Its test in people.</b> <span>Study NCT04539964 enrolled 243 adults, 242 split at random against a sham. Its posted results show it met its main goal, a measure of joint improvement. We checked this on 22 December 2026.</span></div><span class="hk-pill">Public record</span></li>
+ </ul>
+ </div>
+ <div>
+ <h3>What people use today</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">A</span><div><b>Biologic drugs, swapped when one fades.</b> <span>Our summary. How often patients switch needs checking.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">B</span><div><b>SetPoint Medical's approved implant.</b> <span>It pulses the same nerve. We have not yet read how it sets each dose; that is in our first three months.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">C</span><div><b>In our design, reply-guided dosing.</b> <span>Each dose would follow the nerve's reply. Whether that is new or better is not known yet.</span></div></li>
  </ul>
  </div>
  </div>
- </div>
- <div class="slide-foot">
- <span>VagusPulse Bio — 9-Slide Deal Deck</span>
- <span>First Principles · Provenance Tagged · 3/9</span>
- </div>
+ <p class="hk-slide__foot">Their results do not predict ours. If reply-guided dosing adds little, the idea fails: that is risk 4 on the next slide.</p>
+ <p class="hk-slide__plate">06 <span>/ 09</span></p>
  </section>
 
- <section class="slide" id="slide-4">
- <div>
- <p class="slide-kicker">SLIDE 04 OF 09 · COMPETITION &amp; PATENT ROOM</p>
- <h2 class="slide-h">Real-World Peer (SetPoint Medical) &amp; Patent Design-Around</h2>
- <div class="pub-grid-2">
- <div class="pub-box">
- <h4>Nearest Real-World Peer</h4>
- <p><strong>SetPoint Medical</strong> (a real company, not ours) — Won FDA permanent-implant approval (PMA P240039) on July 30, 2025 for adults with rheumatoid arthritis using preset daily vagus nerve pulses without closed-loop nerve-echo dosing.</p>
+ <section id="s7" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s7-h">
+ <p class="hk-kicker"><span>Risks</span><span>What would prove us wrong</span></p>
+ <h2 id="s7-h" class="hk-slide__head">Six ways this plan could fail, and <em>the cheapest test for each</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The nerve's reply is too faint.</b> <span>The pulse itself may drown it out. Test: record through the sending cuff on a bench nerve model with body-like noise.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The heart check reacts too slowly.</b> <span>Test: play recorded slow-heart signals into a bench unit and time each stop.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Pulses reach the voice nerve fibres.</b> <span>Test: check our computer model against published nerve maps.</span></div></li>
+ </ol>
+ <ol class="hk-rows" start="4">
+ <li><span class="hk-disc" aria-hidden="true">4</span><div><b>It adds little over the approved implant.</b> <span>We are wrong if ten joint doctors say reply-guided dosing would change nothing for their patients.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Buyers will not pay up front.</b> <span>Test: ten interviews with health plans and employers, before building any cost model.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">6</span><div><b>Patents block the design.</b> <span>Test: a patent search on cuffs, reply sensing and heart shut-offs.</span></div></li>
+ </ol>
  </div>
- <div class="pub-box">
- <h4>Patent Crowdedness &amp; Design-Around</h4>
- <p><strong>Crowdedness:</strong> 78/100 · <strong>Open Design-Around Room:</strong> 64/100</p>
- <ul style="margin-top:6px;">
- <li>Many 2026 closed-loop filings (Motif US20260295258A1, Amber WO2026087599A1) stop at software adjustment and do not claim an independent hardware heart-rate power-cutoff switch.</li>
- <li>Using copper/gold induction coils, laser-welded titanium cans, and brazed ceramic wire seals avoids magnetoelectric-film and welded-plastic-slit patents.</li>
+ <p class="hk-slide__foot">Each test is small and cheap on purpose. A failed test would change the plan, not be explained away.</p>
+ <p class="hk-slide__plate">07 <span>/ 09</span></p>
+ </section>
+
+ <section id="s8" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s8-h">
+ <p class="hk-kicker"><span>The plan</span><span>Months 0 to 3</span></p>
+ <h2 id="s8-h" class="hk-slide__head">The next three steps are bench work and conversations, and <em>none has started</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-slide__steps hk-slide__wide">
+ <li data-state="notrun"><b>Build a bench nerve model.</b> A lab model with body-like noise, to see if the sending cuff can read a reply at all. <span class="hk-pill hk-pill--notrun">Not started</span></li>
+ <li data-state="notrun"><b>Interview doctors and buyers.</b> Joint doctors on what dosing by reply would change; health plans on paying up front. <span class="hk-pill hk-pill--notrun">Not started</span></li>
+ <li data-state="notrun"><b>Run a patent and record search.</b> Patents on cuffs, reply sensing and heart shut-offs. Read SetPoint's public approval record to see how it sets each dose. <span class="hk-pill hk-pill--notrun">Not started</span></li>
+ </ol>
+ <ul class="hk-rows hk-slide__wide">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">$</span><div><b>Example money to a first sale.</b> <span>About $55 million over about 60 months. An example to show scale, not a budget.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">$</span><div><b>Example price.</b> <span>Implant $32,000, plus $300 a month for dosing and tracking. Example price, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
  </ul>
  </div>
- </div>
- </div>
- <div class="slide-foot">
- <span>VagusPulse Bio — 9-Slide Deal Deck</span>
- <span>First Principles · Provenance Tagged · 4/9</span>
- </div>
+ <p class="hk-slide__foot">Plans, not promises. The money lines are examples to show scale, not a forecast.</p>
+ <p class="hk-slide__plate">08 <span>/ 09</span></p>
  </section>
 
- <section class="slide" id="slide-5">
+ <section id="s9" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s9-h">
+ <p class="hk-kicker"><span>What we are asking for</span><span>A conversation</span></p>
+ <h2 id="s9-h" class="hk-slide__head">We are asking for <em>a conversation, not money</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>A joint doctor at an arthritis centre.</b> <span>Would dosing by the nerve's reply change anything you would notice, compared with the approved implant?</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>A nerve-implant engineer.</b> <span>Would you look over our bench nerve model plan before we build it?</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>A health plan or arthritis centre buyer.</b> <span>What would you need to see before paying for an implant up front?</span></div></li>
+ </ol>
  <div>
- <p class="slide-kicker">SLIDE 05 OF 09 · SCIENCE &amp; CLINICAL TRIAL BAR</p>
- <h2 class="slide-h">Published Science Signals &amp; Other Companies&#x27; Trials</h2>
- <div class="pub-grid-2">
- <div class="pub-box">
- <h4>Published Science Support vs. Threats</h4>
- <p><strong>3</strong> supporting research items (<strong>1</strong> clinic-ready) · <strong>0</strong> contradicting threats.</p>
- <ul style="margin-top:8px;">
- <li>2026 NANS clinical tracks on nerve-response biomarkers and closed-loop control (clinic-ready)</li>
- <li>2022–2025 studies on leadless peripheral cuffs and autonomic nerve feedback (lab-stage)</li>
+ <p class="hk-zone"><span><b>No contact route yet.</b> The owner has not decided how people reach us.</span></p>
+ <p>Until then, these pages are the full record. The white paper gives the detail behind each slide.</p>
+ <p><a class="hk-btn" href="../papers/vaguspulse-bio.html">Read the white paper</a></p>
+ </div>
+ </div>
+ <p class="hk-slide__foot">We name no amount. Any money question comes after these conversations.</p>
+ <p class="hk-slide__plate">09 <span>/ 09</span></p>
+ </section>
+
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../startups/vaguspulse-bio.html">VagusPulse Bio idea page</a></li>
+ <li><a href="../memos/vaguspulse-bio.html">Full notes (memo)</a></li>
+ <li><a href="../papers/vaguspulse-bio.html">White paper</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
  </ul>
- </div>
- <div class="pub-box">
- <h4>Other Companies&#x27; ClinicalTrials.gov Study (benchmark, not ours)</h4>
- <ul>
- <li><strong>NCT04539964</strong> — SetPoint Medical RESET-RA Pivotal Trial: 242 adults enrolled across US sites in a double-blind sham-controlled study (active vs. inactive control implant) that met its primary goal and led to FDA approval.</li>
- </ul>
- </div>
- </div>
- </div>
- <div class="slide-foot">
- <span>VagusPulse Bio — 9-Slide Deal Deck</span>
- <span>First Principles · Provenance Tagged · 5/9</span>
- </div>
- </section>
+ </nav>
+</main>
 
- <section class="slide" id="slide-6">
- <div>
- <p class="slide-kicker">SLIDE 06 OF 09 · FDA PATH &amp; HOSPITAL BILLING</p>
- <h2 class="slide-h">Planned FDA Route, Billing Codes &amp; Intended Hospital Benefit</h2>
- <div class="pub-grid-2">
- <div class="pub-box">
- <h4>Planned FDA Route (not filed) &amp; Precedent</h4>
- <p><strong>Planned route, not filed: Class III Implant Path: FDA human safety trial permission (IDE) &rarr; full permanent-implant approval (PMA)</strong></p>
- <p style="margin-top:6px;"><strong>Nearest precedent (other companies&#x27; public records):</strong> SetPoint Medical PMA P240039 (a real company&#x27;s device, approved July 30, 2025 from the 242-patient RESET-RA trial, NCT04539964); our planned permanent-implant approval route, not filed.</p>
- </div>
- <div class="pub-box">
- <h4>Billing Codes It Plans to Use &amp; Intended Benefit</h4>
- <p><span class="pub-badge">CPT 64568 (nerve implant code)</span><span class="pub-badge">CMS OPPS Device-Intensive / TPT</span></p>
- <p style="margin-top:6px;"><strong>Intended benefit (a goal, not a measured result):</strong> Example only: the hope is that one outpatient neck implant could reduce biologic drug use; any payer savings, and their timing, are not known yet.</p>
- <p style="margin-top:6px;font-size:13px;color:var(--muted);"><strong>Main Hurdle:</strong> Running a 200+ patient sham-controlled study to win rheumatology society treatment guidelines.</p>
- </div>
- </div>
- </div>
- <div class="slide-foot">
- <span>VagusPulse Bio — 9-Slide Deal Deck</span>
- <span>First Principles · Provenance Tagged · 6/9</span>
- </div>
- </section>
-
- <section class="slide" id="slide-7">
- <div>
- <p class="slide-kicker">SLIDE 07 OF 09 · SUPPLY CHAIN &amp; TRIAL SITES</p>
- <h2 class="slide-h">Factory Lead Times &amp; Target US Hospital Centers</h2>
- <div class="pub-grid-2">
- <div class="pub-box">
- <h4>Critical Manufacturing Bottlenecks</h4>
- <ul>
- <li><strong>Watertight Titanium &amp; Ceramic Wire Seals (Feedthroughs)</strong> — 26 weeks lead time (bottleneck risk 92/100)</li>
- <li><strong>Low-Noise Implantable Silicon Microchip (180nm / 65nm medical foundry)</strong> — 24 weeks lead time (bottleneck risk 78/100)</li>
- </ul>
- </div>
- <div class="pub-box">
- <h4>Target US Academic Trial Centers</h4>
- <p><strong>Leading US academic neurosurgery centers</strong> (no sites signed)</p>
- <p style="margin-top:8px;font-size:13.5px;color:var(--muted);">Target centers would pair functional neck/ENT surgery teams with specialty autoimmune clinics.</p>
- </div>
- </div>
- </div>
- <div class="slide-foot">
- <span>VagusPulse Bio — 9-Slide Deal Deck</span>
- <span>First Principles · Provenance Tagged · 7/9</span>
- </div>
- </section>
-
- <section class="slide" id="slide-8">
- <div>
- <p class="slide-kicker">SLIDE 08 OF 09 · CAPITAL PLAN, 2026–2031 HORIZON &amp; EXITS</p>
- <h2 class="slide-h">Example Budget, 3–5 Year Horizon &amp; Possible Acquirers</h2>
- <div class="pub-grid-2">
- <div class="pub-box">
- <h4>Example Capital Plan (example figures, not a forecast)</h4>
- <p><strong>Example budget before any sale (example figure, not a forecast):</strong> ~$55.0M · <strong>Example months to a first sale (example figure, not a forecast):</strong> 60 months · <strong>Clinical Risk:</strong> 76/100</p>
- <p style="margin-top:6px;"><strong>Studio reasoning (example figures, not a forecast):</strong> Example only: SetPoint Medical (a real company, not ours) won FDA approval P240039 after a 242-patient sham-controlled test; whether our idea could follow is not known yet.</p>
- </div>
- <div class="pub-box">
- <h4>Possible acquirers (examples only; no talks held) &amp; Full Dossier</h4>
- <p><strong>Boston Scientific</strong>, <strong>LivaNova</strong></p>
- <div class="deck-links">
- <a class="deck-link-pill" href="../memos/vaguspulse-bio.html">6-Layer Memo &rarr;</a>
- <a class="deck-link-pill" href="../BCI_HEAD_TO_HEAD.html">Head-to-Head</a>
- <a class="deck-link-pill" href="../BCI_ASIC_FLOORPLANNER.html">ASIC Floorplanner</a>
- <a class="deck-link-pill" href="../BCI_REIMBURSEMENT_PAYER.html">Payer Model Lab</a>
- </div>
- </div>
- </div>
- <div class="horizon-box">
- <h4>Next 3–5 Years (2026–2031) Planning Horizon — VagusPulse Bio (example plan, not a forecast)</h4>
- <div class="horizon-grid">
- <div class="horizon-step">
- <strong>2026–2027 · Bench &amp; FDA IDE</strong>
- Plan to lock 26-week titanium-ceramic wire seals and custom chip; finish animal nerve-safety tests and submit FDA human safety study request (IDE).
- </div>
- <div class="horizon-step">
- <strong>2028–2029 · 200+ Patient Trial</strong>
- Aim to enroll rheumatology and Crohn's patients at academic centers to test ECAP nerve dosing and heart-rate safety against sham control.
- </div>
- <div class="horizon-step">
- <strong>2030–2031 · PMA Filing &amp; Payer Planning</strong>
- Plan to seek full Class III permanent approval (PMA, not filed) and work toward CPT 64568 / CMS outpatient billing; $32k implant and $300/mo service are example figures for planning, not a forecast or sales.
- </div>
- </div>
- </div>
- </div>
- <div class="slide-foot">
- <span>VagusPulse Bio — 9-Slide Deal Deck (In-Silico &amp; Illustrative Planning Model)</span>
- <span>First Principles · Provenance Tagged · 8/9</span>
- </div>
- </section>
-<!-- pw:insight:start -->
- 
-<section class="slide pw-slide" id="slide-pw-position"><div><p class="slide-kicker">APPENDIX · INDUSTRY POSITION · SCORECARD · 2026–2031 OUTLOOK</p><h2 class="slide-h"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/scatter.svg');mask-image:url('../sd-kit/icons/scatter.svg');" aria-hidden="true"></span> Where It Sits in the Industry &amp; the Next Five Years</h2><p class="pw-lede">VagusPulse Bio is a NeuroForge studio concept (computer-modelled, not yet tested in people). The chart places it against all 37 other companies in this atlas; every dot opens that company's memo. Scores run 0 to 100, and each bar names where its number comes from.</p><div class="pw-grid"><div class="pw-card"><p class="pw-sub">Industry position · 38 companies</p><svg class="pw-svg pw-scatter" id="pw-sc-vaguspulse-bio" viewBox="0 0 520 380" role="img" aria-labelledby="pw-sc-vaguspulse-bio-t" preserveAspectRatio="xMidYMid meet"><title id="pw-sc-vaguspulse-bio-t">Where every company sits: surgical depth versus signal clarity</title><line class="grid" x1="52.0" y1="16" x2="52.0" y2="334"/><line class="grid" x1="52" y1="334.0" x2="502" y2="334.0"/><text class="tick" x="52.0" y="349" text-anchor="middle">0</text><text class="tick" x="44" y="338.0" text-anchor="end">0</text><line class="grid" x1="164.5" y1="16" x2="164.5" y2="334"/><line class="grid" x1="52" y1="254.5" x2="502" y2="254.5"/><text class="tick" x="164.5" y="349" text-anchor="middle">25</text><text class="tick" x="44" y="258.5" text-anchor="end">25</text><line class="mid" x1="277.0" y1="16" x2="277.0" y2="334"/><line class="mid" x1="52" y1="175.0" x2="502" y2="175.0"/><text class="tick" x="277.0" y="349" text-anchor="middle">50</text><text class="tick" x="44" y="179.0" text-anchor="end">50</text><line class="grid" x1="389.5" y1="16" x2="389.5" y2="334"/><line class="grid" x1="52" y1="95.5" x2="502" y2="95.5"/><text class="tick" x="389.5" y="349" text-anchor="middle">75</text><text class="tick" x="44" y="99.5" text-anchor="end">75</text><line class="grid" x1="502.0" y1="16" x2="502.0" y2="334"/><line class="grid" x1="52" y1="16.0" x2="502" y2="16.0"/><text class="tick" x="502.0" y="349" text-anchor="middle">100</text><text class="tick" x="44" y="20.0" text-anchor="end">100</text><rect class="ax" x="52" y="16" width="450" height="318"/><text class="axt" x="277.0" y="374" text-anchor="middle">Surgical depth → (0 = nothing implanted, 100 = inside brain tissue)</text><text class="axt" transform="translate(13 175.0) rotate(-90)" text-anchor="middle">Signal clarity →</text><text class="quad" x="65.5" y="34.5" text-anchor="start">CLEAR SIGNAL · NO SURGERY</text><text class="quad" x="290.5" y="34.5" text-anchor="start">CLEAR SIGNAL · DEEP SURGERY</text><text class="quad" x="65.5" y="329.5" text-anchor="start">WEAK SIGNAL · NO SURGERY</text><text class="quad" x="488.5" y="329.5" text-anchor="end">WEAK SIGNAL · DEEP SURGERY</text><a href="../memos/spikelink-os.html" data-id="spikelink-os" data-cohort="ours" aria-label="SpikeLink OS"><circle class="dot-ours" cx="457.0" cy="31.9" r="5.5"><title>SpikeLink OS · NeuroForge studio concept · Intracortical Spike BCI · depth 90, clarity 95 · Planned route, not filed: Class III (21 CFR 812 IDE / PMA)</title></circle></a><a href="../memos/sonofocus-os.html" data-id="sonofocus-os" data-cohort="ours" aria-label="SonoFocus OS"><circle class="dot-ours" cx="119.5" cy="149.6" r="5.5"><title>SonoFocus OS · NeuroForge studio concept · Transcranial Focused Ultrasound (tFUS) · depth 15, clarity 58 · Planned route, not filed: Planned route, not filed: Class II/III (NSR/SR IDE -&gt; De Novo)</title></circle></a><a href="../memos/biomerge-lab.html" data-id="biomerge-lab" data-cohort="ours" aria-label="BioMerge Lab"><circle class="dot-ours" cx="349.0" cy="92.3" r="5.5"><title>BioMerge Lab · NeuroForge studio concept · Biohybrid Living Neural Interface · depth 66, clarity 76 · Planned route, not filed: Planned combination product route (CDRH + CBER / IND + IDE), not filed</title></circle></a><a href="../memos/optineuro-icu.html" data-id="optineuro-icu" data-cohort="ours" aria-label="OptiNeuro ICU"><circle class="dot-ours" cx="88.0" cy="162.3" r="5.5"><title>OptiNeuro ICU · NeuroForge studio concept · Time-Domain Functional NIRS (TD-fNIRS) · depth 8, clarity 54 · Planned route, not filed: Planned Class II route (FDA 510(k) or De Novo, neuromonitoring), not filed</title></circle></a><a href="../memos/cortexfilm-studio.html" data-id="cortexfilm-studio" data-cohort="ours" aria-label="CortexFilm Studio"><circle class="dot-ours" cx="376.0" cy="73.2" r="5.5"><title>CortexFilm Studio · NeuroForge studio concept · Thin-Film Subdural Micro-ECoG · depth 72, clarity 82 · Planned route, not filed: Planned: Class II 510(k) route for the surgery-only film (not filed); a later long-term implant would need an IDE first (not started)</title></circle></a><a href="../memos/retinapulse-clinical.html" data-id="retinapulse-clinical" data-cohort="ours" aria-label="RetinaPulse Clinical"><circle class="dot-ours" cx="385.0" cy="108.2" r="5.5"><title>RetinaPulse Clinical · NeuroForge studio concept · Subretinal Photovoltaic Implant · depth 74, clarity 71 · Planned route, not filed: Class III; planned route CE Mark / FDA HDE -&gt; PMA, not filed</title></circle></a><a href="../memos/neuroasic-forge.html" data-id="neuroasic-forge" data-cohort="ours" aria-label="NeuroASIC Forge"><circle class="dot-ours" cx="232.0" cy="54.2" r="5.5"><title>NeuroASIC Forge · NeuroForge studio concept · Implantable CMOS AFE &amp; Decoder Silicon · depth 40, clarity 88 · Planned route, not filed: Planned: component inside a customer&#x27;s implant, tested to ISO 14708-3; US route not known yet, nothing filed</title></circle></a><a href="../memos/ide-pilot-qms.html" data-id="ide-pilot-qms" data-cohort="ours" aria-label="IDE-Pilot QMS"><circle class="dot-ours" cx="74.5" cy="238.6" r="5.5"><title>IDE-Pilot QMS · NeuroForge studio concept · Cross-Modality BCI QMS &amp; Regulatory OS · depth 5, clarity 30 · Planned route, not filed: Cross-Modality Regulatory &amp; Preclinical OS (21 CFR 812/820)</title></circle></a><a href="../memos/venolink-stent.html" data-id="venolink-stent" data-cohort="ours" aria-label="VenoLink Stent-16"><circle class="dot-ours" cx="331.0" cy="130.5" r="5.5"><title>VenoLink Stent-16 · NeuroForge studio concept · Endovascular Stent-Electrode BCI · depth 62, clarity 64 · Planned route, not filed: Class III (21 CFR 812 IDE / PMA)</title></circle></a><a href="../memos/pulsedot-neuro.html" data-id="pulsedot-neuro" data-cohort="ours" aria-label="PulseDot Neuro"><circle class="dot-ours" cx="295.0" cy="155.9" r="5.5"><title>PulseDot Neuro · NeuroForge studio concept · Wireless Magnetoelectric Epidural BCI · depth 54, clarity 56 · Planned route, not filed: Class III (21 CFR 812 IDE / PMA) - planned route, nothing filed</title></circle></a><a href="../memos/neuroshield-rns.html" data-id="neuroshield-rns" data-cohort="ours" aria-label="NeuroShield RNS"><circle class="dot-ours" cx="412.0" cy="111.4" r="5.5"><title>NeuroShield RNS · NeuroForge studio concept · 3T MRI-Safe Closed-Loop Responsive Neurostimulator · depth 80, clarity 70 · Planned route, not filed: Class III, planned IDE then PMA route (21 CFR 812 / 814), not filed</title></circle></a><a href="../memos/barriersonix-bbb.html" data-id="barriersonix-bbb" data-cohort="ours" aria-label="BarrierSonix BBB"><circle class="dot-ours" cx="142.0" cy="187.7" r="5.5"><title>BarrierSonix BBB · NeuroForge studio concept · Cavitation-Guided Ultrasound BBB Opening · depth 20, clarity 46 · Planned route, not filed: Class III (21 CFR 812 IDE / Combo Drug-Device)</title></circle></a><a href="../memos/steerdbs-neuro.html" data-id="steerdbs-neuro" data-cohort="ours" aria-label="SteerDBS Neuro"><circle class="dot-ours" cx="430.0" cy="149.6" r="5.5"><title>SteerDBS Neuro · NeuroForge studio concept · Directional Segmented Deep Brain Stimulation · depth 84, clarity 58 · Planned route, not filed: Class III (21 CFR 812 IDE / PMA)</title></circle></a><a href="../memos/rapideeg-icu.html" data-id="rapideeg-icu" data-cohort="ours" aria-label="RapidEEG ICU"><circle class="dot-ours" cx="79.0" cy="181.4" r="5.5"><title>RapidEEG ICU · NeuroForge studio concept · Point-of-Care Rapid ICU EEG Headband · depth 6, clarity 48 · Planned route, not filed: Class II (planned FDA 510(k) route, not filed)</title></circle></a><a href="../memos/neuralink.html" data-id="neuralink" data-cohort="peer" aria-label="Neuralink"><circle class="dot-peer" cx="470.5" cy="25.5" r="5.5"><title>Neuralink · Real-world company · Intracortical Thread BCI · depth 93, clarity 97 · Class III IDE (US Telepathy/PRIME + UK GB-PRIME); FDA Speech Breakthrough Designation; Not approved by the FDA</title></circle></a><a href="../memos/synchron.html" data-id="synchron" data-cohort="peer" aria-label="Synchron"><circle class="dot-peer" cx="322.0" cy="127.3" r="5.5"><title>Synchron · Real-world company · Endovascular Stent-Electrode BCI · depth 60, clarity 65 · Class III IDE (US COMMAND &amp; Australia SWITCH); Investigational, Not approved by the FDA</title></circle></a><a href="../memos/precision-neuroscience.html" data-id="precision-neuroscience" data-cohort="peer" aria-label="Precision Neuroscience"><circle class="dot-peer" cx="367.0" cy="70.1" r="5.5"><title>Precision Neuroscience · Real-world company · Thin-Film Subdural Micro-ECoG · depth 70, clarity 83 · FDA 510(k) K242618 Cleared (Layer 7-T Temporary &lt;=30d); Chronic BCI Investigational</title></circle></a><a href="../memos/paradromics.html" data-id="paradromics" data-cohort="peer" aria-label="Paradromics"><circle class="dot-peer" cx="461.5" cy="31.9" r="5.5"><title>Paradromics · Real-world company · High-Data-Rate Intracortical Microwire BCI · depth 91, clarity 95 · Class III IDE (Connect-One EFS); FDA Breakthrough Device Designation; Not approved by the FDA</title></circle></a><a href="../memos/blackrock-neurotech.html" data-id="blackrock-neurotech" data-cohort="peer" aria-label="Blackrock Neurotech"><circle class="dot-peer" cx="466.0" cy="41.4" r="5.5"><title>Blackrock Neurotech · Real-world company · Utah Array Intracortical BCI · depth 92, clarity 92 · FDA 510(k) Cleared NeuroPort Research/Monitoring (K110010, K202174); MoveAgain FDA Breakthrough Designation</title></circle></a><a href="../memos/science-corp.html" data-id="science-corp" data-cohort="peer" aria-label="Science Corp"><circle class="dot-peer" cx="389.5" cy="101.9" r="5.5"><title>Science Corp · Real-world company · Subretinal Photovoltaic BCI (+ Biohybrid &amp; Foundry) · depth 75, clarity 73 · EU CE Mark (MDR) for PRIMA Retinal Implant; FDA Breakthrough &amp; HUD Designations</title></circle></a><a href="../memos/forest-neurotech.html" data-id="forest-neurotech" data-cohort="peer" aria-label="Forest Neurotech"><circle class="dot-peer" cx="304.0" cy="105.0" r="5.5"><title>Forest Neurotech · Real-world company · Implantable Acoustic-Window Functional Ultrasound · depth 56, clarity 72 · UK Exploratory Clinical Study (HRA / ARIA-funded Forest-1); Pre-commercial Research</title></circle></a><a href="../memos/nudge.html" data-id="nudge" data-cohort="peer" aria-label="Nudge"><circle class="dot-peer" cx="124.0" cy="143.2" r="5.5"><title>Nudge · Real-world company · Non-Invasive Phased-Array tFUS · depth 16, clarity 60 · Investigational Clinical Feasibility / IRB Studies (Targeting FDA IDE -&gt; De Novo/PMA)</title></circle></a><a href="../memos/kernel.html" data-id="kernel" data-cohort="peer" aria-label="Kernel"><circle class="dot-peer" cx="97.0" cy="155.9" r="5.5"><title>Kernel · Real-world company · Time-Domain Functional NIRS (TD-fNIRS) · depth 10, clarity 56 · Commercial Research Hardware &amp; Pharma Biomarker Platform (Non-diagnostic Research / Clinical Trials)</title></circle></a><a href="../memos/neurable.html" data-id="neurable" data-cohort="peer" aria-label="Neurable"><circle class="dot-peer" cx="70.0" cy="232.2" r="5.5"><title>Neurable · Real-world company · Consumer Wearable Dry-EEG Headphones · depth 4, clarity 32 · Consumer Wellness Electronics (Non-Medical FCC/CE Hardware)</title></circle></a><a href="../memos/openbci.html" data-id="openbci" data-cohort="peer" aria-label="OpenBCI"><circle class="dot-peer" cx="79.0" cy="194.1" r="5.5"><title>OpenBCI · Real-world company · Open-Source Biosensing &amp; XR EEG/EMG Platform · depth 6, clarity 44 · Research &amp; Developer Hardware (Non-Medical Open-Source Electronics)</title></circle></a><a href="../memos/emotiv.html" data-id="emotiv" data-cohort="peer" aria-label="Emotiv"><circle class="dot-peer" cx="74.5" cy="213.2" r="5.5"><title>Emotiv · Real-world company · Wireless Research &amp; Enterprise Scalp/Ear EEG · depth 5, clarity 38 · Consumer/Research EEG Electronics (Non-Medical)</title></circle></a><a href="../memos/ceribell.html" data-id="ceribell" data-cohort="peer" aria-label="Ceribell"><circle class="dot-peer" cx="83.5" cy="175.0" r="5.5"><title>Ceribell · Real-world company · Point-of-Care Rapid ICU EEG System · depth 7, clarity 50 · Multiple FDA 510(k) Clearances + ClarityPro Breakthrough Designation &amp; CMS NTAP</title></circle></a><a href="../memos/cortical-labs.html" data-id="cortical-labs" data-cohort="peer" aria-label="Cortical Labs"><circle class="dot-peer" cx="106.0" cy="86.0" r="5.5"><title>Cortical Labs · Real-world company · Biological Wetware Computing (Living Neuron MEA) · depth 12, clarity 78 · Non-Clinical Research &amp; Biological Computing Hardware (Not a Human Medical Implant)</title></circle></a><a href="../memos/motif-neurotech.html" data-id="motif-neurotech" data-cohort="peer" aria-label="Motif Neurotech"><circle class="dot-peer" cx="286.0" cy="162.3" r="5.5"><title>Motif Neurotech · Real-world company · Wireless Magnetoelectric Epidural Stimulator · depth 52, clarity 54 · Class III FDA IDE Approved (RESONATE EFS, NCT07594483); Investigational</title></circle></a><a href="../memos/mintneuro.html" data-id="mintneuro" data-cohort="peer" aria-label="MintNeuro"><circle class="dot-peer" cx="223.0" cy="66.9" r="5.5"><title>MintNeuro · Real-world company · Fabless Neural Interface CMOS ASICs · depth 38, clarity 84 · Active Implantable &amp; Wearable Semiconductor Subsystem Vendor (B2B Foundry)</title></circle></a><a href="../memos/onward-medical.html" data-id="onward-medical" data-cohort="peer" aria-label="ONWARD Medical"><circle class="dot-peer" cx="403.0" cy="117.8" r="5.5"><title>ONWARD Medical · Real-world company · Brain-Spine &amp; Spinal Cord Stimulation · depth 78, clarity 68 · FDA De Novo Authorized (ARC-EX Non-Invasive); Investigational IDE/Feasibility (ARC-IM &amp; ARC-BCI)</title></circle></a><a href="../memos/neuropace.html" data-id="neuropace" data-cohort="peer" aria-label="NeuroPace"><circle class="dot-peer" cx="421.0" cy="117.8" r="5.5"><title>NeuroPace · Real-world company · Closed-Loop Responsive Neurostimulator (RNS) · depth 82, clarity 68 · FDA PMA P100026 Approved (Adult Refractory Focal Epilepsy)</title></circle></a><a href="../memos/setpoint-medical.html" data-id="setpoint-medical" data-cohort="peer" aria-label="SetPoint Medical"><circle class="dot-peer" cx="268.0" cy="213.2" r="5.5"><title>SetPoint Medical · Real-world company · Bioelectronic Vagus Nerve Neuroimmune Implant · depth 48, clarity 38 · FDA PMA P240039 Approved (Moderately to Severely Active Rheumatoid Arthritis)</title></circle></a><a href="../memos/insightec.html" data-id="insightec" data-cohort="peer" aria-label="Insightec"><circle class="dot-peer" cx="160.0" cy="175.0" r="5.5"><title>Insightec · Real-world company · MR-Guided Focused Ultrasound (MRgFUS) · depth 24, clarity 50 · FDA PMA P150038 Approved (Essential Tremor &amp; Parkinson&#x27;s); Investigational IDE for BBB Opening</title></circle></a><a href="../memos/carthera.html" data-id="carthera" data-cohort="peer" aria-label="Carthera"><circle class="dot-peer" cx="313.0" cy="194.1" r="5.5"><title>Carthera · Real-world company · Implantable Ultrasound BBB Opening (SonoCloud-9) · depth 58, clarity 44 · FDA Breakthrough Device Designation; Pivotal SONOBIRD IDE/Phase 3 Trial (NCT05902169); Investigational</title></circle></a><a href="../memos/inbrain-neuroelectronics.html" data-id="inbrain-neuroelectronics" data-cohort="peer" aria-label="Inbrain Neuroelectronics"><circle class="dot-peer" cx="385.0" cy="66.9" r="5.5"><title>Inbrain Neuroelectronics · Real-world company · Nanoporous Graphene Cortical &amp; Subcortical Interface · depth 74, clarity 84 · FDA Breakthrough Device Designation (Parkinson&#x27;s); First-in-Human Clinical Brain Mapping Trial</title></circle></a><a href="../memos/cortec.html" data-id="cortec" data-cohort="peer" aria-label="CorTec"><circle class="dot-peer" cx="394.0" cy="79.6" r="5.5"><title>CorTec · Real-world company · Bidirectional Implantable Cortical BCI (Brain Interchange) · depth 76, clarity 80 · FDA IDE Approved (UW/UCLA Stroke Rehab Trial), FDA Breakthrough Designation &amp; TAP Program</title></circle></a><circle class="halo" cx="277.0" cy="200.4" r="17"/><circle class="dot-focus" cx="277.0" cy="200.4" r="8"><title>VagusPulse Bio · depth 50, clarity 42</title></circle><text class="focus-lab" x="293.0" y="188.4" text-anchor="start">VagusPulse Bio</text></svg><ul class="pw-legend"><li><span class="pw-key pw-key--focus"></span>VagusPulse Bio</li><li><span class="pw-key pw-key--ours"></span>15 studio concepts</li><li><span class="pw-key pw-key--peer"></span>23 real-world companies</li></ul></div><div class="pw-card"><p class="pw-sub">Five-part diligence scorecard</p><svg class="pw-svg pw-scorecard" viewBox="0 0 380 260" role="img" aria-label="Five-part diligence scorecard"><text class="bar-name" x="0" y="18">Signal Clarity</text><text class="bar-src" x="334" y="18" text-anchor="end">atlas estimate</text><rect class="bar-bg" x="0" y="24" width="334" height="12" rx="2"/><rect class="bar-alt" x="0" y="24" width="140.3" height="12" rx="2"><title>Signal Clarity: 42/100 · how much brain detail it reads</title></rect><text class="bar-val" x="380" y="35" text-anchor="end">42</text><text class="bar-src" x="0" y="49">how much brain detail it reads</text><text class="bar-name" x="0" y="68">Surgical Simplicity</text><text class="bar-src" x="334" y="68" text-anchor="end">atlas estimate</text><rect class="bar-bg" x="0" y="74" width="334" height="12" rx="2"/><rect class="bar-alt" x="0" y="74" width="167.0" height="12" rx="2"><title>Surgical Simplicity: 50/100 · 100 = nothing implanted</title></rect><text class="bar-val" x="380" y="85" text-anchor="end">50</text><text class="bar-src" x="0" y="99">100 = nothing implanted</text><text class="bar-name" x="0" y="118">Regulatory Speed</text><text class="bar-src" x="334" y="118" text-anchor="end">illustrative_commercial_model</text><rect class="bar-bg" x="0" y="124" width="334" height="12" rx="2"/><rect class="bar" x="0" y="124" width="100.2" height="12" rx="2"><title>Regulatory Speed: 30/100 · FDA PMA: the full high-risk implant review</title></rect><text class="bar-val" x="380" y="135" text-anchor="end">30</text><text class="bar-src" x="0" y="149">FDA PMA: the full high-risk implant review</text><text class="bar-name" x="0" y="168">Hospital Pay Readiness</text><text class="bar-src" x="334" y="168" text-anchor="end">illustrative_commercial_model</text><rect class="bar-bg" x="0" y="174" width="334" height="12" rx="2"/><rect class="bar" x="0" y="174" width="207.1" height="12" rx="2"><title>Hospital Pay Readiness: 62/100 · existing code it plans to use</title></rect><text class="bar-val" x="380" y="185" text-anchor="end">62</text><text class="bar-src" x="0" y="199">existing code it plans to use</text><text class="bar-name" x="0" y="218">Evidence Maturity</text><text class="bar-src" x="334" y="218" text-anchor="end">in_silico_engineering_model</text><rect class="bar-bg" x="0" y="224" width="334" height="12" rx="2"/><rect class="bar-sim" x="0" y="224" width="60.1" height="12" rx="2"><title>Evidence Maturity: 18/100 · computer models only; no human data</title></rect><text class="bar-val" x="380" y="235" text-anchor="end">18</text><text class="bar-src" x="0" y="249">computer models only; no human data</text></svg><p class="pw-note">Light latte bars come from computer models, not human data. Position scores are this atlas's analyst estimates from public device descriptions.</p></div></div><p class="pw-sub" style="margin-top:16px;">2026–2031 outlook · what to watch, not a forecast</p><ol class="pw-outlook"><li><span class="yr">2026–2027</span><strong>Bench and animal safety</strong>Prove heating, charge and seal limits on the bench and in animals; file for an FDA study exemption (IDE).</li><li><span class="yr">2027–2029</span><strong>First people implanted</strong>Run an early feasibility study in roughly 5 to 10 people at academic hospitals.</li><li><span class="yr">2029–2031</span><strong>Larger pivotal study</strong>Enroll the bigger study FDA needs for full approval; approval itself would likely come after 2031.</li></ol><nav class="pw-actions no-print" aria-label="Next steps"><a class="pw-act pw-act--primary" href="../BCI_HEAD_TO_HEAD.html?a=vaguspulse-bio&amp;b=setpoint-medical"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/columns.svg');mask-image:url('../sd-kit/icons/columns.svg');" aria-hidden="true"></span> Compare Head-to-Head →</a><a class="pw-act" href="../BCI_PHYSICS_SAFETY_BENCH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/thermometer.svg');mask-image:url('../sd-kit/icons/thermometer.svg');" aria-hidden="true"></span> Test Chip Heat →</a><a class="pw-act" href="../BCI_REIMBURSEMENT_PAYER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/scale.svg');mask-image:url('../sd-kit/icons/scale.svg');" aria-hidden="true"></span> Model Hospital Pay →</a><a class="pw-act" href="../BCI_COMMUNITY_HUB.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/team.svg');mask-image:url('../sd-kit/icons/team.svg');" aria-hidden="true"></span> Save &amp; Share in Team Workspace →</a></nav></div><div class="slide-foot"><span>VagusPulse Bio · Appendix</span><span>Sense.Silicon · 38-Company BCI Deal Room</span></div></section>
-<!-- pw:insight:end -->
- </main>
-
- <footer class="stage-bar no-print" id="stageBar" aria-label="Slide presentation controls">
- <button type="button" class="pub-btn" id="slidePrevBtn">&larr; Prev</button>
- <span id="slideCounter">Slide 1 / 9</span>
- <div class="stage-progress"><div class="stage-progress__fill" id="stageFill" style="width:11.1%"></div></div>
- <button type="button" class="pub-btn" id="slideNextBtn">Next &rarr;</button>
- </footer>
-
-  <script>
-  (function () {
-    var btn = document.getElementById("pubThemeBtn");
-    function sync() {
-      var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
-      if (btn) btn.textContent = dark ? "Paper light" : "Warm dark";
-    }
-    if (btn) {
-      btn.addEventListener("click", function () {
-        var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem("sd_theme", next); } catch (_) {}
-        sync();
-      });
-    }
-    sync();
-  })();
-  </script>
-  <script>
-    (function () {
-      var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
-      var cur = 0;
-      function show(idx) {
-        cur = Math.max(0, Math.min(slides.length - 1, idx));
-        slides.forEach(function (s, i) { s.classList.toggle("is-active", i === cur); });
-        var c = document.getElementById("slideCounter");
-        var f = document.getElementById("stageFill");
-        if (c) c.textContent = "Slide " + (cur + 1) + " / " + slides.length;
-        if (f) f.style.width = (((cur + 1) / Math.max(1, slides.length)) * 100).toFixed(1) + "%";
-      }
-      function setMode(mode) {
-        document.body.classList.remove("stage-mode", "grid-mode");
-        var bar = document.getElementById("stageBar");
-        var mBtn = document.getElementById("deckModeBtn");
-        if (mode === "stage") {
-          document.body.classList.add("stage-mode");
-          if (bar) bar.style.display = "flex";
-          if (mBtn) mBtn.textContent = "Scroll view";
-        } else if (mode === "grid") {
-          document.body.classList.add("grid-mode");
-          if (bar) bar.style.display = "none";
-          if (mBtn) mBtn.textContent = "Stage mode";
-        } else {
-          if (bar) bar.style.display = "none";
-          if (mBtn) mBtn.textContent = "Stage mode";
-        }
-      }
-      slides.forEach(function (s, i) {
-        s.addEventListener("click", function () {
-          if (document.body.classList.contains("grid-mode")) {
-            show(i);
-            setMode("stage");
-          }
-        });
-      });
-      var prev = document.getElementById("slidePrevBtn");
-      var next = document.getElementById("slideNextBtn");
-      var mBtn = document.getElementById("deckModeBtn");
-      var gBtn = document.getElementById("deckGridBtn");
-      if (prev) prev.addEventListener("click", function () { show(cur - 1); });
-      if (next) next.addEventListener("click", function () { show(cur + 1); });
-      if (mBtn) mBtn.addEventListener("click", function () {
-        setMode(document.body.classList.contains("stage-mode") ? "scroll" : "stage");
-      });
-      if (gBtn) gBtn.addEventListener("click", function () {
-        setMode(document.body.classList.contains("grid-mode") ? "stage" : "grid");
-      });
-      document.addEventListener("keydown", function (ev) {
-        if (ev.key === "ArrowRight" || ev.key === "PageDown") { show(cur + 1); }
-        else if (ev.key === "ArrowLeft" || ev.key === "PageUp") { show(cur - 1); }
-        else if (ev.key.toLowerCase() === "g") { setMode(document.body.classList.contains("grid-mode") ? "stage" : "grid"); }
-        else if (ev.key.toLowerCase() === "f") { if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); }
-      });
-      show(0);
-    })();
-  </script>
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OptiNeuro ICU · White paper</title>
+<meta name="description" content="A white paper on OptiNeuro ICU, our untested idea for a soft cap that uses timed light to watch brain oxygen in intensive care. The problem, how it would work, evidence by label, gaps, and the regulation path.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* OptiNeuro ICU only: the mark and wordmark, copied from the idea page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about OptiNeuro ICU">
+ <a href="../startups/optineuro-icu.html">Idea page</a>
+ <a href="../memos/optineuro-icu.html">Full notes (memo)</a>
+ <a href="../decks/optineuro-icu.html">Slide deck</a>
+ <a href="optineuro-icu.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">OptiNeuro ICU <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it would work</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Our idea, not a product</span><span>Untested</span></p>
+ <svg class="hk-mark" width="212" height="40" viewBox="0 0 212 40" role="img" aria-label="OptiNeuro ICU mark: two sensors on the scalp line, a short dashed path of early light, and a deep path of late light down to the brain"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 10.4 C 9 8.9, 15.8 8.2, 22.4 8.3 S 35.6 9, 43.2 10.6" stroke-width="1.6"/><path d="M2.2 17.2 C 10.4 15.6, 17 15.1, 22.6 15.2 S 34.8 15.8, 42.6 17.3" stroke-width="1" stroke-dasharray="1.2 2.4"/><path d="M2.4 31.4 c 2 -2.1, 4 -1.8, 5.8 -.1 s 3.7 1.6, 5.6 -.2 s 3.9 -1.8, 5.9 .1 s 3.8 1.7, 5.7 -.1 s 3.8 -1.5, 5.6 .1 s 3.4 1.4, 5.4 .1 s 3.3 -1.3, 5 0" stroke-width="1.2"/><path d="M10.4 10.8 C 13 14.6, 18 15.6, 22.6 15.4 C 27.6 15.2, 31.6 14.2, 34.2 10.9" stroke-width="1.3" stroke-dasharray="2 2.4"/><path d="M10.4 10.8 C 10.9 21.6, 15.4 28.6, 22.3 28.9 C 29.4 29.2, 33.6 21.4, 34.2 10.9" stroke-width="1.9"/></g><g fill="currentColor"><rect x="7.4" y="4.6" width="6" height="4.6" rx=".8"/><rect x="31.2" y="4.8" width="6" height="4.6" rx=".8"/></g><text x="54" y="26">OptiNeuro<tspan class="hk-mark__tag" dx="7">ICU</tspan></text></svg>
+ <h1>OptiNeuro ICU: <em>timed light through a soft cap, to watch brain oxygen at the bedside without surgery</em></h1>
+ <p class="hk-lede">For neuro intensive care teams and hospital buyers who want the plan, its numbers and its gaps in one place.</p>
+ <p class="hk-paper__by">Written by NeuroForge OS, the team behind Sense.Silicon, December 2026. OptiNeuro ICU is a made-up working name. We plan brain-device companies and raise money for them, so we are not a neutral judge.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it would work</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">OptiNeuro ICU in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>OptiNeuro ICU is our untested plan for a soft cap that shines weak, timed pulses of light through the head.</li>
+ <li>The aim: let an intensive care unit (ICU) team watch brain blood oxygen at the bedside, without surgery. Our notes say silent drops harm the brain; we have not checked this.</li>
+ <li>Its own idea is timing: light that comes back late has more likely travelled deeper, towards the brain.</li>
+ <li>Nothing is built or tested on a model, with a nurse or in a person. It is not cleared by the FDA.</li>
+ <li>We want two conversations: a hospital buying committee about proof, and a neuro intensive care team about our draft screens.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">Our notes say brain oxygen can fall in intensive care with no outward sign</h2>
+ <p>The patients are adults in a neuro intensive care unit, after a stroke or a brain injury.</p>
+ <p>Many are sedated or cannot speak, so they cannot say when something is wrong. Our notes say blood flow to the brain can drop with no outward sign. They say such silent drops can add to brain damage.</p>
+ <p>We have not checked these points against any public source, and we have not asked any nurse or doctor about them. What follows is our reading of their needs, not their words.</p>
+ <h3>Three groups meet this problem</h3>
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Bedside nurses.</b> <span>Often on a night shift, gloved, with many alarms and little time. They need a reading they can trust, or a plain gap.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Neuro intensive care doctors.</b> <span>On rounds with many beds. To look inside, teams sometimes drill a hole for a probe, or move an unstable patient to a scanner.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Hospital buyers.</b> <span>A value analysis committee is the hospital group that decides what to buy. We expect it to ask for proof of shorter stays.</span></div></li>
+ </ol>
+ <h3>Why light through the head is hard</h3>
+ <p>Our notes say brain oxygen monitors that use light already exist. They name this kind cerebral oximetry, which means measuring brain oxygen. Clinicians and buyers will know these devices well.</p>
+ <p class="hk-zone"><span><b>Not named or checked yet.</b> We have not named one existing cerebral oximeter or checked its public FDA record. That check comes before any comparison.</span></p>
+ <p>The difference we aim for is timing each pulse, to tell brain light from scalp light. Whether that works better than existing oximeters is not known yet.</p>
+ <p>The hard part is that near-infrared light scatters heavily in hair and bone. Much of the light that comes back has only travelled through the scalp. A reading can then show scalp blood, not brain blood.</p>
+ <p>Our approach to telling them apart is to time the light in picoseconds. A picosecond is a millionth of a millionth of a second.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">Late light may be the brain's light, so the cap would read the late light</h2>
+ <p>The method is time-domain functional near-infrared spectroscopy (TD-fNIRS). In plain words, it times each pulse of near-infrared light, the kind just past red that the eye cannot see.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.782"><svg class="dk" viewBox="-346.46 -159.93 622.51 349.33" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A light cap over the scalp, skull and brain, drawn as separate layers, with a bedside monitor and a test not yet run"><title>A light cap over the scalp, skull and brain, drawn as separate layers, with a bedside monitor and a test not yet run</title><polygon class="sh" points="0.0,14.0 84.9,63.0 24.2,98.0 -60.6,49.0"/><polygon class="ft e" points="0.0,-28.0 200.1,87.5 97.0,147.0 -103.1,31.5"/><polygon class="fl e" points="-103.1,38.5 97.0,154.0 97.0,147.0 -103.1,31.5"/><polygon class="fr e" points="200.1,94.5 97.0,154.0 97.0,147.0 200.1,87.5"/><polygon class="side-h" points="-103.1,38.5 97.0,154.0 97.0,147.0 -103.1,31.5"/><path class="gl" d="M18.2 -17.5L-84.9 42.0M36.4 -7.0L-66.7 52.5M54.6 3.5L-48.5 63.0M72.7 14.0L-30.3 73.5M90.9 24.5L-12.1 84.0M109.1 35.0L6.1 94.5M127.3 45.5L24.2 105.0M145.5 56.0L42.4 115.5M163.7 66.5L60.6 126.0M181.9 77.0L78.8 136.5M-18.2 -17.5L181.9 98.0M-36.4 -7.0L163.7 108.5M-54.6 3.5L145.5 119.0M-72.7 14.0L127.3 129.5M-90.9 24.5L109.1 140.0"/><path class="dash" d="M-60.6 25.2L-60.6 -131.6"/><path class="dash" d="M24.2 74.2L24.2 -82.6"/><path class="dash" d="M84.9 39.2L84.9 -117.6"/><g data-sp="brain"><polygon class="ft e" points="0.0,-26.6 84.9,22.4 24.2,57.4 -60.6,8.4"/><polygon class="fl e" points="-60.6,28.0 24.2,77.0 24.2,57.4 -60.6,8.4"/><polygon class="fr e" points="84.9,42.0 24.2,77.0 24.2,57.4 84.9,22.4"/></g><g data-sp="brain"><path class="ln-fill" d="M-9.1 -14.4 L5.5 -1.8 L31.5 5.6 L44.3 20.6 L64.9 28.3"/></g><g data-sp="brain"><path class="ln-fill" d="M-24.2 -5.6 L-9.7 7.0 L16.4 14.3 L29.1 29.4 L49.7 37.1"/></g><g data-sp="brain"><path class="ln-fill" d="M-39.4 3.1 L-24.9 15.7 L1.2 23.1 L13.9 38.1 L34.6 45.8"/></g><g data-sp="brain patch the light reaches"><g class="focus"><polygon class="ft e" points="-3.6,6.0 25.5,22.8 -3.6,39.6 -32.7,22.8"/><polygon class="fl e" points="-32.7,24.5 -3.6,41.3 -3.6,39.6 -32.7,22.8"/><polygon class="fr e" points="25.5,24.5 -3.6,41.3 -3.6,39.6 25.5,22.8"/></g></g><g data-sp="skull"><polygon class="ft e" points="0.0,-67.2 84.9,-18.2 24.2,16.8 -60.6,-32.2"/><polygon class="fl e" points="-60.6,-22.4 24.2,26.6 24.2,16.8 -60.6,-32.2"/><polygon class="fr e" points="84.9,-8.4 24.2,26.6 24.2,16.8 84.9,-18.2"/></g><g data-sp="skull"><polygon class="tex" points="-60.6,-24.1 24.2,24.9 24.2,18.5 -60.6,-30.5"/></g><g data-sp="scalp"><polygon class="ft e" points="0.0,-112.0 84.9,-63.0 24.2,-28.0 -60.6,-77.0"/><polygon class="fl e" points="-60.6,-72.8 24.2,-23.8 24.2,-28.0 -60.6,-77.0"/><polygon class="fr e" points="84.9,-58.8 24.2,-23.8 24.2,-28.0 84.9,-63.0"/></g><g data-sp="light cap"><path class="tb tb-o" d="M-10.9 -150.5 L23.0 -139.3 L47.3 -125.3 L66.7 -105.7" stroke-width="9.4"/><path class="tb tb-i" d="M-10.9 -150.5 L23.0 -139.3 L47.3 -125.3 L66.7 -105.7" stroke-width="6.9"/></g><g data-sp="light cap"><polygon class="ft e" points="-15.8,-148.4 61.8,-103.6 20.6,-79.8 -57.0,-124.6"/><polygon class="fl e" points="-57.0,-121.1 20.6,-76.3 20.6,-79.8 -57.0,-124.6"/><polygon class="fr e" points="61.8,-100.1 20.6,-76.3 20.6,-79.8 61.8,-103.6"/></g><g data-sp="light cap"><polygon class="fr e" points="-44.1,-128.1 -44.0,-128.8 -43.7,-129.5 -43.2,-130.1 -42.6,-130.7 -41.8,-131.2 -40.9,-131.7 -39.9,-132.1 -38.8,-132.3 -37.6,-132.5 -36.4,-132.6 -35.2,-132.5 -34.0,-132.3 -32.9,-132.1 -31.8,-131.7 -30.9,-131.2 -30.1,-130.7 -29.5,-130.1 -29.0,-129.5 -28.8,-128.8 -28.7,-128.1 -28.7,-121.1 -28.8,-120.4 -29.0,-119.7 -29.5,-119.1 -30.1,-118.5 -30.9,-118.0 -31.8,-117.5 -32.9,-117.1 -34.0,-116.9 -35.2,-116.7 -36.4,-116.7 -37.6,-116.7 -38.8,-116.9 -39.9,-117.1 -40.9,-117.5 -41.8,-118.0 -42.6,-118.5 -43.2,-119.1 -43.7,-119.7 -44.0,-120.4 -44.1,-121.1"/><polygon class="ft e" points="-30.9,-125.0 -31.8,-124.5 -32.9,-124.1 -34.0,-123.9 -35.2,-123.7 -36.4,-123.6 -37.6,-123.7 -38.8,-123.9 -39.9,-124.1 -40.9,-124.5 -41.8,-125.0 -42.6,-125.5 -43.2,-126.1 -43.7,-126.7 -44.0,-127.4 -44.1,-128.1 -44.0,-128.8 -43.7,-129.5 -43.2,-130.1 -42.6,-130.7 -41.8,-131.2 -40.9,-131.7 -39.9,-132.1 -38.8,-132.3 -37.6,-132.5 -36.4,-132.6 -35.2,-132.5 -34.0,-132.3 -32.9,-132.1 -31.8,-131.7 -30.9,-131.3 -30.1,-130.7 -29.5,-130.1 -29.0,-129.5 -28.8,-128.8 -28.7,-128.1 -28.8,-127.4 -29.0,-126.7 -29.5,-126.1 -30.1,-125.5"/><polygon class="ln-fill" points="-33.7,-126.6 -34.2,-126.3 -34.7,-126.2 -35.2,-126.0 -35.8,-125.9 -36.4,-125.9 -37.0,-125.9 -37.5,-126.0 -38.1,-126.2 -38.6,-126.3 -39.0,-126.6 -39.4,-126.8 -39.7,-127.1 -40.0,-127.4 -40.1,-127.8 -40.1,-128.1 -40.1,-128.4 -40.0,-128.8 -39.7,-129.1 -39.4,-129.4 -39.0,-129.6 -38.6,-129.9 -38.1,-130.0 -37.5,-130.2 -37.0,-130.3 -36.4,-130.3 -35.8,-130.3 -35.2,-130.2 -34.7,-130.0 -34.2,-129.9 -33.7,-129.6 -33.3,-129.4 -33.0,-129.1 -32.8,-128.8 -32.6,-128.4 -32.6,-128.1 -32.6,-127.8 -32.8,-127.4 -33.0,-127.1 -33.3,-126.8"/></g><g data-sp="light cap"><polygon class="fr e" points="6.8,-98.7 6.9,-99.4 7.2,-100.1 7.7,-100.7 8.3,-101.3 9.1,-101.8 10.0,-102.3 11.1,-102.7 12.2,-102.9 13.3,-103.1 14.6,-103.2 15.8,-103.1 16.9,-102.9 18.1,-102.7 19.1,-102.3 20.0,-101.8 20.8,-101.3 21.4,-100.7 21.9,-100.1 22.2,-99.4 22.3,-98.7 22.3,-91.7 22.2,-91.0 21.9,-90.3 21.4,-89.7 20.8,-89.1 20.0,-88.5 19.1,-88.1 18.1,-87.7 16.9,-87.5 15.8,-87.3 14.6,-87.2 13.3,-87.3 12.2,-87.5 11.1,-87.7 10.0,-88.1 9.1,-88.5 8.3,-89.1 7.7,-89.7 7.2,-90.3 6.9,-91.0 6.8,-91.7"/><polygon class="ft e" points="20.0,-95.6 19.1,-95.1 18.1,-94.7 16.9,-94.5 15.8,-94.3 14.5,-94.2 13.3,-94.3 12.2,-94.5 11.0,-94.7 10.0,-95.1 9.1,-95.6 8.3,-96.1 7.7,-96.7 7.2,-97.3 6.9,-98.0 6.8,-98.7 6.9,-99.4 7.2,-100.1 7.7,-100.7 8.3,-101.3 9.1,-101.9 10.0,-102.3 11.0,-102.7 12.2,-102.9 13.3,-103.1 14.5,-103.2 15.8,-103.1 16.9,-102.9 18.1,-102.7 19.1,-102.3 20.0,-101.9 20.8,-101.3 21.4,-100.7 21.9,-100.1 22.2,-99.4 22.3,-98.7 22.2,-98.0 21.9,-97.3 21.4,-96.7 20.8,-96.1"/><polygon class="ln-fill" points="17.2,-97.2 16.8,-96.9 16.3,-96.8 15.7,-96.6 15.1,-96.5 14.5,-96.5 14.0,-96.5 13.4,-96.6 12.8,-96.8 12.3,-96.9 11.9,-97.2 11.5,-97.4 11.2,-97.7 11.0,-98.0 10.8,-98.4 10.8,-98.7 10.8,-99.0 11.0,-99.4 11.2,-99.7 11.5,-100.0 11.9,-100.2 12.3,-100.5 12.8,-100.6 13.4,-100.8 14.0,-100.9 14.5,-100.9 15.1,-100.9 15.7,-100.8 16.3,-100.6 16.8,-100.5 17.2,-100.2 17.6,-100.0 17.9,-99.7 18.1,-99.4 18.3,-99.0 18.3,-98.7 18.3,-98.4 18.1,-98.0 17.9,-97.7 17.6,-97.4"/></g><g data-sp="light cap"><path class="dash" d="M-36.4 -117.6 L-30.3 -70.7 L-10.9 -56.7 L8.5 -48.3 L14.5 -88.2"/></g><g data-sp="light cap"><path class="ln" d="M-36.4 -117.6 L-32.7 -27.3 L-24.2 14.0 L-10.9 26.7 L2.4 29.4 L10.9 -2.1 L14.5 -88.2"/></g><g data-sp="bedside monitor"><polygon class="ft e" points="118.8,16.8 150.3,35.0 128.5,47.6 97.0,29.4"/><polygon class="fl e" points="97.0,77.0 128.5,95.2 128.5,47.6 97.0,29.4"/><polygon class="fr e" points="150.3,82.6 128.5,95.2 128.5,47.6 150.3,35.0"/></g><g data-sp="bedside monitor"><polygon class="fd" points="100.0,62.0 125.5,76.7 125.5,50.1 100.0,35.4"/></g><g data-sp="bedside monitor"><path class="ln-fill" d="M101.7 46.3 L109.0 47.7 L115.1 55.4 L122.3 56.8"/></g><g data-sp="bedside monitor"><path class="tb tb-o" d="M66.7 -105.7 L92.1 -77.0 L123.7 32.2" stroke-width="6.6"/><path class="tb tb-i" d="M66.7 -105.7 L92.1 -77.0 L123.7 32.2" stroke-width="4.1"/></g><g data-sp="test in people"><g data-state="notrun"><polygon class="tex" points="72.7,85.4 114.0,109.2 84.9,126.0 43.6,102.2"/><path class="ghost" d="M72.7 85.4L114.0 109.2M114.0 109.2L84.9 126.0M84.9 126.0L43.6 102.2M43.6 102.2L72.7 85.4M72.7 68.6L114.0 92.4M114.0 92.4L84.9 109.2M84.9 109.2L43.6 85.4M43.6 85.4L72.7 68.6M72.7 85.4L72.7 68.6M114.0 109.2L114.0 92.4M84.9 126.0L84.9 109.2M43.6 102.2L43.6 85.4"/></g></g><g data-sp="brain patch the light reaches"><polygon class="halo" points="20.6,36.8 17.2,38.5 13.5,40.0 9.5,41.1 5.2,41.9 0.8,42.4 -3.6,42.6 -8.1,42.4 -12.5,41.9 -16.8,41.1 -20.8,40.0 -24.5,38.5 -27.9,36.8 -30.8,34.9 -33.3,32.7 -35.3,30.4 -36.8,27.9 -37.6,25.4 -37.9,22.8 -37.6,20.2 -36.8,17.7 -35.3,15.2 -33.3,12.9 -30.8,10.8 -27.9,8.8 -24.5,7.1 -20.8,5.7 -16.8,4.5 -12.5,3.7 -8.1,3.2 -3.6,3.0 0.8,3.2 5.2,3.7 9.5,4.5 13.5,5.7 17.2,7.1 20.6,8.8 23.6,10.8 26.1,12.9 28.0,15.2 29.5,17.7 30.4,20.2 30.7,22.8 30.4,25.4 29.5,27.9 28.0,30.4 26.1,32.7 23.6,34.9"/></g><path class="co-l" d="M-18.2 -146.3L-88.2 -146.3"/><circle class="co-d" cx="-18.2" cy="-146.3" r="2.6"/><path class="co-l" d="M-36.4 -88.9L-106.4 -88.9"/><circle class="co-d" cx="-36.4" cy="-88.9" r="2.6"/><path class="co-l" d="M-36.4 -41.3L-106.4 -41.3"/><circle class="co-d" cx="-36.4" cy="-41.3" r="2.6"/><path class="co-l co-f" d="M-25.5 18.9L-120.5 18.9"/><circle class="co-d co-f" cx="-25.5" cy="18.9" r="2.6"/><path class="co-l" d="M132.2 27.3L152.2 -12.7"/><circle class="co-d" cx="132.2" cy="27.3" r="2.6"/><path class="co-l" d="M63.0 113.4L63.0 153.4"/><circle class="co-d" cx="63.0" cy="113.4" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:41.49%;--y:3.90%"><span class="hk-co__k" aria-hidden="true">A</span><b>Light cap</b><span class="hk-co__v">light in, light out</span></span><span class="hk-co" data-side="left" style="--x:38.57%;--y:20.33%"><span class="hk-co__k" aria-hidden="true">B</span><b>Scalp</b><span class="hk-co__v">early light mostly turns back</span></span><span class="hk-co" data-side="left" style="--x:38.57%;--y:33.96%"><span class="hk-co__k" aria-hidden="true">C</span><b>Skull</b><span class="hk-co__v">bone scatters light</span></span><span class="hk-co" data-side="left" data-state="focus" style="--x:36.30%;--y:51.19%"><span class="hk-co__k" aria-hidden="true">D</span><b>Brain surface</b><span class="hk-co__v">late light may reach here</span></span><span class="hk-co" data-side="above" style="--x:80.10%;--y:42.15%"><span class="hk-co__k" aria-hidden="true">E</span><b>Bedside monitor</b><span class="hk-co__v">times each pulse</span></span><span class="hk-co" data-side="below" data-state="notrun" style="--x:65.78%;--y:89.69%"><span class="hk-co__k" aria-hidden="true">F</span><b>Test in people</b><span class="hk-co__v">not run; not a part</span></span></div></div><ul class="hk-sr"><li>A: Light cap, light in, light out</li><li>B: Scalp, early light mostly turns back</li><li>C: Skull, bone scatters light</li><li>D: Brain surface, late light may reach here</li><li>E: Bedside monitor, times each pulse</li><li>F: Test in people, not run; not a part</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">Early light mostly turns back in the scalp; late light may reach the brain. D is in colour: the part the cap aims to read.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>Figure 1 shows the head as layers lifted apart. The light cap (A) sits on the scalp (B). The skull (C) lies between the scalp and the brain surface (D).</p>
+ <p>Early light, the dashed path, has mostly turned back in the scalp. Late light, the solid path, has more likely gone deeper. It may reach the brain surface.</p>
+ <p>The bedside monitor (E) times each pulse and keeps the late light. The test in people (F) has not run, so it is drawn as a gap, not a part.</p>
+ <p>Neither path is certain. How much late light reaches the brain through adult hair and skull is not known yet. Our models give no figure for it.</p>
+ <h3>The bedside job: one cap for one stay</h3>
+ <p>A nurse would scan the patient's wristband, fit the cap and check each sensor's contact. The monitor would then check light safety before the light starts.</p>
+ <p>For the first 30 minutes of good reading, the monitor sets the patient's own starting level. Thirty minutes is a stand-in number until it is tested.</p>
+ <p>After that, each line shows the change in the brain oxygen reading from the starting level, in percent. A drop might read "Down 15% from the starting level", a stand-in example.</p>
+ <p>Our computer model works in tissue oxygen saturation, the share of haemoglobin in the tissue that is carrying oxygen. That is a model choice; the screen's measure is not decided yet.</p>
+ <p>There is no absolute oxygen number on screen. The cap is thrown away at the end of the stay.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.913"><svg class="dk" viewBox="-176.00 -56.00 884.00 462.00" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A sketch of the nurse&#x27;s Watching screen: a banner, two side lines that start grey, one striped gap marked No reading, and three buttons"><title>A sketch of the nurse&#x27;s Watching screen: a banner, two side lines that start grey, one striped gap marked No reading, and three buttons</title><polygon class="ft e" points="0,0 520,0 520,330 0,330"/><polygon class="fd" points="200,7 320,7 320,13 200,13"/><polygon class="win" points="16,22 504,22 504,314 16,314"/><polygon class="gp" points="28,32 492,32 492,60 28,60"/><path class="lq" d="M40 46 L300 46"/><polygon class="gp" points="36,70 190,70 190,226 36,226"/><path class="lq" d="M40 78 L90 78"/><path class="lq" d="M470 78 L492 78"/><path class="gl" d="M28 140 L492 140"/><path class="lq" d="M40 112 L70 108 L100 113 L130 107 L160 111 L190 109"/><path class="ln" d="M190 109 L220 104 L250 110 L280 106 L310 112 L330 110"/><polygon class="tex" points="330,86 392,86 392,138 330,138"/><path class="ln" d="M392 112 L420 115 L450 110 L480 113 L492 112"/><path class="ghost" d="M330 86 L392 86 L392 138 L330 138 L330 86"/><path class="lq" d="M40 158 L90 158"/><path class="gl" d="M28 220 L492 220"/><path class="lq" d="M40 192 L70 188 L100 193 L130 189 L160 192 L190 190"/><path class="ln" d="M190 190 L230 186 L270 191 L310 187 L350 192 L390 188 L430 191 L470 187 L492 189"/><path class="lq" d="M40 234 L330 234"/><polygon class="fd" points="28,252 240,252 240,302 28,302"/><polygon class="ft e" points="288,260 384,260 384,302 288,302"/><polygon class="ft e" points="396,260 492,260 492,302 396,302"/><path class="wax-r" d="M70 277 L198 277"/><path class="lq" d="M306 281 L366 281"/><path class="lq" d="M414 281 L474 281"/><path class="co-l" d="M40.0 46.0L-20.0 46.0"/><circle class="co-d" cx="40.0" cy="46.0" r="2.6"/><path class="co-l" d="M60.0 191.0L-20.0 191.0"/><circle class="co-d" cx="60.0" cy="191.0" r="2.6"/><path class="co-l" d="M361.0 86.0L401.0 -14.0"/><circle class="co-d" cx="361.0" cy="86.0" r="2.6"/><path class="co-l" d="M492.0 112.0L552.0 82.0"/><circle class="co-d" cx="492.0" cy="112.0" r="2.6"/><path class="co-l" d="M492.0 189.0L552.0 209.0"/><circle class="co-d" cx="492.0" cy="189.0" r="2.6"/><path class="co-l" d="M134.0 302.0L74.0 342.0"/><circle class="co-d" cx="134.0" cy="302.0" r="2.6"/><path class="co-l" d="M440.0 302.0L460.0 342.0"/><circle class="co-d" cx="440.0" cy="302.0" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:17.65%;--y:22.08%"><span class="hk-co__k" aria-hidden="true">A</span><b>Banner</b><span class="hk-co__v">starting level being set; no alerts</span></span><span class="hk-co" data-side="left" style="--x:17.65%;--y:53.46%"><span class="hk-co__k" aria-hidden="true">B</span><b>Grey line</b><span class="hk-co__v">first 30 minutes</span></span><span class="hk-co" data-side="right" style="--x:65.27%;--y:9.09%"><span class="hk-co__k" aria-hidden="true">C</span><b>Striped gap</b><span class="hk-co__v">No reading</span></span><span class="hk-co" data-side="right" style="--x:82.35%;--y:29.87%"><span class="hk-co__k" aria-hidden="true">D</span><b>Left side</b><span class="hk-co__v">brain oxygen over time</span></span><span class="hk-co" data-side="right" style="--x:82.35%;--y:57.36%"><span class="hk-co__k" aria-hidden="true">E</span><b>Right side</b><span class="hk-co__v">same scale</span></span><span class="hk-co" data-side="below" style="--x:28.28%;--y:86.15%"><span class="hk-co__k" aria-hidden="true">F</span><b>Main button</b><span class="hk-co__v">Mark an event</span></span><span class="hk-co" data-side="below" style="--x:71.95%;--y:86.15%"><span class="hk-co__k" aria-hidden="true">G</span><b>Smaller buttons</b><span class="hk-co__v">Pause; End of stay</span></span></div></div><ul class="hk-sr"><li>A: Banner, starting level being set; no alerts</li><li>B: Grey line, first 30 minutes</li><li>C: Striped gap, No reading</li><li>D: Left side, brain oxygen over time</li><li>E: Right side, same scale</li><li>F: Main button, Mark an event</li><li>G: Smaller buttons, Pause; End of stay</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The nurse&#x27;s Watching screen, a draft, not built. Thin strokes stand for words. Our proposal, not decided.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>Figure 2 is a sketch of the nurse's main screen, called Watching. A banner (A) says the starting level is being set, so no drop alerts can fire yet.</p>
+ <p>The lines start grey (B). Any stretch the system cannot trust is a striped gap (C) with the words "No reading". It is never a zero or a smooth line.</p>
+ <p>The left side (D) sits above the right side (E), on the same scale. The largest button (F) is "Mark an event". Two smaller buttons (G) sit apart.</p>
+ <h3>What the screen would say when something goes wrong</h3>
+ <p>Three rules hold for every screen. One main action per screen. Check the patient, not the screen. Never show a guess.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Problem</th><th scope="col">Exact words on screen</th><th scope="col">Safe fallback</th></tr></thead>
+ <tbody>
+ <tr><td>Weak contact</td><td>"Sensor 3 is not touching the skin. Move hair aside and press gently."</td><td>That part shows a striped gap</td></tr>
+ <tr><td>Cap lifted</td><td>"Light paused: the cap lifted from the skin."</td><td>Light stays off until "Patient is back"</td></tr>
+ <tr><td>Reading not trusted</td><td>"No reading: signal not clear"</td><td>Striped gap, never a zero</td></tr>
+ <tr><td>Brain oxygen drop</td><td>"Left side brain oxygen has dropped. Check the patient first, then the cap."</td><td>Usual neuro checks carry on</td></tr>
+ <tr><td>Used cap</td><td>"This cap belongs to another patient or a finished stay. Fit a new cap."</td><td>Light will not start</td></tr>
+ <tr><td>Self-test failed</td><td>"Self-test failed. Do not use this monitor. Call technical staff."</td><td>Monitor locks; usual checks</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 3</b><span class="hk-figplate__t">Six of the fifteen problems on our idea page, in the screen's own draft words. None of these words has been tested with a nurse.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+ </figure>
+ <p>What counts as a drop, and how large, is not known yet. In every case the usual bedside checks carry on. The cap adds to them; it never replaces them.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Public record items are about others, not about us. Nothing here is a measured result of OptiNeuro ICU.</p>
+ <h3>Public record: what others have shown</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Timed-light headsets for research.</b> <span>Kernel, a real company, offers timed-light headsets for research, not for diagnosis. <a href="https://www.kernel.com">Kernel's website</a></span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>A brain monitor for the same ward.</b> <span>Ceribell, a real company, makes a quick intensive care brainwave system. It is allowed for sale by the FDA through 510(k) clearances <a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K241589">K241589</a>, <a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K251936">K251936</a> and <a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K261101">K261101</a>.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>A nearby test in people.</b> <span>Ceribell's intensive care brainwave study, NCT03534258 on the public US list of tests in people, is marked completed. It is not a light cap, and not ours.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">4</span><div><b>A payment example.</b> <span>Ceribell's extra Medicare payment for new technology is up to $2,171 per case, from 1 October 2026. It shows Medicare has paid extra for a new intensive care brain monitor. We have not applied for it. <a href="https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/new-medical-services-and-new-technologies">The Medicare payment page</a></span></div><span class="hk-pill">Public record</span></li>
+ </ul>
+ <h3>Our calculation: our own models, never measured</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Computer models only.</b> <span>The idea exists only as computer models of how light travels through the head, timed in picoseconds.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>A light limit in the model.</b> <span>Our model stops the light above about 200 milliwatts per square centimetre on the skin. It is a stand-in number, not checked.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>Starting settings in the model.</b> <span>A 30 millimetre gap between light source and detector, and 120 milliwatts per square centimetre. Both are model inputs, not a design.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>Patent crowding.</b> <span>A rough screen scored 68 out of 100 for crowding. It covered chips and wireless power, not light timing.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <p>The model's light limit cites a US laser safety standard for eyes and skin, ANSI Z136.1 (from the American National Standards Institute). We have not checked our figures against it.</p>
+ <h3>Teaching picture: examples to show scale</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>Bedside monitor $35,000, bought once. Single-use cap $220 per stay. Example price, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>One unit for a year.</b> <span>Inputs: an example of 90 stays a year, chosen by us, not counted. One cap per stay, $220 a cap. That gives 90 caps and $19,800 on caps.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Money to a first sale.</b> <span>About $14 million and about 22 months. Our month-by-month plan stops at month 18, before any test in people. An example, not a forecast.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Market size: not worked out yet.</b> <span>We have not counted neuro intensive care beds or stays a year. Hospital savings are not worked out either.</span></div><span class="hk-pill hk-pill--notrun">Not worked out</span></li>
+ </ul>
+ <p>These money figures are not a forecast. They are inputs for thinking about scale, and nothing is on sale.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and the first test for each</h2>
+ <p class="hk-zone"><span><b>Not tested: all of it.</b> No bench, mannequin, nurse or human test has run.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Light through hair and skull.</b> <span>Does enough late light reach the brain in adults? First test: layered head-like models with hair samples, before any person.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Scalp blood fooling the reading.</b> <span>Does the brain reading stay still when only the scalp changes? First test: change only the model's scalp layer.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Light safety and shut-offs.</b> <span>Does the light stay inside the limit, and stop when the cap lifts? First test: measure output on the bench and trip the shut-offs a thousand times.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Fitting on real hair.</b> <span>Can nurses fit the cap quickly? First test: time five intensive care nurses fitting a mock cap on mannequin heads with wigs.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Reading the striped gap.</b> <span>Do staff read a striped gap as "no reading", not zero? First test: show three paper printouts to five nurses and five doctors.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>False alerts.</b> <span>Would alerts add to alarm fatigue, where staff tune out too many alarms? First test: replay recorded trends to clinicians and count false alerts.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Timing against today's oximeters.</b> <span>Does timing read the brain better than an existing cerebral oximeter? First check: name one and read its public FDA record.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Patents on light timing.</b> <span>Could patents block the method? First check: a paid patent search on light timing methods.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether hospitals would pay.</b> <span>First test: ten interviews with hospital buying committees, before building any cost report.</span></div></li>
+ </ol>
+ <p>None of these first tests needs a patient. Our plan puts the bench model, fitting test, buyer talks and patent search in months 0 to 3.</p>
+ <p>Light safety follows in months 3 to 6, and the paper screen tests in months 6 to 9. The other checks have no month set yet.</p>
+ <p>We would treat a failed test as a reason to change the plan.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: check the patient first, and the light stops by itself</h3>
+ <p>Every alert would tell staff to look at the patient first. The system only shows information. Clinicians decide what to do, and it gives no treatment advice.</p>
+ <p>If the cap lifts, the light would stop by itself. It never restarts by itself; a nurse restarts it through "Patient is back", with fresh contact and light checks.</p>
+ <p>A sedated patient cannot say the cap hurts. So the screen would remind nurses to lift the cap edge and check the skin, at an interval the hospital sets.</p>
+ <p>Whether the cap is safe inside an MRI (magnetic resonance imaging) scanner is not known yet. The first version asks staff to remove it before any scanner.</p>
+ <p>Alarm sounds would follow IEC 60601-1-8, the rules for alarm sounds on medical equipment. Alerts would use words, a sound, a shape and a light bar, never colour alone.</p>
+ <h3>Privacy: readings stay with the right patient, or with no one</h3>
+ <p>At the start, the cap would be linked to one patient by wristband scan. A cap that has been on one head will not start on another.</p>
+ <p>If a nurse finds the wrong patient was confirmed, the cap is unlinked. Readings so far go to neither patient's record. They stay on the monitor for a safety review.</p>
+ <p>How the monitor would link to hospital patient records is not known yet. How long readings stay on the monitor is not known yet. Both need deciding before any test in people.</p>
+ <p>Families would not see the trend in the first version. A falling line without the clinical picture could frighten them.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the FDA path, not legal or regulatory advice. A regulatory expert would need to check it.</p>
+ <p>We expect, but have not confirmed, that the FDA would treat the cap as a moderate-risk device, called Class II. Two routes could fit.</p>
+ <ul class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>510(k).</b> <span>Show the FDA the device is as safe and works as well as one already allowed for sale. Our notes point to light brain-oxygen monitors, but no single device has been chosen.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>De Novo.</b> <span>A route for a new kind of moderate-risk device with no close match already on sale.</span></div></li>
+ </ul>
+ <p>Which route fits is not known yet. A pre-submission meeting, an early meeting with the FDA, would answer it. Nothing has been filed.</p>
+ <p>The evidence would include light safety for eyes and skin, against whichever standard the FDA requires. Which one is not known yet.</p>
+ <p>It would also need electrical safety beside other intensive care equipment, and bench tests on head-like models. Tests in people would compare readings with an accepted reference method.</p>
+ <p>Usability tests with nurses in a mock ward, software and cyber security records, and a quality system would follow. That quality system standard is ISO 13485.</p>
+ <p>Getting paid is a separate hurdle. We expect hospitals to want proof of shorter intensive care stays. That would need larger tests in people.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Eight questions we have not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Light only, or light plus brainwaves?</b> <span>Should the first version add EEG (electroencephalography: electrical activity read from the scalp)?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Which first buyer?</b> <span>A stroke centre or a trauma centre.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Which reference test?</b> <span>What accepted method should the first test in people compare against?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Which test site?</b> <span>Our notes list one target hospital, with no contact recorded.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>Make or buy?</b> <span>Build the light-timing electronics ourselves, or buy them in.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">6</span><div><b>How often to check the skin?</b> <span>And who sets that interval?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">7</span><div><b>Is a central-desk view needed?</b> <span>Or is the bedside screen enough for the first version?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">8</span><div><b>Should an unanswered alert pass to a doctor?</b> <span>If so, after how many minutes, and set by each unit or once for all?</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>ICU</dt><dd>Intensive care unit: a hospital ward for the most ill patients. A neuro ICU cares for brain patients.</dd></div>
+ <div><dt>Starting level</dt><dd>The patient's own first 30 minutes of good reading. Later lines show change from it.</dd></div>
+ <div><dt>Striped gap</dt><dd>How the screen shows a stretch it cannot trust, with the words "No reading".</dd></div>
+ <div><dt>TD-fNIRS</dt><dd>Time-domain functional near-infrared spectroscopy: timing pulses of near-infrared light through the head.</dd></div>
+ <div><dt>Value analysis committee</dt><dd>The hospital group that decides which products the hospital buys.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>Class II</dt><dd>The FDA's moderate-risk group of medical devices.</dd></div>
+ <div><dt>510(k)</dt><dd>An FDA route for a device similar to one already on sale. Clearance is not approval.</dd></div>
+ <div><dt>De Novo</dt><dd>An FDA route for a new kind of moderate-risk device with no close match on sale.</dd></div>
+ <div><dt>ANSI Z136.1</dt><dd>A US laser safety standard for eyes and skin.</dd></div>
+ <div><dt>ISO 13485</dt><dd>The international standard for a quality system for making medical devices.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../startups/optineuro-icu.html">OptiNeuro ICU idea page</a></li>
+ <li><a href="../memos/optineuro-icu.html">Full notes (memo)</a></li>
+ <li><a href="../decks/optineuro-icu.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

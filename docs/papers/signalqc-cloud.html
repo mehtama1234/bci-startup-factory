@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SignalQC Cloud · White paper</title>
+<meta name="description" content="A white paper on SignalQC Cloud, a software prototype that flags flat or overloaded channels in an EEG recording before analysis. What it checks today, the limits it uses, the gaps, and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* SignalQC Cloud only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about SignalQC Cloud">
+ <a href="../products/signalqc-cloud.html">Product page</a>
+ <a href="../decks/signalqc-cloud.html">Slide deck</a>
+ <a href="signalqc-cloud.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">SignalQC Cloud <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="hk-mark" width="236" height="40" viewBox="0 0 236 40" role="img" aria-label="SignalQC Cloud mark: three hand-drawn channel lines, the middle one going flat, caught by a small bracket"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 9.6 C4.1 5.2, 6.3 13.4, 8.7 9.1 S13.2 4.8, 15.6 9.8 S20.1 13.6, 22.4 8.7 S27.2 5.3, 29.5 9.9 S33.1 11.8, 34.6 9.2" stroke-width="1.5"/><path d="M1.6 20.3 C3.8 16.1, 6.1 24.6, 8.5 20.1 S11.9 17.2, 13.8 20.4 C18.6 20.1, 26.4 20.6, 34.4 20.2" stroke-width="1.7"/><path d="M2.1 31.1 C4.3 27.4, 6.5 34.9, 8.9 30.6 S13.4 26.9, 15.7 31.4 S20.3 34.8, 22.6 30.3 S27.1 27.2, 29.4 31.2 S33.2 33.1, 34.7 30.8" stroke-width="1.5"/><path d="M37.6 15.4 L40.3 15.6 L40.1 25.1 L37.4 24.9" stroke-width="1.6"/></g><text x="48" y="27">SignalQC</text><text class="hk-mark__tag" x="146" y="27">CLOUD</text></svg>
+ <h1>SignalQC Cloud: <em>built to find a flat channel before the analysis, not after it</em></h1>
+ <p class="hk-lede">For EEG lab researchers and lab managers who want to know exactly what the prototype checks in a recording, and what it does not.</p>
+ <p class="hk-paper__by">A software prototype by NeuroForge OS, the workspace behind this site; described here by Sense.Silicon, December 2026. NeuroForge OS builds early brain-device prototypes, in its own words; no team, skills or time spent are named here. We are not an independent judge. It runs on a test server that is not public.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">SignalQC Cloud in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>SignalQC Cloud checks an EEG (electroencephalography, electrical brain activity) recording, one channel at a time, before analysis starts. In an EDF file it reads only the first four data records; with one-second records, that is four seconds.</li>
+ <li>It flags channels that are flat, overloaded or, in EDF files only, full of very strong mains hum.</li>
+ <li>The recording passes only if at least 85% of channels are clean; a fix list shows which sensors to re-seat.</li>
+ <li>It is working software on a test server. No lab or real user has tried it, and two report checks are stand-ins.</li>
+ <li>We ask one EEG lab for a pilot conversation: compare the flags with its own reviewer's notes.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">We think a loose sensor is often found hours into the analysis</h2>
+ <p>An EEG recording has one channel per sensor on the head. Each channel is a single line of signal over time.</p>
+ <p>If a sensor slips off, its line goes flat. If it is loose, the line can jump so far that it overloads. A cable can also pick up hum from the wall socket.</p>
+ <p>Our guess, not an interview: researchers often find a bad channel only after hours of analysis. By then the session is over.</p>
+ <p>We also guess that opening every file to look at every channel takes too long. A fast first look, with a record of it, could save that time. Our guess; not measured.</p>
+ <h3>The person who would use it</h3>
+ <p>The real user is a postdoc, PhD student or research assistant in an EEG research lab. They record sessions, then spend hours on analysis.</p>
+ <p>They read on a lab laptop between sessions. They want to know which channels are bad, and whether to re-seat a sensor or record again.</p>
+ <p>The second user is the lab manager, who keeps a record of each check.</p>
+ <h3>What the prototype is not for</h3>
+ <p>It is built for research recordings. It must not be used for diagnosis or patient care. A trained reviewer must still check every recording.</p>
+ <p>We have not spoken to any lab about how it checks recordings today. That is the first thing a pilot would tell us.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">Each channel is checked on its own, then the recording is held to one line</h2>
+ <p>The researcher uploads a CSV or TSV file (a plain text table), or an EDF file, up to 10 MB. EDF (European Data Format) is a standard format for brain and sleep recordings.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:2.218"><svg class="dk" viewBox="-236.78 -85.66 626.08 282.26" preserveAspectRatio="xMidYMid meet" role="img" aria-label="One EEG recording in SignalQC Cloud: eight channels stand as bars, one flat and one overloaded, so 6 of 8 are usable and the recording falls under the 85% pass line; then simulated checks, a report and the reviewer you still need"><title>One EEG recording in SignalQC Cloud: eight channels stand as bars, one flat and one overloaded, so 6 of 8 are usable and the recording falls under the 85% pass line; then simulated checks, a report and the reviewer you still need</title><polygon class="sh" points="-4.2,10.8 29.1,30.0 -4.2,49.2 -37.4,30.0"/><polygon class="sh" points="48.8,43.8 86.3,65.4 55.1,83.4 17.7,61.8"/><polygon class="ft e" points="0.0,-20.4 239.0,117.6 162.1,162.0 -76.9,24.0"/><polygon class="fl e" points="-76.9,30.0 162.1,168.0 162.1,162.0 -76.9,24.0"/><polygon class="fr e" points="239.0,123.6 162.1,168.0 162.1,162.0 239.0,117.6"/><polygon class="side-h" points="-76.9,30.0 162.1,168.0 162.1,162.0 -76.9,24.0"/><path class="gl" d="M15.6 -11.4L-61.3 33.0M31.2 -2.4L-45.7 42.0M46.8 6.6L-30.1 51.0M62.4 15.6L-14.5 60.0M77.9 24.6L1.0 69.0M93.5 33.6L16.6 78.0M109.1 42.6L32.2 87.0M124.7 51.6L47.8 96.0M140.3 60.6L63.4 105.0M155.9 69.6L79.0 114.0M171.5 78.6L94.6 123.0M187.1 87.6L110.2 132.0M202.6 96.6L125.7 141.0M218.2 105.6L141.3 150.0M233.8 114.6L156.9 159.0M-15.6 -11.4L223.4 126.6M-31.2 -2.4L207.8 135.6M-46.8 6.6L192.3 144.6M-62.4 15.6L176.7 153.6"/><g data-sp="recording file"><polygon class="ft e" points="-4.2,-5.0 27.0,13.0 -4.2,31.0 -35.3,13.0"/><polygon class="fl e" points="-35.3,14.4 -4.2,32.4 -4.2,31.0 -35.3,13.0"/><polygon class="fr e" points="27.0,14.4 -4.2,32.4 -4.2,31.0 27.0,13.0"/></g><g data-sp="recording file"><polygon class="ft e" points="-4.2,-5.3 27.0,12.7 -4.2,30.7 -35.3,12.7"/><polygon class="fl e" points="-35.3,14.2 -4.2,32.2 -4.2,30.7 -35.3,12.7"/><polygon class="fr e" points="27.0,14.2 -4.2,32.2 -4.2,30.7 27.0,12.7"/></g><g data-sp="recording file"><path class="ln" d="M-2.9 -1.7 L-2.3 1.5 L3.3 1.9 L3.9 5.1 L9.6 5.5 L10.2 8.7 L15.8 9.1 L16.4 12.3 L22.0 12.7"/></g><g data-sp="recording file"><path class="ln" d="M-7.9 1.2 L-7.3 4.4 L-1.7 4.8 L-1.0 8.0 L4.6 8.4 L5.2 11.6 L10.8 12.0 L11.4 15.2 L17.0 15.6"/></g><g data-sp="recording file"><path class="ln" d="M-12.9 4.1 L-12.3 7.3 L-6.7 7.7 L-6.0 10.9 L-0.4 11.3 L0.2 14.5 L5.8 14.9 L6.4 18.1 L12.1 18.5"/></g><g data-sp="recording file"><path class="ln" d="M-17.9 6.9 L-17.3 10.2 L-11.6 10.5 L-11.0 13.8 L-5.4 14.1 L-4.8 17.4 L0.8 17.7 L1.5 21.0 L7.1 21.3"/></g><g data-sp="recording file"><path class="ln" d="M-22.9 9.8 L-22.2 13.1 L-16.6 13.4 L-16.0 16.7 L-10.4 17.0 L-9.8 20.3 L-4.2 20.6 L-3.5 23.9 L2.1 24.2"/></g><g data-sp="channel check"><path class="dash" d="M14.5 22.8L33.3 33.6"/></g><g data-sp="channel check"><polygon class="ft e" points="48.8,23.4 86.3,45.0 55.1,63.0 17.7,41.4"/><polygon class="fl e" points="17.7,46.2 55.1,67.8 55.1,63.0 17.7,41.4"/><polygon class="fr e" points="86.3,49.8 55.1,67.8 55.1,63.0 86.3,45.0"/></g><g data-sp="channel check"><polygon class="ft e" points="42.6,11.4 45.7,13.2 33.3,20.4 30.1,18.6"/><polygon class="fl e" points="30.1,36.6 33.3,38.4 33.3,20.4 30.1,18.6"/><polygon class="fr e" points="45.7,31.2 33.3,38.4 33.3,20.4 45.7,13.2"/></g><g data-sp="channel check"><polygon class="ft e" points="47.0,-2.9 50.1,-1.1 37.6,6.1 34.5,4.3"/><polygon class="fl e" points="34.5,39.1 37.6,40.9 37.6,6.1 34.5,4.3"/><polygon class="fr e" points="50.1,33.7 37.6,40.9 37.6,6.1 50.1,-1.1"/></g><g data-sp="channel check"><polygon class="ft e" points="51.3,18.2 54.5,20.0 42.0,27.2 38.9,25.4"/><polygon class="fl e" points="38.9,41.6 42.0,43.4 42.0,27.2 38.9,25.4"/><polygon class="fr e" points="54.5,36.2 42.0,43.4 42.0,27.2 54.5,20.0"/></g><g data-sp="channel check"><polygon class="ft e" points="55.7,17.8 58.8,19.6 46.3,26.8 43.2,25.0"/><polygon class="fl e" points="43.2,44.2 46.3,46.0 46.3,26.8 43.2,25.0"/><polygon class="fr e" points="58.8,38.8 46.3,46.0 46.3,26.8 58.8,19.6"/></g><g data-sp="channel check"><polygon class="ft e" points="60.1,24.5 63.2,26.3 50.7,33.5 47.6,31.7"/><polygon class="fl e" points="47.6,46.7 50.7,48.5 50.7,33.5 47.6,31.7"/><polygon class="fr e" points="63.2,41.3 50.7,48.5 50.7,33.5 63.2,26.3"/></g><g data-sp="channel check"><polygon class="ft e" points="64.4,24.6 67.5,26.4 55.1,33.6 52.0,31.8"/><polygon class="fl e" points="52.0,49.2 55.1,51.0 55.1,33.6 52.0,31.8"/><polygon class="fr e" points="67.5,43.8 55.1,51.0 55.1,33.6 67.5,26.4"/></g><g data-sp="channel check"><polygon class="ft e" points="68.8,27.7 71.9,29.5 59.4,36.7 56.3,34.9"/><polygon class="fl e" points="56.3,51.7 59.4,53.5 59.4,36.7 56.3,34.9"/><polygon class="fr e" points="71.9,46.3 59.4,53.5 59.4,36.7 71.9,29.5"/></g><g data-sp="channel check"><g class="focus"><polygon class="ft e" points="73.2,46.3 76.3,48.1 63.8,55.3 60.7,53.5"/><polygon class="fl e" points="60.7,54.2 63.8,56.0 63.8,55.3 60.7,53.5"/><polygon class="fr e" points="76.3,48.8 63.8,56.0 63.8,55.3 76.3,48.1"/></g></g><g data-sp="channel check"><path class="dash" d="M24.9 38.3L60.3 58.7"/></g><g data-sp="verdict"><path class="dash" d="M70.7 55.2L83.1 62.4"/></g><g data-sp="verdict"><polygon class="ft e" points="91.5,55.2 108.1,64.8 91.5,74.4 74.8,64.8"/><polygon class="fl e" points="74.8,70.8 91.5,80.4 91.5,74.4 74.8,64.8"/><polygon class="fr e" points="108.1,70.8 91.5,80.4 91.5,74.4 108.1,64.8"/></g><g data-sp="verdict"><polygon class="ft e" points="91.5,55.2 103.9,62.4 91.5,69.6 79.0,62.4"/><polygon class="fl e" points="79.0,64.8 91.5,72.0 91.5,69.6 79.0,62.4"/><polygon class="fr e" points="103.9,64.8 91.5,72.0 91.5,69.6 103.9,62.4"/></g><g data-sp="verdict"><path class="dash" d="M99.8 72.0L112.2 79.2"/></g><g data-sp="verdict"><g data-state="notrun"><polygon class="tex" points="123.7,76.2 150.7,91.8 127.8,105.0 100.8,89.4"/><path class="ghost" d="M123.7 76.2L150.7 91.8M150.7 91.8L127.8 105.0M127.8 105.0L100.8 89.4M100.8 89.4L123.7 76.2M123.7 61.8L150.7 77.4M150.7 77.4L127.8 90.6M127.8 90.6L100.8 75.0M100.8 75.0L123.7 61.8M123.7 76.2L123.7 61.8M150.7 91.8L150.7 77.4M127.8 105.0L127.8 90.6M100.8 89.4L100.8 75.0"/></g></g><g data-sp="report"><path class="dash" d="M139.3 94.8L153.8 103.2"/></g><g data-sp="report"><polygon class="ft e" points="164.2,99.4 182.9,110.2 160.0,123.4 141.3,112.6"/><polygon class="fl e" points="141.3,114.0 160.0,124.8 160.0,123.4 141.3,112.6"/><polygon class="fr e" points="182.9,111.6 160.0,124.8 160.0,123.4 182.9,110.2"/></g><g data-sp="report"><polygon class="ft e" points="164.2,77.8 166.3,79.0 147.6,89.8 145.5,88.6"/><polygon class="fl e" points="145.5,112.6 147.6,113.8 147.6,89.8 145.5,88.6"/><polygon class="fr e" points="166.3,103.0 147.6,113.8 147.6,89.8 166.3,79.0"/></g><g data-sp="report"><path class="ln" d="M161.6 83.1L149.1 90.3"/></g><g data-sp="report"><path class="ln" d="M161.6 87.9L153.3 92.7"/></g><g data-sp="report"><path class="ln" d="M161.6 92.7L149.1 99.9"/></g><g data-sp="report"><path class="ln" d="M161.6 97.5L153.3 102.3"/></g><g data-sp="reviewer"><path class="dash" d="M172.5 114.0L185.0 121.2"/></g><g data-sp="reviewer"><polygon class="fr e" points="184.5,112.8 184.6,112.0 184.9,111.2 185.4,110.5 186.2,109.8 187.1,109.2 188.1,108.7 189.3,108.3 190.6,108.0 191.9,107.8 193.3,107.7 194.7,107.8 196.0,108.0 197.3,108.3 198.5,108.7 199.5,109.2 200.4,109.8 201.2,110.5 201.7,111.2 202.0,112.0 202.1,112.8 202.1,129.6 202.0,130.4 201.7,131.2 201.2,131.9 200.4,132.6 199.5,133.2 198.5,133.7 197.3,134.1 196.0,134.4 194.7,134.6 193.3,134.7 191.9,134.6 190.6,134.4 189.3,134.1 188.1,133.7 187.1,133.2 186.2,132.6 185.4,131.9 184.9,131.2 184.6,130.4 184.5,129.6"/><polygon class="ft e" points="199.5,116.4 198.5,116.9 197.3,117.3 196.0,117.6 194.7,117.8 193.3,117.9 191.9,117.8 190.6,117.6 189.3,117.3 188.1,116.9 187.1,116.4 186.2,115.8 185.4,115.1 184.9,114.4 184.6,113.6 184.5,112.8 184.6,112.0 184.9,111.2 185.4,110.5 186.2,109.8 187.1,109.2 188.1,108.7 189.3,108.3 190.6,108.0 191.9,107.8 193.3,107.7 194.7,107.8 196.0,108.0 197.3,108.3 198.5,108.7 199.5,109.2 200.4,109.8 201.2,110.5 201.7,111.2 202.0,112.0 202.1,112.8 202.0,113.6 201.7,114.4 201.2,115.1 200.4,115.8"/></g><g data-sp="reviewer"><circle class="ft e" cx="193.3" cy="106.8" r="5.9"/></g><g data-sp="channel check"><polygon class="halo" points="77.8,56.7 76.5,57.4 75.1,57.9 73.5,58.4 71.9,58.7 70.2,58.9 68.5,58.9 66.8,58.9 65.1,58.7 63.4,58.4 61.9,57.9 60.4,57.4 59.1,56.7 58.0,55.9 57.0,55.1 56.3,54.2 55.7,53.3 55.4,52.3 55.3,51.3 55.4,50.3 55.7,49.3 56.3,48.4 57.0,47.5 58.0,46.7 59.1,45.9 60.4,45.2 61.9,44.7 63.4,44.2 65.1,43.9 66.8,43.7 68.5,43.7 70.2,43.7 71.9,43.9 73.5,44.2 75.1,44.7 76.5,45.2 77.8,45.9 79.0,46.7 79.9,47.5 80.7,48.4 81.3,49.3 81.6,50.3 81.7,51.3 81.6,52.3 81.3,53.3 80.7,54.2 79.9,55.1 79.0,55.9"/></g><path class="co-l" d="M-20.8 2.4L-80.8 12.4"/><circle class="co-d" cx="-20.8" cy="2.4" r="2.6"/><path class="co-l co-f" d="M68.5 50.3L8.5 -49.7"/><circle class="co-d co-f" cx="68.5" cy="50.3" r="2.6"/><path class="co-l" d="M91.5 62.4L81.5 142.4"/><circle class="co-d" cx="91.5" cy="62.4" r="2.6"/><path class="co-l co-off" d="M125.7 76.2L145.7 -3.8"/><circle class="co-d co-off" cx="125.7" cy="76.2" r="2.6"/><path class="co-l" d="M163.2 90.6L203.2 160.6"/><circle class="co-d" cx="163.2" cy="90.6" r="2.6"/><path class="co-l" d="M193.3 102.0L233.3 42.0"/><circle class="co-d" cx="193.3" cy="102.0" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:24.92%;--y:34.74%"><span class="hk-co__k" aria-hidden="true">A</span><b>Recording file</b><span class="hk-co__v">CSV, TSV or EDF</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:39.18%;--y:12.75%"><span class="hk-co__k" aria-hidden="true">B</span><b>One flat channel</b><span class="hk-co__v">sensor may be off</span></span><span class="hk-co" data-side="below" style="--x:50.83%;--y:80.80%"><span class="hk-co__k" aria-hidden="true">C</span><b>Verdict</b><span class="hk-co__v">6 of 8 usable: 75%, under 85%</span></span><span class="hk-co" data-side="above" data-state="notrun" data-phone="off" style="--x:61.10%;--y:29.00%"><span class="hk-co__k" aria-hidden="true">D</span><b>Drift and biomarker checks</b><span class="hk-co__v">simulated; not run on your file</span></span><span class="hk-co" data-side="below" data-phone="off" style="--x:70.27%;--y:87.25%"><span class="hk-co__k" aria-hidden="true">E</span><b>Report</b><span class="hk-co__v">PDF and ZIP</span></span><span class="hk-co" data-side="right" style="--x:75.08%;--y:45.23%"><span class="hk-co__k" aria-hidden="true">F</span><b>Trained reviewer</b><span class="hk-co__v">you still need one</span></span></div></div><ul class="hk-sr"><li>A: Recording file, CSV, TSV or EDF</li><li>B: One flat channel, sensor may be off</li><li>C: Verdict, 6 of 8 usable: 75%, under 85%</li><li>D: Drift and biomarker checks, simulated; not run on your file</li><li>E: Report, PDF and ZIP</li><li>F: Trained reviewer, you still need one</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">Eight channels. B, the flat one, is in colour. With one more overloaded, 6 of 8 are usable: 75% falls under the 85% line. D is simulated.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>In Figure 1, the recording file (A) feeds a tray of eight channel bars, like the eight-channel sample on the product screen.</p>
+ <p>One bar is flat (B): the sensor may be off. One more bar is far too tall: overloaded. So 6 of 8 channels are usable, 75%, and the verdict (C) is under 85%.</p>
+ <p>The drift and biomarker checks (D) are drawn as a ghost box. They run on fixed stand-in numbers and never read the file.</p>
+ <p>Then comes the report (E), a PDF and a ZIP bundle. The trained reviewer (F) is still needed after every check.</p>
+ <h3>Three flags, one channel at a time</h3>
+ <p>Each channel gets a typical size. Typical size is how far the signal moves around its own average level. The code measures it as the RMS (root mean square).</p>
+ <p>A channel is flat if its typical size is under 0.05 µV. µV means microvolts, millionths of a volt. A channel is overloaded if any value goes beyond 5,000 µV, up or down.</p>
+ <p>Numbers in CSV and TSV files are taken as µV, with no conversion. A file stored in millivolts or volts would be judged wrongly.</p>
+ <p>Mains hum comes from power lines at 50 or 60 Hz (cycles per second). The hum score is the power at 50 or 60 Hz divided by the channel's total power.</p>
+ <p>The code counts only one half of a pure tone's power at that frequency, so even pure hum scores about 0.5, not 1.</p>
+ <p>A channel is flagged for hum when its score is above 0.45. This check runs in EDF files only. It needs more than 100 readings per second for 50 Hz hum, and more than 120 for 60 Hz.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Flag</th><th scope="col">Rule in the code</th><th scope="col">File types</th><th scope="col">What it means at the bench</th></tr></thead>
+ <tbody>
+ <tr><td>Flat</td><td class="hk-mono">typical size under 0.05 µV</td><td>CSV, TSV, EDF</td><td>sensor may be off; re-seat it</td></tr>
+ <tr><td>Overloaded</td><td class="hk-mono">any value beyond 5,000 µV</td><td>CSV, TSV, EDF</td><td>sensor may be loose; add gel or check the ground lead</td></tr>
+ <tr><td>Mains hum</td><td class="hk-mono">hum score above 0.45</td><td>EDF only</td><td>a cable may pick up hum; only very strong hum is caught</td></tr>
+ <tr><td>No numbers</td><td class="hk-mono">no readable value</td><td>CSV, TSV</td><td>counts as a problem channel</td></tr>
+ <tr><td>Pass line</td><td class="hk-mono">85% of channels clean</td><td>all</td><td>with 8 channels, 7 clean pass and 6 do not</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The rules the code applies, with the bench step each flag suggests. The rules are the builders' choices; nobody outside has checked them.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <h3>The fix list: which sensors to re-seat</h3>
+ <p>After a check, the product screen draws each channel as a tile under a bar, with the 85% line marked. Flagged channels are buttons. Figure 3 draws it.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:2.604"><svg class="dk" viewBox="-6.00 -70.00 698.00 268.00" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The fix list on the SignalQC Cloud check screen: a bar shows 6 of 8 channels usable, 75%, under the 85% pass line. Channel C3, flat, is marked to fix, so a hatched stretch carries the bar to 87.5%, past the line"><title>The fix list on the SignalQC Cloud check screen: a bar shows 6 of 8 channels usable, 75%, under the 85% pass line. Channel C3, flat, is marked to fix, so a hatched stretch carries the bar to 87.5%, past the line</title><g data-sp="bar"><polygon class="ft e" points="0.0,0.0 480.0,0.0 480.0,28.0 0.0,28.0"/></g><g data-sp="bar"><polygon class="fd e" points="0.0,0.0 360.0,0.0 360.0,28.0 0.0,28.0"/></g><g data-sp="bar"><polygon class="tex e" points="360.0,0.0 420.0,0.0 420.0,28.0 360.0,28.0"/></g><g data-sp="bar"><path class="dash" d="M420.0 -4.0L420.0 32.0"/></g><g data-sp="pass line"><path class="e" d="M408.0 -20.0L408.0 38.0"/></g><g data-sp="pass line"><path class="e" d="M406.4 -20.0L406.4 38.0"/></g><g data-sp="channel tile"><polygon class="ft e" points="0.0,60.0 52.0,60.0 52.0,96.0 0.0,96.0"/></g><g data-sp="channel tile"><path class="lq" d="M6.0 82.0 L14.0 74.0 L22.0 82.0 L30.0 74.0 L38.0 82.0 L46.0 74.0"/></g><g data-sp="channel tile"><polygon class="ft e" points="60.0,60.0 112.0,60.0 112.0,96.0 60.0,96.0"/></g><g data-sp="channel tile"><path class="lq" d="M66.0 82.0 L74.0 74.0 L82.0 82.0 L90.0 74.0 L98.0 82.0 L106.0 74.0"/></g><g data-sp="channel tile"><polygon class="ft" points="120.0,60.0 172.0,60.0 172.0,96.0 120.0,96.0"/></g><g data-sp="channel tile"><path class="ghost" d="M120.0 60.0h52.0v36.0h-52.0z"/></g><g data-sp="channel tile"><path class="ln" d="M126.0 78.0L166.0 78.0"/></g><g data-sp="channel tile"><polygon class="ft e" points="180.0,60.0 232.0,60.0 232.0,96.0 180.0,96.0"/></g><g data-sp="channel tile"><path class="lq" d="M186.0 82.0 L194.0 74.0 L202.0 82.0 L210.0 74.0 L218.0 82.0 L226.0 74.0"/></g><g data-sp="channel tile"><polygon class="ft e" points="240.0,60.0 292.0,60.0 292.0,96.0 240.0,96.0"/></g><g data-sp="channel tile"><path class="lq" d="M246.0 82.0 L254.0 74.0 L262.0 82.0 L270.0 74.0 L278.0 82.0 L286.0 74.0"/></g><g data-sp="channel tile"><polygon class="ft e" points="300.0,60.0 352.0,60.0 352.0,96.0 300.0,96.0"/></g><g data-sp="channel tile"><path class="lq" d="M306.0 82.0 L314.0 74.0 L322.0 82.0 L330.0 74.0 L338.0 82.0 L346.0 74.0"/></g><g data-sp="channel tile"><polygon class="tex e" points="360.0,60.0 412.0,60.0 412.0,96.0 360.0,96.0"/></g><g data-sp="channel tile"><path class="ln" d="M366.0 91.0 L374.0 65.0 L382.0 91.0 L390.0 65.0 L398.0 91.0 L406.0 65.0"/></g><g data-sp="channel tile"><polygon class="ft e" points="420.0,60.0 472.0,60.0 472.0,96.0 420.0,96.0"/></g><g data-sp="channel tile"><path class="lq" d="M426.0 82.0 L434.0 74.0 L442.0 82.0 L450.0 74.0 L458.0 82.0 L466.0 74.0"/></g><path class="co-l co-off" d="M180.0 0.0L180.0 -34.0"/><circle class="co-d co-off" cx="180.0" cy="0.0" r="2.6"/><path class="co-l" d="M408.0 -20.0L408.0 -34.0"/><circle class="co-d" cx="408.0" cy="-20.0" r="2.6"/><path class="co-l co-off" d="M420.0 14.0L496.0 14.0"/><circle class="co-d co-off" cx="420.0" cy="14.0" r="2.6"/><path class="co-l" d="M146.0 96.0L146.0 126.0"/><circle class="co-d" cx="146.0" cy="96.0" r="2.6"/><path class="co-l co-off" d="M386.0 96.0L386.0 126.0"/><circle class="co-d co-off" cx="386.0" cy="96.0" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" data-phone="off" style="--x:26.65%;--y:13.43%"><span class="hk-co__k" aria-hidden="true">A</span><b>Usable now</b><span class="hk-co__v">6 of 8: 75%</span></span><span class="hk-co" data-side="above" style="--x:59.31%;--y:13.43%"><span class="hk-co__k" aria-hidden="true">B</span><b>85% pass line</b><span class="hk-co__v">the bar must reach it</span></span><span class="hk-co" data-side="right" data-phone="off" style="--x:71.92%;--y:31.34%"><span class="hk-co__k" aria-hidden="true">C</span><b>C3 fixed</b><span class="hk-co__v">87.5%, clears it</span></span><span class="hk-co" data-side="below" style="--x:21.78%;--y:73.13%"><span class="hk-co__k" aria-hidden="true">D</span><b>C3, flat</b><span class="hk-co__v">marked to fix</span></span><span class="hk-co" data-side="below" data-phone="off" style="--x:56.16%;--y:73.13%"><span class="hk-co__k" aria-hidden="true">E</span><b>O1, overloaded</b><span class="hk-co__v">not marked</span></span></div></div><ul class="hk-sr"><li>A: Usable now, 6 of 8: 75%</li><li>B: 85% pass line, the bar must reach it</li><li>C: C3 fixed, 87.5%, clears it</li><li>D: C3, flat, marked to fix</li><li>E: O1, overloaded, not marked</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 3</b><span class="hk-figplate__t">The fix list, drawn from the sample with problems. Marking C3 carries the bar from 75% to 87.5%, past the 85% line. A preview, not a result.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>Tap a flagged channel to mark it as one you would fix. The bar, the count and one plain sentence update at once.</p>
+ <p>For the sample with problems, it reads: "If you fix C3, 7 of 8 would be usable: 87.5%. That clears the 85% line."</p>
+ <p>It also says the fewest channels you would need to fix. Channels with no data are drawn as hatched gaps and cannot be marked.</p>
+ <p>This is a preview worked out in the browser, not a result. Only a new recording, checked again, gives a real verdict.</p>
+ <h3>The report and its fingerprint</h3>
+ <p>The PDF has one page for the latest check. The ZIP bundle adds a fingerprint, a SHA-256 code made from the result.</p>
+ <p>If you keep the code, you can later tell whether the result file was changed. It does not prove who made it.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here is a measured result from a lab, a researcher or a real recording.</p>
+ <h3>Public record: nothing checked yet</h3>
+ <p class="hk-zone"><span><b>No public source checked.</b> No number in this paper comes from a published study.</span></p>
+ <p>The code names no source for any of its limits. To move a limit into this tier, someone would need to find published guidance on EEG channel checks and compare.</p>
+ <h3>Our calculation: what the code does with the numbers</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>The 85% line in practice.</b> <span>With 8 channels, 7 clean is 87.5%, a pass, and 6 is 75%. With 32 channels, up to 4 can be bad.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>The hum limit catches only strong hum.</b> <span>Even a channel of nothing but hum scores only about 0.5, and often less. Milder hum passes unflagged.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>EDF files are only partly read.</b> <span>The code decodes the first four data records of an EDF file. With one-second records, that is four seconds.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>Only the first 16 channels are listed.</b> <span>Every channel counts in the percentage, but the result lists at most 16. The report says how many are hidden.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">5</span><div><b>The stand-ins never decide.</b> <span>The verdict needs both stand-in checks to pass. Their fixed numbers always pass, so only the channel check decides.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <h3>Teaching picture: drawings and example prices</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>$799 a month for up to 10 people, or $2,999 a month for up to 50. Example price, not live; nothing is on sale.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>The sample with problems.</b> <span>Eight channels, one flat and one overloaded, so 6 of 8 usable: 75%. Made up to show the screen.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>We set the prices ourselves, not from any buyer conversation. No market size is given here; we have not worked one out.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users or labs.</b> The builders have run it on sample files only.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do the flags match an expert's view?</b> <span>Test: a lab uploads 5 to 10 of its own recordings, and we compare each flag with its reviewer's notes.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does it miss problems late in a file?</b> <span>Test: make sample files with a channel that goes flat after the first minute, and run them.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>How much hum gets through?</b> <span>Test: add known amounts of 50 Hz and 60 Hz hum to sample files, and note which are flagged.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the fix list help at the bench?</b> <span>Test: watch researchers use it between sessions, and ask whether they would re-seat the sensors it names.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does it save a lab time?</b> <span>Test: time a lab's usual first look and this check on the same files.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do readers misread the stand-in rows?</b> <span>Test: show the PDF to researchers and ask what the drift and biomarker rows mean.</span></div></li>
+ </ol>
+ <p>During a pilot, nobody would act on a result alone. The flags would only be compared with the lab's own review.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: "passed" never means a good recording</h3>
+ <p>"Passed this prototype check" means at least 85% of channels showed no flat, overloaded or very strong hum problem. It does not mean the recording is clean.</p>
+ <p>Many problems are outside what it checks, such as eye blinks or muscle movement. A trained reviewer must check every recording.</p>
+ <p>It must not be used for diagnosis or patient care.</p>
+ <h3>Privacy: what reaches the test server</h3>
+ <p>Each check is saved on the test server in a demo workspace. Demo accounts are optional and may be wiped.</p>
+ <p>An EDF file has a patient field in its header. The code keeps the first 24 characters of it. It does not remove it.</p>
+ <p>So recordings should have the patient field cleared before upload. In a pilot, we would ask for that first.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the questions, not legal or regulatory advice. No one has assessed whether SignalQC Cloud counts as a medical device.</p>
+ <p>As a research tool that is not used for diagnosis, it may fall outside the FDA's medical device rules. An expert would need to check this.</p>
+ <p>If it were ever sold for clinical EEG review, it would likely be a device. A lower-risk route might then apply.</p>
+ <p>That could be a 510(k), if a similar device is already on sale, or De Novo, if not. Which applies, if any, is not known.</p>
+ <p>A possible multi-site drug-trial version would raise more questions, such as rules for trial records. None is checked here.</p>
+ <p>It is not cleared by the FDA, and it has not been submitted to any regulator.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Five choices the builders have not made</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Keep the stand-in checks?</b> <span>Or show only the channel check, which uses the lab's own file?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Check hum in CSV and TSV files too?</b> <span>The prototype checks 50 Hz and 60 Hz hum in EDF files only.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Read the whole EDF file?</b> <span>Today only the first four data records are decoded. A longer read takes more time per check.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Who sets the limits?</b> <span>Should labs set their own, or keep the builders' choices?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>Drug trials after research labs?</b> <span>Should drug-trial teams be the next group to try it? That would bring new rules and checks.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>EEG</dt><dd>Electroencephalography: electrical brain activity recorded from sensors on the head.</dd></div>
+ <div><dt>Channel</dt><dd>One line of signal from one sensor.</dd></div>
+ <div><dt>QC</dt><dd>Quality check. The "QC" in SignalQC.</dd></div>
+ <div><dt>Typical size</dt><dd>How far a signal moves around its own average level. The code measures it as the RMS (root mean square).</dd></div>
+ <div><dt>µV</dt><dd>Microvolts, millionths of a volt.</dd></div>
+ <div><dt>Hz</dt><dd>Hertz, cycles per second.</dd></div>
+ <div><dt>Mains hum</dt><dd>Electrical noise from power lines, at 50 Hz or 60 Hz depending on the country.</dd></div>
+ <div><dt>EDF</dt><dd>European Data Format, a standard file format for brain and sleep recordings.</dd></div>
+ <div><dt>CSV and TSV</dt><dd>Plain text tables, with values split by commas or by tabs.</dd></div>
+ <div><dt>Stand-in check</dt><dd>A check that runs on fixed numbers, not the user's file. The drift and biomarker checks are stand-ins.</dd></div>
+ <div><dt>Fingerprint code</dt><dd>A SHA-256 code made from the result, meant to show if it was changed later.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>510(k) and De Novo</dt><dd>Two FDA routes for lower-risk devices: one for devices like one already on sale, one for new kinds.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/signalqc-cloud.html">SignalQC Cloud product page</a></li>
+ <li><a href="../decks/signalqc-cloud.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

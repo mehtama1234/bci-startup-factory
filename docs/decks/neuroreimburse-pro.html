@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroReimburse · Slide deck</title>
+<meta name="description" content="Nine slides on NeuroReimburse, a software prototype that checks a batch of made-up insurance claims for brain-device surgery. What it does today, the gaps, and the test batch we ask for.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/deck.css">
+<style>
+/* NeuroReimburse only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+/* Deck only: a slide is narrower than the landing page at phone width, so the same mark stacks its wordmark there and no text drops under 14px. */
+.hk-mark--stack{display:none}
+@media (max-width:440px){.hk-mark--wide{display:none}.hk-mark--stack{display:block}}
+/* Print: this drawing is taller than the kit's print cap expects (aspect 1.57), so it is narrowed to keep slide 4 on one page. */
+@media print{.hk-slide--figure .hk-stage{max-width:52%;margin-inline:auto}}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+<script src="../sd-kit/house-kit/deck.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the slides</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroReimburse">
+ <a href="../products/neuroreimburse-pro.html">Product page</a>
+ <a href="neuroreimburse-pro.html" aria-current="page">Slide deck</a>
+ <a href="../papers/neuroreimburse-pro.html">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroReimburse <span>· slide deck, 9 slides</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the deck: slide 1 of 9">
+ <li data-state="here"><span class="hk-sr">The product</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">What it does</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">What exists today</span></li>
+ <li><span class="hk-sr">Why now</span></li>
+ <li><span class="hk-sr">Risks</span></li>
+ <li><span class="hk-sr">The plan</span></li>
+ <li><span class="hk-sr">What we ask for</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-deck">
+ <div class="hk-deck__intro">
+ <p>Nine slides for a first meeting with a hospital billing team, a device market access team or a partner. Printing gives one slide per page.</p>
+ <p class="hk-deck__keys">Use <kbd>←</kbd> and <kbd>→</kbd> to move one slide.</p>
+ </div>
+
+ <section id="s1" class="hk-slide hk-slide--title" data-hk-scope data-hk-step aria-labelledby="s1-h">
+ <p class="hk-kicker"><span>Software prototype</span><span>For billing and market access teams</span></p>
+ <svg class="hk-mark hk-mark--wide" width="356" height="40" viewBox="0 0 356 40" role="img" aria-label="NeuroReimburse mark: a claim slip with four ruled rows, three ticked and one crossed out"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.3 4.4 C12.1 4.1, 18.4 4.3, 24.2 4.2 L31.4 11.3 C31.2 19.6, 31.5 27.9, 31.3 36.1 C22.8 36.3, 14.6 35.9, 6.2 36.2 C6.5 25.6, 6.1 15.1, 6.3 4.4 Z" stroke-width="1.6"/><path d="M24.2 4.4 C24.1 6.8, 24.3 9.1, 24.2 11.2 C26.6 11.3, 29.1 11.2, 31.2 11.3" stroke-width="1.3"/><path d="M15.2 14.2 C18.6 14.0, 21.9 14.4, 25.4 14.1 M15.2 20.1 C19.4 19.9, 23.8 20.3, 27.6 20.0 M15.2 26.1 C18.9 25.9, 22.6 26.3, 26.2 26.0 M15.2 32.0 C18.2 31.9, 21.3 32.2, 24.1 31.9" stroke-width="1.3"/><path d="M14.1 28.2 C18.8 26.9, 23.9 25.3, 28.4 24.1" stroke-width="1.5"/><path d="M9.1 14.3 L10.4 15.7 L12.6 12.6 M9.1 20.2 L10.4 21.6 L12.6 18.5 M9.1 32.1 L10.4 33.5 L12.6 30.4" stroke-width="1.4"/><path d="M9.2 24.6 L12.4 27.7 M12.4 24.6 L9.2 27.7" stroke-width="1.5"/></g><text x="42" y="27">NeuroReimburse</text><text class="hk-mark__tag" x="224" y="27">CLAIMS CHECK</text></svg>
+ <svg class="hk-mark hk-mark--stack" width="232" height="48" viewBox="0 0 232 48" role="img" aria-label="NeuroReimburse mark: a claim slip with four ruled rows, three ticked and one crossed out"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.3 4.4 C12.1 4.1, 18.4 4.3, 24.2 4.2 L31.4 11.3 C31.2 19.6, 31.5 27.9, 31.3 36.1 C22.8 36.3, 14.6 35.9, 6.2 36.2 C6.5 25.6, 6.1 15.1, 6.3 4.4 Z" stroke-width="1.6"/><path d="M24.2 4.4 C24.1 6.8, 24.3 9.1, 24.2 11.2 C26.6 11.3, 29.1 11.2, 31.2 11.3" stroke-width="1.3"/><path d="M15.2 14.2 C18.6 14.0, 21.9 14.4, 25.4 14.1 M15.2 20.1 C19.4 19.9, 23.8 20.3, 27.6 20.0 M15.2 26.1 C18.9 25.9, 22.6 26.3, 26.2 26.0 M15.2 32.0 C18.2 31.9, 21.3 32.2, 24.1 31.9" stroke-width="1.3"/><path d="M14.1 28.2 C18.8 26.9, 23.9 25.3, 28.4 24.1" stroke-width="1.5"/><path d="M9.1 14.3 L10.4 15.7 L12.6 12.6 M9.1 20.2 L10.4 21.6 L12.6 18.5 M9.1 32.1 L10.4 33.5 L12.6 30.4" stroke-width="1.4"/><path d="M9.2 24.6 L12.4 27.7 M12.4 24.6 L9.2 27.7" stroke-width="1.5"/></g><text x="42" y="23">NeuroReimburse</text><text class="hk-mark__tag" x="42" y="43">CLAIMS CHECK</text></svg>
+ <h1 id="s1-h" class="hk-slide__head">NeuroReimburse: <em>a check of insurance claims for brain-device surgery.</em></h1>
+ <p class="hk-slide__lede">Paste a batch of made-up claims. See how many were denied, how much was paid, and how the device price compares with the hospital's payment.</p>
+ <div class="hk-slide__body">
+ <dl class="hk-kv hk-slide__wide" aria-label="Where this prototype stands">
+ <div><dt>Stage</dt><dd>working software, test server</dd></div>
+ <div><dt>Tested with real users</dt><dd>not yet</dd></div>
+ <div><dt>Approved by a regulator</dt><dd>no</dd></div>
+ <div><dt>Money</dt><dd>no sales, no customers</dd></div>
+ <div><dt>Coding experience</dt><dd>none on the team yet</dd></div>
+ <div><dt>Patient data</dt><dd>do not upload it</dd></div>
+ </dl>
+ </div>
+ <p class="hk-slide__foot">Built by NeuroForge OS, the small company that also runs this Sense.Silicon guide. We name no team members, and no one with billing or coding experience is in place yet. We are not an independent judge of it. It is not medical coding advice.</p>
+ <p class="hk-slide__plate">01 <span>/ 09</span></p>
+ </section>
+
+ <section id="s2" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s2-h">
+ <p class="hk-kicker"><span>The problem</span><span>Who has it</span></p>
+ <h2 id="s2-h" class="hk-slide__head">One denied claim leaves a whole operation unpaid, and <em>a percent can hide it</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Claims come back mixed.</b> <span>A billing team sends an insurer a claim for each operation. Some come back denied, and others are paid only in part.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>We have no real claim amounts yet.</b> <span>In the made-up example, one operation claim is billed at $44,500. Denied, it is paid nothing unless an appeal succeeds.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ol>
+ <ol class="hk-rows" start="3">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>Who has the problem.</b> <span>A hospital billing lead, or a device market access manager. Market access teams get insurers to pay for a new device.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>What they want.</b> <span>The denial share, the money paid and the device-price gap, in a form they can hand to a coder or a finance lead.</span></div></li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">Our summary, not quotes. We have not interviewed any billing or market access team.</p>
+ <p class="hk-slide__plate">02 <span>/ 09</span></p>
+ </section>
+
+ <section id="s3" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s3-h">
+ <p class="hk-kicker"><span>What NeuroReimburse does</span><span>Built, on a test server</span></p>
+ <h2 id="s3-h" class="hk-slide__head">Paste a batch, run one check, and <em>read ready, hold or check statuses</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-slide__steps hk-slide__wide">
+ <li><b>Paste or upload a claims list</b>A CSV file (a plain text table with commas), one claim per row. Six made-up claims come filled in. Use made-up claims only.</li>
+ <li><b>Run the check</b>The server counts denied claims and compares money paid with money billed. Then it runs the $5,000 money check. <span class="hk-pill">Our calculation</span></li>
+ <li><b>Read and download</b>"Ready" when both rules are met. "Hold" when one is missed, or insurers paid nothing. "Check statuses" when some claims have no status. Then a PDF and a ZIP.</li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">The $5,000 money check asks whether the standard payment plus add-on beats the device price by at least $5,000. Other costs of the stay are left out.</p>
+ <p class="hk-slide__plate">03 <span>/ 09</span></p>
+ </section>
+
+ <section id="s4" class="hk-slide hk-slide--figure" data-hk-scope data-hk-step aria-labelledby="s4-h">
+ <p class="hk-kicker"><span>How it works</span><span>Parts A to E</span></p>
+ <h2 id="s4-h" class="hk-slide__head">Five claims stand as tall as the money paid, and <em>the one denied claim lies flat</em></h2>
+ <div class="hk-slide__body">
+ <figure class="hk-figure hk-drawn "><div class="hk-stage" style="--ar:1.573"><svg class="dk" viewBox="-60.04 -107.63 416.08 264.55" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Six made-up claims as columns as tall as the money paid, each with a dashed top at the money billed. One denied claim was paid nothing, so it lies flat. Beside them the hospital money check: the device price against the payment plus add-on. A review by a coder is not built"><title>Six made-up claims as columns as tall as the money paid, each with a dashed top at the money billed. One denied claim was paid nothing, so it lies flat. Beside them the hospital money check: the device price against the payment plus add-on. A review by a coder is not built</title><polygon class="sh" points="-8.3,10.8 3.1,17.4 -8.3,24.0 -19.7,17.4"/><polygon class="sh" points="7.8,20.1 19.2,26.7 7.8,33.3 -3.6,26.7"/><polygon class="sh" points="23.9,29.4 35.3,36.0 23.9,42.6 12.5,36.0"/><polygon class="sh" points="40.0,38.7 51.4,45.3 40.0,51.9 28.6,45.3"/><polygon class="sh" points="72.2,57.3 83.7,63.9 72.2,70.5 60.8,63.9"/><polygon class="sh" points="103.9,74.4 118.5,82.8 103.9,91.2 89.4,82.8"/><polygon class="sh" points="124.7,86.4 139.3,94.8 124.7,103.2 110.2,94.8"/><polygon class="ft e" points="0.0,-18.0 218.2,108.0 164.2,139.2 -54.0,13.2"/><polygon class="fl e" points="-54.0,19.2 164.2,145.2 164.2,139.2 -54.0,13.2"/><polygon class="fr e" points="218.2,114.0 164.2,145.2 164.2,139.2 218.2,108.0"/><polygon class="side-h" points="-54.0,19.2 164.2,145.2 164.2,139.2 -54.0,13.2"/><path class="gl" d="M15.6 -9.0L-38.5 22.2M31.2 0.0L-22.9 31.2M46.8 9.0L-7.3 40.2M62.4 18.0L8.3 49.2M77.9 27.0L23.9 58.2M93.5 36.0L39.5 67.2M109.1 45.0L55.1 76.2M124.7 54.0L70.7 85.2M140.3 63.0L86.3 94.2M155.9 72.0L101.8 103.2M171.5 81.0L117.4 112.2M187.1 90.0L133.0 121.2M202.6 99.0L148.6 130.2M-15.6 -9.0L202.6 117.0M-31.2 0.0L187.1 126.0M-46.8 9.0L171.5 135.0"/><g data-sp="claims"><polygon class="ft e" points="-8.3,-37.5 3.1,-30.9 -8.3,-24.3 -19.7,-30.9"/><polygon class="fl e" points="-19.7,5.4 -8.3,12.0 -8.3,-24.3 -19.7,-30.9"/><polygon class="fr e" points="3.1,5.4 -8.3,12.0 -8.3,-24.3 3.1,-30.9"/></g><g data-sp="claims"><path class="dash" d="M-8.3 -37.5L-8.3 -39.6"/></g><g data-sp="claims"><polygon class="ft e" points="7.8,-28.2 19.2,-21.6 7.8,-15.0 -3.6,-21.6"/><polygon class="fl e" points="-3.6,14.7 7.8,21.3 7.8,-15.0 -3.6,-21.6"/><polygon class="fr e" points="19.2,14.7 7.8,21.3 7.8,-15.0 19.2,-21.6"/></g><g data-sp="claims"><path class="dash" d="M7.8 -28.2L7.8 -30.3"/></g><g data-sp="claims"><polygon class="ft e" points="23.9,14.4 35.3,21.0 23.9,27.6 12.5,21.0"/><polygon class="fl e" points="12.5,24.0 23.9,30.6 23.9,27.6 12.5,21.0"/><polygon class="fr e" points="35.3,24.0 23.9,30.6 23.9,27.6 35.3,21.0"/></g><g data-sp="claims"><path class="dash" d="M23.9 14.4L23.9 14.1"/></g><g data-sp="claims"><polygon class="ft e" points="40.0,-9.4 51.4,-2.8 40.0,3.8 28.6,-2.8"/><polygon class="fl e" points="28.6,33.3 40.0,39.9 40.0,3.8 28.6,-2.8"/><polygon class="fr e" points="51.4,33.3 40.0,39.9 40.0,3.8 51.4,-2.8"/></g><g data-sp="claims"><path class="dash" d="M40.0 -9.4L40.0 -11.7"/></g><g data-sp="denied claim"><g class="focus"><polygon class="ft e" points="56.1,34.3 67.5,40.9 56.1,47.5 44.7,40.9"/><polygon class="fl e" points="44.7,42.6 56.1,49.2 56.1,47.5 44.7,40.9"/><polygon class="fr e" points="67.5,42.6 56.1,49.2 56.1,47.5 67.5,40.9"/></g></g><g data-sp="denied claim"><path class="dash" d="M56.1 34.3L56.1 -2.4"/></g><g data-sp="denied claim"><path class="dash" d="M44.7 40.9L44.7 4.2"/></g><g data-sp="denied claim"><path class="dash" d="M56.1 -2.4L44.7 4.2"/></g><g data-sp="claims"><polygon class="ft e" points="72.2,42.2 83.7,48.8 72.2,55.4 60.8,48.8"/><polygon class="fl e" points="60.8,51.9 72.2,58.5 72.2,55.4 60.8,48.8"/><polygon class="fr e" points="83.7,51.9 72.2,58.5 72.2,55.4 83.7,48.8"/></g><g data-sp="claims"><path class="dash" d="M72.2 42.2L72.2 42.0"/></g><g data-sp="hospital money check"><polygon class="ft e" points="103.9,31.9 118.5,40.3 103.9,48.7 89.4,40.3"/><polygon class="fl e" points="89.4,69.6 103.9,78.0 103.9,48.7 89.4,40.3"/><polygon class="fr e" points="118.5,69.6 103.9,78.0 103.9,48.7 118.5,40.3"/></g><g data-sp="hospital money check"><polygon class="ft e" points="124.7,37.0 139.3,45.4 124.7,53.8 110.2,45.4"/><polygon class="fl e" points="110.2,81.6 124.7,90.0 124.7,53.8 110.2,45.4"/><polygon class="fr e" points="139.3,81.6 124.7,90.0 124.7,53.8 139.3,45.4"/></g><g data-sp="hospital money check"><polygon class="ft e" points="124.7,17.9 139.3,26.3 124.7,34.7 110.2,26.3"/><polygon class="fl e" points="110.2,45.4 124.7,53.8 124.7,34.7 110.2,26.3"/><polygon class="fr e" points="139.3,45.4 124.7,53.8 124.7,34.7 139.3,26.3"/></g><g data-sp="hospital money check"><path class="dash" d="M103.9 31.9L124.7 43.9"/></g><g data-sp="hospital money check"><g data-state="notrun"><polygon class="tex" points="159.0,94.2 179.8,106.2 161.1,117.0 140.3,105.0"/><path class="ghost" d="M159.0 94.2L179.8 106.2M179.8 106.2L161.1 117.0M161.1 117.0L140.3 105.0M140.3 105.0L159.0 94.2M159.0 77.4L179.8 89.4M179.8 89.4L161.1 100.2M161.1 100.2L140.3 88.2M140.3 88.2L159.0 77.4M159.0 94.2L159.0 77.4M179.8 106.2L179.8 89.4M161.1 117.0L161.1 100.2M140.3 105.0L140.3 88.2"/></g></g><g data-sp="denied claim"><polygon class="halo" points="68.6,48.6 66.9,49.5 64.9,50.2 62.9,50.8 60.7,51.2 58.4,51.5 56.1,51.6 53.8,51.5 51.6,51.2 49.4,50.8 47.3,50.2 45.4,49.5 43.6,48.6 42.1,47.6 40.8,46.5 39.8,45.3 39.1,44.0 38.6,42.7 38.5,41.4 38.6,40.1 39.1,38.8 39.8,37.5 40.8,36.3 42.1,35.2 43.6,34.2 45.4,33.3 47.3,32.6 49.4,32.0 51.6,31.6 53.8,31.3 56.1,31.2 58.4,31.3 60.7,31.6 62.9,32.0 64.9,32.6 66.9,33.3 68.6,34.2 70.1,35.2 71.4,36.3 72.4,37.5 73.2,38.8 73.6,40.1 73.8,41.4 73.6,42.7 73.2,44.0 72.4,45.3 71.4,46.5 70.1,47.6"/></g><path class="co-l" d="M7.8 -21.6L-52.2 -71.6"/><circle class="co-d" cx="7.8" cy="-21.6" r="2.6"/><path class="co-l co-f" d="M56.1 40.9L-33.9 120.9"/><circle class="co-d co-f" cx="56.1" cy="40.9" r="2.6"/><path class="co-l co-off" d="M103.9 40.3L198.9 -4.7"/><circle class="co-d co-off" cx="103.9" cy="40.3" r="2.6"/><path class="co-l co-off" d="M124.7 26.3L164.7 -53.7"/><circle class="co-d co-off" cx="124.7" cy="26.3" r="2.6"/><path class="co-l" d="M160.0 88.8L200.0 43.8"/><circle class="co-d" cx="160.0" cy="88.8" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:1.88%;--y:13.61%"><span class="hk-co__k" aria-hidden="true">A</span><b>Five claims paid</b><span class="hk-co__v">height is money paid; dashed top is money billed</span></span><span class="hk-co" data-side="below" data-state="focus" style="--x:6.29%;--y:86.39%"><span class="hk-co__k" aria-hidden="true">B</span><b>One claim denied</b><span class="hk-co__v">1 of 6 is 17%, under the 25% line</span></span><span class="hk-co" data-side="right" data-phone="off" style="--x:62.24%;--y:38.89%"><span class="hk-co__k" aria-hidden="true">C</span><b>Device price</b><span class="hk-co__v">$34,000, made-up example</span></span><span class="hk-co" data-side="right" data-phone="off" style="--x:54.02%;--y:20.38%"><span class="hk-co__k" aria-hidden="true">D</span><b>Payment plus add-on</b><span class="hk-co__v">$64,100, made-up example</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:62.51%;--y:57.24%"><span class="hk-co__k" aria-hidden="true">E</span><b>Coder and insurer review</b><span class="hk-co__v">not built; a gap</span></span></div></div><ul class="hk-sr"><li>A: Five claims paid, height is money paid; dashed top is money billed</li><li>B: One claim denied, 1 of 6 is 17%, under the 25% line</li><li>C: Device price, $34,000, made-up example</li><li>D: Payment plus add-on, $64,100, made-up example</li><li>E: Coder and insurer review, not built; a gap (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A and B are one made-up batch. B is in colour because a denied claim is what the team chases. C and D are the money check. E is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ </div>
+ <p class="hk-slide__plate">04 <span>/ 09</span></p>
+ </section>
+
+ <section id="s5" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s5-h">
+ <p class="hk-kicker"><span>What exists today, and what does not</span><span>Honest state</span></p>
+ <h2 id="s5-h" class="hk-slide__head">The check runs on a test server, but <em>no coder or insurer has reviewed its rules</em></h2>
+ <div class="hk-slide__body">
+ <div>
+ <h3>Exists today</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>A claims check.</b> <span>Ready or hold, with a breakdown by procedure code and by payer, the insurer that pays.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>A report and a bundle.</b> <span>A PDF and a ZIP for the latest check. The ZIP holds a fingerprint file that stops matching if the report changes. It does not prove who made the report.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>Builder tests.</b> <span>Automated tests send a batch that passes, one with half its claims denied, and one where nothing was paid.</span></div></li>
+ </ul>
+ </div>
+ <div>
+ <h3>Does not exist yet</h3>
+ <ul class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Use by any team.</b> <span>No hospital, billing team, coder or insurer has tried it.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Coder review and real contracts.</b> <span>Not built. Any result needs a certified coder and the insurer contract.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Sending claims, and payments.</b> <span>Left out on purpose. Nothing is sent to any insurer, and nothing is on sale.</span></div></li>
+ </ul>
+ </div>
+ <ol class="hk-gates hk-gates--row hk-slide__wide" aria-label="Four gates before a team relies on it, none passed">
+ <li><b>A certified coder reviews the rules</b><span>not started</span></li>
+ <li><b>A team tries a made-up batch</b><span>not started</span></li>
+ <li><b>Server set up for HIPAA</b><span>not started</span></li>
+ <li><b>An insurer contract confirms a result</b><span>not started</span></li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">HIPAA is the US health privacy law. The test server is not set up for it, so it takes made-up claims only.</p>
+ <p class="hk-slide__plate">05 <span>/ 09</span></p>
+ </section>
+
+ <section id="s6" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s6-h">
+ <p class="hk-kicker"><span>Why now</span><span>A gap, and what teams use today</span></p>
+ <h2 id="s6-h" class="hk-slide__head">Why now is not shown yet: <em>we have not checked when these Medicare routes began</em></h2>
+ <div class="hk-slide__body">
+ <div>
+ <h3>Background, not a reason why now</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>A fixed payment per stay.</b> <span>Medicare pays a hospital a set DRG (diagnosis-related group) payment for each type of stay.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Add-ons and coverage for new devices.</b> <span>NTAP (new technology add-on payment) is an add-on payment. TCET (Transitional Coverage for Emerging Technologies) is a coverage route.</span></div><span class="hk-pill">Public record</span></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>No dated trigger is checked.</b> <span>A start date for a new Medicare route, such as TCET, would need checking against CMS. Until then, why now is a gap.</span></div></li>
+ </ul>
+ </div>
+ <div>
+ <h3>What teams use today, in our summary</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">A</span><div><b>A spreadsheet and an afternoon.</b> <span>Denials and money paid added up by hand.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">B</span><div><b>The hospital's own billing reports.</b> <span>We have not seen what they show for one device.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">C</span><div><b>A certified medical coder.</b> <span>This stays, whatever tool is used.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">D</span><div><b>Revenue-cycle and denial-management software.</b> <span>It is already sold to hospitals. We have not compared NeuroReimburse with it.</span></div></li>
+ </ul>
+ </div>
+ </div>
+ <p class="hk-slide__foot"><span>Source for the Medicare terms: the <a href="https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps">CMS acute inpatient prospective payment system page</a>. CMS runs Medicare. Which fiscal year's rule applies is not checked. We have not asked any team how they work today.</span></p>
+ <p class="hk-slide__plate">06 <span>/ 09</span></p>
+ </section>
+
+ <section id="s7" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s7-h">
+ <p class="hk-kicker"><span>Risks</span><span>What would prove us wrong</span></p>
+ <h2 id="s7-h" class="hk-slide__head">Six ways this could be the wrong tool, and <em>the cheapest test for each</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The rules are wrong.</b> <span>The builders chose the 25% line and the $5,000 money check. Test: a certified coder reviews each rule.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Blank statuses hide denials.</b> <span>A blank status counts as approved. Test: a billing lead reads a batch with blanks and says what they see.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>The add-on is too simple.</b> <span>It is 65% of the device price, up to a made-up $28,000 cap. Test: compare with the current CMS rule.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ol>
+ <ol class="hk-rows" start="4">
+ <li><span class="hk-disc" aria-hidden="true">4</span><div><b>The money check reads as profit.</b> <span>It leaves out the other costs of the stay. Test: a finance lead reads the report and we note what they misread.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Two buyers, not one.</b> <span>Billing staff and market access teams may want different reports. Test: one short talk with each.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">6</span><div><b>A spreadsheet is enough.</b> <span>Test: a billing lead checks one made-up batch both ways and says which was easier.</span></div></li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">Each risk is our own reading. None has been tested with a billing team.</p>
+ <p class="hk-slide__plate">07 <span>/ 09</span></p>
+ </section>
+
+ <section id="s8" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s8-h">
+ <p class="hk-kicker"><span>The plan</span><span>Next three steps</span></p>
+ <h2 id="s8-h" class="hk-slide__head">The next three steps are a coder review, a test batch and a privacy decision, and <em>none has started</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-slide__steps hk-slide__wide">
+ <li data-state="notrun"><b>Have a certified coder review the rules</b>The 25% line, the 35% flag, the $5,000 money check and the add-on formula. <span class="hk-pill hk-pill--notrun">Not started</span></li>
+ <li data-state="notrun"><b>Try a test batch with one team</b>A billing or market access team runs made-up claims through it and its usual spreadsheet. <span class="hk-pill hk-pill--notrun">Not started</span></li>
+ <li data-state="notrun"><b>Decide on patient-data handling</b>Whether to set up for HIPAA before any real claims, or stay with made-up claims. <span class="hk-pill hk-pill--notrun">Not started</span></li>
+ </ol>
+ <ul class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Find a billing or coding adviser.</b> <span>No one with this experience is in place. Who, and when, is not decided. Not started.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>No market size yet.</b> <span>We have not worked one out. We would count US hospitals that implant brain devices, and device makers with market access teams.</span></div></li>
+ </ul>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">$</span><div><b>Example prices, if it is ever sold.</b> <span>$799 a month for up to 8 people, or $2,999 a month for up to 40. Example price, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ </div>
+ <p class="hk-slide__foot">Plans, not promises. The prices show scale only; payments are not built and nothing is on sale.</p>
+ <p class="hk-slide__plate">08 <span>/ 09</span></p>
+ </section>
+
+ <section id="s9" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s9-h">
+ <p class="hk-kicker"><span>What we are asking for</span><span>A pilot conversation</span></p>
+ <h2 id="s9-h" class="hk-slide__head">We are asking a billing team to <em>try a made-up test batch with us</em>, not for money</h2>
+ <div class="hk-slide__body">
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>A billing or market access team.</b> <span>Run a made-up batch through it. Tell the NeuroForge OS team what is wrong or missing.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>A certified medical coder.</b> <span>Tell us which rules are wrong, and what each should follow instead.</span></div></li>
+ </ol>
+ <div>
+ <p>No real patient data is used. Nobody acts on a result. Who takes part and how long it runs are not decided.</p>
+ <p class="hk-panel__acts"><a class="hk-btn" href="../BCI_PRICING_PILOT.html#pilot-section">Ask to try it on a test batch (no real patient data)</a><a class="hk-btn hk-btn--ghost" href="../papers/neuroreimburse-pro.html">Read the white paper</a></p>
+ </div>
+ </div>
+ <p class="hk-slide__foot">We name no amount. The request goes to the shared pilot page the product page uses; we have no contact route of our own yet.</p>
+ <p class="hk-slide__plate">09 <span>/ 09</span></p>
+ </section>
+
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neuroreimburse-pro.html">NeuroReimburse product page</a></li>
+ <li><a href="../papers/neuroreimburse-pro.html">White paper</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

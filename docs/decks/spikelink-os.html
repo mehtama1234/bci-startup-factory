@@ -1,377 +1,244 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
- <meta charset="utf-8" />
- <meta name="viewport" content="width=device-width, initial-scale=1" />
- <title>SpikeLink OS — 8-Slide Deal Deck</title>
- <link rel="stylesheet" href="../sd-kit/tokens.css" />
- <link rel="stylesheet" href="../sd-kit/fonts.css" />
- <link rel="stylesheet" href="../sd-kit/signal-desk-ui.css" />
- <link rel="stylesheet" href="../sd-kit/bci-sense-board.css" />
- <link rel="stylesheet" href="../sd-kit/premium-wow.css" />
-  <script src="../sd-kit/sense-cmdk.js" defer></script>
-  <script src="../sd-kit/sense-cloud.js" defer></script>
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("sd_theme");
-        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
-      } catch (_) {}
-    })();
-  </script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
-      background: var(--page); color: var(--ink);
-      font-family: var(--font-body); font-size: 16px; line-height: 1.6;
-    }
-    .pub-top {
-      position: sticky; top: 0; z-index: 40;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 18px; background: var(--espresso); color: var(--on-espresso);
-      border-bottom: 1px solid var(--band-line); font-family: var(--font-label);
-    }
-    .pub-top a { color: var(--peach); text-decoration: none; font-weight: 600; font-size: 13.5px; margin-right: 12px; }
-    .pub-top a:hover { text-decoration: underline; }
-    .pub-btn {
-      min-height: 36px; padding: 6px 12px; border-radius: 4px;
-      border: 1px solid var(--band-accent); background: transparent; color: var(--peach);
-      font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; cursor: pointer;
-    }
-    .pub-btn:hover { background: var(--paper); color: var(--ink); }
-    .pub-badge {
-      display: inline-block; padding: 2px 9px; border-radius: 999px;
-      border: 1px solid var(--line-strong); background: var(--sand); color: var(--ink);
-      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; margin: 0 6px 4px 0;
-    }
-    .pub-badge--rust { background: var(--rust); color: var(--on-rust); border-color: var(--rust); }
-    .pub-badge--espresso { background: var(--espresso); color: var(--on-espresso); border-color: var(--espresso); }
-    .pub-notice {
-      padding: 12px 14px; border: 1.5px dashed var(--control-border);
-      background: var(--sand); border-radius: var(--radius-inner); font-size: 13.5px;
-    }
-    table.pub-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    table.pub-table th, table.pub-table td {
-      text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line);
-    }
-    table.pub-table th {
-      font-family: var(--font-label); font-size: 12px; text-transform: uppercase;
-      letter-spacing: 0.04em; background: var(--sand); color: var(--ink);
-    }
-    .pub-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-inner); background: var(--paper); }
-    .pub-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .pub-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .pub-box {
-      background: var(--sand); border: 1px solid var(--line);
-      border-radius: var(--radius-inner); padding: 14px 16px;
-    }
-    .pub-box h3, .pub-box h4 { margin: 0 0 6px; font-family: var(--font-display); font-size: 17px; }
-    .pub-box p, .pub-box ul { margin: 0; font-size: 14.5px; }
-    .pub-box ul { padding-left: 18px; }
-    @media (max-width: 820px) { .pub-grid-2, .pub-grid-3 { grid-template-columns: 1fr; } }
-    @media print {
-      .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #14100d !important; font-size: 10.5pt; }
-      .pub-box, .wp-chapter, .slide { break-inside: avoid; page-break-inside: avoid; border-color: #3a2e26 !important; }
-    }
-    
-    .deck-shell { max-width: 1080px; margin: 0 auto; padding: 22px 18px 64px; display: flex; flex-direction: column; gap: 20px; }
-    .slide {
-      background: var(--paper); border: 1.5px solid var(--line-strong); border-top: 4px solid var(--espresso);
-      border-radius: var(--radius); padding: 26px 30px; min-height: 460px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
-    }
-    .slide--cover {
-      border-top: 5px solid var(--rust);
-      background: var(--espresso);
-      color: var(--on-espresso);
-      border-color: var(--espresso-deep, #241c17);
-    }
-    .slide--cover .slide-kicker { color: var(--peach); }
-    .slide--cover .slide-h { color: var(--on-espresso); }
-    .slide--cover p, .slide--cover li { color: var(--on-espresso-muted); }
-    .slide--cover .pub-box { background: rgba(251,247,240,0.08); border-color: rgba(227,185,143,0.35); color: var(--on-espresso); }
-    .slide--cover .pub-box h3, .slide--cover .pub-box h4 { color: var(--peach); }
-    .slide--cover .pub-notice { background: rgba(251,247,240,0.08); border-color: var(--peach); color: var(--on-espresso); }
-    .slide--cover .slide-foot { border-top-color: rgba(227,185,143,0.28); color: var(--on-espresso-muted); }
-    body.stage-mode .deck-shell { min-height: calc(100vh - 110px); justify-content: center; padding-bottom: 84px; }
-    body.stage-mode .slide { display: none; min-height: 540px; }
-    body.stage-mode .slide.is-active { display: flex; }
-    body.grid-mode .deck-shell { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    body.grid-mode .slide { display: flex !important; min-height: 240px; cursor: pointer; }
-    .stage-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 8px 18px; background: var(--espresso); color: var(--on-espresso);
-      border-top: 1px solid var(--band-line); font-family: var(--font-mono); font-size: 12.5px;
-    }
-    .stage-progress { flex: 1 1 200px; height: 5px; background: var(--band-line); border-radius: 999px; overflow: hidden; }
-    .stage-progress__fill { height: 100%; background: var(--peach); transition: width 160ms ease; }
-    .slide-kicker { margin: 0 0 6px; font-family: var(--font-mono); font-size: 12px; color: var(--rust-dark); letter-spacing: 0.05em; }
-    .slide-h { margin: 0 0 10px; font-family: var(--font-display); font-size: 30px; line-height: 1.18; }
-    .slide-foot {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding-top: 10px; border-top: 1px solid var(--line);
-      font-family: var(--font-mono); font-size: 11.5px; color: var(--muted);
-    }
-    @media print {
-      @page { size: landscape; margin: 0.4in; }
-      body.stage-mode .deck-shell, body.grid-mode .deck-shell { display: block !important; max-width: 100%; padding: 0; gap: 0; }
-      body.stage-mode .slide, body.grid-mode .slide { display: flex !important; page-break-after: always; break-after: page; min-height: 6.4in; border-width: 1px; }
-      .stage-bar { display: none !important; }
-    }
-    .slide-figure {
-      margin: 0; padding: 10px; border-radius: 6px;
-      background: #fbf7f0; border: 1.5px solid #d9cdba; color: #241c17;
-    }
-    .slide--cover .slide-figure {
-      background: #fbf7f0; border-color: #e3b98f; color: #241c17;
-    }
-    .slide-figure img {
-      width: 100%; max-height: 220px; object-fit: cover; border-radius: 6px;
-      display: block; border: 1px solid #d9cdba;
-    }
-    .slide-figure figcaption {
-      margin-top: 8px; font-size: 12.5px; line-height: 1.42; color: #3a2e26;
-    }
-    .slide--cover .slide-figure figcaption { color: #3a2e26; }
-    .chart-card {
-      margin-top: 12px; padding: 10px 14px; border-radius: 6px;
-      background: #fbf7f0; border: 1.5px solid #d9cdba; color: #241c17;
-    }
-    .horizon-box {
-      margin-top: 12px; padding: 12px 14px; border-radius: 6px;
-      background: var(--paper); border: 1.5px solid var(--line-strong);
-      border-left: 4px solid var(--rust);
-    }
-    .horizon-box h4 {
-      margin: 0 0 8px; font-family: var(--font-display); font-size: 16.5px; color: var(--ink);
-    }
-    .horizon-grid {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
-    }
-    .horizon-step {
-      background: var(--sand); border: 1px solid var(--line);
-      border-radius: 4px; padding: 9px 11px; font-size: 13px; line-height: 1.42;
-    }
-    .horizon-step strong {
-      display: block; margin-bottom: 3px; font-family: var(--font-mono);
-      font-size: 11.5px; color: var(--rust-dark);
-    }
-    @media (max-width: 820px) { .horizon-grid { grid-template-columns: 1fr; } }
-    
-  </style>
-  <link rel="stylesheet" href="../sd-kit/house-finish.css" data-hf />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpikeLink OS · Slide deck</title>
+<meta name="description" content="Nine slides on SpikeLink OS, our untested idea for a typing brain implant with safety checks that could stop it. The problem, the plan, the gaps and what we ask for.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/deck.css">
+<script src="../sd-kit/house-kit/premium.js"></script>
+<script src="../sd-kit/house-kit/deck.js" defer></script>
 </head>
-<body class="stage-mode">
- <header class="pub-top sd-espresso-bar no-print">
- <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
- <a href="index.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/columns.svg');mask-image:url('../sd-kit/icons/columns.svg');" aria-hidden="true"></span> All 19 Decks</a>
- <a href="../BCI_ATLAS_WHITEPAPER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/document.svg');mask-image:url('../sd-kit/icons/document.svg');" aria-hidden="true"></span> White Paper</a>
- <a href="../BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/compass.svg');mask-image:url('../sd-kit/icons/compass.svg');" aria-hidden="true"></span> 7-Layer Atlas</a>
- <a href="../BCI_KNOWLEDGE_GRAPH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/flow.svg');mask-image:url('../sd-kit/icons/flow.svg');" aria-hidden="true"></span> Knowledge Graph</a>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the slides</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon.</b> <span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about SpikeLink OS">
+ <a href="../startups/spikelink-os.html">Idea page</a>
+ <a href="../memos/spikelink-os.html">Full notes (memo)</a>
+ <a href="spikelink-os.html" aria-current="page">Slide deck</a>
+ <a href="../papers/spikelink-os.html">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">SpikeLink OS <span>· slide deck, 9 slides</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the deck: slide 1 of 9">
+ <li data-state="here"><span class="hk-sr">The idea</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">What it would do</span></li>
+ <li><span class="hk-sr">How it would work</span></li>
+ <li><span class="hk-sr">What exists today</span></li>
+ <li><span class="hk-sr">Why now</span></li>
+ <li><span class="hk-sr">Risks</span></li>
+ <li><span class="hk-sr">The plan</span></li>
+ <li><span class="hk-sr">What we ask for</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-deck">
+ <div class="hk-deck__intro">
+ <p>Nine slides for a first meeting with a hospital research team or an implant maker. Printing gives one slide per page.</p>
+ <p class="hk-deck__keys">Use <kbd>←</kbd> and <kbd>→</kbd> to move one slide.</p>
  </div>
- <div style="display:flex;gap:8px;">
- <button type="button" class="pub-btn" id="deckModeBtn">Scroll view</button>
- <button type="button" class="pub-btn" id="deckGridBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/layers.svg');mask-image:url('../sd-kit/icons/layers.svg');" aria-hidden="true"></span> Grid (G)</button>
- <button type="button" class="pub-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/print.svg');mask-image:url('../sd-kit/icons/print.svg');" aria-hidden="true"></span> Print PDF</button>
- <button type="button" class="pub-btn" id="pubThemeBtn">Warm dark</button>
+
+ <section id="s1" class="hk-slide hk-slide--title" data-hk-scope data-hk-step aria-labelledby="s1-h">
+ <p class="hk-kicker"><span>Our idea, not a product</span><span>Untested</span></p>
+ <p><svg width="14.6em" height="2.4em" viewBox="0 0 170 28" role="img" aria-label="SpikeLink OS: a line of brain spikes that ends in a typing cursor" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17.2c1.6-.6 2.8.5 4.3 0 .9-.3 1.4.2 2 .1L10 4.6l2.3 18.1 1.8-5.6c1.4-.4 2.4.6 3.6.1l1.5-.1 1.5-8.3 2 11.6 1.5-3.4c.9-.2 1.4.2 2.1-.1"/><path d="M30.6 4.4c-.2 6.8.3 13.6-.1 20.4"/><path d="M27.6 4.6c2-.4 4.1-.3 6 .1M27.4 24.9c2.1.2 4.2-.1 6.2.2"/></g><text x="40" y="19.5" fill="currentColor" font-weight="600">SpikeLink<tspan font-weight="400" fill-opacity=".7"> OS</tspan></text></svg></p>
+ <h1 id="s1-h" class="hk-slide__head">SpikeLink OS: <em>a typing implant plan for people with paralysis. It would stop itself for some faults.</em></h1>
+ <p class="hk-slide__lede">Once stopped, it would stay off until the research team restarts it in person, with a second person confirming.</p>
+ <div class="hk-slide__body">
+ <dl class="hk-kv hk-slide__wide" aria-label="Where this idea stands">
+ <div><dt>Stage</dt><dd>untested idea on paper</dd></div>
+ <div><dt>Built</dt><dd>nothing yet</dd></div>
+ <div><dt>Tested in people</dt><dd>not yet</dd></div>
+ <div><dt>Cleared or approved by the US regulator (FDA)</dt><dd>no</dd></div>
+ </dl>
  </div>
- </header>
- <main class="deck-shell">
- <div class="pub-notice no-print" id="deckIntroBanner"><strong>SpikeLink OS — 8-Slide Deal Deck</strong> — Data-driven 8-slide brief for SpikeLink OS (Inside-the-brain Spike BCI), synced directly from atlas_data/*.json. (Use <strong>&larr; / &rarr;</strong> keys to present, <strong>G</strong> for grid, or <strong>Print PDF</strong>.)</div>
- <section class="slide slide--cover" id="slide-1">
- <div class="pub-grid-2" style="align-items:start;">
- <div>
- <p class="slide-kicker">SLIDE 01 OF 09 · STARTUP DEAL DECK · INTRACORTICAL SPIKE BCI</p>
- <h2 class="slide-h">SpikeLink OS — Executive Brief</h2>
- <p style="font-size:17px;">People with severe paralysis or ALS lose the ability to type or speak, while many existing brain implants lose signal quality over time or rely on exposed skull connectors.</p>
- <div class="pub-box" style="margin-top:12px;">
- <h4>Current stage (computer model only, untested in people)</h4>
- <p>Idea on paper: computer model and planning only. Safety checks exist only as a software model, not tested on a bench, in animals or in people. No government human safety trial filed; no tests in people. Not cleared by the FDA.</p>
- <p style="margin-top:6px;"><strong>Planned route, not filed:</strong> Class III (US human-trial safety rules human safety trial / permanent-implant approval)</p>
- <p style="margin-top:8px;"><a href="../startups/spikelink-os.html" style="color:var(--rust-dark);font-weight:700;">Product plan and page</a></p>
- </div>
- </div>
- <figure class="slide-figure">
- <img src="../sd-kit/illustrations/course_04_soft_threads_scar.jpg" alt="Brain cross-section comparing a rigid probe causing tissue scarring on the left with thin flexible threads sitting gently in brain tissue on the right." style="width:100%;max-height:220px;object-fit:cover;border-radius:6px;" />
- <figcaption><strong style="color:#9a4a22;">Why thin flexible threads matter:</strong> A stiff probe (left) creates scar tissue that weakens brain signals over time, while thin soft threads (right) sit gently inside brain folds.</figcaption>
- </figure>
- </div>
- <div class="slide-foot"><span>SpikeLink OS — 8-Slide Deal Deck</span><span>First Principles · Provenance Tagged · 1/9</span></div>
+ <p class="hk-slide__foot">SpikeLink OS is a made-up working name. We plan brain-device companies and raise money for them, so we are not a neutral judge.</p>
+ <p class="hk-slide__plate">01 <span>/ 09</span></p>
  </section>
- <section class="slide" id="slide-2"><div><p class="slide-kicker">SLIDE 02 OF 09 · WHY IT IS HARD &amp; OUR EDGE</p><h2 class="slide-h">The Real Engineering Bottleneck — And How We Solve It</h2><div class="pub-grid-2"><div class="pub-box"><h4>Why It Is Actually Hard</h4><p>The implant must keep brain tissue heating below 2.0 degrees C and electrical pulse density inside strict safe electric-charge tissue limits while decoding over 1,000 channels with under 15 ms delay.</p></div><div class="pub-box"><h4>Our Planned Advantage (computer model only)</h4><p>Plans to pair eight automatic safety shutoff checks (modelled in software only) with an adaptive neural decoder and a planned 14-document evidence folder in the form an government human safety trial request needs (draft plan, not filed).</p></div></div></div><div class="slide-foot"><span>SpikeLink OS — 8-Slide Deal Deck</span><span>First Principles · Provenance Tagged · 2/9</span></div></section>
- <section class="slide" id="slide-3"><div><p class="slide-kicker">SLIDE 03 OF 09 · BUYER, MONEY &amp; CHANNELS</p><h2 class="slide-h">Who Pays, Why They Care &amp; How We Reach Them</h2><div class="pub-grid-2"><div class="pub-box"><h4>Target Buyer &amp; Intended Value</h4><p><strong>Academic Neurosurgery Centers &amp; Clinical Trial Sponsors</strong> — Intended benefit (a goal, not a measured result): Aims to restore computer and speech control for people with paralysis, and could shorten trial setup and FDA pre-submission work for neurosurgery centers. Untested in people; time saved is not known yet.</p></div><div class="pub-box"><h4>How it could make money (example figures, not a forecast)</h4><p>Illustrative model: $45k-$65k per implant kit plus a $600/month hospital decoder and remote monitoring software license.</p><ul style="margin-top:8px;"><li>Top academic neurosurgery centers (examples only, such as MGH, Stanford, and UCSF; none contacted, no partnerships)</li><li>ALS and spinal-cord injury patient advocacy foundations</li><li>Medicare extra new-technology hospital payment (NTAP) and specialty neuro-rehab payers</li></ul></div></div></div><div class="slide-foot"><span>SpikeLink OS — 8-Slide Deal Deck</span><span>First Principles · Provenance Tagged · 3/9</span></div></section>
- <section class="slide" id="slide-4">
- <div>
- <p class="slide-kicker">SLIDE 04 OF 09 · COMPETITION &amp; PATENT ROOM</p>
- <h2 class="slide-h">Peers (Neuralink, Paradromics, Blackrock Neurotech) &amp; Patent Design-Around</h2>
- <div class="pub-grid-2">
- <div class="pub-box"><h4>Nearest Real-World Peers</h4><p>Neuralink, Paradromics, Blackrock Neurotech</p></div>
- <div class="pub-box"><h4>Patent Crowdedness &amp; Design-Around</h4><p><strong>Crowdedness:</strong> 86/100 · <strong>Open Space:</strong> 72/100</p><p style="margin-top:6px;">Avoid mechanical shuttle needles that hook a loop at the tip of a thin polymer thread during robotic insertion; favor vascular delivery, surface placement without dural penetration, or dissolvable stiffeners.</p></div>
+
+ <section id="s2" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s2-h">
+ <p class="hk-kicker"><span>The problem</span><span>Who has it</span></p>
+ <h2 id="s2-h" class="hk-slide__head">People with severe paralysis can still think the words, but <em>cannot get them out</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-rows hk-slide__wide">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Patients: no way left to type or speak.</b> <span>People with severe paralysis or ALS (a disease that slowly stops nerves moving muscles). This is our summary of the need.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Surgeons and research teams: a plug through the skull.</b> <span>Some implants need a plug sticking out through the skull, as in the UC Davis study (Card and others, NEJM 2024).</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Hospitals and test sponsors: FDA permission comes first.</b> <span>A test of a high-risk implant in people first needs an IDE (investigational device exemption: FDA research permission), under US rule 21 CFR 812.</span></div><span class="hk-pill">Public record</span></li>
+ </ol>
  </div>
- <div class="chart-card">
- <svg viewBox="0 0 640 175" width="100%" style="display:block;max-width:640px;height:auto;" role="img" aria-label="2x2 Position and Readiness Chart showing SpikeLink OS at Surgical Depth 90 and Signal Clarity 95">
- <text x="52" y="14" font-family="sans-serif" font-size="11" font-weight="700" fill="#241c17">2x2 Position: Surgical Depth vs. Signal Clarity</text>
- <rect x="52" y="24" width="296" height="120" fill="#fbf7f0" stroke="#8f7d69" stroke-width="1.2" rx="4" />
- <rect x="200" y="24" width="148" height="60" fill="#f5e6d3" opacity="0.85" />
- <line x1="200" y1="24" x2="200" y2="144" stroke="#8f7d69" stroke-width="1" stroke-dasharray="3 3" />
- <line x1="52" y1="84" x2="348" y2="84" stroke="#8f7d69" stroke-width="1" stroke-dasharray="3 3" />
- <text x="59" y="36" font-family="sans-serif" font-size="8.5" fill="#5a5047">Low Surgery · High Clarity</text>
- <text x="206" y="80" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#9a4a22">Deep Surgery · High Clarity</text>
- <text x="59" y="137" font-family="sans-serif" font-size="8.5" fill="#5a5047">Non-Surgical · Basic Signal</text>
- <text x="206" y="137" font-family="sans-serif" font-size="8.5" fill="#5a5047">Deep Surgery · Lower Clarity</text>
- <text x="47" y="28" font-family="monospace" font-size="8.5" text-anchor="end" fill="#5a5047">100</text>
- <text x="47" y="87" font-family="monospace" font-size="8.5" text-anchor="end" fill="#5a5047">50</text>
- <text x="47" y="144" font-family="monospace" font-size="8.5" text-anchor="end" fill="#5a5047">0</text>
- <text x="15" y="84" font-family="sans-serif" font-size="9.5" font-weight="600" text-anchor="middle" fill="#241c17" transform="rotate(-90 15 84)">Signal Clarity (0–100)</text>
- <text x="52" y="155" font-family="monospace" font-size="8.5" text-anchor="middle" fill="#5a5047">0</text>
- <text x="200" y="155" font-family="monospace" font-size="8.5" text-anchor="middle" fill="#5a5047">50</text>
- <text x="348" y="155" font-family="monospace" font-size="8.5" text-anchor="middle" fill="#5a5047">100</text>
- <text x="200" y="168" font-family="sans-serif" font-size="9.5" font-weight="600" text-anchor="middle" fill="#241c17">Surgical Depth / Invasiveness (0 to 100)</text>
- <line x1="327.3" y1="27.6" x2="300" y2="29" stroke="#5a5047" stroke-width="0.9" />
- <text x="297" y="32" font-family="sans-serif" font-size="8.5" font-weight="600" text-anchor="end" fill="#241c17">Neuralink (93, 97)</text>
- <line x1="321.4" y1="30" x2="300" y2="41" stroke="#5a5047" stroke-width="0.9" />
- <text x="297" y="44" font-family="sans-serif" font-size="8.5" text-anchor="end" fill="#3a2e26">Paradromics (91, 95)</text>
- <line x1="324.3" y1="33.6" x2="300" y2="53" stroke="#5a5047" stroke-width="0.9" />
- <text x="297" y="56" font-family="sans-serif" font-size="8.5" text-anchor="end" fill="#5a5047">Blackrock (92, 92)</text>
- <line x1="318.4" y1="30" x2="299" y2="66" stroke="#9a4a22" stroke-width="1.2" />
- <text x="295" y="69" font-family="sans-serif" font-size="9" font-weight="700" text-anchor="end" fill="#9a4a22">SpikeLink OS (90, 95)</text>
- <circle cx="327.3" cy="27.6" r="3.5" fill="#241c17" />
- <circle cx="321.4" cy="30" r="3.3" fill="#3a2e26" />
- <circle cx="324.3" cy="33.6" r="3.3" fill="#5a5047" />
- <circle cx="318.4" cy="30" r="8.5" fill="none" stroke="#9a4a22" stroke-width="1.4" />
- <circle cx="318.4" cy="30" r="4.8" fill="#9a4a22" stroke="#fbf7f0" stroke-width="1" />
- <text x="376" y="14" font-family="sans-serif" font-size="11" font-weight="700" fill="#241c17">Readiness &amp; Evidence Balance</text>
- <rect x="376" y="24" width="254" height="120" fill="#f3ede2" stroke="#d9cdba" stroke-width="1" rx="4" />
- <text x="386" y="39" font-family="sans-serif" font-size="9" font-weight="600" fill="#241c17">Computer-Model Safety Gates (8/8, software only)</text>
- <text x="620" y="39" font-family="monospace" font-size="9" font-weight="700" text-anchor="end" fill="#9a4a22">100%</text>
- <rect x="386" y="43" width="234" height="7" rx="3" fill="#ece4d5" stroke="#d9cdba" stroke-width="0.8" />
- <rect x="386" y="43" width="234" height="7" rx="3" fill="#9a4a22" />
- <text x="386" y="66" font-family="sans-serif" font-size="9" font-weight="600" fill="#241c17">Planned Trial Folder Outline (14/14 Docs, not filed)</text>
- <text x="620" y="66" font-family="monospace" font-size="9" font-weight="700" text-anchor="end" fill="#9a4a22">100%</text>
- <rect x="386" y="70" width="234" height="7" rx="3" fill="#ece4d5" stroke="#d9cdba" stroke-width="0.8" />
- <rect x="386" y="70" width="234" height="7" rx="3" fill="#9a4a22" />
- <text x="386" y="93" font-family="sans-serif" font-size="9" font-weight="600" fill="#241c17">Patent Design-Around Open Space</text>
- <text x="620" y="93" font-family="monospace" font-size="9" font-weight="700" text-anchor="end" fill="#241c17">72/100</text>
- <rect x="386" y="97" width="234" height="7" rx="3" fill="#ece4d5" stroke="#d9cdba" stroke-width="0.8" />
- <rect x="386" y="97" width="168.5" height="7" rx="3" fill="#3a2e26" />
- <text x="386" y="120" font-family="sans-serif" font-size="9" font-weight="600" fill="#241c17">Human Trials Started (Pre-IDE)</text>
- <text x="620" y="120" font-family="monospace" font-size="9" font-weight="700" text-anchor="end" fill="#5a5047">0/100</text>
- <rect x="386" y="124" width="234" height="7" rx="3" fill="#ece4d5" stroke="#8f7d69" stroke-width="0.8" />
- <text x="376" y="166" font-family="sans-serif" font-size="8.5" fill="#5a5047">Burnt Rust = SpikeLink OS model · Espresso = Peers / Patent space · Not cleared by the FDA</text>
- </svg>
- </div>
- </div>
- <div class="slide-foot"><span>SpikeLink OS — 8-Slide Deal Deck</span><span>First Principles · Provenance Tagged · 4/9</span></div>
+ <p class="hk-slide__foot">Our summary of each need, not quotes from people. We have not interviewed any patients, surgeons or hospitals yet.</p>
+ <p class="hk-slide__plate">02 <span>/ 09</span></p>
  </section>
- <section class="slide" id="slide-5"><div><p class="slide-kicker">SLIDE 05 OF 09 · SCIENCE &amp; CLINICAL TRIAL BAR</p><h2 class="slide-h">Published Science Signals &amp; Other Companies&#x27; Trials</h2><div class="pub-grid-2"><div class="pub-box"><h4>Science Tailwinds vs. Threats</h4><p><strong>8</strong> linked tailwinds (<strong>2</strong> clinic-ready) · <strong>6</strong> threats.</p></div><div class="pub-box"><h4>Other Companies&#x27; ClinicalTrials.gov Studies (benchmarks, not ours)</h4><ul><li><strong>NCT06429735</strong> (US human safety trial Early Feasibility): Neuralink PRIME Study — 15 participants (US human safety trial early human safety study)</li><li><strong>NCT07357428</strong> (US human safety trial Early Feasibility): Paradromics Connect-One early human safety study — Early feasibility US cohort</li><li><strong>NCT00912041</strong> (Multi-Center Academic human safety trial): BrainGate2 Multi-Center early human safety study — Multi-decade academic consortium cohort</li><li><strong>NCT06094205</strong> (Academic Speech human safety trial): BrainGate2 Speech Neuroprosthesis — Targeted severe dysarthria and anarthria cohort</li></ul></div></div></div><div class="slide-foot"><span>SpikeLink OS — 8-Slide Deal Deck</span><span>First Principles · Provenance Tagged · 5/9</span></div></section>
- <section class="slide" id="slide-6"><div><p class="slide-kicker">SLIDE 06 OF 09 · FDA PATH &amp; HOSPITAL BILLING</p><h2 class="slide-h">Planned FDA Route, Billing Codes &amp; Intended Hospital Benefit</h2><div class="pub-grid-2"><div class="pub-box"><h4>Planned FDA Route (not filed) &amp; Precedent</h4><p><strong>Planned route, not filed: government human safety trial -&gt; Premarket Approval (full multi-year permanent-implant approval)</strong></p><p style="margin-top:6px;"><strong>Nearest precedent (other companies&#x27; public records):</strong> Neuralink PRIME (NCT06429735) &amp; Paradromics Connect-One (NCT07357428) permanent high-risk human trial</p></div><div class="pub-box"><h4>Billing Codes It Plans to Use &amp; Intended Benefit</h4><p><span class=pub-badge>fixed Medicare surgery payment 023</span><span class=pub-badge>extra Medicare new-technology hospital payment (possible add-on; amount set device by device, not applied for)</span></p><p style="margin-top:6px;"><strong>Intended benefit (a goal, not a measured result):</strong> Aims to restore speech and computer control for people with paralysis; any effect on home-care costs is not known yet (untested in people, no savings measured).</p><p style="margin-top:6px;font-size:13px;color:var(--muted);"><strong>Main Bottleneck:</strong> Creating a dedicated Medicare Benefit Category and durable payment code for permanent speech/motor BCIs via CMS TCET/extra Medicare hospital payment.</p></div></div></div><div class="slide-foot"><span>SpikeLink OS — 8-Slide Deal Deck</span><span>First Principles · Provenance Tagged · 6/9</span></div></section>
- <section class="slide" id="slide-7"><div><p class="slide-kicker">SLIDE 07 OF 09 · SUPPLY CHAIN &amp; TRIAL SITES</p><h2 class="slide-h">Manufacturing Lead Times &amp; Anchor Hospital Sites</h2><div class="pub-grid-2"><div class="pub-box"><h4>Shared Supply-Chain Nodes</h4><ul><li><strong>Thin-Film Polyimide / Parylene Micro-Array Foundry</strong> — 18 weeks lead time (risk 86/100)</li><li><strong>Watertight Titanium / Ceramic High-Density Feedthroughs</strong> — 26 weeks lead time (risk 92/100)</li><li><strong>Low-Noise Implantable low-power silicon ASIC Foundry Shuttle (180nm / 65nm)</strong> — 24 weeks lead time (risk 78/100)</li><li><strong>ISO 10993 CNS Biocompatibility &amp; Large-Animal certified lab safety clinical trial contractor</strong> — 22 weeks lead time (risk 84/100)</li></ul></div><div class="pub-box"><h4>Target US Academic Trial Centers</h4><p>Massachusetts General Hospital (MGH) (Boston, MA), Stanford Health Care (Palo Alto, CA), University of Pittsburgh Medical Center (UPMC) (Pittsburgh, PA)</p></div></div></div><div class="slide-foot"><span>SpikeLink OS — 8-Slide Deal Deck</span><span>First Principles · Provenance Tagged · 7/9</span></div></section>
- <section class="slide" id="slide-8">
+
+ <section id="s3" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s3-h">
+ <p class="hk-kicker"><span>What SpikeLink OS would do</span><span>Planned, not built</span></p>
+ <h2 id="s3-h" class="hk-slide__head">One operation, then typing by trying to move, with <em>safety checks that could stop the device</em></h2>
+ <p class="hk-slide__lede">What would differ, in our claim: every command passes one place. After a stop, it stays off until the team restarts it in person, with a second person confirming. We have not compared this with others’ checks yet.</p>
+ <div class="hk-slide__body">
+ <ol class="hk-slide__steps hk-slide__wide">
+ <li data-state="notrun"><b>One operation.</b> A surgeon places hair-thin wires in the outer layer of the brain, and a sealed housing that holds the chips.</li>
+ <li data-state="notrun"><b>Tuning with a research team.</b> After healing, the team tunes the decoder with the patient. The decoder is software that turns brain signals into commands.</li>
+ <li data-state="notrun"><b>Typing by trying to move.</b> The patient picks letters or moves a cursor. Automatic safety checks would stop the device for some faults, such as running too warm. <span class="hk-pill">Our calculation</span></li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">Dashed lines: planned, not built. We plan eight checks. Only check 3 is written down and run in a computer model; the other seven are not defined yet.</p>
+ <p class="hk-slide__plate">03 <span>/ 09</span></p>
+ </section>
+
+ <section id="s4" class="hk-slide hk-slide--figure" data-hk-scope data-hk-step aria-labelledby="s4-h">
+ <p class="hk-kicker"><span>How it would work</span><span>Parts A to F</span></p>
+ <h2 id="s4-h" class="hk-slide__head">One signal runs from wire to word, and every command would pass <em>one set of safety checks</em></h2>
+ <div class="hk-slide__body">
+ <figure class="hk-figure hk-drawn "><div class="hk-stage" style="--ar:2.522"><svg class="dk" viewBox="-236.78 -68.60 611.79 242.60" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The path a brain signal would take in SpikeLink OS: wires in brain tissue, a sealed housing, an unchosen link, a decoder, safety checks and a screen"><title>The path a brain signal would take in SpikeLink OS: wires in brain tissue, a sealed housing, an unchosen link, a decoder, safety checks and a screen</title><polygon class="sh" points="0.0,10.8 45.7,37.2 4.2,61.2 -41.6,34.8"/><polygon class="sh" points="54.0,49.2 79.0,63.6 54.0,78.0 29.1,63.6"/><polygon class="sh" points="128.9,91.2 160.0,109.2 130.9,126.0 99.8,108.0"/><polygon class="ft e" points="0.0,-20.4 239.0,117.6 162.1,162.0 -76.9,24.0"/><polygon class="fl e" points="-76.9,30.0 162.1,168.0 162.1,162.0 -76.9,24.0"/><polygon class="fr e" points="239.0,123.6 162.1,168.0 162.1,162.0 239.0,117.6"/><polygon class="side-h" points="-76.9,30.0 162.1,168.0 162.1,162.0 -76.9,24.0"/><path class="gl" d="M15.6 -11.4L-61.3 33.0M31.2 -2.4L-45.7 42.0M46.8 6.6L-30.1 51.0M62.4 15.6L-14.5 60.0M77.9 24.6L1.0 69.0M93.5 33.6L16.6 78.0M109.1 42.6L32.2 87.0M124.7 51.6L47.8 96.0M140.3 60.6L63.4 105.0M155.9 69.6L79.0 114.0M171.5 78.6L94.6 123.0M187.1 87.6L110.2 132.0M202.6 96.6L125.7 141.0M218.2 105.6L141.3 150.0M233.8 114.6L156.9 159.0M-15.6 -11.4L223.4 126.6M-31.2 -2.4L207.8 135.6M-46.8 6.6L192.3 144.6M-62.4 15.6L176.7 153.6"/><g data-sp="brain tissue and wire array"><polygon class="ft e" points="0.0,-30.0 45.7,-3.6 4.2,20.4 -41.6,-6.0"/><polygon class="fl e" points="-41.6,18.0 4.2,44.4 4.2,20.4 -41.6,-6.0"/><polygon class="fr e" points="45.7,20.4 4.2,44.4 4.2,20.4 45.7,-3.6"/></g><g data-sp="brain tissue and wire array"><path class="ln-fill" d="M-6.2 -21.6 L1.6 -14.1 L18.7 -9.6 L29.1 1.2"/></g><g data-sp="brain tissue and wire array"><path class="ln-fill" d="M-16.6 -15.6 L-8.8 -8.1 L8.3 -3.6 L18.7 7.2"/></g><g data-sp="brain tissue and wire array"><path class="ln-fill" d="M-27.0 -9.6 L-19.2 -2.1 L-2.1 2.4 L8.3 13.2"/></g><g data-sp="brain tissue and wire array"><polygon class="ft e" points="2.1,-17.1 18.7,-7.5 2.1,2.1 -14.5,-7.5"/><polygon class="fl e" points="-14.5,-4.8 2.1,4.8 2.1,2.1 -14.5,-7.5"/><polygon class="fr e" points="18.7,-4.8 2.1,4.8 2.1,2.1 18.7,-7.5"/></g><g data-sp="brain tissue and wire array"><path class="ln" d="M-24.9 4.2L-24.9 16.8"/></g><g data-sp="brain tissue and wire array"><path class="ln" d="M-20.8 6.6L-20.8 19.2"/></g><g data-sp="brain tissue and wire array"><path class="ln" d="M-16.6 9.0L-16.6 21.6"/></g><g data-sp="brain tissue and wire array"><path class="ln" d="M-12.5 11.4L-12.5 24.0"/></g><g data-sp="sealed housing"><path class="tb tb-o" d="M2.1 -8.4 L16.6 -7.2 L35.3 3.6 L45.7 30.0" stroke-width="6.0"/><path class="tb tb-i" d="M2.1 -8.4 L16.6 -7.2 L35.3 3.6 L45.7 30.0" stroke-width="3.5"/></g><g data-sp="sealed housing"><polygon class="fr e" points="36.4,36.0 36.6,34.4 37.3,32.9 38.3,31.4 39.8,30.0 41.6,28.8 43.7,27.8 46.0,26.9 48.6,26.3 51.3,25.9 54.0,25.8 56.8,25.9 59.5,26.3 62.0,26.9 64.4,27.8 66.5,28.8 68.3,30.0 69.8,31.4 70.8,32.9 71.5,34.4 71.7,36.0 71.7,49.2 71.5,50.8 70.8,52.4 69.8,53.8 68.3,55.2 66.5,56.4 64.4,57.4 62.0,58.3 59.5,58.9 56.8,59.3 54.0,59.4 51.3,59.3 48.6,58.9 46.0,58.3 43.7,57.4 41.6,56.4 39.8,55.2 38.3,53.8 37.3,52.4 36.6,50.8 36.4,49.2"/><polygon class="ft e" points="66.5,43.2 64.4,44.2 62.0,45.1 59.5,45.7 56.8,46.1 54.0,46.2 51.3,46.1 48.6,45.7 46.0,45.1 43.7,44.2 41.6,43.2 39.8,42.0 38.3,40.6 37.3,39.1 36.6,37.6 36.4,36.0 36.6,34.4 37.3,32.9 38.3,31.4 39.8,30.0 41.6,28.8 43.7,27.8 46.0,26.9 48.6,26.3 51.3,25.9 54.0,25.8 56.8,25.9 59.5,26.3 62.0,26.9 64.4,27.8 66.5,28.8 68.3,30.0 69.8,31.4 70.8,32.9 71.5,34.4 71.7,36.0 71.5,37.6 70.8,39.1 69.8,40.6 68.3,42.0"/><polygon class="ln-fill" points="62.4,40.8 61.0,41.5 59.4,42.0 57.7,42.5 55.9,42.7 54.0,42.8 52.2,42.7 50.4,42.5 48.7,42.0 47.1,41.5 45.7,40.8 44.5,40.0 43.6,39.1 42.9,38.1 42.4,37.1 42.3,36.0 42.4,34.9 42.9,33.9 43.6,32.9 44.5,32.0 45.7,31.2 47.1,30.5 48.7,30.0 50.4,29.5 52.2,29.3 54.0,29.2 55.9,29.3 57.7,29.5 59.4,30.0 61.0,30.5 62.4,31.2 63.6,32.0 64.5,32.9 65.2,33.9 65.7,34.9 65.8,36.0 65.7,37.1 65.2,38.1 64.5,39.1 63.6,40.0"/></g><g data-sp="sealed housing"><g data-state="notrun"><polygon class="tex" points="90.4,57.0 115.4,71.4 92.5,84.6 67.5,70.2"/><path class="ghost" d="M90.4 57.0L115.4 71.4M115.4 71.4L92.5 84.6M92.5 84.6L67.5 70.2M67.5 70.2L90.4 57.0M90.4 40.2L115.4 54.6M115.4 54.6L92.5 67.8M92.5 67.8L67.5 53.4M67.5 53.4L90.4 40.2M90.4 57.0L90.4 40.2M115.4 71.4L115.4 54.6M92.5 84.6L92.5 67.8M67.5 70.2L67.5 53.4"/></g></g><g data-sp="sealed housing"><path class="dash" d="M66.5 49.2L79.0 56.4"/></g><g data-sp="sealed housing"><path class="dash" d="M103.9 70.8L114.3 76.8"/></g><g data-sp="decoder"><polygon class="ft e" points="128.9,60.0 160.0,78.0 130.9,94.8 99.8,76.8"/><polygon class="fl e" points="99.8,92.4 130.9,110.4 130.9,94.8 99.8,76.8"/><polygon class="fr e" points="160.0,93.6 130.9,110.4 130.9,94.8 160.0,78.0"/></g><g data-sp="decoder"><path class="ln" d="M103.9 90.6L103.9 83.4"/></g><g data-sp="decoder"><path class="ln" d="M109.1 93.6L109.1 86.4"/></g><g data-sp="decoder"><path class="ln" d="M114.3 96.6L114.3 89.4"/></g><g data-sp="safety checks"><polygon class="ft e" points="159.0,95.4 173.6,103.8 159.0,112.2 144.5,103.8"/><polygon class="fl e" points="144.5,109.8 159.0,118.2 159.0,112.2 144.5,103.8"/><polygon class="fr e" points="173.6,109.8 159.0,118.2 159.0,112.2 173.6,103.8"/></g><g data-sp="safety checks"><g class="focus"><polygon class="ft e" points="159.0,91.2 170.4,97.8 159.0,104.4 147.6,97.8"/><polygon class="fl e" points="147.6,103.8 159.0,110.4 159.0,104.4 147.6,97.8"/><polygon class="fr e" points="170.4,103.8 159.0,110.4 159.0,104.4 170.4,97.8"/></g></g><g data-sp="screen"><polygon class="ft e" points="193.3,115.2 205.8,122.4 185.0,134.4 172.5,127.2"/><polygon class="fl e" points="172.5,129.6 185.0,136.8 185.0,134.4 172.5,127.2"/><polygon class="fr e" points="205.8,124.8 185.0,136.8 185.0,134.4 205.8,122.4"/></g><g data-sp="screen"><polygon class="ft e" points="195.4,90.0 198.0,91.5 181.3,101.1 178.7,99.6"/><polygon class="fl e" points="178.7,128.4 181.3,129.9 181.3,101.1 178.7,99.6"/><polygon class="fr e" points="198.0,120.3 181.3,129.9 181.3,101.1 198.0,91.5"/></g><g data-sp="screen"><path class="ln" d="M192.8 96.3L181.3 102.9"/></g><g data-sp="screen"><path class="ln" d="M192.8 101.7L185.5 105.9"/></g><g data-sp="screen"><path class="ln" d="M192.8 107.1L181.3 113.7"/></g><g data-sp="screen"><path class="ln" d="M192.8 112.5L185.5 116.7"/></g><g data-sp="safety checks"><polygon class="halo" points="174.6,118.6 172.4,119.7 170.0,120.6 167.4,121.3 164.7,121.9 161.9,122.2 159.0,122.3 156.1,122.2 153.3,121.9 150.6,121.3 148.0,120.6 145.6,119.7 143.4,118.6 141.5,117.3 139.9,115.9 138.6,114.4 137.7,112.9 137.1,111.2 137.0,109.6 137.1,107.9 137.7,106.3 138.6,104.7 139.9,103.2 141.5,101.8 143.4,100.6 145.6,99.5 148.0,98.5 150.6,97.8 153.3,97.3 156.1,96.9 159.0,96.8 161.9,96.9 164.7,97.3 167.4,97.8 170.0,98.5 172.4,99.5 174.6,100.6 176.5,101.8 178.1,103.2 179.4,104.7 180.3,106.3 180.9,107.9 181.0,109.6 180.9,111.2 180.3,112.9 179.4,114.4 178.1,115.9 176.5,117.3"/></g><path class="co-l" d="M-20.8 -6.0L-80.8 4.0"/><circle class="co-d" cx="-20.8" cy="-6.0" r="2.6"/><path class="co-l" d="M41.6 50.4L11.6 120.4"/><circle class="co-d" cx="41.6" cy="50.4" r="2.6"/><path class="co-l" d="M91.5 54.0L61.5 -16.0"/><circle class="co-d" cx="91.5" cy="54.0" r="2.6"/><path class="co-l co-off" d="M129.9 77.4L189.9 -32.6"/><circle class="co-d co-off" cx="129.9" cy="77.4" r="2.6"/><path class="co-l co-f" d="M159.0 97.8L219.0 57.8"/><circle class="co-d co-f" cx="159.0" cy="97.8" r="2.6"/><path class="co-l" d="M177.7 127.8L217.7 167.8"/><circle class="co-d" cx="177.7" cy="127.8" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:25.50%;--y:29.93%"><span class="hk-co__k" aria-hidden="true">A</span><b>Brain tissue</b><span class="hk-co__v">hair-thin wires</span></span><span class="hk-co" data-side="below" style="--x:40.59%;--y:77.91%"><span class="hk-co__k" aria-hidden="true">B</span><b>Sealed housing</b><span class="hk-co__v">holds the chips</span></span><span class="hk-co" data-side="above" data-state="notrun" style="--x:48.75%;--y:21.68%"><span class="hk-co__k" aria-hidden="true">C</span><b>Link out of the head</b><span class="hk-co__v">not chosen yet; a gap, not a part</span></span><span class="hk-co" data-side="above" data-phone="off" style="--x:69.74%;--y:14.84%"><span class="hk-co__k" aria-hidden="true">D</span><b>Decoder</b><span class="hk-co__v">signals into commands</span></span><span class="hk-co" data-side="right" data-state="focus" style="--x:74.50%;--y:52.10%"><span class="hk-co__k" aria-hidden="true">E</span><b>Safety checks</b><span class="hk-co__v">every command would pass here</span></span><span class="hk-co" data-side="right" style="--x:74.29%;--y:97.44%"><span class="hk-co__k" aria-hidden="true">F</span><b>Screen</b><span class="hk-co__v">words or a cursor</span></span></div></div><ul class="hk-sr"><li>A: Brain tissue, hair-thin wires</li><li>B: Sealed housing, holds the chips</li><li>C: Link out of the head, not chosen yet; a gap, not a part</li><li>D: Decoder, signals into commands</li><li>E: Safety checks, every command would pass here</li><li>F: Screen, words or a cursor</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A to F follow one signal. E is in colour: in our design, every command would pass the safety checks, which would stop the device for some faults. Others may already have similar checks (see risk 6). C is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ </div>
+ <p class="hk-slide__plate">04 <span>/ 09</span></p>
+ </section>
+
+ <section id="s5" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s5-h">
+ <p class="hk-kicker"><span>What exists today, and what does not</span><span>Honest state</span></p>
+ <h2 id="s5-h" class="hk-slide__head">Today there is a plan and a software model. <em>Nothing is built or tested in people.</em></h2>
+ <div class="hk-slide__body">
  <div>
- <p class="slide-kicker">SLIDE 08 OF 09 · CAPITAL PLAN &amp; STRATEGIC EXITS</p>
- <h2 class="slide-h">Example Budget, Timeline &amp; Possible Acquirers</h2>
- <div class="pub-grid-2">
- <div class="pub-box"><h4>Example Capital Plan (example figures, not a forecast)</h4><p><strong>Example budget before any sale (example figure, not a forecast):</strong> ~$78.0M · <strong>Example months to a first sale (example figure, not a forecast):</strong> 72 mo · <strong>Clinical Risk:</strong> 90/100</p><p style="margin-top:6px;"><strong>Studio reasoning (example figures, not a forecast):</strong> Example only: a costly, high-risk speech and motor implant plan. It hopes to reuse the studio&#x27;s shared human safety trial folder template and to apply for public research grants (none applied for or awarded); how much this would save is not known yet.</p></div>
- <div class="pub-box"><h4>Possible acquirers (examples only; no talks held)</h4><p>Medtronic, Abbott</p><p style="margin-top:8px;"><a href="../memos/spikelink-os.html" style="color:var(--rust-dark);font-weight:700;">Open Full 6-Layer Diligence Memo &rarr;</a></p></div>
+ <h3>Exists today</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>This plan, an idea page and full notes.</b> <span>Written by us. No outside expert has reviewed them.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>A software model of check 3.</b> <span>Check 3 would stop the device at 1.8 °C above body heat. No device sits behind it.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>A warming limit we have not checked.</b> <span>Our summary: ISO 14708-1 limits implant surface warming to 2.0 °C above body heat. We have not read the standard, and check 3 rests on it.</span></div></li>
+ </ul>
  </div>
- <div class="horizon-box">
- <h4>Next 3–5 Years (2026–2031) Planning Horizon (example plan for planning, not a forecast)</h4>
- <div class="horizon-grid">
- <div class="horizon-step"><strong>2026–2027 · Lab Safety &amp; FDA Filing (planned)</strong>Planned: run 22-week brain-tissue safety tests (ISO 10993) and, if they pass, file the 14-document FDA early human-trial application (IDE). Nothing filed yet.</div>
- <div class="horizon-step"><strong>2028–2029 · Hospital Trials &amp; Billing (planned)</strong>Planned: first-in-human safety studies with academic neurosurgery centers (examples only, such as MGH, Stanford, UPMC; none contacted) and preparation for Medicare new-technology add-on billing (NTAP, not applied for).</div>
- <div class="horizon-step"><strong>2030–2031 · Larger Study &amp; Pricing Plan (planned)</strong>Planned: work toward full permanent-implant FDA approval (PMA) for home speech/cursor use; approval itself would likely come after 2031. Example pricing for planning, not a forecast or sales: a $45k–$65k implant kit with a $600/month hospital monitoring license.</div>
+ <div>
+ <h3>Does not exist yet</h3>
+ <ul class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Any hardware.</b> <span>No wires, housing, power source or link out of the head.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Any test.</b> <span>Not on a bench, not in an animal, not in a person.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>A team or a hospital partner.</b> <span>Not known yet who would build it, or which hospital goes first.</span></div></li>
+ </ul>
  </div>
- <p style="margin:8px 0 0;font-size:12px;color:var(--muted);"><strong>Truth-in-Evidence:</strong> SpikeLink OS is an in-silico NeuroForge studio model and illustrative commercial plan; it is not cleared by the FDA and has no sales or paying users.</p>
+ <ol class="hk-gates hk-gates--row hk-slide__wide" aria-label="Six gates before sale in the US, none started">
+ <li><b>Bench tests.</b> <span>not started</span></li>
+ <li><b>Animal tests.</b> <span>not started</span></li>
+ <li><b>Permission to test in people.</b> <span>not started</span></li>
+ <li><b>Small test in people.</b> <span>not started</span></li>
+ <li><b>Larger test.</b> <span>not started</span></li>
+ <li><b>Full approval.</b> <span>not started</span></li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">Six gates stand before any sale in the US. It is not cleared by the FDA, and none of the gates has started.</p>
+ <p class="hk-slide__plate">05 <span>/ 09</span></p>
+ </section>
+
+ <section id="s6" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s6-h">
+ <p class="hk-kicker"><span>Why now</span><span>What people use today</span></p>
+ <h2 id="s6-h" class="hk-slide__head">Others have shown brain signals turned into words; our added piece would be <em>the safety checks</em></h2>
+ <p class="hk-slide__lede"><b>What has changed.</b> A 2024 study turned brain signals into words for about 8 months. At least two companies now test in people under FDA research permission. <span class="hk-pill">Public record</span></p>
+ <div class="hk-slide__body">
+ <div>
+ <h3>Shown by others, not by us</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Speech decoded in people.</b> <span>For a man with ALS, word accuracy held near 97.5% over about 8 months (Card and others, NEJM 2024). It was speech, not typing.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Companies in early tests.</b> <span>For example, as of December 2026, Neuralink and Paradromics test in people under FDA research permission. Neither is cleared or approved.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Short-term arrays cleared.</b> <span>For example, Blackrock Neurotech's NeuroPort array was cleared by the FDA through the 510(k) route, for recording under 30 days.</span></div><span class="hk-pill">Public record</span></li>
+ </ul>
+ </div>
+ <div>
+ <h3>What people use today</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">A</span><div><b>Eye-gaze and letter boards.</b> <span>A camera follows the eyes, or a helper reads out letters. Our summary; how widely each is used needs checking.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">B</span><div><b>Implants from other teams.</b> <span>Still in tests in people under research permission, as on the left.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">C</span><div><b>In our design, both together.</b> <span>An eye-gaze backup board would stay on beside the implant screen at all times.</span></div></li>
+ </ul>
  </div>
  </div>
- <div class="slide-foot"><span>SpikeLink OS — 8-Slide Deal Deck</span><span>First Principles · Provenance Tagged · 8/9</span></div>
- </section><!-- pw:insight:start -->
- <section class="slide pw-slide" id="slide-pw-position"><div><p class="slide-kicker">APPENDIX · INDUSTRY POSITION · SCORECARD · 2026–2031 OUTLOOK</p><h2 class="slide-h"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/scatter.svg');mask-image:url('../sd-kit/icons/scatter.svg');" aria-hidden="true"></span> Where It Sits in the Industry &amp; the Next Five Years</h2><p class="pw-lede">SpikeLink OS is a NeuroForge studio concept (computer-modelled, not yet tested in people). The chart places it against all 37 other companies in this atlas; every dot opens that company's memo. Scores run 0 to 100, and each bar names where its number comes from.</p><div class="pw-grid"><div class="pw-card"><p class="pw-sub">Industry position · 38 companies</p><svg class="pw-svg pw-scatter" id="pw-sc-spikelink-os" viewBox="0 0 520 380" role="img" aria-labelledby="pw-sc-spikelink-os-t" preserveAspectRatio="xMidYMid meet"><title id="pw-sc-spikelink-os-t">Where every company sits: surgical depth versus signal clarity</title><line class="grid" x1="52.0" y1="16" x2="52.0" y2="334"/><line class="grid" x1="52" y1="334.0" x2="502" y2="334.0"/><text class="tick" x="52.0" y="349" text-anchor="middle">0</text><text class="tick" x="44" y="338.0" text-anchor="end">0</text><line class="grid" x1="164.5" y1="16" x2="164.5" y2="334"/><line class="grid" x1="52" y1="254.5" x2="502" y2="254.5"/><text class="tick" x="164.5" y="349" text-anchor="middle">25</text><text class="tick" x="44" y="258.5" text-anchor="end">25</text><line class="mid" x1="277.0" y1="16" x2="277.0" y2="334"/><line class="mid" x1="52" y1="175.0" x2="502" y2="175.0"/><text class="tick" x="277.0" y="349" text-anchor="middle">50</text><text class="tick" x="44" y="179.0" text-anchor="end">50</text><line class="grid" x1="389.5" y1="16" x2="389.5" y2="334"/><line class="grid" x1="52" y1="95.5" x2="502" y2="95.5"/><text class="tick" x="389.5" y="349" text-anchor="middle">75</text><text class="tick" x="44" y="99.5" text-anchor="end">75</text><line class="grid" x1="502.0" y1="16" x2="502.0" y2="334"/><line class="grid" x1="52" y1="16.0" x2="502" y2="16.0"/><text class="tick" x="502.0" y="349" text-anchor="middle">100</text><text class="tick" x="44" y="20.0" text-anchor="end">100</text><rect class="ax" x="52" y="16" width="450" height="318"/><text class="axt" x="277.0" y="374" text-anchor="middle">Surgical depth → (0 = nothing implanted, 100 = inside brain tissue)</text><text class="axt" transform="translate(13 175.0) rotate(-90)" text-anchor="middle">Signal clarity →</text><text class="quad" x="65.5" y="34.5" text-anchor="start">CLEAR SIGNAL · NO SURGERY</text><text class="quad" x="65.5" y="329.5" text-anchor="start">WEAK SIGNAL · NO SURGERY</text><text class="quad" x="488.5" y="329.5" text-anchor="end">WEAK SIGNAL · DEEP SURGERY</text><a href="../memos/sonofocus-os.html" data-id="sonofocus-os" data-cohort="ours" aria-label="SonoFocus OS"><circle class="dot-ours" cx="119.5" cy="149.6" r="5.5"><title>SonoFocus OS · NeuroForge studio concept · Transcranial Focused Ultrasound (tFUS) · depth 15, clarity 58 · Planned route, not filed: Planned route, not filed: Class II/III (NSR/SR IDE -&gt; De Novo)</title></circle></a><a href="../memos/biomerge-lab.html" data-id="biomerge-lab" data-cohort="ours" aria-label="BioMerge Lab"><circle class="dot-ours" cx="349.0" cy="92.3" r="5.5"><title>BioMerge Lab · NeuroForge studio concept · Biohybrid Living Neural Interface · depth 66, clarity 76 · Planned route, not filed: Planned combination product route (CDRH + CBER / IND + IDE), not filed</title></circle></a><a href="../memos/optineuro-icu.html" data-id="optineuro-icu" data-cohort="ours" aria-label="OptiNeuro ICU"><circle class="dot-ours" cx="88.0" cy="162.3" r="5.5"><title>OptiNeuro ICU · NeuroForge studio concept · Time-Domain Functional NIRS (TD-fNIRS) · depth 8, clarity 54 · Planned route, not filed: Planned Class II route (FDA 510(k) or De Novo, neuromonitoring), not filed</title></circle></a><a href="../memos/cortexfilm-studio.html" data-id="cortexfilm-studio" data-cohort="ours" aria-label="CortexFilm Studio"><circle class="dot-ours" cx="376.0" cy="73.2" r="5.5"><title>CortexFilm Studio · NeuroForge studio concept · Thin-Film Subdural Micro-ECoG · depth 72, clarity 82 · Planned route, not filed: Planned: Class II 510(k) route for the surgery-only film (not filed); a later long-term implant would need an IDE first (not started)</title></circle></a><a href="../memos/retinapulse-clinical.html" data-id="retinapulse-clinical" data-cohort="ours" aria-label="RetinaPulse Clinical"><circle class="dot-ours" cx="385.0" cy="108.2" r="5.5"><title>RetinaPulse Clinical · NeuroForge studio concept · Subretinal Photovoltaic Implant · depth 74, clarity 71 · Planned route, not filed: Class III; planned route CE Mark / FDA HDE -&gt; PMA, not filed</title></circle></a><a href="../memos/neuroasic-forge.html" data-id="neuroasic-forge" data-cohort="ours" aria-label="NeuroASIC Forge"><circle class="dot-ours" cx="232.0" cy="54.2" r="5.5"><title>NeuroASIC Forge · NeuroForge studio concept · Implantable CMOS AFE &amp; Decoder Silicon · depth 40, clarity 88 · Planned route, not filed: Planned: component inside a customer&#x27;s implant, tested to ISO 14708-3; US route not known yet, nothing filed</title></circle></a><a href="../memos/ide-pilot-qms.html" data-id="ide-pilot-qms" data-cohort="ours" aria-label="IDE-Pilot QMS"><circle class="dot-ours" cx="74.5" cy="238.6" r="5.5"><title>IDE-Pilot QMS · NeuroForge studio concept · Cross-Modality BCI QMS &amp; Regulatory OS · depth 5, clarity 30 · Planned route, not filed: Cross-Modality Regulatory &amp; Preclinical OS (21 CFR 812/820)</title></circle></a><a href="../memos/venolink-stent.html" data-id="venolink-stent" data-cohort="ours" aria-label="VenoLink Stent-16"><circle class="dot-ours" cx="331.0" cy="130.5" r="5.5"><title>VenoLink Stent-16 · NeuroForge studio concept · Endovascular Stent-Electrode BCI · depth 62, clarity 64 · Planned route, not filed: Class III (21 CFR 812 IDE / PMA)</title></circle></a><a href="../memos/pulsedot-neuro.html" data-id="pulsedot-neuro" data-cohort="ours" aria-label="PulseDot Neuro"><circle class="dot-ours" cx="295.0" cy="155.9" r="5.5"><title>PulseDot Neuro · NeuroForge studio concept · Wireless Magnetoelectric Epidural BCI · depth 54, clarity 56 · Planned route, not filed: Class III (21 CFR 812 IDE / PMA) - planned route, nothing filed</title></circle></a><a href="../memos/neuroshield-rns.html" data-id="neuroshield-rns" data-cohort="ours" aria-label="NeuroShield RNS"><circle class="dot-ours" cx="412.0" cy="111.4" r="5.5"><title>NeuroShield RNS · NeuroForge studio concept · 3T MRI-Safe Closed-Loop Responsive Neurostimulator · depth 80, clarity 70 · Planned route, not filed: Class III, planned IDE then PMA route (21 CFR 812 / 814), not filed</title></circle></a><a href="../memos/vaguspulse-bio.html" data-id="vaguspulse-bio" data-cohort="ours" aria-label="VagusPulse Bio"><circle class="dot-ours" cx="277.0" cy="200.4" r="5.5"><title>VagusPulse Bio · NeuroForge studio concept · ECAP-Guided Bioelectronic Vagus Nerve Stimulator · depth 50, clarity 42 · Planned route, not filed: Class III (21 CFR 812 IDE / PMA)</title></circle></a><a href="../memos/barriersonix-bbb.html" data-id="barriersonix-bbb" data-cohort="ours" aria-label="BarrierSonix BBB"><circle class="dot-ours" cx="142.0" cy="187.7" r="5.5"><title>BarrierSonix BBB · NeuroForge studio concept · Cavitation-Guided Ultrasound BBB Opening · depth 20, clarity 46 · Planned route, not filed: Class III (21 CFR 812 IDE / Combo Drug-Device)</title></circle></a><a href="../memos/steerdbs-neuro.html" data-id="steerdbs-neuro" data-cohort="ours" aria-label="SteerDBS Neuro"><circle class="dot-ours" cx="430.0" cy="149.6" r="5.5"><title>SteerDBS Neuro · NeuroForge studio concept · Directional Segmented Deep Brain Stimulation · depth 84, clarity 58 · Planned route, not filed: Class III (21 CFR 812 IDE / PMA)</title></circle></a><a href="../memos/rapideeg-icu.html" data-id="rapideeg-icu" data-cohort="ours" aria-label="RapidEEG ICU"><circle class="dot-ours" cx="79.0" cy="181.4" r="5.5"><title>RapidEEG ICU · NeuroForge studio concept · Point-of-Care Rapid ICU EEG Headband · depth 6, clarity 48 · Planned route, not filed: Class II (planned FDA 510(k) route, not filed)</title></circle></a><a href="../memos/neuralink.html" data-id="neuralink" data-cohort="peer" aria-label="Neuralink"><circle class="dot-peer" cx="470.5" cy="25.5" r="5.5"><title>Neuralink · Real-world company · Intracortical Thread BCI · depth 93, clarity 97 · Class III IDE (US Telepathy/PRIME + UK GB-PRIME); FDA Speech Breakthrough Designation; Not approved by the FDA</title></circle></a><a href="../memos/synchron.html" data-id="synchron" data-cohort="peer" aria-label="Synchron"><circle class="dot-peer" cx="322.0" cy="127.3" r="5.5"><title>Synchron · Real-world company · Endovascular Stent-Electrode BCI · depth 60, clarity 65 · Class III IDE (US COMMAND &amp; Australia SWITCH); Investigational, Not approved by the FDA</title></circle></a><a href="../memos/precision-neuroscience.html" data-id="precision-neuroscience" data-cohort="peer" aria-label="Precision Neuroscience"><circle class="dot-peer" cx="367.0" cy="70.1" r="5.5"><title>Precision Neuroscience · Real-world company · Thin-Film Subdural Micro-ECoG · depth 70, clarity 83 · FDA 510(k) K242618 Cleared (Layer 7-T Temporary &lt;=30d); Chronic BCI Investigational</title></circle></a><a href="../memos/paradromics.html" data-id="paradromics" data-cohort="peer" aria-label="Paradromics"><circle class="dot-peer" cx="461.5" cy="31.9" r="5.5"><title>Paradromics · Real-world company · High-Data-Rate Intracortical Microwire BCI · depth 91, clarity 95 · Class III IDE (Connect-One EFS); FDA Breakthrough Device Designation; Not approved by the FDA</title></circle></a><a href="../memos/blackrock-neurotech.html" data-id="blackrock-neurotech" data-cohort="peer" aria-label="Blackrock Neurotech"><circle class="dot-peer" cx="466.0" cy="41.4" r="5.5"><title>Blackrock Neurotech · Real-world company · Utah Array Intracortical BCI · depth 92, clarity 92 · FDA 510(k) Cleared NeuroPort Research/Monitoring (K110010, K202174); MoveAgain FDA Breakthrough Designation</title></circle></a><a href="../memos/science-corp.html" data-id="science-corp" data-cohort="peer" aria-label="Science Corp"><circle class="dot-peer" cx="389.5" cy="101.9" r="5.5"><title>Science Corp · Real-world company · Subretinal Photovoltaic BCI (+ Biohybrid &amp; Foundry) · depth 75, clarity 73 · EU CE Mark (MDR) for PRIMA Retinal Implant; FDA Breakthrough &amp; HUD Designations</title></circle></a><a href="../memos/forest-neurotech.html" data-id="forest-neurotech" data-cohort="peer" aria-label="Forest Neurotech"><circle class="dot-peer" cx="304.0" cy="105.0" r="5.5"><title>Forest Neurotech · Real-world company · Implantable Acoustic-Window Functional Ultrasound · depth 56, clarity 72 · UK Exploratory Clinical Study (HRA / ARIA-funded Forest-1); Pre-commercial Research</title></circle></a><a href="../memos/nudge.html" data-id="nudge" data-cohort="peer" aria-label="Nudge"><circle class="dot-peer" cx="124.0" cy="143.2" r="5.5"><title>Nudge · Real-world company · Non-Invasive Phased-Array tFUS · depth 16, clarity 60 · Investigational Clinical Feasibility / IRB Studies (Targeting FDA IDE -&gt; De Novo/PMA)</title></circle></a><a href="../memos/kernel.html" data-id="kernel" data-cohort="peer" aria-label="Kernel"><circle class="dot-peer" cx="97.0" cy="155.9" r="5.5"><title>Kernel · Real-world company · Time-Domain Functional NIRS (TD-fNIRS) · depth 10, clarity 56 · Commercial Research Hardware &amp; Pharma Biomarker Platform (Non-diagnostic Research / Clinical Trials)</title></circle></a><a href="../memos/neurable.html" data-id="neurable" data-cohort="peer" aria-label="Neurable"><circle class="dot-peer" cx="70.0" cy="232.2" r="5.5"><title>Neurable · Real-world company · Consumer Wearable Dry-EEG Headphones · depth 4, clarity 32 · Consumer Wellness Electronics (Non-Medical FCC/CE Hardware)</title></circle></a><a href="../memos/openbci.html" data-id="openbci" data-cohort="peer" aria-label="OpenBCI"><circle class="dot-peer" cx="79.0" cy="194.1" r="5.5"><title>OpenBCI · Real-world company · Open-Source Biosensing &amp; XR EEG/EMG Platform · depth 6, clarity 44 · Research &amp; Developer Hardware (Non-Medical Open-Source Electronics)</title></circle></a><a href="../memos/emotiv.html" data-id="emotiv" data-cohort="peer" aria-label="Emotiv"><circle class="dot-peer" cx="74.5" cy="213.2" r="5.5"><title>Emotiv · Real-world company · Wireless Research &amp; Enterprise Scalp/Ear EEG · depth 5, clarity 38 · Consumer/Research EEG Electronics (Non-Medical)</title></circle></a><a href="../memos/ceribell.html" data-id="ceribell" data-cohort="peer" aria-label="Ceribell"><circle class="dot-peer" cx="83.5" cy="175.0" r="5.5"><title>Ceribell · Real-world company · Point-of-Care Rapid ICU EEG System · depth 7, clarity 50 · Multiple FDA 510(k) Clearances + ClarityPro Breakthrough Designation &amp; CMS NTAP</title></circle></a><a href="../memos/cortical-labs.html" data-id="cortical-labs" data-cohort="peer" aria-label="Cortical Labs"><circle class="dot-peer" cx="106.0" cy="86.0" r="5.5"><title>Cortical Labs · Real-world company · Biological Wetware Computing (Living Neuron MEA) · depth 12, clarity 78 · Non-Clinical Research &amp; Biological Computing Hardware (Not a Human Medical Implant)</title></circle></a><a href="../memos/motif-neurotech.html" data-id="motif-neurotech" data-cohort="peer" aria-label="Motif Neurotech"><circle class="dot-peer" cx="286.0" cy="162.3" r="5.5"><title>Motif Neurotech · Real-world company · Wireless Magnetoelectric Epidural Stimulator · depth 52, clarity 54 · Class III FDA IDE Approved (RESONATE EFS, NCT07594483); Investigational</title></circle></a><a href="../memos/mintneuro.html" data-id="mintneuro" data-cohort="peer" aria-label="MintNeuro"><circle class="dot-peer" cx="223.0" cy="66.9" r="5.5"><title>MintNeuro · Real-world company · Fabless Neural Interface CMOS ASICs · depth 38, clarity 84 · Active Implantable &amp; Wearable Semiconductor Subsystem Vendor (B2B Foundry)</title></circle></a><a href="../memos/onward-medical.html" data-id="onward-medical" data-cohort="peer" aria-label="ONWARD Medical"><circle class="dot-peer" cx="403.0" cy="117.8" r="5.5"><title>ONWARD Medical · Real-world company · Brain-Spine &amp; Spinal Cord Stimulation · depth 78, clarity 68 · FDA De Novo Authorized (ARC-EX Non-Invasive); Investigational IDE/Feasibility (ARC-IM &amp; ARC-BCI)</title></circle></a><a href="../memos/neuropace.html" data-id="neuropace" data-cohort="peer" aria-label="NeuroPace"><circle class="dot-peer" cx="421.0" cy="117.8" r="5.5"><title>NeuroPace · Real-world company · Closed-Loop Responsive Neurostimulator (RNS) · depth 82, clarity 68 · FDA PMA P100026 Approved (Adult Refractory Focal Epilepsy)</title></circle></a><a href="../memos/setpoint-medical.html" data-id="setpoint-medical" data-cohort="peer" aria-label="SetPoint Medical"><circle class="dot-peer" cx="268.0" cy="213.2" r="5.5"><title>SetPoint Medical · Real-world company · Bioelectronic Vagus Nerve Neuroimmune Implant · depth 48, clarity 38 · FDA PMA P240039 Approved (Moderately to Severely Active Rheumatoid Arthritis)</title></circle></a><a href="../memos/insightec.html" data-id="insightec" data-cohort="peer" aria-label="Insightec"><circle class="dot-peer" cx="160.0" cy="175.0" r="5.5"><title>Insightec · Real-world company · MR-Guided Focused Ultrasound (MRgFUS) · depth 24, clarity 50 · FDA PMA P150038 Approved (Essential Tremor &amp; Parkinson&#x27;s); Investigational IDE for BBB Opening</title></circle></a><a href="../memos/carthera.html" data-id="carthera" data-cohort="peer" aria-label="Carthera"><circle class="dot-peer" cx="313.0" cy="194.1" r="5.5"><title>Carthera · Real-world company · Implantable Ultrasound BBB Opening (SonoCloud-9) · depth 58, clarity 44 · FDA Breakthrough Device Designation; Pivotal SONOBIRD IDE/Phase 3 Trial (NCT05902169); Investigational</title></circle></a><a href="../memos/inbrain-neuroelectronics.html" data-id="inbrain-neuroelectronics" data-cohort="peer" aria-label="Inbrain Neuroelectronics"><circle class="dot-peer" cx="385.0" cy="66.9" r="5.5"><title>Inbrain Neuroelectronics · Real-world company · Nanoporous Graphene Cortical &amp; Subcortical Interface · depth 74, clarity 84 · FDA Breakthrough Device Designation (Parkinson&#x27;s); First-in-Human Clinical Brain Mapping Trial</title></circle></a><a href="../memos/cortec.html" data-id="cortec" data-cohort="peer" aria-label="CorTec"><circle class="dot-peer" cx="394.0" cy="79.6" r="5.5"><title>CorTec · Real-world company · Bidirectional Implantable Cortical BCI (Brain Interchange) · depth 76, clarity 80 · FDA IDE Approved (UW/UCLA Stroke Rehab Trial), FDA Breakthrough Designation &amp; TAP Program</title></circle></a><circle class="halo" cx="457.0" cy="31.9" r="17"/><circle class="dot-focus" cx="457.0" cy="31.9" r="8"><title>SpikeLink OS · depth 90, clarity 95</title></circle><text class="focus-lab" x="441.0" y="53.9" text-anchor="end">SpikeLink OS</text></svg><ul class="pw-legend"><li><span class="pw-key pw-key--focus"></span>SpikeLink OS</li><li><span class="pw-key pw-key--ours"></span>15 studio concepts</li><li><span class="pw-key pw-key--peer"></span>23 real-world companies</li></ul></div><div class="pw-card"><p class="pw-sub">Five-part diligence scorecard</p><svg class="pw-svg pw-scorecard" viewBox="0 0 380 260" role="img" aria-label="Five-part diligence scorecard"><text class="bar-name" x="0" y="18">Signal Clarity</text><text class="bar-src" x="334" y="18" text-anchor="end">atlas estimate</text><rect class="bar-bg" x="0" y="24" width="334" height="12" rx="2"/><rect class="bar-alt" x="0" y="24" width="317.3" height="12" rx="2"><title>Signal Clarity: 95/100 · how much brain detail it reads</title></rect><text class="bar-val" x="380" y="35" text-anchor="end">95</text><text class="bar-src" x="0" y="49">how much brain detail it reads</text><text class="bar-name" x="0" y="68">Surgical Simplicity</text><text class="bar-src" x="334" y="68" text-anchor="end">atlas estimate</text><rect class="bar-bg" x="0" y="74" width="334" height="12" rx="2"/><rect class="bar-alt" x="0" y="74" width="33.4" height="12" rx="2"><title>Surgical Simplicity: 10/100 · 100 = nothing implanted</title></rect><text class="bar-val" x="380" y="85" text-anchor="end">10</text><text class="bar-src" x="0" y="99">100 = nothing implanted</text><text class="bar-name" x="0" y="118">Regulatory Speed</text><text class="bar-src" x="334" y="118" text-anchor="end">illustrative_commercial_model</text><rect class="bar-bg" x="0" y="124" width="334" height="12" rx="2"/><rect class="bar" x="0" y="124" width="100.2" height="12" rx="2"><title>Regulatory Speed: 30/100 · FDA PMA: the full high-risk implant review</title></rect><text class="bar-val" x="380" y="135" text-anchor="end">30</text><text class="bar-src" x="0" y="149">FDA PMA: the full high-risk implant review</text><text class="bar-name" x="0" y="168">Hospital Pay Readiness</text><text class="bar-src" x="334" y="168" text-anchor="end">illustrative_commercial_model</text><rect class="bar-bg" x="0" y="174" width="334" height="12" rx="2"/><rect class="bar" x="0" y="174" width="207.1" height="12" rx="2"><title>Hospital Pay Readiness: 62/100 · existing code it plans to use</title></rect><text class="bar-val" x="380" y="185" text-anchor="end">62</text><text class="bar-src" x="0" y="199">existing code it plans to use</text><text class="bar-name" x="0" y="218">Evidence Maturity</text><text class="bar-src" x="334" y="218" text-anchor="end">in_silico_engineering_model</text><rect class="bar-bg" x="0" y="224" width="334" height="12" rx="2"/><rect class="bar-sim" x="0" y="224" width="60.1" height="12" rx="2"><title>Evidence Maturity: 18/100 · computer models only; no human data</title></rect><text class="bar-val" x="380" y="235" text-anchor="end">18</text><text class="bar-src" x="0" y="249">computer models only; no human data</text></svg><p class="pw-note">Light latte bars come from computer models, not human data. Position scores are this atlas's analyst estimates from public device descriptions.</p></div></div><p class="pw-sub" style="margin-top:16px;">2026–2031 outlook · what to watch, not a forecast</p><ol class="pw-outlook"><li><span class="yr">2026–2027</span><strong>Bench and animal safety</strong>Prove heating, charge and seal limits on the bench and in animals; file for an FDA study exemption (IDE).</li><li><span class="yr">2027–2029</span><strong>First people implanted</strong>Run an early feasibility study in roughly 5 to 10 people at academic hospitals.</li><li><span class="yr">2029–2031</span><strong>Larger pivotal study</strong>Enroll the bigger study FDA needs for full approval; approval itself would likely come after 2031.</li></ol><nav class="pw-actions no-print" aria-label="Next steps"><a class="pw-act pw-act--primary" href="../BCI_HEAD_TO_HEAD.html?a=spikelink-os&amp;b=neuralink"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/columns.svg');mask-image:url('../sd-kit/icons/columns.svg');" aria-hidden="true"></span> Compare Head-to-Head →</a><a class="pw-act" href="../BCI_PHYSICS_SAFETY_BENCH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/thermometer.svg');mask-image:url('../sd-kit/icons/thermometer.svg');" aria-hidden="true"></span> Test Chip Heat →</a><a class="pw-act" href="../BCI_REIMBURSEMENT_PAYER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/scale.svg');mask-image:url('../sd-kit/icons/scale.svg');" aria-hidden="true"></span> Model Hospital Pay →</a><a class="pw-act" href="../BCI_COMMUNITY_HUB.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/team.svg');mask-image:url('../sd-kit/icons/team.svg');" aria-hidden="true"></span> Save &amp; Share in Team Workspace →</a></nav></div><div class="slide-foot"><span>SpikeLink OS · Appendix</span><span>Sense.Silicon · 38-Company BCI Deal Room</span></div></section><!-- pw:insight:end -->
- </main>
- <footer class="stage-bar no-print" id="stageBar" aria-label="Slide presentation controls">
- <button type="button" class="pub-btn" id="slidePrevBtn">&larr; Prev</button>
- <span id="slideCounter">Slide 1 / 9</span>
- <div class="stage-progress"><div class="stage-progress__fill" id="stageFill" style="width:11.1%"></div></div>
- <button type="button" class="pub-btn" id="slideNextBtn">Next &rarr;</button>
- </footer>
-  <script>
-  (function () {
-    var btn = document.getElementById("pubThemeBtn");
-    function sync() {
-      var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
-      if (btn) btn.textContent = dark ? "Paper light" : "Warm dark";
-    }
-    if (btn) {
-      btn.addEventListener("click", function () {
-        var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem("sd_theme", next); } catch (_) {}
-        sync();
-      });
-    }
-    sync();
-  })();
-</script>
-  <script>
-    (function () {
-      var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
-      var cur = 0;
-      function show(idx) {
-        cur = Math.max(0, Math.min(slides.length - 1, idx));
-        slides.forEach(function (s, i) { s.classList.toggle("is-active", i === cur); });
-        var c = document.getElementById("slideCounter");
-        var f = document.getElementById("stageFill");
-        if (c) c.textContent = "Slide " + (cur + 1) + " / " + slides.length;
-        if (f) f.style.width = (((cur + 1) / Math.max(1, slides.length)) * 100).toFixed(1) + "%";
-      }
-      function setMode(mode) {
-        document.body.classList.remove("stage-mode", "grid-mode");
-        var bar = document.getElementById("stageBar");
-        var mBtn = document.getElementById("deckModeBtn");
-        if (mode === "stage") {
-          document.body.classList.add("stage-mode");
-          if (bar) bar.style.display = "flex";
-          if (mBtn) mBtn.textContent = "Scroll view";
-        } else if (mode === "grid") {
-          document.body.classList.add("grid-mode");
-          if (bar) bar.style.display = "none";
-          if (mBtn) mBtn.textContent = "Stage mode";
-        } else {
-          if (bar) bar.style.display = "none";
-          if (mBtn) mBtn.textContent = "Stage mode";
-        }
-      }
-      slides.forEach(function (s, i) {
-        s.addEventListener("click", function () {
-          if (document.body.classList.contains("grid-mode")) {
-            show(i);
-            setMode("stage");
-          }
-        });
-      });
-      var prev = document.getElementById("slidePrevBtn");
-      var next = document.getElementById("slideNextBtn");
-      var mBtn = document.getElementById("deckModeBtn");
-      var gBtn = document.getElementById("deckGridBtn");
-      if (prev) prev.addEventListener("click", function () { show(cur - 1); });
-      if (next) next.addEventListener("click", function () { show(cur + 1); });
-      if (mBtn) mBtn.addEventListener("click", function () {
-        setMode(document.body.classList.contains("stage-mode") ? "scroll" : "stage");
-      });
-      if (gBtn) gBtn.addEventListener("click", function () {
-        setMode(document.body.classList.contains("grid-mode") ? "stage" : "grid");
-      });
-      document.addEventListener("keydown", function (ev) {
-        if (ev.key === "ArrowRight" || ev.key === "PageDown") { show(cur + 1); }
-        else if (ev.key === "ArrowLeft" || ev.key === "PageUp") { show(cur - 1); }
-        else if (ev.key.toLowerCase() === "g") { setMode(document.body.classList.contains("grid-mode") ? "stage" : "grid"); }
-        else if (ev.key.toLowerCase() === "f") { if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); }
-      });
-      show(0);
-    })();
-  </script>
+ <p class="hk-slide__foot">Their results do not predict ours. Others may already have similar safety checks: that is risk 6 on the next slide.</p>
+ <p class="hk-slide__plate">06 <span>/ 09</span></p>
+ </section>
+
+ <section id="s7" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s7-h">
+ <p class="hk-kicker"><span>Risks</span><span>What would prove us wrong</span></p>
+ <h2 id="s7-h" class="hk-slide__head">Six ways this plan could fail, and <em>the cheapest test for each</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Signal fades as scar tissue grows.</b> <span>Test: review published long-term recordings, then soak the wire coating on a bench.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The implant warms too much.</b> <span>We are wrong if a bench model in warm salt gel crosses the stop point in normal use.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>The decoder changes unsafely.</b> <span>Test: replay recorded brain signals and check it never crosses its limits. Suitable public recordings: not known yet.</span></div></li>
+ </ol>
+ <ol class="hk-rows" start="4">
+ <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Slow parts with few makers.</b> <span>Our supply model guesses about 26 weeks for housing parts, not a maker's quote. Test: ask three makers.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Crowded patents.</b> <span>Our rough screen of 13 patent families scored wire arrays 86 out of 100 for crowding. Test: a patent lawyer's review.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc" aria-hidden="true">6</span><div><b>Others already have similar checks.</b> <span>We are wrong if five surgeons say our checks add nothing. Test: write down what ours add, and ask them.</span></div></li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">The crowding score is our rough measure of how many of those patent families cover the same area.</p>
+ <p class="hk-slide__plate">07 <span>/ 09</span></p>
+ </section>
+
+ <section id="s8" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s8-h">
+ <p class="hk-kicker"><span>The plan</span><span>Months 0 to 3</span></p>
+ <h2 id="s8-h" class="hk-slide__head">The next three steps are small bench and paper tests, and <em>none has started</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-slide__steps hk-slide__wide">
+ <li data-state="notrun"><b>Build the bench heat model.</b> Warm salt gel with temperature probes, to try check 3 outside a computer. <span class="hk-pill hk-pill--notrun">Not started</span></li>
+ <li data-state="notrun"><b>Start the patent review.</b> A patent lawyer looks at the three most crowded areas first. <span class="hk-pill hk-pill--notrun">Not started</span></li>
+ <li data-state="notrun"><b>Ask three makers for quotes.</b> For the sealed housing parts, to replace our own lead-time guess with real answers. <span class="hk-pill hk-pill--notrun">Not started</span></li>
+ </ol>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">$</span><div><b>Example money for the studies alone.</b> <span>About $65 million and 6.5 years, not from a named data set. Real programmes vary widely.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">$</span><div><b>Example money for the whole company.</b> <span>About $78 million and 72 months before any income. Shorter than the studies example above, which may be hopeful.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">$</span><div><b>Example prices.</b> <span>$45,000 to $65,000 per implant kit, and $600 a month for updates and support. Example prices, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">?</span><div><b>Who would pay.</b> <span>During tests, teaching hospitals and test sponsors. After approval, no lasting payment category for this kind of implant exists yet, in our summary.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>How many patients could use it.</b> <span>Not known yet. We have not counted them from any source.</span></div><span class="hk-pill hk-pill--notrun">Not known yet</span></li>
+ </ul>
+ </div>
+ <p class="hk-slide__foot">Plans, not promises. The money lines and prices are examples to show scale, not a forecast, a budget or an offer.</p>
+ <p class="hk-slide__plate">08 <span>/ 09</span></p>
+ </section>
+
+ <section id="s9" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s9-h">
+ <p class="hk-kicker"><span>What we are asking for</span><span>A conversation</span></p>
+ <h2 id="s9-h" class="hk-slide__head">We are asking for <em>a conversation, not money</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>A teaching hospital research team.</b> <span>Would you talk with us about hosting a first test in people? It is years away, after bench and animal tests.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>An implant maker.</b> <span>Would our safety-check plan and 14-document list help you? Only one check is written down so far. The list names the papers an FDA request to test in people needs.</span></div></li>
+ </ol>
+ <div>
+ <p class="hk-zone"><span><b>No contact route yet.</b> The owner has not decided how people reach us.</span></p>
+ <p>Until then, these pages are the full record. The white paper gives the detail behind each slide.</p>
+ <p><a class="hk-btn" href="../papers/spikelink-os.html">Read the white paper</a></p>
+ </div>
+ </div>
+ <p class="hk-slide__foot">We name no amount. Any money question comes after these conversations.</p>
+ <p class="hk-slide__plate">09 <span>/ 09</span></p>
+ </section>
+
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../startups/spikelink-os.html">SpikeLink OS idea page</a></li>
+ <li><a href="../memos/spikelink-os.html">Full notes (memo)</a></li>
+ <li><a href="../papers/spikelink-os.html">White paper</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
 </body>
 </html>

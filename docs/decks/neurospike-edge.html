@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroSpike Edge · Slide deck</title>
+<meta name="description" content="Nine slides on NeuroSpike Edge, a software prototype that estimates whether a probe's channels and a shrunk AI model fit an implant chip. What it does today, the gaps, and the conversation we ask for.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/deck.css">
+<style>
+/* NeuroSpike Edge only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+<script src="../sd-kit/house-kit/deck.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the slides</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroSpike Edge">
+ <a href="../products/neurospike-edge.html">Product page</a>
+ <a href="neurospike-edge.html" aria-current="page">Slide deck</a>
+ <a href="../papers/neurospike-edge.html">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroSpike Edge <span>· slide deck, 9 slides</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the deck: slide 1 of 9">
+ <li data-state="here"><span class="hk-sr">The product</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">What it does</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">What exists today</span></li>
+ <li><span class="hk-sr">Why now</span></li>
+ <li><span class="hk-sr">Risks</span></li>
+ <li><span class="hk-sr">The plan</span></li>
+ <li><span class="hk-sr">What we ask for</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-deck">
+ <div class="hk-deck__intro">
+ <p>Nine slides for a first meeting with a chip or probe team, or a partner. Printing gives one slide per page.</p>
+ <p class="hk-deck__keys">Use <kbd>←</kbd> and <kbd>→</kbd> to move one slide.</p>
+ </div>
+
+ <section id="s1" class="hk-slide hk-slide--title" data-hk-scope data-hk-step aria-labelledby="s1-h">
+ <p class="hk-kicker"><span>Software prototype</span><span>For chip and probe engineers</span></p>
+ <svg class="hk-mark" width="264" height="46" viewBox="0 0 232 40" role="img" aria-label="NeuroSpike Edge mark: a small chip with one spike drawn inside it, and a thin probe shank with two recording sites hanging below it"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 4.6 C16.8 4.2, 23.6 4.9, 29.6 4.4 C29.9 10.2, 29.3 16.4, 29.8 21.6 C23.4 22.1, 16.6 21.4, 10.2 21.9 C10.6 15.8, 9.9 10.4, 10.4 4.6 Z" stroke-width="1.7"/><path d="M6.2 9.1 L10.2 9.0 M6.4 13.2 L10.1 13.1 M6.1 17.3 L10.2 17.4 M29.8 9.0 L33.7 9.2 M29.9 13.1 L33.9 13.0 M29.8 17.4 L33.6 17.3" stroke-width="1.4"/><path d="M12.8 14.6 L16.9 14.4 L18.7 8.2 L21.0 19.0 L22.8 14.3 L27.2 14.5" stroke-width="1.5"/><path d="M17.6 22.0 C18.2 27.0, 19.0 32.4, 20.0 37.6 C21.0 32.3, 21.7 27.1, 22.4 21.9" stroke-width="1.5"/></g><circle cx="20" cy="26.4" r="1" fill="currentColor"/><circle cx="20.1" cy="31" r="1" fill="currentColor"/><text x="44" y="27">NeuroSpike</text><text class="hk-mark__tag" x="166" y="27">EDGE</text></svg>
+ <h1 id="s1-h" class="hk-slide__head">NeuroSpike Edge: <em>will your brain-signal AI fit on an implant chip?</em></h1>
+ <p class="hk-slide__lede">A rough early fit check. Type a channel count, pick a chip, and read a pass or fail on each limit.</p>
+ <div class="hk-slide__body">
+ <dl class="hk-kv hk-slide__wide" aria-label="Where this prototype stands">
+ <div><dt>Stage</dt><dd>working software on our own machines</dd></div>
+ <div><dt>Tested with real users or on a real chip</dt><dd>not yet</dd></div>
+ <div><dt>US regulator (FDA, the Food and Drug Administration)</dt><dd>not cleared by the FDA</dd></div>
+ <div><dt>Money</dt><dd>no sales, no customers</dd></div>
+ <div><dt>Who builds it</dt><dd>NeuroForge OS, which wrote the check screen and its formulas. No team members are named yet; the owner has not decided.</dd></div>
+ </dl>
+ </div>
+ <p class="hk-slide__foot">A software prototype by NeuroForge OS; described here by Sense.Silicon. We build it and describe it, so we are not an independent judge.</p>
+ <p class="hk-slide__plate">01 <span>/ 09</span></p>
+ </section>
+
+ <section id="s2" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s2-h">
+ <p class="hk-kicker"><span>The problem</span><span>Who has it</span></p>
+ <h2 id="s2-h" class="hk-slide__head">An implant chip holds one small AI model and <em>little room for anything else</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Little memory, little power.</b> <span>An implant chip has only a few megabytes (MB) of memory. It must also answer fast on very little power.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>No warming allowed.</b> <span>The chip sits in the body. It must not warm the brain tissue around it.</span></div></li>
+ </ol>
+ <ol class="hk-rows" start="3">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>Who has the problem.</b> <span>A chip or probe engineer at a team that builds brain probes and implant chip software.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>The worry.</b> <span>Can the AI (artificial intelligence) model run on the implant itself, or must it sit on a wearable chip or a bedside computer?</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">5</span><div><b>How many teams, roughly.</b> <span>At least 7 companies in this site's own memos build implanted brain electrodes. They are possible users, not buyers. None has been contacted.</span></div></li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">Our summary, not quotes. We have not interviewed any engineer. The 7 is a count from this site's memos, not a checked public source.</p>
+ <p class="hk-slide__plate">02 <span>/ 09</span></p>
+ </section>
+
+ <section id="s3" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s3-h">
+ <p class="hk-kicker"><span>What NeuroSpike Edge does</span><span>Built, on our own machines</span></p>
+ <h2 id="s3-h" class="hk-slide__head">Three inputs go in, and <em>each chip limit comes back as pass or fail</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-slide__steps hk-slide__wide">
+ <li><b>Describe your setup</b>A probe name, the number of recording channels, and one of three target chips. The AI model is fixed for now.</li>
+ <li><b>Run two checks</b>A spike sorting check on fixed sample values. A chip check of memory, speed, power with warming, and accuracy loss.</li>
+ <li><b>Read and keep the result</b>A pass only if every check passes. Each result is saved with a run code and a fingerprint code (checking it is not built yet).</li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">Spike sorting groups electrical spikes by the brain cell that fired them. Nothing is measured: formula values are compared with fixed limits.</p>
+ <p class="hk-slide__plate">03 <span>/ 09</span></p>
+ </section>
+
+ <section id="s4" class="hk-slide hk-slide--figure" data-hk-scope data-hk-step aria-labelledby="s4-h">
+ <p class="hk-kicker"><span>How it works</span><span>Parts A to F</span></p>
+ <h2 id="s4-h" class="hk-slide__head">Each channel takes one more slice of the chip's memory, <em>until the slices meet the wall</em></h2>
+ <div class="hk-slide__body">
+ <figure class="hk-figure hk-drawn "><div class="hk-stage" style="--ar:2.218"><svg class="dk" viewBox="-203.27 -74.20 582.04 262.40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The implant chip&#x27;s memory as a tray: a probe, a fixed block for the shrunk AI model, thin slices of working memory that grow with each channel, the memory limit wall, speed and power checks beside it, and your own recordings, which are not built yet"><title>The implant chip&#x27;s memory as a tray: a probe, a fixed block for the shrunk AI model, thin slices of working memory that grow with each channel, the memory limit wall, speed and power checks beside it, and your own recordings, which are not built yet</title><polygon class="sh" points="-22.9,20.4 20.8,45.6 14.5,49.2 -29.1,24.0"/><polygon class="sh" points="70.7,51.6 172.5,110.4 124.7,138.0 22.9,79.2"/><polygon class="sh" points="165.2,125.4 172.5,129.6 165.2,133.8 158.0,129.6"/><polygon class="sh" points="176.7,132.0 183.9,136.2 176.7,140.4 169.4,136.2"/><polygon class="sh" points="188.1,138.6 195.4,142.8 188.1,147.0 180.8,142.8"/><polygon class="ft e" points="0.0,-20.4 232.8,114.0 153.8,159.6 -79.0,25.2"/><polygon class="fl e" points="-79.0,31.2 153.8,165.6 153.8,159.6 -79.0,25.2"/><polygon class="fr e" points="232.8,120.0 153.8,165.6 153.8,159.6 232.8,114.0"/><polygon class="side-h" points="-79.0,31.2 153.8,165.6 153.8,159.6 -79.0,25.2"/><path class="gl" d="M15.6 -11.4L-63.4 34.2M31.2 -2.4L-47.8 43.2M46.8 6.6L-32.2 52.2M62.4 15.6L-16.6 61.2M77.9 24.6L-1.0 70.2M93.5 33.6L14.5 79.2M109.1 42.6L30.1 88.2M124.7 51.6L45.7 97.2M140.3 60.6L61.3 106.2M155.9 69.6L76.9 115.2M171.5 78.6L92.5 124.2M187.1 87.6L108.1 133.2M202.6 96.6L123.7 142.2M218.2 105.6L139.3 151.2M-15.6 -11.4L217.2 123.0M-31.2 -2.4L201.6 132.0M-46.8 6.6L186.0 141.0M-62.4 15.6L170.4 150.0M-77.9 24.6L154.8 159.0"/><g data-sp="speed and power checks"><g data-state="notrun"><polygon class="tex" points="-47.8,16.8 -20.8,32.4 -35.3,40.8 -62.4,25.2"/><path class="ghost" d="M-47.8 16.8L-20.8 32.4M-20.8 32.4L-35.3 40.8M-35.3 40.8L-62.4 25.2M-62.4 25.2L-47.8 16.8M-47.8 6.0L-20.8 21.6M-20.8 21.6L-35.3 30.0M-35.3 30.0L-62.4 14.4M-62.4 14.4L-47.8 6.0M-47.8 16.8L-47.8 6.0M-20.8 32.4L-20.8 21.6M-35.3 40.8L-35.3 30.0M-62.4 25.2L-62.4 14.4"/></g></g><g data-sp="speed and power checks"><path class="dash" d="M-34.3 19.8L-19.7 11.4"/></g><g data-sp="probe and channels"><polygon class="ft e" points="-22.9,4.2 20.8,29.4 14.5,33.0 -29.1,7.8"/><polygon class="fl e" points="-29.1,10.8 14.5,36.0 14.5,33.0 -29.1,7.8"/><polygon class="fr e" points="20.8,32.4 14.5,36.0 14.5,33.0 20.8,29.4"/></g><g data-sp="probe and channels"><polygon class="ft e" points="21.8,23.4 32.2,29.4 19.7,36.6 9.4,30.6"/><polygon class="fl e" points="9.4,36.6 19.7,42.6 19.7,36.6 9.4,30.6"/><polygon class="fr e" points="32.2,35.4 19.7,42.6 19.7,36.6 32.2,29.4"/></g><g data-sp="probe and channels"><path class="ln" d="M-21.3 6.9L-24.4 8.7"/></g><g data-sp="probe and channels"><path class="ln" d="M-16.1 9.9L-19.2 11.7"/></g><g data-sp="probe and channels"><path class="ln" d="M-10.9 12.9L-14.0 14.7"/></g><g data-sp="probe and channels"><path class="ln" d="M-5.7 15.9L-8.8 17.7"/></g><g data-sp="probe and channels"><path class="ln" d="M-0.5 18.9L-3.6 20.7"/></g><g data-sp="probe and channels"><path class="ln" d="M4.7 21.9L1.6 23.7"/></g><g data-sp="probe and channels"><path class="ln" d="M9.9 24.9L6.8 26.7"/></g><g data-sp="probe and channels"><path class="ln" d="M26.0 35.4L46.8 47.4"/></g><g data-sp="implant chip"><polygon class="ft e" points="70.7,32.4 172.5,91.2 124.7,118.8 22.9,60.0"/><polygon class="fl e" points="22.9,64.8 124.7,123.6 124.7,118.8 22.9,60.0"/><polygon class="fr e" points="172.5,96.0 124.7,123.6 124.7,118.8 172.5,91.2"/></g><g data-sp="shrunk AI model"><polygon class="ft e" points="69.6,22.2 102.9,41.4 67.5,61.8 34.3,42.6"/><polygon class="fl e" points="34.3,59.4 67.5,78.6 67.5,61.8 34.3,42.6"/><polygon class="fr e" points="102.9,58.2 67.5,78.6 67.5,61.8 102.9,41.4"/></g><g data-sp="shrunk AI model"><path class="ln" d="M73.8 36.6L73.8 29.4"/></g><g data-sp="shrunk AI model"><path class="ln" d="M83.1 42.0L83.1 34.8"/></g><g data-sp="shrunk AI model"><path class="ln" d="M92.5 47.4L92.5 40.2"/></g><g data-sp="channel slices"><g class="focus"><polygon class="ft e" points="106.0,48.0 109.3,49.9 74.0,70.3 70.7,68.4"/><polygon class="fl e" points="70.7,80.4 74.0,82.3 74.0,70.3 70.7,68.4"/><polygon class="fr e" points="109.3,61.9 74.0,82.3 74.0,70.3 109.3,49.9"/></g></g><g data-sp="channel slices"><g class="focus"><polygon class="ft e" points="110.7,50.7 114.0,52.6 78.7,73.0 75.3,71.1"/><polygon class="fl e" points="75.3,83.1 78.7,85.0 78.7,73.0 75.3,71.1"/><polygon class="fr e" points="114.0,64.6 78.7,85.0 78.7,73.0 114.0,52.6"/></g></g><g data-sp="channel slices"><g class="focus"><polygon class="ft e" points="115.4,53.4 118.7,55.3 83.3,75.7 80.0,73.8"/><polygon class="fl e" points="80.0,85.8 83.3,87.7 83.3,75.7 80.0,73.8"/><polygon class="fr e" points="118.7,67.3 83.3,87.7 83.3,75.7 118.7,55.3"/></g></g><g data-sp="channel slices"><g class="focus"><polygon class="ft e" points="120.0,56.1 123.4,58.0 88.0,78.4 84.7,76.5"/><polygon class="fl e" points="84.7,88.5 88.0,90.4 88.0,78.4 84.7,76.5"/><polygon class="fr e" points="123.4,70.0 88.0,90.4 88.0,78.4 123.4,58.0"/></g></g><g data-sp="channel slices"><g class="focus"><polygon class="ft e" points="124.7,58.8 128.0,60.7 92.7,81.1 89.4,79.2"/><polygon class="fl e" points="89.4,91.2 92.7,93.1 92.7,81.1 89.4,79.2"/><polygon class="fr e" points="128.0,72.7 92.7,93.1 92.7,81.1 128.0,60.7"/></g></g><g data-sp="channel slices"><g class="focus"><polygon class="ft e" points="129.4,61.5 132.7,63.4 97.4,83.8 94.1,81.9"/><polygon class="fl e" points="94.1,93.9 97.4,95.8 97.4,83.8 94.1,81.9"/><polygon class="fr e" points="132.7,75.4 97.4,95.8 97.4,83.8 132.7,63.4"/></g></g><g data-sp="memory limit"><path class="dash" d="M97.7 98.3L121.6 112.1"/></g><g data-sp="memory limit"><polygon class="ft e" points="160.0,69.6 162.6,71.1 127.3,91.5 124.7,90.0"/><polygon class="fl e" points="124.7,111.6 127.3,113.1 127.3,91.5 124.7,90.0"/><polygon class="fr e" points="162.6,92.7 127.3,113.1 127.3,91.5 162.6,71.1"/></g><g data-sp="speed and power checks"><polygon class="ft e" points="165.2,105.0 172.5,109.2 165.2,113.4 158.0,109.2"/><polygon class="fl e" points="158.0,118.8 165.2,123.0 165.2,113.4 158.0,109.2"/><polygon class="fr e" points="172.5,118.8 165.2,123.0 165.2,113.4 172.5,109.2"/></g><g data-sp="speed and power checks"><polygon class="ft e" points="176.7,108.0 183.9,112.2 176.7,116.4 169.4,112.2"/><polygon class="fl e" points="169.4,125.4 176.7,129.6 176.7,116.4 169.4,112.2"/><polygon class="fr e" points="183.9,125.4 176.7,129.6 176.7,116.4 183.9,112.2"/></g><g data-sp="speed and power checks"><polygon class="ft e" points="188.1,111.0 195.4,115.2 188.1,119.4 180.8,115.2"/><polygon class="fl e" points="180.8,132.0 188.1,136.2 188.1,119.4 180.8,115.2"/><polygon class="fr e" points="195.4,132.0 188.1,136.2 188.1,119.4 195.4,115.2"/></g><g data-sp="channel slices"><polygon class="halo" points="124.7,91.0 121.5,92.6 118.0,93.9 114.2,95.0 110.2,95.8 106.1,96.3 101.8,96.4 97.6,96.3 93.5,95.8 89.5,95.0 85.7,93.9 82.2,92.6 79.0,91.0 76.2,89.1 73.8,87.1 72.0,84.9 70.6,82.6 69.8,80.2 69.5,77.8 69.8,75.3 70.6,72.9 72.0,70.6 73.8,68.4 76.2,66.4 79.0,64.6 82.2,62.9 85.7,61.6 89.5,60.5 93.5,59.7 97.6,59.3 101.8,59.1 106.1,59.3 110.2,59.7 114.2,60.5 118.0,61.6 121.5,62.9 124.7,64.6 127.5,66.4 129.8,68.4 131.7,70.6 133.1,72.9 133.9,75.3 134.2,77.8 133.9,80.2 133.1,82.6 131.7,84.9 129.8,87.1 127.5,89.1"/></g><path class="co-l" d="M-7.3 16.2L-47.3 -23.8"/><circle class="co-d" cx="-7.3" cy="16.2" r="2.6"/><path class="co-l" d="M86.3 31.8L96.3 -38.2"/><circle class="co-d" cx="86.3" cy="31.8" r="2.6"/><path class="co-l co-f" d="M119.5 55.8L209.5 -4.2"/><circle class="co-d co-f" cx="119.5" cy="55.8" r="2.6"/><path class="co-l" d="M152.8 75.0L222.8 75.0"/><circle class="co-d" cx="152.8" cy="75.0" r="2.6"/><path class="co-l" d="M176.7 112.2L206.7 152.2"/><circle class="co-d" cx="176.7" cy="112.2" r="2.6"/><path class="co-l" d="M-48.8 27.0L-68.8 77.0"/><circle class="co-d" cx="-48.8" cy="27.0" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:26.80%;--y:19.21%"><span class="hk-co__k" aria-hidden="true">A</span><b>Probe</b><span class="hk-co__v">one slice for each channel</span></span><span class="hk-co" data-side="above" style="--x:51.46%;--y:13.72%"><span class="hk-co__k" aria-hidden="true">B</span><b>AI model, shrunk</b><span class="hk-co__v">fixed sample model, 1.6 MB</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:70.92%;--y:26.68%"><span class="hk-co__k" aria-hidden="true">C</span><b>Channel slices</b><span class="hk-co__v">working memory, grows with channels</span></span><span class="hk-co" data-side="right" style="--x:73.20%;--y:56.86%"><span class="hk-co__k" aria-hidden="true">D</span><b>Memory limit</b><span class="hk-co__v">4 MB on the implant chip</span></span><span class="hk-co" data-side="below" style="--x:70.43%;--y:86.28%"><span class="hk-co__k" aria-hidden="true">E</span><b>Speed, power, warming</b><span class="hk-co__v">do not move with channels</span></span><span class="hk-co" data-side="below" data-state="notrun" style="--x:23.10%;--y:57.62%"><span class="hk-co__k" aria-hidden="true">F</span><b>Your own recordings</b><span class="hk-co__v">not built yet; a gap</span></span></div></div><ul class="hk-sr"><li>A: Probe, one slice for each channel</li><li>B: AI model, shrunk, fixed sample model, 1.6 MB</li><li>C: Channel slices, working memory, grows with channels</li><li>D: Memory limit, 4 MB on the implant chip</li><li>E: Speed, power, warming, do not move with channels</li><li>F: Your own recordings, not built yet; a gap (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">C is in colour: each channel adds a slice until the slices meet the wall at D. F is a gap, not a part.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ </div>
+ <p class="hk-slide__plate">04 <span>/ 09</span></p>
+ </section>
+
+ <section id="s5" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s5-h">
+ <p class="hk-kicker"><span>What exists today, and what does not</span><span>Honest state</span></p>
+ <h2 id="s5-h" class="hk-slide__head">The check screen runs on our own machines, but <em>no real chip has checked its figures</em></h2>
+ <div class="hk-slide__body">
+ <div>
+ <h3>Exists today</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>One check screen.</b> <span>Three inputs in, a pass or fail on each limit out, and the channel ruler.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>Saved results.</b> <span>Each run is kept in that browser's own demo workspace, with a run code and a fingerprint code.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>An example run.</b> <span>By the code's own count, 1,536 channels use 1.975 MB of the implant chip's 4 MB. It fits about 9,830 channels in all.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ </div>
+ <div>
+ <h3>Does not exist yet</h3>
+ <ul class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>A test on a real chip.</b> <span>It never runs on a chip. No chip, recording or user test has run.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Your own recordings or model.</b> <span>Uploading recordings is not built. Every model is treated as the same size.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Sign-up and payment.</b> <span>Not built. Nothing is on sale.</span></div></li>
+ </ul>
+ </div>
+ <ol class="hk-gates hk-gates--row hk-slide__wide" aria-label="Four gates before a team relies on it, none passed">
+ <li><b>A chip power engineer reviews the formulas</b><span>not started</span></li>
+ <li><b>Figures compared with one real chip</b><span>not started</span></li>
+ <li><b>A probe or chip team tries it</b><span>not started</span></li>
+ <li><b>Medical device question answered</b><span>not started</span></li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">Not tested with real users. Not cleared by the FDA. Whether a design tool like this needs clearance has not been checked.</p>
+ <p class="hk-slide__plate">05 <span>/ 09</span></p>
+ </section>
+
+ <section id="s6" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s6-h">
+ <p class="hk-kicker"><span>Why now</span><span>What teams use today</span></p>
+ <h2 id="s6-h" class="hk-slide__head">Our memos describe probes with 1,024 channels, so <em>the chip fit question may come earlier in design</em></h2>
+ <div class="hk-slide__body">
+ <div>
+ <h3>Why now, from this site's memos</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Probes with more recording sites.</b> <span>For example, our Neuralink memo describes a 1,024-channel implant. Our Precision Neuroscience memo describes 1,024 electrodes on one film.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Shrinking decides whether a model fits.</b> <span>At 2 bytes a setting, our 3.2-million-setting sample model needs 6.4 million bytes, too big for 4 MB. At half a byte it needs 1.6 million.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ </div>
+ <div>
+ <h3>What teams use today, our summary</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">A</span><div><b>Hand sums or a spreadsheet.</b> <span>Written by the chip team itself.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">B</span><div><b>Detailed chip power analysis.</b> <span>Exact, but it comes late, once the chip design exists.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">C</span><div><b>Keep the model off the implant.</b> <span>Run it on a wearable chip or a bedside computer by default.</span></div></li>
+ </ul>
+ </div>
+ </div>
+ <p class="hk-slide__foot">Row 1 is this site's memo summary, not a checked public source. We have not asked any chip team how they size models today.</p>
+ <p class="hk-slide__plate">06 <span>/ 09</span></p>
+ </section>
+
+ <section id="s7" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s7-h">
+ <p class="hk-kicker"><span>Risks</span><span>What would prove us wrong</span></p>
+ <h2 id="s7-h" class="hk-slide__head">Six ways NeuroSpike Edge could be the wrong tool, and <em>the cheapest test for each</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The formulas are far from real chips.</b> <span>Test: compare the example run with one real chip's figures, shared by a chip team.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Channel count should move speed and power.</b> <span>Today it moves memory only. Test: a chip power engineer reviews the formula.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Every model is the same size.</b> <span>Test: add a model size input, then see whether any verdict changes.</span></div></li>
+ </ol>
+ <ol class="hk-rows" start="4">
+ <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Engineers already do this in a spreadsheet.</b> <span>Test: ask a few chip engineers what they use now, and what it misses.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Our fixed limits are wrong.</b> <span>We set 20 ms (thousandths of a second), 2 °C and 3 accuracy points ourselves; they are not measured. Test: check each against published guidance.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">6</span><div><b>A pass is read as a chip approval.</b> <span>Test: show the result sheet to engineers and note what they misread.</span></div></li>
+ </ol>
+ </div>
+ <p class="hk-slide__foot">Each risk is our own reading. None has been tested with a chip team.</p>
+ <p class="hk-slide__plate">07 <span>/ 09</span></p>
+ </section>
+
+ <section id="s8" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s8-h">
+ <p class="hk-kicker"><span>The plan</span><span>Next three steps</span></p>
+ <h2 id="s8-h" class="hk-slide__head">The next three steps are a formula review, real model sizes and one team conversation, and <em>none has started</em></h2>
+ <div class="hk-slide__body">
+ <ol class="hk-slide__steps hk-slide__wide">
+ <li data-state="notrun"><b>Have a chip power engineer review the formulas</b>Memory, speed, power and warming, and the fixed limits, checked by someone qualified. <span class="hk-pill hk-pill--notrun">Not started</span></li>
+ <li data-state="notrun"><b>Let each model have its own size</b>So the model and its number format change the answer, not only the channel count. <span class="hk-pill hk-pill--notrun">Not started</span></li>
+ <li data-state="notrun"><b>Talk with one probe or chip team</b>Sample figures only, compared with how the team sizes models today. <span class="hk-pill hk-pill--notrun">Not started</span></li>
+ </ol>
+ <ul class="hk-rows hk-slide__wide">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">$</span><div><b>Example prices, if it is ever sold.</b> <span>$899 a month for up to 10 people, or $2,999 a month for up to 50. Example price, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ </div>
+ <p class="hk-slide__foot">Plans, not promises. The prices show scale only; payment is not built and nothing is on sale.</p>
+ <p class="hk-slide__plate">08 <span>/ 09</span></p>
+ </section>
+
+ <section id="s9" class="hk-slide" data-hk-scope data-hk-step aria-labelledby="s9-h">
+ <p class="hk-kicker"><span>What we are asking for</span><span>A conversation</span></p>
+ <h2 id="s9-h" class="hk-slide__head">We are asking a chip or probe team <em>for a conversation</em>, not for money</h2>
+ <div class="hk-slide__body">
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>A chip or probe engineer.</b> <span>Try the check screen with sample figures. Tell the NeuroForge OS team what is wrong or missing.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>A chip power engineer.</b> <span>Tell us which formula or limit is furthest from a real chip.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>When we would ask for money.</b> <span>Our proposal: only after the slide 8 review finds the formulas usable, and the team in step 3 asks to keep trying it.</span></div></li>
+ </ol>
+ <div>
+ <p class="hk-zone"><span><b>No contact route yet.</b> The owner has not decided how people reach us.</span></p>
+ <p>The check screen needs the prototype's server running. Without it, the screen opens but gives no result.</p>
+ <p class="hk-panel__acts"><a class="hk-btn" href="../../products/neurospike-edge/">Open the check screen</a><a class="hk-btn hk-btn--ghost" href="../papers/neurospike-edge.html">Read the white paper</a></p>
+ </div>
+ </div>
+ <p class="hk-slide__foot">We name no amount. There is no pilot and no sign-up list yet.</p>
+ <p class="hk-slide__plate">09 <span>/ 09</span></p>
+ </section>
+
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neurospike-edge.html">NeuroSpike Edge product page</a></li>
+ <li><a href="../papers/neurospike-edge.html">White paper</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ <li><a href="../memos/neuralink.html">Neuralink memo, cited on slide 6</a></li>
+ <li><a href="../memos/precision-neuroscience.html">Precision Neuroscience memo, cited on slide 6</a></li>
+ </ul>
+ </nav>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

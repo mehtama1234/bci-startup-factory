@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SteerDBS Neuro · White paper</title>
+<meta name="description" content="A white paper on SteerDBS Neuro, our untested idea for a steerable deep brain stimulation lead whose clinic tablet refuses any setting that crosses a safety line. The problem, how it would work, evidence by label, gaps, and the regulation path.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* SteerDBS Neuro only: the mark and wordmark, copied from the idea page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about SteerDBS Neuro">
+ <a href="../startups/steerdbs-neuro.html">Idea page</a>
+ <a href="../memos/steerdbs-neuro.html">Full notes (memo)</a>
+ <a href="../decks/steerdbs-neuro.html">Slide deck</a>
+ <a href="steerdbs-neuro.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">SteerDBS Neuro <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it would work</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Our idea, not a product</span><span>Untested</span></p>
+ <svg class="hk-mark" width="216" height="40" viewBox="0 0 216 40" role="img" aria-label="SteerDBS Neuro mark: a lead with one segment switched on, its pulses leaning right, away from a dashed safety line on the left"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 5.2 C 3.9 12, 3.3 20.4, 3.8 27.6 S 3.5 33.4, 3.7 35.6" stroke-width="1.2" stroke-dasharray="1.6 2.6"/><path d="M11.2 1.8 C 11.4 10.4, 10.9 21.6, 11.3 30.2 C 11.5 35.6, 13 37.8, 14.6 37.9 C 16.3 38, 17.6 35.8, 17.7 30.4 C 18 21.4, 17.6 10.2, 17.9 1.6" stroke-width="1.5"/><path d="M11.1 12.6 C 13.2 13.1, 15.6 13, 17.8 12.4M11.2 26.4 C 13.4 26.9, 15.6 26.8, 17.7 26.2" stroke-width="1.1"/><path d="M14.5 13.2 C 14.6 17, 14.4 22, 14.6 26.6" stroke-width=".9"/><path d="M22.4 16.4 C 23.8 18.3, 23.9 21.4, 22.5 23.4" stroke-width="1.4"/><path d="M26.6 13.6 C 29.3 17, 29.4 22.6, 26.8 26" stroke-width="1.2"/><path d="M31.1 10.9 C 35 15.8, 35.1 23.9, 31.3 28.8" stroke-width="1" stroke-dasharray="2.2 2.4"/></g><g fill="currentColor"><path d="M15.4 16.4 C 16.4 16.2, 17.6 16.3, 18.5 16.6 L 18.4 23.6 C 17.5 23.8, 16.4 23.8, 15.4 23.6 Z"/></g><text x="46" y="26">SteerDBS<tspan class="hk-mark__tag" dx="7">NEURO</tspan></text></svg>
+ <h1>SteerDBS Neuro: <em>a steerable brain lead whose tablet refuses any setting that crosses a safety line</em></h1>
+ <p class="hk-lede">For movement disorder neurologists, nurses, surgeons and lead makers who want the plan, its numbers and its gaps in one place.</p>
+ <p class="hk-paper__by">Written by Sense.Silicon, December 2026. SteerDBS Neuro is a made-up working name. We plan brain-device companies and raise money for them, so we are not a neutral judge.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it would work</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">SteerDBS Neuro in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>SteerDBS Neuro is our untested plan for deep brain stimulation (DBS) in people with Parkinson's disease or essential tremor.</li>
+ <li>A lead with split contacts would lean the pulses toward the target, away from nerves that carry speech and movement.</li>
+ <li>Steering is already sold by large makers. Our own idea is a safety line on the clinic tablet, plus a separate hardware cut-off.</li>
+ <li>Nothing is built or tested in gel, in an animal or in a person. It is not cleared by the FDA.</li>
+ <li>We would like two conversations: a movement disorder clinic about our paper screens, and a lead maker about the safety line.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">Pulses that calm a tremor can also slur speech</h2>
+ <p>DBS sends small electrical pulses through a thin wire, called a lead, placed deep in the brain. A chest unit makes the pulses and holds the battery.</p>
+ <p>For many people with Parkinson's disease or essential tremor, the pulses calm shaking and stiffness. Essential tremor is shaking, often of the hands, that is not caused by Parkinson's.</p>
+ <p>The illness sets the target area. Essential tremor is usually treated in part of the thalamus called VIM (ventral intermediate nucleus).</p>
+ <p>For Parkinson's, the usual targets are the STN (subthalamic nucleus) or the GPi (globus pallidus internus).</p>
+ <p>A standard lead sends pulses out in every direction. Some reach a nearby nerve pathway by mistake. The patient can then get slurred speech or a pulling muscle.</p>
+ <p>Our notes name that pathway the internal capsule: a bundle of nerve fibres that carries movement and speech signals. The screens always call it the nerve pathway.</p>
+ <p>We have not interviewed any patients, carers, nurses or surgeons yet. What follows is our reading of their needs, not their words.</p>
+ <h3>Three groups meet this problem</h3>
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Patients and carers.</b> <span>They need the shaking calmed without losing clear speech, and calm words when something goes wrong.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Nurses and neurologists who tune the settings.</b> <span>They try settings while the patient walks and talks. Slurred speech or a pulling muscle often shows within seconds, but some benefits and some unwanted movements can take minutes or longer.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Surgeons and hospitals.</b> <span>The surgeon places the lead. The hospital buys it, often through purchasing groups that serve many hospitals at once.</span></div></li>
+ </ol>
+ <h3>Why choosing a setting is hard</h3>
+ <p>A steerable lead has contacts split into segments that face different ways. The current on each one can be set on its own, so the pulses lean one way.</p>
+ <p>That helps, but it multiplies the choices. With eight contacts there are many possible settings. Picking well needs careful maths about which tissue each setting reaches.</p>
+ <p>A mistake can switch on the nerve pathway next to the target. Today the nurse may find out only when speech changes.</p>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">?</span><div><b>How long tuning takes today.</b> <span>Our notes hold a figure with no public source, so we do not quote it. Shorter visits are our goal, never measured.</span></div><span class="hk-pill hk-pill--notrun">No source</span></li>
+ </ul>
+  </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">One segment leans the pulses, and a safety line fences off the nerve pathway</h2>
+ <p>Use would start the way DBS starts today. A surgeon places the lead and the chest unit in one operation.</p>
+ <p>After healing, a nurse or neurologist tunes the settings on a clinic tablet. The patient goes home with a small remote and a bedside hub.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:2.373"><svg class="dk" viewBox="-264.45 -97.13 589.18 248.33" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The planned SteerDBS lead in a slice of deep brain, one contact segment switched on and steering pulses toward a target area, with a safety line fenced off in front of a nerve pathway"><title>The planned SteerDBS lead in a slice of deep brain, one contact segment switched on and steering pulses toward a target area, with a safety line fenced off in front of a nerve pathway</title><polygon class="sh" points="0.0,12.0 72.7,54.0 10.4,90.0 -62.4,48.0"/><polygon class="ft e" points="0.0,-24.0 166.3,72.0 72.7,126.0 -93.5,30.0"/><polygon class="fl e" points="-93.5,36.0 72.7,132.0 72.7,126.0 -93.5,30.0"/><polygon class="fr e" points="166.3,78.0 72.7,132.0 72.7,126.0 166.3,72.0"/><polygon class="side-h" points="-93.5,36.0 72.7,132.0 72.7,126.0 -93.5,30.0"/><path class="gl" d="M15.6 -15.0L-77.9 39.0M31.2 -6.0L-62.4 48.0M46.8 3.0L-46.8 57.0M62.4 12.0L-31.2 66.0M77.9 21.0L-15.6 75.0M93.5 30.0L0.0 84.0M109.1 39.0L15.6 93.0M124.7 48.0L31.2 102.0M140.3 57.0L46.8 111.0M155.9 66.0L62.4 120.0M-15.6 -15.0L150.7 81.0M-31.2 -6.0L135.1 90.0M-46.8 3.0L119.5 99.0M-62.4 12.0L103.9 108.0M-77.9 21.0L88.3 117.0"/><g data-sp="deep brain slice"><polygon class="ft e" points="0.0,-18.0 72.7,24.0 10.4,60.0 -62.4,18.0"/><polygon class="fl e" points="-62.4,30.0 10.4,72.0 10.4,60.0 -62.4,18.0"/><polygon class="fr e" points="72.7,36.0 10.4,72.0 10.4,60.0 72.7,24.0"/></g><g data-sp="nerve pathway"><polygon class="ft e" points="0.0,-49.2 6.2,-45.6 -47.8,-14.4 -54.0,-18.0"/><polygon class="fl e" points="-54.0,18.0 -47.8,21.6 -47.8,-14.4 -54.0,-18.0"/><polygon class="fr e" points="6.2,-9.6 -47.8,21.6 -47.8,-14.4 6.2,-45.6"/></g><g data-sp="nerve pathway"><path class="ln-fill" d="M4.2 -15.6L-45.7 13.2"/></g><g data-sp="nerve pathway"><path class="ln-fill" d="M4.2 -22.8L-45.7 6.0"/></g><g data-sp="nerve pathway"><path class="ln-fill" d="M4.2 -30.0L-45.7 -1.2"/></g><g data-sp="nerve pathway"><path class="ln-fill" d="M4.2 -37.2L-45.7 -8.4"/></g><g data-sp="safety line"><path class="ghost" d="M14.5 -6.0 L-41.6 26.4 L-41.6 -14.4 L14.5 -46.8 L14.5 -6.0"/></g><g data-sp="safety line"><path class="dash" d="M3.1 0.6L3.1 -40.2"/></g><g data-sp="safety line"><path class="dash" d="M-8.3 7.2L-8.3 -33.6"/></g><g data-sp="safety line"><path class="dash" d="M-19.7 13.8L-19.7 -27.0"/></g><g data-sp="safety line"><path class="dash" d="M-31.2 20.4L-31.2 -20.4"/></g><g data-sp="target area"><polygon class="fr e" points="18.7,-0.6 18.9,-2.2 19.6,-3.8 20.7,-5.2 22.1,-6.6 23.9,-7.8 26.0,-8.8 28.4,-9.7 30.9,-10.3 33.6,-10.7 36.4,-10.8 39.1,-10.7 41.8,-10.3 44.4,-9.7 46.7,-8.8 48.8,-7.8 50.6,-6.6 52.1,-5.2 53.1,-3.8 53.8,-2.2 54.0,-0.6 54.0,25.8 53.8,27.4 53.1,28.9 52.1,30.4 50.6,31.8 48.8,33.0 46.7,34.0 44.4,34.9 41.8,35.5 39.1,35.8 36.4,36.0 33.6,35.8 30.9,35.5 28.4,34.9 26.0,34.0 23.9,33.0 22.1,31.8 20.7,30.4 19.6,28.9 18.9,27.4 18.7,25.8"/><polygon class="ft e" points="48.8,6.6 46.7,7.6 44.4,8.5 41.8,9.1 39.1,9.4 36.4,9.6 33.6,9.4 30.9,9.1 28.4,8.5 26.0,7.6 23.9,6.6 22.1,5.4 20.7,4.0 19.6,2.5 19.0,1.0 18.7,-0.6 19.0,-2.2 19.6,-3.8 20.7,-5.2 22.1,-6.6 23.9,-7.8 26.0,-8.8 28.4,-9.7 30.9,-10.3 33.6,-10.7 36.4,-10.8 39.1,-10.7 41.8,-10.3 44.4,-9.7 46.7,-8.8 48.8,-7.8 50.6,-6.6 52.1,-5.2 53.1,-3.8 53.8,-2.2 54.0,-0.6 53.8,1.0 53.1,2.5 52.1,4.0 50.6,5.4"/><polygon class="ln-fill" points="44.7,4.2 43.3,4.9 41.7,5.4 40.0,5.8 38.2,6.1 36.4,6.2 34.5,6.1 32.7,5.8 31.0,5.4 29.5,4.9 28.1,4.2 26.9,3.4 25.9,2.5 25.2,1.5 24.8,0.4 24.6,-0.6 24.8,-1.7 25.2,-2.7 25.9,-3.7 26.9,-4.6 28.1,-5.4 29.5,-6.1 31.0,-6.7 32.7,-7.1 34.5,-7.3 36.4,-7.4 38.2,-7.3 40.0,-7.1 41.7,-6.7 43.3,-6.1 44.7,-5.4 45.9,-4.6 46.8,-3.7 47.6,-2.7 48.0,-1.7 48.1,-0.6 48.0,0.4 47.6,1.5 46.8,2.5 45.9,3.4"/><polygon class="ln-fill" points="40.5,1.8 39.8,2.1 39.0,2.4 38.2,2.6 37.3,2.7 36.4,2.8 35.5,2.7 34.6,2.6 33.7,2.4 32.9,2.1 32.2,1.8 31.6,1.4 31.1,0.9 30.8,0.4 30.6,-0.1 30.5,-0.6 30.6,-1.1 30.8,-1.7 31.1,-2.2 31.6,-2.6 32.2,-3.0 32.9,-3.4 33.7,-3.6 34.6,-3.8 35.5,-4.0 36.4,-4.0 37.3,-4.0 38.2,-3.8 39.0,-3.6 39.8,-3.4 40.5,-3.0 41.1,-2.6 41.6,-2.2 42.0,-1.7 42.2,-1.1 42.3,-0.6 42.2,-0.1 42.0,0.4 41.6,0.9 41.1,1.4"/></g><g data-sp="lead"><polygon class="fr e" points="-16.3,-57.6 -16.2,-58.1 -16.0,-58.7 -15.6,-59.1 -15.2,-59.6 -14.6,-60.0 -13.8,-60.4 -13.1,-60.6 -12.2,-60.8 -11.3,-61.0 -10.4,-61.0 -9.5,-61.0 -8.6,-60.8 -7.7,-60.6 -6.9,-60.4 -6.2,-60.0 -5.6,-59.6 -5.2,-59.1 -4.8,-58.7 -4.6,-58.1 -4.5,-57.6 -4.5,21.0 -4.6,21.5 -4.8,22.0 -5.2,22.5 -5.6,23.0 -6.2,23.4 -6.9,23.7 -7.7,24.0 -8.6,24.2 -9.5,24.3 -10.4,24.4 -11.3,24.3 -12.2,24.2 -13.1,24.0 -13.8,23.7 -14.6,23.4 -15.2,23.0 -15.6,22.5 -16.0,22.0 -16.2,21.5 -16.3,21.0"/><polygon class="ft e" points="-6.2,-55.2 -6.9,-54.9 -7.7,-54.6 -8.6,-54.4 -9.5,-54.3 -10.4,-54.2 -11.3,-54.3 -12.2,-54.4 -13.1,-54.6 -13.8,-54.9 -14.5,-55.2 -15.1,-55.6 -15.6,-56.1 -16.0,-56.6 -16.2,-57.1 -16.3,-57.6 -16.2,-58.1 -16.0,-58.7 -15.6,-59.2 -15.1,-59.6 -14.5,-60.0 -13.8,-60.4 -13.1,-60.6 -12.2,-60.8 -11.3,-61.0 -10.4,-61.0 -9.5,-61.0 -8.6,-60.8 -7.7,-60.6 -6.9,-60.4 -6.2,-60.0 -5.6,-59.6 -5.2,-59.2 -4.8,-58.7 -4.6,-58.1 -4.5,-57.6 -4.6,-57.1 -4.8,-56.6 -5.2,-56.1 -5.6,-55.6"/></g><g data-sp="lead"><polygon class="fr e" points="-16.9,12.9 -16.8,12.4 -16.5,11.8 -16.1,11.2 -15.6,10.8 -15.0,10.3 -14.2,9.9 -13.3,9.6 -12.4,9.4 -11.4,9.3 -10.4,9.2 -9.4,9.3 -8.4,9.4 -7.5,9.6 -6.6,9.9 -5.8,10.3 -5.2,10.8 -4.6,11.2 -4.2,11.8 -4.0,12.4 -3.9,12.9 -3.9,18.0 -4.0,18.6 -4.2,19.1 -4.6,19.7 -5.2,20.2 -5.8,20.6 -6.6,21.0 -7.5,21.3 -8.4,21.5 -9.4,21.7 -10.4,21.7 -11.4,21.7 -12.4,21.5 -13.3,21.3 -14.2,21.0 -15.0,20.6 -15.6,20.2 -16.1,19.7 -16.5,19.1 -16.8,18.6 -16.9,18.0"/><polygon class="ft e" points="-5.8,15.6 -6.6,16.0 -7.5,16.3 -8.4,16.5 -9.4,16.6 -10.4,16.7 -11.4,16.6 -12.4,16.5 -13.3,16.3 -14.2,16.0 -15.0,15.6 -15.6,15.1 -16.2,14.6 -16.5,14.1 -16.8,13.5 -16.9,12.9 -16.8,12.4 -16.5,11.8 -16.2,11.3 -15.6,10.8 -15.0,10.3 -14.2,9.9 -13.3,9.6 -12.4,9.4 -11.4,9.3 -10.4,9.2 -9.4,9.3 -8.4,9.4 -7.5,9.6 -6.6,9.9 -5.8,10.3 -5.2,10.8 -4.6,11.3 -4.2,11.8 -4.0,12.4 -3.9,12.9 -4.0,13.5 -4.2,14.1 -4.6,14.6 -5.2,15.1"/></g><g data-sp="lead"><polygon class="fr e" points="-16.9,5.2 -16.8,4.6 -16.5,4.0 -16.1,3.5 -15.6,3.0 -15.0,2.5 -14.2,2.1 -13.3,1.8 -12.4,1.6 -11.4,1.5 -10.4,1.4 -9.4,1.5 -8.4,1.6 -7.5,1.8 -6.6,2.1 -5.8,2.5 -5.2,3.0 -4.6,3.5 -4.2,4.0 -4.0,4.6 -3.9,5.2 -3.9,10.2 -4.0,10.8 -4.2,11.3 -4.6,11.9 -5.2,12.4 -5.8,12.8 -6.6,13.2 -7.5,13.5 -8.4,13.7 -9.4,13.9 -10.4,13.9 -11.4,13.9 -12.4,13.7 -13.3,13.5 -14.2,13.2 -15.0,12.8 -15.6,12.4 -16.1,11.9 -16.5,11.3 -16.8,10.8 -16.9,10.2"/><polygon class="ft e" points="-5.8,7.8 -6.6,8.2 -7.5,8.5 -8.4,8.7 -9.4,8.8 -10.4,8.9 -11.4,8.8 -12.4,8.7 -13.3,8.5 -14.2,8.2 -15.0,7.8 -15.6,7.3 -16.2,6.8 -16.5,6.3 -16.8,5.7 -16.9,5.1 -16.8,4.6 -16.5,4.0 -16.2,3.5 -15.6,3.0 -15.0,2.5 -14.2,2.1 -13.3,1.8 -12.4,1.6 -11.4,1.5 -10.4,1.4 -9.4,1.5 -8.4,1.6 -7.5,1.8 -6.6,2.1 -5.8,2.5 -5.2,3.0 -4.6,3.5 -4.2,4.0 -4.0,4.6 -3.9,5.1 -4.0,5.7 -4.2,6.3 -4.6,6.8 -5.2,7.3"/></g><g data-sp="lead"><polygon class="fr e" points="-16.9,-2.6 -16.8,-3.2 -16.5,-3.8 -16.1,-4.3 -15.6,-4.8 -15.0,-5.3 -14.2,-5.7 -13.3,-6.0 -12.4,-6.2 -11.4,-6.3 -10.4,-6.4 -9.4,-6.3 -8.4,-6.2 -7.5,-6.0 -6.6,-5.7 -5.8,-5.3 -5.2,-4.8 -4.6,-4.3 -4.2,-3.8 -4.0,-3.2 -3.9,-2.6 -3.9,2.4 -4.0,3.0 -4.2,3.5 -4.6,4.1 -5.2,4.6 -5.8,5.0 -6.6,5.4 -7.5,5.7 -8.4,5.9 -9.4,6.1 -10.4,6.1 -11.4,6.1 -12.4,5.9 -13.3,5.7 -14.2,5.4 -15.0,5.0 -15.6,4.6 -16.1,4.1 -16.5,3.5 -16.8,3.0 -16.9,2.4"/><polygon class="ft e" points="-5.8,-0.0 -6.6,0.4 -7.5,0.7 -8.4,0.9 -9.4,1.0 -10.4,1.1 -11.4,1.0 -12.4,0.9 -13.3,0.7 -14.2,0.4 -15.0,-0.0 -15.6,-0.5 -16.2,-1.0 -16.5,-1.5 -16.8,-2.1 -16.9,-2.7 -16.8,-3.2 -16.5,-3.8 -16.2,-4.3 -15.6,-4.8 -15.0,-5.3 -14.2,-5.7 -13.3,-6.0 -12.4,-6.2 -11.4,-6.3 -10.4,-6.4 -9.4,-6.3 -8.4,-6.2 -7.5,-6.0 -6.6,-5.7 -5.8,-5.3 -5.2,-4.8 -4.6,-4.3 -4.2,-3.8 -4.0,-3.2 -3.9,-2.7 -4.0,-2.1 -4.2,-1.5 -4.6,-1.0 -5.2,-0.5"/></g><g data-sp="lead"><polygon class="fr e" points="-16.9,-10.4 -16.8,-11.0 -16.5,-11.6 -16.1,-12.2 -15.6,-12.7 -15.0,-13.1 -14.2,-13.5 -13.3,-13.8 -12.4,-14.0 -11.4,-14.1 -10.4,-14.2 -9.4,-14.1 -8.4,-14.0 -7.5,-13.8 -6.6,-13.5 -5.8,-13.1 -5.2,-12.7 -4.6,-12.2 -4.2,-11.6 -4.0,-11.0 -3.9,-10.4 -3.9,-5.4 -4.0,-4.8 -4.2,-4.3 -4.6,-3.7 -5.2,-3.2 -5.8,-2.8 -6.6,-2.4 -7.5,-2.1 -8.4,-1.9 -9.4,-1.7 -10.4,-1.7 -11.4,-1.7 -12.4,-1.9 -13.3,-2.1 -14.2,-2.4 -15.0,-2.8 -15.6,-3.2 -16.1,-3.7 -16.5,-4.3 -16.8,-4.8 -16.9,-5.4"/><polygon class="ft e" points="-5.8,-7.8 -6.6,-7.4 -7.5,-7.1 -8.4,-6.9 -9.4,-6.8 -10.4,-6.7 -11.4,-6.8 -12.4,-6.9 -13.3,-7.1 -14.2,-7.4 -15.0,-7.8 -15.6,-8.3 -16.2,-8.8 -16.5,-9.3 -16.8,-9.9 -16.9,-10.5 -16.8,-11.0 -16.5,-11.6 -16.2,-12.1 -15.6,-12.6 -15.0,-13.1 -14.2,-13.5 -13.3,-13.8 -12.4,-14.0 -11.4,-14.1 -10.4,-14.2 -9.4,-14.1 -8.4,-14.0 -7.5,-13.8 -6.6,-13.5 -5.8,-13.1 -5.2,-12.6 -4.6,-12.1 -4.2,-11.6 -4.0,-11.0 -3.9,-10.5 -4.0,-9.9 -4.2,-9.3 -4.6,-8.8 -5.2,-8.3"/></g><g data-sp="lead"><path class="ln" d="M-3.7 11.6L-3.7 6.6"/></g><g data-sp="lead"><path class="ln" d="M-7.9 14.0L-7.9 9.0"/></g><g data-sp="lead"><path class="ln" d="M-3.7 3.8L-3.7 -1.2"/></g><g data-sp="lead"><path class="ln" d="M-7.9 6.2L-7.9 1.2"/></g><g data-sp="safety line"><g class="focus"><polygon class="ft e" points="-3.3,5.6 -1.9,6.5 -5.6,8.6 -7.1,7.8"/><polygon class="fl e" points="-7.1,12.8 -5.6,13.7 -5.6,8.6 -7.1,7.8"/><polygon class="fr e" points="-1.9,11.5 -5.6,13.7 -5.6,8.6 -1.9,6.5"/></g></g><g data-sp="clinic tablet"><g data-state="notrun"><polygon class="tex" points="114.3,72.0 133.0,82.8 110.2,96.0 91.5,85.2"/><path class="ghost" d="M114.3 72.0L133.0 82.8M133.0 82.8L110.2 96.0M110.2 96.0L91.5 85.2M91.5 85.2L114.3 72.0M114.3 55.2L133.0 66.0M133.0 66.0L110.2 79.2M110.2 79.2L91.5 68.4M91.5 68.4L114.3 55.2M114.3 72.0L114.3 55.2M133.0 82.8L133.0 66.0M110.2 96.0L110.2 79.2M91.5 85.2L91.5 68.4"/></g></g><g data-sp="chest unit"><path class="tb tb-o" d="M-10.4 -57.6 L-4.2 -62.4 L60.3 -36.0 L81.1 28.8" stroke-width="7.2"/><path class="tb tb-i" d="M-10.4 -57.6 L-4.2 -62.4 L60.3 -36.0 L81.1 28.8" stroke-width="4.7"/></g><g data-sp="chest unit"><polygon class="ft e" points="83.1,25.2 108.1,39.6 89.4,50.4 64.4,36.0"/><polygon class="fl e" points="64.4,60.0 89.4,74.4 89.4,50.4 64.4,36.0"/><polygon class="fr e" points="108.1,63.6 89.4,74.4 89.4,50.4 108.1,39.6"/></g><g data-sp="chest unit"><polygon class="tex" points="83.1,43.2 108.1,57.6 108.1,45.6 83.1,31.2"/></g><g data-sp="clinic tablet"><polygon class="ft e" points="49.9,63.4 79.0,80.2 58.2,92.2 29.1,75.4"/><polygon class="fl e" points="29.1,78.0 58.2,94.8 58.2,92.2 29.1,75.4"/><polygon class="fr e" points="79.0,82.8 58.2,94.8 58.2,92.2 79.0,80.2"/></g><g data-sp="clinic tablet"><polygon class="fd" points="49.9,65.7 74.8,80.1 58.2,89.7 33.3,75.3"/></g><g data-sp="safety line"><path class="dash" d="M-3.5 10.2 L14.5 24.0"/></g><g data-sp="safety line"><path class="dash" d="M-3.5 10.2 L21.8 12.6"/></g><g data-sp="safety line"><path class="dash" d="M-3.5 10.2 L20.8 9.6"/></g><g data-sp="safety line"><path class="dash" d="M-3.5 10.2 L23.9 3.0"/></g><g data-sp="safety line"><polygon class="halo" points="5.4,15.3 4.1,16.0 2.7,16.6 1.1,17.0 -0.5,17.3 -2.2,17.5 -3.9,17.6 -5.7,17.5 -7.4,17.3 -9.0,17.0 -10.6,16.6 -12.0,16.0 -13.3,15.3 -14.4,14.6 -15.4,13.8 -16.2,12.9 -16.7,11.9 -17.1,10.9 -17.2,9.9 -17.1,9.0 -16.7,8.0 -16.2,7.0 -15.4,6.1 -14.4,5.3 -13.3,4.5 -12.0,3.9 -10.6,3.3 -9.0,2.9 -7.4,2.6 -5.7,2.4 -3.9,2.3 -2.2,2.4 -0.5,2.6 1.1,2.9 2.7,3.3 4.1,3.9 5.4,4.5 6.5,5.3 7.5,6.1 8.3,7.0 8.8,8.0 9.2,9.0 9.3,9.9 9.2,10.9 8.8,11.9 8.3,12.9 7.5,13.8 6.5,14.6"/></g><path class="co-l co-off" d="M98.7 54.6L168.7 74.6"/><circle class="co-d co-off" cx="98.7" cy="54.6" r="2.6"/><path class="co-l co-off" d="M-10.4 -38.4L-70.4 -48.4"/><circle class="co-d co-off" cx="-10.4" cy="-38.4" r="2.6"/><path class="co-l co-f" d="M-3.9 8.9L106.1 -91.1"/><circle class="co-d co-f" cx="-3.9" cy="8.9" r="2.6"/><path class="co-l" d="M48.8 13.8L118.8 -16.2"/><circle class="co-d" cx="48.8" cy="13.8" r="2.6"/><path class="co-l" d="M-27.0 -21.6L-87.0 -21.6"/><circle class="co-d" cx="-27.0" cy="-21.6" r="2.6"/><path class="co-l" d="M-38.5 19.8L-108.5 69.8"/><circle class="co-d" cx="-38.5" cy="19.8" r="2.6"/><path class="co-l co-off" d="M39.5 70.8L-0.5 130.8"/><circle class="co-d co-off" cx="39.5" cy="70.8" r="2.6"/><path class="co-l" d="M116.4 85.2L156.4 145.2"/><circle class="co-d" cx="116.4" cy="85.2" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="right" data-phone="off" style="--x:73.52%;--y:69.15%"><span class="hk-co__k" aria-hidden="true">A</span><b>Chest unit</b><span class="hk-co__v">pulse maker and battery</span></span><span class="hk-co" data-side="left" data-phone="off" style="--x:32.94%;--y:19.62%"><span class="hk-co__k" aria-hidden="true">B</span><b>Lead</b><span class="hk-co__v">eight contacts</span></span><span class="hk-co" data-side="right" data-state="focus" style="--x:62.88%;--y:2.42%"><span class="hk-co__k" aria-hidden="true">C</span><b>Switched-on segment</b><span class="hk-co__v">faces the target</span></span><span class="hk-co" data-side="right" style="--x:65.06%;--y:32.59%"><span class="hk-co__k" aria-hidden="true">D</span><b>Target area</b><span class="hk-co__v">where pulses should go</span></span><span class="hk-co" data-side="left" style="--x:30.12%;--y:30.41%"><span class="hk-co__k" aria-hidden="true">E</span><b>Nerve pathway</b><span class="hk-co__v">keep pulses away: speech, muscles</span></span><span class="hk-co" data-side="left" style="--x:26.48%;--y:67.22%"><span class="hk-co__k" aria-hidden="true">H</span><b>Safety line</b><span class="hk-co__v">settings past it cannot be sent</span></span><span class="hk-co" data-side="left" data-phone="off" style="--x:44.80%;--y:91.79%"><span class="hk-co__k" aria-hidden="true">F</span><b>Clinic tablet</b><span class="hk-co__v">shows the safety line</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:71.43%;--y:97.58%"><span class="hk-co__k" aria-hidden="true">G</span><b>Tests in people</b><span class="hk-co__v">not done yet; a gap, not a part</span></span></div></div><ul class="hk-sr"><li>A: Chest unit, pulse maker and battery</li><li>B: Lead, eight contacts</li><li>C: Switched-on segment, faces the target</li><li>D: Target area, where pulses should go</li><li>E: Nerve pathway, keep pulses away: speech, muscles</li><li>H: Safety line, settings past it cannot be sent</li><li>F: Clinic tablet, shows the safety line</li><li>G: Tests in people, not done yet; a gap, not a part (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A to F are planned parts and places. H is the safety line the tablet would draw. C is in colour: the one segment switched on. G is a gap. Each contact&#x27;s current would be set on its own, so the pulses lean one way.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>Figure 1 shows a slice of deep brain. The lead (B) runs down beside the target area (D). The chest unit (A) powers it through a wire.</p>
+ <p>One segment (C) is switched on. It faces the target, so the pulses lean toward D and away from the nerve pathway (E).</p>
+ <p>The safety line (H) is our own idea. The clinic tablet (F) would draw it in front of the nerve pathway. A setting whose reach crosses it cannot be sent.</p>
+ <p>Clinicians often raise the current on purpose to find where side effects start. Whether a clinician could test past the line is not decided: open question 7.</p>
+ <p>No test in people has run, so G is drawn as a gap. It is not a part or a place.</p>
+ <h3>The refusal, word for word</h3>
+ <p>When a setting reaches past the line, the send button stays off. The tablet shows: "This setting reaches the nerve pathway. It cannot be sent. Pick another setting."</p>
+ <p>Nothing changes for the patient. The last safe setting keeps running.</p>
+ <p>When a setting stays inside the line, the tablet asks: "Send Main and Backup to [patient initials]'s chest unit?"</p>
+ <p>A new setting first runs on trial. A large "Stop - go back to last safe setting" button stays on screen while the nurse watches.</p>
+ <h3>What our rough model checks before a setting is offered</h3>
+ <p>Behind the tablet sits a tissue model: software that estimates which tissue each setting reaches. Ours exists only as a rough studio model.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">What the model checks</th><th scope="col">Limit we chose</th><th scope="col">First rough estimate</th></tr></thead>
+ <tbody>
+ <tr><td>Share of the reached tissue inside the target</td><td class="hk-mono">at least 70%</td><td class="hk-mono">82% or more</td></tr>
+ <tr><td>Share of the reached tissue on the nerve pathway</td><td class="hk-mono">at most 10%</td><td class="hk-mono">4.5% or less</td></tr>
+ <tr><td>Gap between a helpful current and one that causes side effects</td><td class="hk-mono">at least 1.5 mA</td><td>not worked out yet</td></tr>
+ <tr><td>How unevenly the separate current sources share the current</td><td class="hk-mono">at most 1.0%</td><td>not worked out yet</td></tr>
+ <tr><td>Contacts on the lead</td><td class="hk-mono">3 to 64</td><td class="hk-mono">8 in our paper design</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The limits our model uses, and its first rough estimate, on a lead designed only on paper. No target area is chosen yet. No clinic or regulator has set or checked these limits.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <p>The mA in Figure 2 means milliamps, a unit of electric current. We chose every limit ourselves. Two rows have no estimate yet, and the table says so.</p>
+ <p>The estimate assumes no named target: not STN, GPi or VIM. It uses our own rough tissue model, not a published one. So treat it as an illustration of the method.</p>
+ <p>It comes from one rough run. "82% or more" and "4.5% or less" are how our studio notes report that run. They are not a measured range or an error bar.</p>
+ <h3>From the operating room to the remote at home</h3>
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Surgeon to tuning team.</b> <span>The final lead position and which way the segments face, checked against the after-surgery scan.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Tuning team to patient and carer.</b> <span>A Main and a Backup setting, a printed card and a wallet card. Both settings show on the remote before they leave.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Patient and carer back to the team.</b> <span>Weekly answers and any stored pause or backup events, sent by the home hub over the mobile phone network.</span></div></li>
+ </ol>
+ <p>The remote has three large buttons: Main, Backup and Status. Each press is held for one second, so a tremor does not press by mistake.</p>
+ <p>Behind the software sits the planned hardware cut-off. It would stop the pulses on its own if the software fails. It is not designed, built or tested yet.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Public record numbers are about others, not about us. Nothing here is a measured result of SteerDBS Neuro.</p>
+ <h3>Public record: what others have shown</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Separate current per contact, against switched off.</b> <span>In 160 people in the early analysis, working stimulation added about 1.2 more good hours a day than a switched-off or dummy setting. The groups gained 3.03 and 1.85 hours from their own starting points (<a href="https://doi.org/10.1016/S1474-4422(20)30108-3">Vitek and others, 2020</a>).</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Deep brain pulses change brain rhythms.</b> <span>In Parkinson's, stimulation calmed an unusual link between two brain rhythms (<a href="https://doi.org/10.1038/nn.3997">de Hemptinne and others, Nature Neuroscience, 2015</a>).</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Real companies nearby.</b> <span>NeuroPace's brain implant for epilepsy is allowed for sale by the FDA. Inbrain Neuroelectronics has a Breakthrough Device designation for Parkinson's.</span></div><span class="hk-pill">Public record</span></li>
+ </ul>
+ <p>The 2020 study, called INTREPID, appeared in The Lancet Neurology. It compared stimulation on with off. It did not compare steered with unsteered pulses. Neither study tested our safety line.</p>
+ <p>A Breakthrough Device designation means faster talks with the FDA. It is not approval.</p>
+ <h3>Our calculation: our own model, never measured</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Where the pulses reach.</b> <span>82% or more of the reached tissue inside the target, and 4.5% or less on the nerve pathway. Not checked against any measurement.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>An eight-contact lead.</b> <span>The design in our computer model. The exact layout of the split segments is not known yet.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>Patent crowding.</b> <span>Our highest rough score is 86 out of 100, for electrodes. Our highest open room score is 54, for sealed packaging. Not legal advice.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <p>Our notes name two 2026 patent filings, from Motif Neurotech and Amber Therapeutics. Neither claims a separate cut-off. We looked at only two, so others may.</p>
+ <h3>Teaching picture: examples to show scale</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example price.</b> <span>A $38,000 hardware kit, plus $1,500 a year for the tuning software. Example price, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example spend before any income.</b> <span>About $48 million over about 58 months, from our own cost guesses. Nobody outside has checked them.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">~</span><div><b>Lead times for parts.</b> <span>About 26 weeks for sealed wire passes, and about 24 weeks for an implant chip run. Planning guesses, not quotes.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>These figures are not a forecast. They are inputs for thinking about scale, and nothing is on sale.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and the first test for each</h2>
+ <p class="hk-zone"><span><b>Not tested: all of it.</b> No gel, bench, animal or human test has run.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the tissue model match real tissue?</b> <span>First test: build a bench lead, measure it in tissue-like gel and compare with the model.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the software block every setting over the line?</b> <span>First test: feed the tablet software a long list of settings, including ones made to cross the line.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the cut-off work on its own?</b> <span>First test: on the bench, stop the software on purpose and check the pulses stop.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is the refusal message clear?</b> <span>First test: show it to five nurses and ask what it means.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does a one-second hold stop tremor presses?</b> <span>First test: foam remote mock-ups with five people with Parkinson's.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do makers already block such settings?</b> <span>First test: read their public programming guides, then ask three clinics.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does it help anyone?</b> <span>Only a test in people, comparing side effects and tuning time with today's care, could say.</span></div></li>
+ </ol>
+ <p>We would treat a failed first test as a reason to change the plan, not to explain it away.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path</h2>
+ <h3>Safety: the unsafe setting cannot be sent</h3>
+ <p>The patient can never raise pulse strength. The remote only switches between settings the clinic saved.</p>
+ <p>A refused setting changes nothing in the patient. A send that does not finish leaves the old settings in place, and the screen says so.</p>
+ <p>If the software fails, the remote would say: "Paused for safety. Call your clinic." Shaking or stiffness may come back, so it also says "Do not drive."</p>
+ <p>Both printed cards carry a call-now rule. Sudden speech trouble, weakness or a drooping face means calling emergency services, because it may not be the stimulator.</p>
+ <p>DBS can affect mood. After a low mood answer, the hub shows a crisis line, and says the next visit may be weeks away.</p>
+ <p>Some scans, such as MRI (magnetic resonance imaging), can be unsafe with a brain stimulator. The wallet card asks staff to call the clinic first.</p>
+ <h3>Privacy: what leaves the home, and what stays open</h3>
+ <p>The home hub would send weekly answers and stored events to the clinic. Reports for the hospital buyer would carry visit counts and lengths, with no patient names.</p>
+ <p>Who else may see the answers, and how long they are kept, is not decided. That must be settled before any test in people.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the FDA path, not legal or regulatory advice. A regulatory expert would need to check it.</p>
+ <p>A brain implant falls in Class III, the FDA's highest risk group. The usual route is a PMA (premarket approval), the FDA's full review.</p>
+ <p>First comes an IDE (investigational device exemption): FDA permission to test an unapproved device in people, under US rule 21 CFR 812.</p>
+ <p>We do not expect the 510(k) route to fit. That route clears a device similar to one already on sale, and is not used for this kind of implant, in our reading.</p>
+ <p>The tablet software that draws the safety line would most likely be reviewed as part of the device. We have not checked how the FDA would treat it alone.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.129"><svg class="dk" viewBox="-58.39 -111.30 331.13 293.30" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Five gates on one lane, from computer and bench tests to full approval by the FDA; every gate is drawn shut, because none has started"><title>Five gates on one lane, from computer and bench tests to full approval by the FDA; every gate is drawn shut, because none has started</title><polygon class="ft e" points="-4.8,-11.6 266.7,145.2 219.1,172.7 -52.4,15.9"/><polygon class="fl e" points="-52.4,19.2 219.1,176.0 219.1,172.7 -52.4,15.9"/><polygon class="fr e" points="266.7,148.5 219.1,176.0 219.1,172.7 266.7,145.2"/><path class="dash" d="M-28.6 2.1 L242.9 158.8"/><g data-sp="gate 1"><polygon class="ft e" points="11.4,-38.5 15.2,-36.3 11.4,-34.1 7.6,-36.3"/><polygon class="fl e" points="7.6,3.3 11.4,5.5 11.4,-34.1 7.6,-36.3"/><polygon class="fr e" points="15.2,3.3 11.4,5.5 11.4,-34.1 15.2,-36.3"/></g><g data-sp="gate 1"><polygon class="ft e" points="8.6,-29.1 10.5,-28.0 -23.8,-8.2 -25.7,-9.3"/><polygon class="fl e" points="-25.7,21.5 -23.8,22.6 -23.8,-8.2 -25.7,-9.3"/><polygon class="fr e" points="10.5,2.8 -23.8,22.6 -23.8,-8.2 10.5,-28.0"/></g><g data-sp="gate 1"><polygon class="tex" points="10.5,2.8 -23.8,22.6 -23.8,-8.2 10.5,-28.0"/></g><g data-sp="gate 1"><polygon class="ft e" points="-26.7,-16.5 -22.9,-14.3 -26.7,-12.1 -30.5,-14.3"/><polygon class="fl e" points="-30.5,25.3 -26.7,27.5 -26.7,-12.1 -30.5,-14.3"/><polygon class="fr e" points="-22.9,25.3 -26.7,27.5 -26.7,-12.1 -22.9,-14.3"/></g><g data-sp="gate 2"><polygon class="ft e" points="63.8,-8.2 67.6,-6.0 63.8,-3.8 60.0,-6.0"/><polygon class="fl e" points="60.0,33.6 63.8,35.8 63.8,-3.8 60.0,-6.0"/><polygon class="fr e" points="67.6,33.6 63.8,35.8 63.8,-3.8 67.6,-6.0"/></g><g data-sp="gate 2"><polygon class="ft e" points="61.0,1.1 62.9,2.2 28.6,22.0 26.7,20.9"/><polygon class="fl e" points="26.7,51.7 28.6,52.8 28.6,22.0 26.7,20.9"/><polygon class="fr e" points="62.9,33.0 28.6,52.8 28.6,22.0 62.9,2.2"/></g><g data-sp="gate 2"><polygon class="tex" points="62.9,33.0 28.6,52.8 28.6,22.0 62.9,2.2"/></g><g data-sp="gate 2"><polygon class="ft e" points="25.7,13.8 29.5,15.9 25.7,18.2 21.9,15.9"/><polygon class="fl e" points="21.9,55.5 25.7,57.8 25.7,18.2 21.9,15.9"/><polygon class="fr e" points="29.5,55.5 25.7,57.8 25.7,18.2 29.5,15.9"/></g><g data-sp="gate 3"><polygon class="ft e" points="116.2,22.0 120.0,24.2 116.2,26.4 112.4,24.2"/><polygon class="fl e" points="112.4,63.8 116.2,66.0 116.2,26.4 112.4,24.2"/><polygon class="fr e" points="120.0,63.8 116.2,66.0 116.2,26.4 120.0,24.2"/></g><g data-sp="gate 3"><polygon class="ft e" points="113.4,31.3 115.3,32.4 81.0,52.2 79.1,51.2"/><polygon class="fl e" points="79.1,82.0 81.0,83.0 81.0,52.2 79.1,51.2"/><polygon class="fr e" points="115.3,63.2 81.0,83.0 81.0,52.2 115.3,32.4"/></g><g data-sp="gate 3"><polygon class="tex" points="115.3,63.3 81.0,83.1 81.0,52.3 115.3,32.5"/></g><g data-sp="gate 3"><polygon class="ft e" points="78.1,44.0 81.9,46.2 78.1,48.4 74.3,46.2"/><polygon class="fl e" points="74.3,85.8 78.1,88.0 78.1,48.4 74.3,46.2"/><polygon class="fr e" points="81.9,85.8 78.1,88.0 78.1,48.4 81.9,46.2"/></g><g data-sp="gate 4"><polygon class="ft e" points="168.6,52.3 172.4,54.4 168.6,56.6 164.8,54.4"/><polygon class="fl e" points="164.8,94.0 168.6,96.2 168.6,56.6 164.8,54.4"/><polygon class="fr e" points="172.4,94.0 168.6,96.2 168.6,56.6 172.4,54.4"/></g><g data-sp="gate 4"><polygon class="ft e" points="165.8,61.6 167.7,62.7 133.4,82.5 131.5,81.4"/><polygon class="fl e" points="131.5,112.2 133.4,113.3 133.4,82.5 131.5,81.4"/><polygon class="fr e" points="167.7,93.5 133.4,113.3 133.4,82.5 167.7,62.7"/></g><g data-sp="gate 4"><polygon class="tex" points="167.7,93.5 133.4,113.3 133.4,82.5 167.7,62.7"/></g><g data-sp="gate 4"><polygon class="ft e" points="130.5,74.2 134.3,76.4 130.5,78.6 126.7,76.4"/><polygon class="fl e" points="126.7,116.0 130.5,118.2 130.5,78.6 126.7,76.4"/><polygon class="fr e" points="134.3,116.0 130.5,118.2 130.5,78.6 134.3,76.4"/></g><g data-sp="gate 5"><polygon class="ft e" points="221.0,82.5 224.8,84.7 221.0,86.9 217.2,84.7"/><polygon class="fl e" points="217.2,124.3 221.0,126.5 221.0,86.9 217.2,84.7"/><polygon class="fr e" points="224.8,124.3 221.0,126.5 221.0,86.9 224.8,84.7"/></g><g data-sp="gate 5"><polygon class="ft e" points="218.2,91.9 220.1,93.0 185.8,112.8 183.9,111.7"/><polygon class="fl e" points="183.9,142.5 185.8,143.6 185.8,112.8 183.9,111.7"/><polygon class="fr e" points="220.1,123.8 185.8,143.6 185.8,112.8 220.1,93.0"/></g><g data-sp="gate 5"><polygon class="tex" points="220.1,123.8 185.8,143.6 185.8,112.8 220.1,93.0"/></g><g data-sp="gate 5"><polygon class="ft e" points="182.9,104.5 186.7,106.7 182.9,108.9 179.1,106.7"/><polygon class="fl e" points="179.1,146.3 182.9,148.5 182.9,108.9 179.1,106.7"/><polygon class="fr e" points="186.7,146.3 182.9,148.5 182.9,108.9 186.7,106.7"/></g><path class="co-l" d="M-7.6 -25.3L-7.6 -75.3"/><circle class="co-d" cx="-7.6" cy="-25.3" r="2.6"/><path class="co-l" d="M44.8 4.9L44.8 54.9"/><circle class="co-d" cx="44.8" cy="4.9" r="2.6"/><path class="co-l" d="M97.2 35.2L97.2 -14.8"/><circle class="co-d" cx="97.2" cy="35.2" r="2.6"/><path class="co-l" d="M149.6 65.4L149.6 115.4"/><circle class="co-d" cx="149.6" cy="65.4" r="2.6"/><path class="co-l" d="M202.0 95.7L202.0 45.7"/><circle class="co-d" cx="202.0" cy="95.7" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:15.33%;--y:12.27%"><span class="hk-co__k" aria-hidden="true">1</span><b>Computer and bench tests</b><span class="hk-co__v">tissue model, cut-off</span></span><span class="hk-co" data-side="below" style="--x:31.16%;--y:56.68%"><span class="hk-co__k" aria-hidden="true">2</span><b>Lab safety tests</b><span class="hk-co__v">the lead over time</span></span><span class="hk-co" data-side="above" style="--x:46.98%;--y:32.90%"><span class="hk-co__k" aria-hidden="true">3</span><b>Permission to test</b><span class="hk-co__v">an IDE from the FDA</span></span><span class="hk-co" data-side="below" style="--x:62.80%;--y:77.31%"><span class="hk-co__k" aria-hidden="true">4</span><b>Tests in people</b><span class="hk-co__v">side effects, tuning time</span></span><span class="hk-co" data-side="above" style="--x:78.63%;--y:53.53%"><span class="hk-co__k" aria-hidden="true">5</span><b>Full approval</b><span class="hk-co__v">a PMA</span></span></div></div><ul class="hk-sr"><li>1: Computer and bench tests, tissue model, cut-off</li><li>2: Lab safety tests, the lead over time</li><li>3: Permission to test, an IDE from the FDA</li><li>4: Tests in people, side effects, tuning time</li><li>5: Full approval, a PMA</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 3</b><span class="hk-figplate__t">Five gates, in order. Each is drawn shut: none has started. The order is our reading of the FDA path for a Class III brain implant.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>Our notes name directional systems from Medtronic, Boston Scientific and Abbott as the nearest earlier approvals. We have not checked each approval record ourselves.</p>
+ <p>Getting paid is a separate hurdle, and so is knowing how many patients there are.</p>
+ <ul class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">$</span><div><b>Who would pay.</b> <span>Our atlas lists US Medicare surgery code 61867 for placing a DBS lead, citing the <a href="https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps">Medicare inpatient payment page</a>. The chest unit uses a separate code. No insurer has been asked about our device.</span></div><span class="hk-pill">Public record</span></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>How many patients.</b> <span>We have no figure for how many people could get this device. That gap is open.</span></div><span class="hk-pill hk-pill--notrun">No figure yet</span></li>
+ </ul>
+ <p>Medicare also pays the hospital stay by groups called DRGs (diagnosis related groups). Our atlas lists groups 025 to 027 for this surgery. Whether they fit our device is not checked.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Seven questions we have not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Parkinson's or essential tremor first?</b> <span>It decides the target area and the first test in people: STN or GPi for Parkinson's, VIM for essential tremor.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Our own lead, or software first?</b> <span>Software could start with leads already on the market, if makers allowed it.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Should the cut-off get its own patent filing?</b> <span>This must be decided before we talk to anyone outside.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Where does our notes' tuning time figure come from?</b> <span>We need a public source before using it, or we drop it.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>Should the first version read brain signals?</b> <span>Our notes link this idea to self-adjusting stimulation, which needs its own safety proof.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">6</span><div><b>Which clinics first, and who calls them?</b> <span>No contact has been made, and no contact route exists yet.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">7</span><div><b>Can a clinician test past the safety line?</b> <span>Finding where side effects start often means going past a safe setting on purpose. A supervised override, with its own rules and record, is not designed yet.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>DBS</dt><dd>Deep brain stimulation: small electrical pulses sent through a thin wire placed deep in the brain.</dd></div>
+ <div><dt>Lead</dt><dd>The thin wire placed in the brain. It carries the contacts that send the pulses.</dd></div>
+ <div><dt>Segment</dt><dd>Part of a contact split so that it faces one way. Switching on one segment leans the pulses.</dd></div>
+ <div><dt>Chest unit</dt><dd>The planned pulse maker and battery, placed under the skin of the chest.</dd></div>
+ <div><dt>Safety line</dt><dd>A line the clinic tablet would draw in front of the nerve pathway. Settings that cross it cannot be sent.</dd></div>
+ <div><dt>Hardware cut-off</dt><dd>A planned circuit that would stop the pulses even if the software fails.</dd></div>
+ <div><dt>Nerve pathway</dt><dd>Here, the internal capsule: a bundle of nerve fibres that carries movement and speech signals.</dd></div>
+ <div><dt>Tissue model</dt><dd>Software that estimates which tissue each setting reaches.</dd></div>
+ <div><dt>mA</dt><dd>Milliamps: a unit of electric current.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>Class III</dt><dd>The FDA's highest risk group of medical devices.</dd></div>
+ <div><dt>IDE</dt><dd>Investigational device exemption: FDA permission to test an unapproved device in people.</dd></div>
+ <div><dt>PMA</dt><dd>Premarket approval: the FDA's full review for highest risk devices.</dd></div>
+ <div><dt>510(k)</dt><dd>An FDA route that clears a device similar to one already on sale. Clearance is not approval.</dd></div>
+ <div><dt>STN, GPi, VIM</dt><dd>Three usual DBS target areas: the subthalamic nucleus, the globus pallidus internus, and the ventral intermediate nucleus of the thalamus.</dd></div>
+ <div><dt>Essential tremor</dt><dd>An illness of shaking, often of the hands, that is not caused by Parkinson's.</dd></div>
+ <div><dt>DRG</dt><dd>Diagnosis related group: how US Medicare groups and prices a hospital stay.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../startups/steerdbs-neuro.html">SteerDBS Neuro idea page</a></li>
+ <li><a href="../memos/steerdbs-neuro.html">Full notes (memo)</a></li>
+ <li><a href="../decks/steerdbs-neuro.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

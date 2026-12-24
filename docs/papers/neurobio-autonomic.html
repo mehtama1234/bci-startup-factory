@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroBio Autonomic · White paper</title>
+<meta name="description" content="A white paper on NeuroBio Autonomic, a software prototype that checks the nerve side and the interference side of a nerve-stimulation implant design at once. What it checks, the limits it uses, the gaps, and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* NeuroBio Autonomic mark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;margin:0 0 var(--s2);color:var(--ink);overflow:visible}
+.hk-mark__name{font:italic 400 var(--t-lede)/1 var(--font-display);fill:currentColor}
+.hk-mark__sub{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);fill:currentColor}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroBio Autonomic">
+ <a href="../products/neurobio-autonomic.html">Product page</a>
+ <a href="../decks/neurobio-autonomic.html">Slide deck</a>
+ <a href="neurobio-autonomic.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroBio Autonomic <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="hk-mark" viewBox="0 0 160 48" width="160" height="48" role="img" aria-label="NeuroBio Autonomic"><title>NeuroBio Autonomic</title><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 15.6L6.2 15.4L6.4 8.3L11.1 8.5L11.2 15.5L25.8 15.3L26 8.4L30.8 8.2L31 15.4L44.5 15.6"/><path d="M3 31.4C7.6 30.2 11.4 32.4 15.2 31.2C16.6 30.8 17.8 30.7 18.8 30.9"/><path d="M3.2 34.8C7.8 33.8 11.6 35.8 15.4 34.6C16.8 34.2 17.9 34.1 18.9 34.3"/><path d="M25.4 31C28.6 30.2 33.4 31.6 37 30.9C39.6 30.4 42.2 30.8 45 31.6"/><path d="M25.5 34.4C28.8 33.7 33.6 35 37.2 34.3C39.8 33.8 42.4 34.2 45.2 35"/><path d="M21.2 23.3C17.2 23.6 17.4 41.6 21.1 41.9"/><path d="M21.2 23.3L27.1 23.1M21.1 41.9L27.3 41.7"/><path d="M27.1 23.1C30.9 23.4 31.4 41.2 27.3 41.7C23.6 41.4 23.4 23.5 27.1 23.1Z"/></g><text class="hk-mark__name" x="54" y="25">NeuroBio</text><text class="hk-mark__sub" x="55" y="42">AUTONOMIC</text></svg>
+ <h1>NeuroBio Autonomic: <em>one implant design, two sides, and one gate that reads both at once</em></h1>
+ <p class="hk-lede">For implant engineers and their team leads who want to know exactly what the prototype checks, and what it does not.</p>
+ <p class="hk-paper__by">A software prototype by NeuroForge OS, the small team behind this site, Sense.Silicon. Described here in December 2026 by reading its code. We describe our own product, so we are not a neutral judge.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">NeuroBio Autonomic in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>NeuroBio Autonomic is a desk check for the design of a nerve-stimulation implant, used before a team books a lab.</li>
+ <li>An engineer types four numbers: two for the nerve side and two for the interference side.</li>
+ <li>One gate gives pass only when both sides meet NeuroForge OS's starting limits. One miss on either side gives hold.</li>
+ <li>It is working software with a form and a server. No engineer outside the team has used it, and no expert has reviewed the limits.</li>
+ <li>We ask for a meeting with an implant team to try sample designs, and an expert to review the limits.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">A nerve implant can fail on the nerve side or the interference side</h2>
+ <p>Bioelectronic medicine means implants that treat illness with small electric pulses to nerves. One example is a stimulator on the vagus nerve, a long nerve in the neck.</p>
+ <p>Such an implant has two quite different ways to go wrong. We call them the nerve side and the interference side.</p>
+ <h3>The nerve side: too much stimulation, too much squeeze</h3>
+ <p>Too much stimulation can tire a nerve. A cuff that squeezes the nerve too hard can cut its blood flow. Both are checked, in the end, by nerve tissue studies in animals.</p>
+ <h3>The interference side: static shocks and radio signals</h3>
+ <p>Static shocks, from a touch or through the air, can upset the device. So can radio signals, such as those from phones. These are checked at an accredited interference test lab.</p>
+ <h3>The person who would use it</h3>
+ <p>The real user is an engineer at an early bioelectronic medicine startup. They have four design numbers and want to know none is plainly out of line.</p>
+ <p>The second reader is the team lead. They read the printed result and decide whether to book the lab.</p>
+ <h3>Why both sides at once</h3>
+ <p>Our understanding, not checked with any team: most teams check the two sides in separate labs, months apart. A miss found late on one side can mean a second booking.</p>
+ <p>Lab time is the cost, though we have no public figures on its price or wait. A desk check cannot replace a lab. It can only say whether any typed number is plainly outside a starting limit.</p>
+ <p>We have not interviewed any engineer. The worry above is our summary, not a quote.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">Both sides feed one gate, and one miss turns the answer to hold</h2>
+ <p>The engineer types four numbers into a short form. The server checks each side against its own starting limits, then a single gate reads both results.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.914"><svg class="dk" viewBox="-222.24 -100.80 599.06 313.00" preserveAspectRatio="xMidYMid meet" role="img" aria-label="One NeuroBio Autonomic desk check: design numbers feed a nerve side and an interference side, and one gate holds if either side misses"><title>One NeuroBio Autonomic desk check: design numbers feed a nerve side and an interference side, and one gate holds if either side misses</title><polygon class="sh" points="-8.3,13.2 22.9,31.2 -4.2,46.8 -35.3,28.8"/><polygon class="sh" points="6.2,66.0 31.2,80.4 12.5,91.2 -12.5,76.8"/><polygon class="sh" points="135.1,99.6 158.0,112.8 137.2,124.8 114.3,111.6"/><polygon class="ft e" points="0.0,-20.4 259.8,129.6 182.9,174.0 -76.9,24.0"/><polygon class="fl e" points="-76.9,30.0 182.9,180.0 182.9,174.0 -76.9,24.0"/><polygon class="fr e" points="259.8,135.6 182.9,180.0 182.9,174.0 259.8,129.6"/><polygon class="side-h" points="-76.9,30.0 182.9,180.0 182.9,174.0 -76.9,24.0"/><path class="gl" d="M15.6 -11.4L-61.3 33.0M31.2 -2.4L-45.7 42.0M46.8 6.6L-30.1 51.0M62.4 15.6L-14.5 60.0M77.9 24.6L1.0 69.0M93.5 33.6L16.6 78.0M109.1 42.6L32.2 87.0M124.7 51.6L47.8 96.0M140.3 60.6L63.4 105.0M155.9 69.6L79.0 114.0M171.5 78.6L94.6 123.0M187.1 87.6L110.2 132.0M202.6 96.6L125.7 141.0M218.2 105.6L141.3 150.0M233.8 114.6L156.9 159.0M249.4 123.6L172.5 168.0M-15.6 -11.4L244.2 138.6M-31.2 -2.4L228.6 147.6M-46.8 6.6L213.0 156.6M-62.4 15.6L197.5 165.6"/><g data-sp="design numbers"><polygon class="ft e" points="-8.3,-4.2 22.9,13.8 -4.2,29.4 -35.3,11.4"/><polygon class="fl e" points="-35.3,14.4 -4.2,32.4 -4.2,29.4 -35.3,11.4"/><polygon class="fr e" points="22.9,16.8 -4.2,32.4 -4.2,29.4 22.9,13.8"/></g><g data-sp="design numbers"><path class="ln" d="M-8.3 0.6L13.5 13.2"/></g><g data-sp="design numbers"><path class="ln" d="M-14.0 3.9L2.6 13.5"/></g><g data-sp="design numbers"><path class="ln" d="M-19.7 7.2L2.1 19.8"/></g><g data-sp="design numbers"><path class="ln" d="M-25.5 10.5L-8.8 20.1"/></g><g data-sp="nerve checks"><path class="tb tb-o" d="M15.6 25.8 L26.0 23.4 L67.5 47.4" stroke-width="9.0"/><path class="tb tb-i" d="M15.6 25.8 L26.0 23.4 L67.5 47.4" stroke-width="6.5"/></g><g data-sp="nerve checks"><polygon class="fl e" points="29.1,33.6 29.2,32.2 29.4,30.8 29.9,29.3 30.5,27.9 31.2,26.4 32.1,25.1 33.1,23.8 34.1,22.7 35.2,21.8 36.4,21.0 37.5,20.4 38.6,20.1 39.7,20.0 40.6,20.1 41.5,20.5 56.1,28.9 56.8,29.5 57.4,30.2 57.8,31.2 58.1,32.3 58.2,33.6 58.1,35.0 57.8,36.4 57.4,37.9 56.8,39.3 56.1,40.8 55.2,42.1 54.2,43.4 53.2,44.5 52.1,45.4 50.9,46.2 49.8,46.8 48.7,47.1 47.6,47.2 46.6,47.1 45.8,46.7 31.2,38.3 30.5,37.7 29.9,37.0 29.4,36.0 29.2,34.9"/><polygon class="fr e" points="43.6,42.0 43.7,40.6 44.0,39.2 44.4,37.7 45.0,36.3 45.8,34.8 46.6,33.5 47.6,32.2 48.7,31.1 49.8,30.2 50.9,29.4 52.1,28.8 53.2,28.5 54.2,28.4 55.2,28.5 56.1,28.9 56.8,29.5 57.4,30.2 57.8,31.2 58.1,32.3 58.2,33.6 58.1,35.0 57.8,36.4 57.4,37.9 56.8,39.3 56.1,40.8 55.2,42.1 54.2,43.4 53.2,44.5 52.1,45.4 50.9,46.2 49.8,46.8 48.7,47.1 47.6,47.2 46.6,47.1 45.8,46.7 45.0,46.1 44.4,45.4 44.0,44.4 43.7,43.3"/><polygon class="ln-fill" points="47.6,39.7 47.6,39.1 47.8,38.4 48.0,37.8 48.2,37.1 48.6,36.4 49.0,35.8 49.4,35.3 49.9,34.7 50.4,34.3 50.9,34.0 51.4,33.7 51.9,33.6 52.4,33.5 52.9,33.6 53.3,33.7 53.6,34.0 53.9,34.3 54.1,34.8 54.2,35.3 54.2,35.9 54.2,36.5 54.1,37.2 53.9,37.8 53.6,38.5 53.3,39.2 52.9,39.8 52.4,40.3 51.9,40.9 51.4,41.3 50.9,41.6 50.4,41.9 49.9,42.0 49.4,42.1 49.0,42.0 48.6,41.9 48.2,41.6 48.0,41.3 47.8,40.8 47.6,40.3"/></g><g data-sp="interference checks"><polygon class="ft e" points="6.2,38.4 31.2,52.8 12.5,63.6 -12.5,49.2"/><polygon class="fl e" points="-12.5,63.6 12.5,78.0 12.5,63.6 -12.5,49.2"/><polygon class="fr e" points="31.2,67.2 12.5,78.0 12.5,63.6 31.2,52.8"/></g><g data-sp="interference checks"><path class="ln" d="M-8.3 62.4L-8.3 55.2"/></g><g data-sp="interference checks"><path class="ln" d="M-2.1 66.0L-2.1 58.8"/></g><g data-sp="interference checks"><path class="ln" d="M4.2 69.6L4.2 62.4"/></g><g data-sp="interference checks"><path class="dash" d="M0.0 27.6L-2.1 55.2"/></g><g data-sp="interference checks"><g data-state="notrun"><polygon class="tex" points="66.5,20.4 87.3,32.4 72.7,40.8 52.0,28.8"/><path class="ghost" d="M66.5 20.4L87.3 32.4M87.3 32.4L72.7 40.8M72.7 40.8L52.0 28.8M52.0 28.8L66.5 20.4M66.5 8.4L87.3 20.4M87.3 20.4L72.7 28.8M72.7 28.8L52.0 16.8M52.0 16.8L66.5 8.4M66.5 20.4L66.5 8.4M87.3 32.4L87.3 20.4M72.7 40.8L72.7 28.8M52.0 28.8L52.0 16.8"/></g></g><g data-sp="pass or hold gate"><path class="ln" d="M67.5 47.4L88.3 63.0"/></g><g data-sp="pass or hold gate"><path class="ln" d="M22.9 64.8L81.1 67.2"/></g><g data-sp="pass or hold gate"><polygon class="ft e" points="95.6,60.0 112.2,69.6 95.6,79.2 79.0,69.6"/><polygon class="fl e" points="79.0,75.6 95.6,85.2 95.6,79.2 79.0,69.6"/><polygon class="fr e" points="112.2,75.6 95.6,85.2 95.6,79.2 112.2,69.6"/></g><g data-sp="pass or hold gate"><g class="focus"><polygon class="ft e" points="95.6,54.6 107.0,61.2 95.6,67.8 84.2,61.2"/><polygon class="fl e" points="84.2,69.6 95.6,76.2 95.6,67.8 84.2,61.2"/><polygon class="fr e" points="107.0,69.6 95.6,76.2 95.6,67.8 107.0,61.2"/></g></g><g data-sp="saved record"><path class="ln" d="M103.9 76.8L124.7 88.8"/></g><g data-sp="saved record"><polygon class="ft e" points="135.1,84.2 158.0,97.4 137.2,109.4 114.3,96.2"/><polygon class="fl e" points="114.3,98.4 137.2,111.6 137.2,109.4 114.3,96.2"/><polygon class="fr e" points="158.0,99.6 137.2,111.6 137.2,109.4 158.0,97.4"/></g><g data-sp="saved record"><polygon class="ft e" points="135.1,81.6 158.0,94.8 137.2,106.8 114.3,93.6"/><polygon class="fl e" points="114.3,95.8 137.2,109.0 137.2,106.8 114.3,93.6"/><polygon class="fr e" points="158.0,97.0 137.2,109.0 137.2,106.8 158.0,94.8"/></g><g data-sp="saved record"><polygon class="ft e" points="135.1,79.0 158.0,92.2 137.2,104.2 114.3,91.0"/><polygon class="fl e" points="114.3,93.1 137.2,106.3 137.2,104.2 114.3,91.0"/><polygon class="fr e" points="158.0,94.3 137.2,106.3 137.2,104.2 158.0,92.2"/></g><g data-sp="saved record"><path class="ln" d="M135.1 83.3L148.6 91.1"/></g><g data-sp="saved record"><path class="dash" d="M147.6 102.0L168.4 114.0"/></g><g data-sp="saved record"><g data-state="notrun"><polygon class="tex" points="178.7,111.6 203.7,126.0 182.9,138.0 158.0,123.6"/><path class="ghost" d="M178.7 111.6L203.7 126.0M203.7 126.0L182.9 138.0M182.9 138.0L158.0 123.6M158.0 123.6L178.7 111.6M178.7 97.2L203.7 111.6M203.7 111.6L182.9 123.6M182.9 123.6L158.0 109.2M158.0 109.2L178.7 97.2M178.7 111.6L178.7 97.2M203.7 126.0L203.7 111.6M182.9 138.0L182.9 123.6M158.0 123.6L158.0 109.2"/></g></g><g data-sp="pass or hold gate"><polygon class="halo" points="112.2,85.0 109.9,86.1 107.4,87.1 104.6,87.9 101.7,88.5 98.7,88.8 95.6,88.9 92.5,88.8 89.5,88.5 86.6,87.9 83.9,87.1 81.3,86.1 79.0,85.0 77.0,83.6 75.2,82.1 73.9,80.6 72.9,78.9 72.3,77.1 72.1,75.4 72.3,73.6 72.9,71.8 73.9,70.2 75.2,68.6 77.0,67.1 79.0,65.8 81.3,64.6 83.9,63.6 86.6,62.8 89.5,62.2 92.5,61.9 95.6,61.8 98.7,61.9 101.7,62.2 104.6,62.8 107.4,63.6 109.9,64.6 112.2,65.8 114.3,67.1 116.0,68.6 117.3,70.2 118.3,71.8 118.9,73.6 119.1,75.4 118.9,77.1 118.3,78.9 117.3,80.6 116.0,82.1 114.3,83.6"/></g><path class="co-l" d="M-6.2 12.6L-66.2 -7.4"/><circle class="co-d" cx="-6.2" cy="12.6" r="2.6"/><path class="co-l" d="M43.6 25.2L23.6 -64.8"/><circle class="co-d" cx="43.6" cy="25.2" r="2.6"/><path class="co-l" d="M0.0 63.6L-50.0 93.6"/><circle class="co-d" cx="0.0" cy="63.6" r="2.6"/><path class="co-l co-off" d="M76.9 14.4L146.9 -25.6"/><circle class="co-d co-off" cx="76.9" cy="14.4" r="2.6"/><path class="co-l co-f" d="M95.6 61.2L-14.4 176.2"/><circle class="co-d co-f" cx="95.6" cy="61.2" r="2.6"/><path class="co-l" d="M136.1 90.6L196.1 60.6"/><circle class="co-d" cx="136.1" cy="90.6" r="2.6"/><path class="co-l" d="M180.8 110.4L220.8 160.4"/><circle class="co-d" cx="180.8" cy="110.4" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:26.04%;--y:29.84%"><span class="hk-co__k" aria-hidden="true">A</span><b>Your design numbers</b><span class="hk-co__v">four values you type</span></span><span class="hk-co" data-side="above" style="--x:41.04%;--y:11.50%"><span class="hk-co__k" aria-hidden="true">B</span><b>Nerve side</b><span class="hk-co__v">stimulation time, cuff squeeze</span></span><span class="hk-co" data-side="left" style="--x:28.75%;--y:62.11%"><span class="hk-co__k" aria-hidden="true">C</span><b>Interference side</b><span class="hk-co__v">static shock, radio signals</span></span><span class="hk-co" data-side="right" data-phone="off" style="--x:61.62%;--y:24.03%"><span class="hk-co__k" aria-hidden="true">D</span><b>Six fixed inputs</b><span class="hk-co__v">checked too; always within limits</span></span><span class="hk-co" data-side="below" data-state="focus" style="--x:34.70%;--y:88.50%"><span class="hk-co__k" aria-hidden="true">E</span><b>Pass or hold</b><span class="hk-co__v">one miss on either side holds</span></span><span class="hk-co" data-side="right" style="--x:69.84%;--y:51.57%"><span class="hk-co__k" aria-hidden="true">F</span><b>Saved record</b><span class="hk-co__v">with a fingerprint code</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:73.96%;--y:83.45%"><span class="hk-co__k" aria-hidden="true">G</span><b>Regulator export</b><span class="hk-co__v">not built yet</span></span></div></div><ul class="hk-sr"><li>A: Your design numbers, four values you type</li><li>B: Nerve side, stimulation time, cuff squeeze</li><li>C: Interference side, static shock, radio signals</li><li>D: Six fixed inputs, checked too; always within limits</li><li>E: Pass or hold, one miss on either side holds</li><li>F: Saved record, with a fingerprint code</li><li>G: Regulator export, not built yet (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A diagram, not a screenshot. A to G follow one check. E is in colour: one gate reads both sides. D is faint because those inputs cannot be edited yet. G is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>In Figure 1, the typed form (A) feeds the nerve side (B) and the interference side (C). Six assumed inputs (D) are checked too, but cannot be edited yet.</p>
+ <p>The gate (E) gives pass only if both sides meet every limit. Each miss comes with a plain fix to try, such as a looser cuff.</p>
+ <p>Every run is saved (F) with a fingerprint code, a SHA-256 hash made from the record. The regulator export (G) is not built.</p>
+ <h3>Four numbers you type</h3>
+ <p>On the nerve side, the engineer types duty cycle and cuff pressure. Duty cycle is the share of time the nerve is stimulated.</p>
+ <p>The tool does not check charge per phase, charge density, pulse width or frequency. Engineers often use these to judge nerve-damage risk. See <a href="#untested">what we have not tested</a>.</p>
+ <p>On the interference side, they type the static shock through the air the device survives, and the radio signal strength it survives.</p>
+ <p>Each number is checked to be a real, finite number that is not negative. Duty cycle must also be 100% or less.</p>
+ <h3>Ten starting limits, with the code's sample values</h3>
+ <p>The units are mmHg (millimetres of mercury), kV (kilovolts), V/m (volts per metre) and dB (decibels). The glossary explains each one.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Check</th><th scope="col">Sample value</th><th scope="col">Starting limit</th><th scope="col">Room left</th></tr></thead>
+ <tbody>
+ <tr><td>Duty cycle (typed, nerve)</td><td class="hk-mono">12%</td><td class="hk-mono">25% or less</td><td>13 points under</td></tr>
+ <tr><td>Cuff pressure (typed, nerve)</td><td class="hk-mono">8.5 mmHg</td><td class="hk-mono">15 mmHg or less</td><td>6.5 mmHg under</td></tr>
+ <tr><td>Heart-rate drop (assumed, nerve)</td><td class="hk-mono">4.5 beats a minute</td><td class="hk-mono">10 or less</td><td>5.5 beats under</td></tr>
+ <tr><td>Voice or cough side effects (assumed, nerve)</td><td class="hk-mono">2%</td><td class="hk-mono">5% or less</td><td>3 points under</td></tr>
+ <tr><td>Closed-loop dosing (assumed, nerve)</td><td>on</td><td>must be on</td><td>meets it</td></tr>
+ <tr><td>Static through the air (typed, interference)</td><td class="hk-mono">15 kV</td><td class="hk-mono">15 kV or more</td><td>0 kV; still meets it</td></tr>
+ <tr><td>Radio signal (typed, interference)</td><td class="hk-mono">10 V/m</td><td class="hk-mono">10 V/m or more</td><td>0 V/m; still meets it</td></tr>
+ <tr><td>Static by direct touch (assumed, interference)</td><td class="hk-mono">8 kV</td><td class="hk-mono">8 kV or more</td><td>0 kV; still meets it</td></tr>
+ <tr><td>Heart defibrillator and surgical tool protection (assumed, interference)</td><td>on</td><td>both must be on</td><td>meets it</td></tr>
+ <tr><td>Radio emissions margin (assumed, interference)</td><td class="hk-mono">4.5 dB</td><td class="hk-mono">3 dB or more</td><td>1.5 dB above</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The code's sample design meets all ten starting limits. Room left is plain subtraction of the sample value from the limit.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <p>Closed-loop dosing must be on, but the code gives no reason for this limit. We read it as a design choice, not a nerve limit from any source.</p>
+ <h3>The two-sided preview on the product screen</h3>
+ <p>Each typed number has a slider beside its box. As the engineer drags, a two-column board redraws: the nerve side on the left, the interference side on the right.</p>
+ <p>Each row says the room left in words and units, such as "5 kV of room above the 15 kV starting limit". The gate reads "Preview: pass" or "Preview: hold".</p>
+ <p>The word "Preview" is part of the verdict, so it cannot be taken for the server's answer. Only the server's check gives the result and the saved record.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here is a measured result from a lab, an animal, a person or a device.</p>
+ <h3>Public record: nothing checked yet</h3>
+ <p class="hk-zone"><span><b>No public source checked.</b> We have not checked any starting limit against a published source.</span></p>
+ <p>The static and radio limits borrow numbers from IEC 60601-1-2. That is the electromagnetic part of the medical equipment safety rules, from the International Electrotechnical Commission (IEC). Source not checked here.</p>
+ <p>The radio emissions margin is measured against CISPR 11, an international cap on radio noise from equipment. For heart defibrillator and surgical tool protection, the code names ISO 14708-3. That is a standard for implanted nerve stimulators, from the International Organization for Standardization (ISO). Neither source was checked here.</p>
+ <p>The nerve limits have no source in the code. The prototype's own text says the limits are not an official standard. The tool does not test compliance.</p>
+ <h3>Our calculation: what the code does with the numbers</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Ten limits, two sides.</b> <span>Five on the nerve side and five on the interference side. Four take typed numbers; six take assumed inputs.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>Three sample values sit exactly on a limit.</b> <span>Both static values and the radio value meet their limits with no room left. Any lower typed value gives hold.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>The assumed inputs never cause a hold today.</b> <span>Each fixed value meets its limit, so only the four typed numbers can change the answer.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>The gate checks the typed limits twice.</b> <span>Each side checks its own limits. The gate then checks the four typed numbers against their limits once more.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <p>Code tests also exist. They check the pass and hold logic, odd inputs and deliberate code faults. This is our reading of the code, not a calculation. It carries no label because we did not rerun the tests for this paper.</p>
+ <h3>Teaching picture: drawings and example prices</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>$799 a month for up to 10 staff, or $2,899 a month for up to 40. Example price, not live; nothing is on sale.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>Figure 1.</b> <span>A teaching drawing of the two sides and the gate, not a picture of the screen.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>No market size is given here. We have not worked one out, and we would show the inputs if we did.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users, in a lab or in an animal.</b> Only the prototype's own code tests exist.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the starting limits the right ones?</b> <span>Test: an expert in nerve tissue and one in interference testing check each limit against the source it should follow.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does a desk hold ever match a lab miss?</b> <span>Test: a team runs past sample designs through it, then compares with what their labs later found.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do engineers find the room-left words useful?</b> <span>Test: watch three engineers use the preview, and ask what they would change in their design.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is stimulation itself within known nerve-damage limits?</b> <span>Not checked. The tool reads only duty cycle and cuff pressure. Charge per phase, charge density, pulse width and frequency are not checked. Test: add them, then have an expert set limits from published guidance.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do the assumed inputs matter?</b> <span>Test: make them editable, rerun sample designs, and count how often one of them gives hold.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does a team lead read pass correctly?</b> <span>Test: show printed results to team leads and note anyone who reads pass as a safety result.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is the fingerprint code kept?</b> <span>Test: ask whether teams would store the copy the server sends, since only that copy can show a later edit.</span></div></li>
+ </ol>
+ <p>During any trial, sample designs only would be used. Nobody would change a real design or skip a lab because of a result.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: a pass never means the implant is safe</h3>
+ <p>A pass means four typed numbers meet NeuroForge OS's starting limits. It is not a safety result, and it does not mean the design is ready.</p>
+ <p>After a pass, the next step is still real lab tests to test the design. That means nerve tissue studies in animals and interference testing at an accredited lab.</p>
+ <p>The tool is not used on anyone. It never sees a person, an animal or a device.</p>
+ <p>If a number changes after a check, the screen marks the result "numbers changed since this check" until it runs again.</p>
+ <h3>Privacy: sample designs only, for now</h3>
+ <p>Every run is saved on the server. There is no separate store for each team yet, so design numbers are not kept apart by team.</p>
+ <p>Design numbers can be a company secret. Until team stores exist, we would ask for sample designs only, with a made-up design name.</p>
+ <p>The fingerprint code helps spot a later edit only if the team kept the server's copy somewhere else. It is not a tamper-proof record.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the questions, not legal or regulatory advice. Nobody has assessed it yet.</p>
+ <p>The tool does not treat or diagnose anyone. Our reading is that it may not be a medical device at all. An expert would need to check this.</p>
+ <p>It might instead count as a design tool inside an implant maker's quality system. The maker would then need to show the tool works for its purpose.</p>
+ <p>The US regulator is the Food and Drug Administration (FDA). If it saw the tool as a device, De Novo, a route for new lower-risk devices, might apply. Which applies is not known.</p>
+ <p>The implant it helps design is a separate matter. Our reading is that an implanted nerve stimulator would likely need premarket approval (PMA), the strictest FDA route. That would need checking.</p>
+ <p>NeuroBio Autonomic is not cleared by the FDA or approved by any regulator. We would ask a regulatory adviser before any wider use.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Four choices NeuroForge OS has not made</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Who sets the limits?</b> <span>Should a team be able to replace NeuroForge OS's starting limits with its own?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Which assumed input opens first?</b> <span>Heart-rate drop and cough side effects seem the most design-specific. That is our guess, not checked with engineers.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Which nerve comes first?</b> <span>The vagus nerve is the example today. Other nerves may need other limits.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>What should the regulator export hold?</b> <span>It is listed as not built. What a regulator meeting would need from it is not known.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>Bioelectronic medicine</dt><dd>Implants that treat illness with small electric pulses to nerves.</dd></div>
+ <div><dt>Vagus nerve</dt><dd>A long nerve running from the brain through the neck to the heart and gut.</dd></div>
+ <div><dt>Duty cycle</dt><dd>The share of time the nerve is stimulated, as a percent.</dd></div>
+ <div><dt>Nerve cuff</dt><dd>A small band wrapped round a nerve that holds the contacts. Cuff pressure is how hard it squeezes.</dd></div>
+ <div><dt>mmHg</dt><dd>Millimetres of mercury, a unit of pressure.</dd></div>
+ <div><dt>kV</dt><dd>Kilovolts, a unit for the size of a static shock.</dd></div>
+ <div><dt>V/m</dt><dd>Volts per metre, a unit for the strength of a radio signal.</dd></div>
+ <div><dt>dB</dt><dd>Decibels. Here, how far radio noise from the device stays under a cap.</dd></div>
+ <div><dt>Closed-loop dosing</dt><dd>The device adjusts stimulation from body readings, like heart rate.</dd></div>
+ <div><dt>Starting limit</dt><dd>NeuroForge OS's own first figure for a check. Not an official standard.</dd></div>
+ <div><dt>Fingerprint code</dt><dd>A SHA-256 hash made from the saved record. A changed record gives a different code.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>De Novo and PMA</dt><dd>Two FDA routes: De Novo for new lower-risk devices, premarket approval (PMA) for the highest-risk ones.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neurobio-autonomic.html">NeuroBio Autonomic product page</a></li>
+ <li><a href="../decks/neurobio-autonomic.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

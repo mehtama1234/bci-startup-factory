@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpikeLink OS · White paper</title>
+<meta name="description" content="A white paper on SpikeLink OS, our untested idea for a typing brain implant with safety checks that could stop it. The problem, how it would work, evidence by label, gaps, and the regulation path.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about SpikeLink OS">
+ <a href="../startups/spikelink-os.html">Idea page</a>
+ <a href="../memos/spikelink-os.html">Full notes (memo)</a>
+ <a href="../decks/spikelink-os.html">Slide deck</a>
+ <a href="spikelink-os.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">SpikeLink OS <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it would work</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Our idea, not a product</span><span>Untested</span></p>
+ <p><svg width="14.6em" height="2.4em" viewBox="0 0 170 28" role="img" aria-label="SpikeLink OS: a line of brain spikes that ends in a typing cursor" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17.2c1.6-.6 2.8.5 4.3 0 .9-.3 1.4.2 2 .1L10 4.6l2.3 18.1 1.8-5.6c1.4-.4 2.4.6 3.6.1l1.5-.1 1.5-8.3 2 11.6 1.5-3.4c.9-.2 1.4.2 2.1-.1"/><path d="M30.6 4.4c-.2 6.8.3 13.6-.1 20.4"/><path d="M27.6 4.6c2-.4 4.1-.3 6 .1M27.4 24.9c2.1.2 4.2-.1 6.2.2"/></g><text x="40" y="19.5" fill="currentColor" font-weight="600">SpikeLink<tspan font-weight="400" fill-opacity=".7"> OS</tspan></text></svg></p>
+ <h1>SpikeLink OS: <em>a typing implant plan that would stop itself for some faults</em></h1>
+ <p class="hk-lede">For surgeons, hospital research teams and implant makers who want the plan, its numbers and its gaps in one place.</p>
+ <p class="hk-paper__by">Written by Sense.Silicon, December 2026. SpikeLink OS is a made-up working name. We plan brain-device companies and raise money for them, so we are not a neutral judge.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it would work</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">SpikeLink OS in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>SpikeLink OS is our untested plan for a brain implant that would let people with severe paralysis type by trying to move.</li>
+ <li>Its own idea: every command would pass safety checks that could stop the device for some faults. Only one check is written down so far.</li>
+ <li>Once stopped, it would stay off until the research team restarts it in person, with a second person confirming.</li>
+ <li>Nothing is built or tested on a bench, in an animal or in a person. It is not cleared by the FDA.</li>
+ <li>We want two conversations: a teaching hospital about a first test in people, and an implant maker about the checks.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">People with severe paralysis can think the words but cannot get them out</h2>
+ <p>Some people with severe paralysis lose every way to type or speak. So do some people with ALS (amyotrophic lateral sclerosis, a disease that slowly stops nerves moving muscles). In our summary, many can still think the words.</p>
+ <p>We have not interviewed any patients, carers, surgeons or hospitals yet. What follows is our reading of their needs, not their words.</p>
+ <h3>Three groups meet this problem</h3>
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Patients and carers.</b> <span>They need a way to type that keeps working, and calm words when something stops.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Surgeons and research teams.</b> <span>Some implants need a plug sticking out through the skull, as in the UC Davis study (<a href="https://doi.org/10.1056/NEJMoa2314132">Card and others, NEJM 2024</a>).</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Hospitals and test sponsors.</b> <span>A test of a high-risk implant in people first needs an IDE, FDA research permission, under <a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-812">US rule 21 CFR 812</a>.</span></div><span class="hk-pill">Public record</span></li>
+ </ol>
+ <h3>Three design rules pull against each other</h3>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">A</span><div><b>Warming.</b> <span>Our summary: ISO 14708-1, a standard for active implants, limits outer surface warming to 2.0 °C above body heat. We have not read the standard itself.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">B</span><div><b>Electric charge.</b> <span>The charge sent into tissue must stay inside known safety limits. Which limits apply to our design is not worked out yet.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">C</span><div><b>Speed and detail.</b> <span>Over 1,000 separate wire contacts, with under 15 thousandths of a second from brain signal to command. This is our design goal, not measured.</span></div></li>
+ </ol>
+ <p>More contacts and faster decoding mean more chip work, and more chip work means more heat. That is why a heat check matters.</p>
+ <p>Two more gaps sit around these rules. Many implants read well at first, then the signal fades. Preparing FDA permission takes years. Both are our summary; we have not checked a source for either.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">One signal from wire to word, with one place to stop it</h2>
+ <p>Use would start with one operation. A surgeon places hair-thin wires in the outer layer of the brain, and a sealed housing that holds the chips.</p>
+ <p>After healing, a research team tunes the decoder with the patient. The patient then picks letters or moves a cursor by trying to move a hand.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:2.522"><svg class="dk" viewBox="-236.78 -68.60 611.79 242.60" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The path a brain signal would take in SpikeLink OS: wires in brain tissue, a sealed housing, an unchosen link, a decoder, safety checks and a screen"><title>The path a brain signal would take in SpikeLink OS: wires in brain tissue, a sealed housing, an unchosen link, a decoder, safety checks and a screen</title><polygon class="sh" points="0.0,10.8 45.7,37.2 4.2,61.2 -41.6,34.8"/><polygon class="sh" points="54.0,49.2 79.0,63.6 54.0,78.0 29.1,63.6"/><polygon class="sh" points="128.9,91.2 160.0,109.2 130.9,126.0 99.8,108.0"/><polygon class="ft e" points="0.0,-20.4 239.0,117.6 162.1,162.0 -76.9,24.0"/><polygon class="fl e" points="-76.9,30.0 162.1,168.0 162.1,162.0 -76.9,24.0"/><polygon class="fr e" points="239.0,123.6 162.1,168.0 162.1,162.0 239.0,117.6"/><polygon class="side-h" points="-76.9,30.0 162.1,168.0 162.1,162.0 -76.9,24.0"/><path class="gl" d="M15.6 -11.4L-61.3 33.0M31.2 -2.4L-45.7 42.0M46.8 6.6L-30.1 51.0M62.4 15.6L-14.5 60.0M77.9 24.6L1.0 69.0M93.5 33.6L16.6 78.0M109.1 42.6L32.2 87.0M124.7 51.6L47.8 96.0M140.3 60.6L63.4 105.0M155.9 69.6L79.0 114.0M171.5 78.6L94.6 123.0M187.1 87.6L110.2 132.0M202.6 96.6L125.7 141.0M218.2 105.6L141.3 150.0M233.8 114.6L156.9 159.0M-15.6 -11.4L223.4 126.6M-31.2 -2.4L207.8 135.6M-46.8 6.6L192.3 144.6M-62.4 15.6L176.7 153.6"/><g data-sp="brain tissue and wire array"><polygon class="ft e" points="0.0,-30.0 45.7,-3.6 4.2,20.4 -41.6,-6.0"/><polygon class="fl e" points="-41.6,18.0 4.2,44.4 4.2,20.4 -41.6,-6.0"/><polygon class="fr e" points="45.7,20.4 4.2,44.4 4.2,20.4 45.7,-3.6"/></g><g data-sp="brain tissue and wire array"><path class="ln-fill" d="M-6.2 -21.6 L1.6 -14.1 L18.7 -9.6 L29.1 1.2"/></g><g data-sp="brain tissue and wire array"><path class="ln-fill" d="M-16.6 -15.6 L-8.8 -8.1 L8.3 -3.6 L18.7 7.2"/></g><g data-sp="brain tissue and wire array"><path class="ln-fill" d="M-27.0 -9.6 L-19.2 -2.1 L-2.1 2.4 L8.3 13.2"/></g><g data-sp="brain tissue and wire array"><polygon class="ft e" points="2.1,-17.1 18.7,-7.5 2.1,2.1 -14.5,-7.5"/><polygon class="fl e" points="-14.5,-4.8 2.1,4.8 2.1,2.1 -14.5,-7.5"/><polygon class="fr e" points="18.7,-4.8 2.1,4.8 2.1,2.1 18.7,-7.5"/></g><g data-sp="brain tissue and wire array"><path class="ln" d="M-24.9 4.2L-24.9 16.8"/></g><g data-sp="brain tissue and wire array"><path class="ln" d="M-20.8 6.6L-20.8 19.2"/></g><g data-sp="brain tissue and wire array"><path class="ln" d="M-16.6 9.0L-16.6 21.6"/></g><g data-sp="brain tissue and wire array"><path class="ln" d="M-12.5 11.4L-12.5 24.0"/></g><g data-sp="sealed housing"><path class="tb tb-o" d="M2.1 -8.4 L16.6 -7.2 L35.3 3.6 L45.7 30.0" stroke-width="6.0"/><path class="tb tb-i" d="M2.1 -8.4 L16.6 -7.2 L35.3 3.6 L45.7 30.0" stroke-width="3.5"/></g><g data-sp="sealed housing"><polygon class="fr e" points="36.4,36.0 36.6,34.4 37.3,32.9 38.3,31.4 39.8,30.0 41.6,28.8 43.7,27.8 46.0,26.9 48.6,26.3 51.3,25.9 54.0,25.8 56.8,25.9 59.5,26.3 62.0,26.9 64.4,27.8 66.5,28.8 68.3,30.0 69.8,31.4 70.8,32.9 71.5,34.4 71.7,36.0 71.7,49.2 71.5,50.8 70.8,52.4 69.8,53.8 68.3,55.2 66.5,56.4 64.4,57.4 62.0,58.3 59.5,58.9 56.8,59.3 54.0,59.4 51.3,59.3 48.6,58.9 46.0,58.3 43.7,57.4 41.6,56.4 39.8,55.2 38.3,53.8 37.3,52.4 36.6,50.8 36.4,49.2"/><polygon class="ft e" points="66.5,43.2 64.4,44.2 62.0,45.1 59.5,45.7 56.8,46.1 54.0,46.2 51.3,46.1 48.6,45.7 46.0,45.1 43.7,44.2 41.6,43.2 39.8,42.0 38.3,40.6 37.3,39.1 36.6,37.6 36.4,36.0 36.6,34.4 37.3,32.9 38.3,31.4 39.8,30.0 41.6,28.8 43.7,27.8 46.0,26.9 48.6,26.3 51.3,25.9 54.0,25.8 56.8,25.9 59.5,26.3 62.0,26.9 64.4,27.8 66.5,28.8 68.3,30.0 69.8,31.4 70.8,32.9 71.5,34.4 71.7,36.0 71.5,37.6 70.8,39.1 69.8,40.6 68.3,42.0"/><polygon class="ln-fill" points="62.4,40.8 61.0,41.5 59.4,42.0 57.7,42.5 55.9,42.7 54.0,42.8 52.2,42.7 50.4,42.5 48.7,42.0 47.1,41.5 45.7,40.8 44.5,40.0 43.6,39.1 42.9,38.1 42.4,37.1 42.3,36.0 42.4,34.9 42.9,33.9 43.6,32.9 44.5,32.0 45.7,31.2 47.1,30.5 48.7,30.0 50.4,29.5 52.2,29.3 54.0,29.2 55.9,29.3 57.7,29.5 59.4,30.0 61.0,30.5 62.4,31.2 63.6,32.0 64.5,32.9 65.2,33.9 65.7,34.9 65.8,36.0 65.7,37.1 65.2,38.1 64.5,39.1 63.6,40.0"/></g><g data-sp="sealed housing"><g data-state="notrun"><polygon class="tex" points="90.4,57.0 115.4,71.4 92.5,84.6 67.5,70.2"/><path class="ghost" d="M90.4 57.0L115.4 71.4M115.4 71.4L92.5 84.6M92.5 84.6L67.5 70.2M67.5 70.2L90.4 57.0M90.4 40.2L115.4 54.6M115.4 54.6L92.5 67.8M92.5 67.8L67.5 53.4M67.5 53.4L90.4 40.2M90.4 57.0L90.4 40.2M115.4 71.4L115.4 54.6M92.5 84.6L92.5 67.8M67.5 70.2L67.5 53.4"/></g></g><g data-sp="sealed housing"><path class="dash" d="M66.5 49.2L79.0 56.4"/></g><g data-sp="sealed housing"><path class="dash" d="M103.9 70.8L114.3 76.8"/></g><g data-sp="decoder"><polygon class="ft e" points="128.9,60.0 160.0,78.0 130.9,94.8 99.8,76.8"/><polygon class="fl e" points="99.8,92.4 130.9,110.4 130.9,94.8 99.8,76.8"/><polygon class="fr e" points="160.0,93.6 130.9,110.4 130.9,94.8 160.0,78.0"/></g><g data-sp="decoder"><path class="ln" d="M103.9 90.6L103.9 83.4"/></g><g data-sp="decoder"><path class="ln" d="M109.1 93.6L109.1 86.4"/></g><g data-sp="decoder"><path class="ln" d="M114.3 96.6L114.3 89.4"/></g><g data-sp="safety checks"><polygon class="ft e" points="159.0,95.4 173.6,103.8 159.0,112.2 144.5,103.8"/><polygon class="fl e" points="144.5,109.8 159.0,118.2 159.0,112.2 144.5,103.8"/><polygon class="fr e" points="173.6,109.8 159.0,118.2 159.0,112.2 173.6,103.8"/></g><g data-sp="safety checks"><g class="focus"><polygon class="ft e" points="159.0,91.2 170.4,97.8 159.0,104.4 147.6,97.8"/><polygon class="fl e" points="147.6,103.8 159.0,110.4 159.0,104.4 147.6,97.8"/><polygon class="fr e" points="170.4,103.8 159.0,110.4 159.0,104.4 170.4,97.8"/></g></g><g data-sp="screen"><polygon class="ft e" points="193.3,115.2 205.8,122.4 185.0,134.4 172.5,127.2"/><polygon class="fl e" points="172.5,129.6 185.0,136.8 185.0,134.4 172.5,127.2"/><polygon class="fr e" points="205.8,124.8 185.0,136.8 185.0,134.4 205.8,122.4"/></g><g data-sp="screen"><polygon class="ft e" points="195.4,90.0 198.0,91.5 181.3,101.1 178.7,99.6"/><polygon class="fl e" points="178.7,128.4 181.3,129.9 181.3,101.1 178.7,99.6"/><polygon class="fr e" points="198.0,120.3 181.3,129.9 181.3,101.1 198.0,91.5"/></g><g data-sp="screen"><path class="ln" d="M192.8 96.3L181.3 102.9"/></g><g data-sp="screen"><path class="ln" d="M192.8 101.7L185.5 105.9"/></g><g data-sp="screen"><path class="ln" d="M192.8 107.1L181.3 113.7"/></g><g data-sp="screen"><path class="ln" d="M192.8 112.5L185.5 116.7"/></g><g data-sp="safety checks"><polygon class="halo" points="174.6,118.6 172.4,119.7 170.0,120.6 167.4,121.3 164.7,121.9 161.9,122.2 159.0,122.3 156.1,122.2 153.3,121.9 150.6,121.3 148.0,120.6 145.6,119.7 143.4,118.6 141.5,117.3 139.9,115.9 138.6,114.4 137.7,112.9 137.1,111.2 137.0,109.6 137.1,107.9 137.7,106.3 138.6,104.7 139.9,103.2 141.5,101.8 143.4,100.6 145.6,99.5 148.0,98.5 150.6,97.8 153.3,97.3 156.1,96.9 159.0,96.8 161.9,96.9 164.7,97.3 167.4,97.8 170.0,98.5 172.4,99.5 174.6,100.6 176.5,101.8 178.1,103.2 179.4,104.7 180.3,106.3 180.9,107.9 181.0,109.6 180.9,111.2 180.3,112.9 179.4,114.4 178.1,115.9 176.5,117.3"/></g><path class="co-l" d="M-20.8 -6.0L-80.8 4.0"/><circle class="co-d" cx="-20.8" cy="-6.0" r="2.6"/><path class="co-l" d="M41.6 50.4L11.6 120.4"/><circle class="co-d" cx="41.6" cy="50.4" r="2.6"/><path class="co-l" d="M91.5 54.0L61.5 -16.0"/><circle class="co-d" cx="91.5" cy="54.0" r="2.6"/><path class="co-l co-off" d="M129.9 77.4L189.9 -32.6"/><circle class="co-d co-off" cx="129.9" cy="77.4" r="2.6"/><path class="co-l co-f" d="M159.0 97.8L219.0 57.8"/><circle class="co-d co-f" cx="159.0" cy="97.8" r="2.6"/><path class="co-l" d="M177.7 127.8L217.7 167.8"/><circle class="co-d" cx="177.7" cy="127.8" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:25.50%;--y:29.93%"><span class="hk-co__k" aria-hidden="true">A</span><b>Brain tissue</b><span class="hk-co__v">hair-thin wires</span></span><span class="hk-co" data-side="below" style="--x:40.59%;--y:77.91%"><span class="hk-co__k" aria-hidden="true">B</span><b>Sealed housing</b><span class="hk-co__v">holds the chips</span></span><span class="hk-co" data-side="above" data-state="notrun" style="--x:48.75%;--y:21.68%"><span class="hk-co__k" aria-hidden="true">C</span><b>Link out of the head</b><span class="hk-co__v">not chosen yet; a gap, not a part</span></span><span class="hk-co" data-side="above" data-phone="off" style="--x:69.74%;--y:14.84%"><span class="hk-co__k" aria-hidden="true">D</span><b>Decoder</b><span class="hk-co__v">signals into commands</span></span><span class="hk-co" data-side="right" data-state="focus" style="--x:74.50%;--y:52.10%"><span class="hk-co__k" aria-hidden="true">E</span><b>Safety checks</b><span class="hk-co__v">every command would pass here</span></span><span class="hk-co" data-side="right" style="--x:74.29%;--y:97.44%"><span class="hk-co__k" aria-hidden="true">F</span><b>Screen</b><span class="hk-co__v">words or a cursor</span></span></div></div><ul class="hk-sr"><li>A: Brain tissue, hair-thin wires</li><li>B: Sealed housing, holds the chips</li><li>C: Link out of the head, not chosen yet; a gap, not a part</li><li>D: Decoder, signals into commands</li><li>E: Safety checks, every command would pass here</li><li>F: Screen, words or a cursor</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A to F follow one signal. E is in colour: in our design, every command would pass the safety checks, which would stop the device for some faults. Others may already have similar checks (see section 5). C is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>Figure 1 follows one signal. The wires (A) pick up signals from nearby brain cells. The sealed housing (B) holds the chips that read them.</p>
+ <p>How the signal leaves the head (C) is not chosen yet. It could be a wireless link or a cable through the skin, so it is drawn as a gap.</p>
+ <p>The decoder (D) is software that turns signals into commands. It adapts as signals slowly change from day to day, inside limits set in advance.</p>
+ <p>Every command would then pass the safety checks (E) before it reaches the screen (F). Others may already have similar checks; that is one of our risks.</p>
+ <h3>What a safety stop would look like</h3>
+ <p>We plan eight checks, and only check 3 is written down so far. It watches how warm the implant's surface runs. In our design it would stop the device at 1.8 °C above body heat, before the 2.0 °C limit.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Moment</th><th scope="col">Surface above body heat</th><th scope="col">Device</th><th scope="col">Patient screen says</th></tr></thead>
+ <tbody>
+ <tr><td>Normal use</td><td class="hk-mono">1.2 °C</td><td>on</td><td>Ready</td></tr>
+ <tr><td>Warming</td><td class="hk-mono">1.7 °C</td><td>on</td><td>Ready</td></tr>
+ <tr><td>Check 3 fires</td><td class="hk-mono">1.8 °C</td><td>off</td><td>Paused for safety. You did nothing wrong.</td></tr>
+ <tr><td>Cooling</td><td class="hk-mono">1.5 °C</td><td>stays off</td><td>Paused</td></tr>
+ <tr><td>Restart</td><td class="hk-mono">1.5 °C</td><td>on again</td><td>Your team checked this today.</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">One rehearsed safety stop, step by step. Only the research team can restart, in person, with a second person confirming.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+ </figure>
+ <p>Once off, the device adds no more heat, so the surface stops warming. Cooling does not switch it back on.</p>
+ <p>How far below 1.8 °C the surface must cool before a restart is allowed is not decided yet. Just under the stop point, it could stop again within moments.</p>
+ <p>A night nurse is ward staff, not research team, and may not restart it. The nurse checks the patient, keeps the backup board in use and calls the research team.</p>
+ <p>The numbers in Figure 2 are examples from the rehearsal on our idea page. Check 3 has not been tested on a bench, in an animal or in a person.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Public record numbers are about others, not about us. Nothing here is a measured result of SpikeLink OS.</p>
+ <h3>Public record: what others have shown</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Speech decoded in a person with ALS.</b> <span>The first 30-minute session reached 99.6% accuracy on a 50-word set. Over about 8 months, word accuracy held near 97.5% (Card and others, NEJM 2024).</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>At least two companies in early tests in people.</b> <span>For example, as of December 2026, Neuralink and Paradromics test under FDA research permission. Trial records NCT06429735 and NCT07357428. Neither is cleared or approved.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Short-term arrays cleared.</b> <span>For example, Blackrock Neurotech's NeuroPort array was cleared through the 510(k) route for recording under 30 days (FDA record K110010).</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">4</span><div><b>A payment example.</b> <span>Ceribell's delirium monitor won a Medicare add-on of up to $2,171 per case from October 2026 (FY 2027 inpatient payment rule). It is not an implant.</span></div><span class="hk-pill">Public record</span></li>
+ </ul>
+ <h3>Our calculation: our own model or plan, never measured</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>A plan for eight safety checks.</b> <span>Our own plan. Check 3 watches how warm the implant surface runs, and would stop the device at 1.8 °C above body heat. Checks 1, 2 and 4 to 8 are not written down yet: what each watches, and what would make it stop the device.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>A 14-document folder.</b> <span>Our list of the papers an FDA request to test in people needs, laid out the way FDA submissions are.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>Lead times.</b> <span>About 26 weeks for sealed housing parts and about 22 weeks for animal study slots. Guesses from our supply model, not quotes.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>Patent crowding.</b> <span>A rough screen of 13 patent families gave wire arrays 86 out of 100: our measure of how many cover the same area.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <h3>Teaching picture: examples to show scale</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>The studies alone.</b> <span>About $65 million and 6.5 years for this kind of path. Not from a named data set; real programmes vary widely.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>The whole company.</b> <span>About $78 million and 72 months before any income. Shorter than the studies example above, which may be hopeful.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>$45,000 to $65,000 per implant kit, and $600 a month for updates and support. Example price, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>These money figures are not a forecast. They are inputs for thinking about scale, and nothing is on sale.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and the first test for each</h2>
+ <p class="hk-zone"><span><b>Not tested: all of it.</b> No bench, animal or human test has run.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Signal over years.</b> <span>Do our wires keep a clear signal as scar tissue grows? First test: review published long-term recordings, then soak the wire coating on a bench.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Seven of the eight checks.</b> <span>Checks 1, 2 and 4 to 8 are not written down yet. First step: write down what each watches and when it stops the device.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>The 2.0 °C limit behind check 3.</b> <span>We have not read ISO 14708-1 ourselves. First step: read the standard and note the clause for surface warming.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Check 3 outside a model.</b> <span>Does check 3 fire at the right point? First test: a bench model in warm salt gel with temperature probes.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Safe decoder updates.</b> <span>Does the decoder stay inside its limits? First test: replay recorded brain signals. Suitable public recordings: not known yet.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>The words on the screens.</b> <span>Does "Paused for safety" feel like failing? First test: paper screens with a small group of people living with ALS, and their carers.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Night steps after a stop.</b> <span>Can ward nurses follow them? First test: walk a few night nurses through the steps on paper.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether the checks add anything.</b> <span>Others may already have them. First test: write down what ours add, and ask five surgeons if it matters.</span></div></li>
+ </ol>
+ <p>We would treat a failed first test as a reason to change the plan, not to explain it away.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: a person in the room after every stop</h3>
+ <p>After a safety stop, there would be no remote restart. A person must be in the room. Until someone comes, the patient screen says: "You did nothing wrong."</p>
+ <p>A separate eye-gaze board, with its own camera, would sit beside the main screen. It needs no implant and stays on.</p>
+ <p>What happens if that backup board fails is not designed yet. That is a gap, and we say so.</p>
+ <h3>Privacy: who can see the typed words is not decided</h3>
+ <p>The research team needs signal data, and words can be worked out from it. So who can see a patient's words must be settled before any test in people.</p>
+ <p>Until then, the planned end-of-day screen tells the patient to ask the team before typing anything private.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the FDA path, not legal or regulatory advice. A regulatory expert would need to check it.</p>
+ <p>A lasting brain implant like this would most likely be Class III, the FDA's highest-risk group. The usual route is a PMA (premarket approval), the FDA's full review.</p>
+ <p>We do not expect the 510(k) route to fit. It clears a device similar to one already on sale, and we know of no lasting typing implant on sale.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.185"><svg class="dk" viewBox="-58.39 -111.30 383.52 323.55" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Six gates on one lane, from bench tests to full approval by the FDA; every gate is drawn shut, because none has started"><title>Six gates on one lane, from bench tests to full approval by the FDA; every gate is drawn shut, because none has started</title><polygon class="ft e" points="-4.8,-11.6 319.1,175.4 271.5,202.9 -52.4,15.9"/><polygon class="fl e" points="-52.4,19.2 271.5,206.2 271.5,202.9 -52.4,15.9"/><polygon class="fr e" points="319.1,178.8 271.5,206.2 271.5,202.9 319.1,175.4"/><path class="dash" d="M-28.6 2.1 L295.3 189.1"/><g data-sp="gate 1"><polygon class="ft e" points="11.4,-38.5 15.2,-36.3 11.4,-34.1 7.6,-36.3"/><polygon class="fl e" points="7.6,3.3 11.4,5.5 11.4,-34.1 7.6,-36.3"/><polygon class="fr e" points="15.2,3.3 11.4,5.5 11.4,-34.1 15.2,-36.3"/></g><g data-sp="gate 1"><polygon class="ft e" points="8.6,-29.1 10.5,-28.0 -23.8,-8.2 -25.7,-9.3"/><polygon class="fl e" points="-25.7,21.5 -23.8,22.6 -23.8,-8.2 -25.7,-9.3"/><polygon class="fr e" points="10.5,2.8 -23.8,22.6 -23.8,-8.2 10.5,-28.0"/></g><g data-sp="gate 1"><polygon class="tex" points="10.5,2.8 -23.8,22.6 -23.8,-8.2 10.5,-28.0"/></g><g data-sp="gate 1"><polygon class="ft e" points="-26.7,-16.5 -22.9,-14.3 -26.7,-12.1 -30.5,-14.3"/><polygon class="fl e" points="-30.5,25.3 -26.7,27.5 -26.7,-12.1 -30.5,-14.3"/><polygon class="fr e" points="-22.9,25.3 -26.7,27.5 -26.7,-12.1 -22.9,-14.3"/></g><g data-sp="gate 2"><polygon class="ft e" points="63.8,-8.2 67.6,-6.0 63.8,-3.8 60.0,-6.0"/><polygon class="fl e" points="60.0,33.6 63.8,35.8 63.8,-3.8 60.0,-6.0"/><polygon class="fr e" points="67.6,33.6 63.8,35.8 63.8,-3.8 67.6,-6.0"/></g><g data-sp="gate 2"><polygon class="ft e" points="61.0,1.1 62.9,2.2 28.6,22.0 26.7,20.9"/><polygon class="fl e" points="26.7,51.7 28.6,52.8 28.6,22.0 26.7,20.9"/><polygon class="fr e" points="62.9,33.0 28.6,52.8 28.6,22.0 62.9,2.2"/></g><g data-sp="gate 2"><polygon class="tex" points="62.9,33.0 28.6,52.8 28.6,22.0 62.9,2.2"/></g><g data-sp="gate 2"><polygon class="ft e" points="25.7,13.8 29.5,15.9 25.7,18.2 21.9,15.9"/><polygon class="fl e" points="21.9,55.5 25.7,57.8 25.7,18.2 21.9,15.9"/><polygon class="fr e" points="29.5,55.5 25.7,57.8 25.7,18.2 29.5,15.9"/></g><g data-sp="gate 3"><polygon class="ft e" points="116.2,22.0 120.0,24.2 116.2,26.4 112.4,24.2"/><polygon class="fl e" points="112.4,63.8 116.2,66.0 116.2,26.4 112.4,24.2"/><polygon class="fr e" points="120.0,63.8 116.2,66.0 116.2,26.4 120.0,24.2"/></g><g data-sp="gate 3"><polygon class="ft e" points="113.4,31.3 115.3,32.4 81.0,52.2 79.1,51.2"/><polygon class="fl e" points="79.1,82.0 81.0,83.0 81.0,52.2 79.1,51.2"/><polygon class="fr e" points="115.3,63.2 81.0,83.0 81.0,52.2 115.3,32.4"/></g><g data-sp="gate 3"><polygon class="tex" points="115.3,63.3 81.0,83.1 81.0,52.3 115.3,32.5"/></g><g data-sp="gate 3"><polygon class="ft e" points="78.1,44.0 81.9,46.2 78.1,48.4 74.3,46.2"/><polygon class="fl e" points="74.3,85.8 78.1,88.0 78.1,48.4 74.3,46.2"/><polygon class="fr e" points="81.9,85.8 78.1,88.0 78.1,48.4 81.9,46.2"/></g><g data-sp="gate 4"><polygon class="ft e" points="168.6,52.3 172.4,54.4 168.6,56.6 164.8,54.4"/><polygon class="fl e" points="164.8,94.0 168.6,96.2 168.6,56.6 164.8,54.4"/><polygon class="fr e" points="172.4,94.0 168.6,96.2 168.6,56.6 172.4,54.4"/></g><g data-sp="gate 4"><polygon class="ft e" points="165.8,61.6 167.7,62.7 133.4,82.5 131.5,81.4"/><polygon class="fl e" points="131.5,112.2 133.4,113.3 133.4,82.5 131.5,81.4"/><polygon class="fr e" points="167.7,93.5 133.4,113.3 133.4,82.5 167.7,62.7"/></g><g data-sp="gate 4"><polygon class="tex" points="167.7,93.5 133.4,113.3 133.4,82.5 167.7,62.7"/></g><g data-sp="gate 4"><polygon class="ft e" points="130.5,74.2 134.3,76.4 130.5,78.6 126.7,76.4"/><polygon class="fl e" points="126.7,116.0 130.5,118.2 130.5,78.6 126.7,76.4"/><polygon class="fr e" points="134.3,116.0 130.5,118.2 130.5,78.6 134.3,76.4"/></g><g data-sp="gate 5"><polygon class="ft e" points="221.0,82.5 224.8,84.7 221.0,86.9 217.2,84.7"/><polygon class="fl e" points="217.2,124.3 221.0,126.5 221.0,86.9 217.2,84.7"/><polygon class="fr e" points="224.8,124.3 221.0,126.5 221.0,86.9 224.8,84.7"/></g><g data-sp="gate 5"><polygon class="ft e" points="218.2,91.9 220.1,93.0 185.8,112.8 183.9,111.7"/><polygon class="fl e" points="183.9,142.5 185.8,143.6 185.8,112.8 183.9,111.7"/><polygon class="fr e" points="220.1,123.8 185.8,143.6 185.8,112.8 220.1,93.0"/></g><g data-sp="gate 5"><polygon class="tex" points="220.1,123.8 185.8,143.6 185.8,112.8 220.1,93.0"/></g><g data-sp="gate 5"><polygon class="ft e" points="182.9,104.5 186.7,106.7 182.9,108.9 179.1,106.7"/><polygon class="fl e" points="179.1,146.3 182.9,148.5 182.9,108.9 179.1,106.7"/><polygon class="fr e" points="186.7,146.3 182.9,148.5 182.9,108.9 186.7,106.7"/></g><g data-sp="gate 6"><polygon class="ft e" points="273.4,112.8 277.2,114.9 273.4,117.1 269.6,114.9"/><polygon class="fl e" points="269.6,154.5 273.4,156.7 273.4,117.1 269.6,114.9"/><polygon class="fr e" points="277.2,154.5 273.4,156.7 273.4,117.1 277.2,114.9"/></g><g data-sp="gate 6"><polygon class="ft e" points="270.5,122.1 272.5,123.2 238.2,143.0 236.3,141.9"/><polygon class="fl e" points="236.3,172.7 238.2,173.8 238.2,143.0 236.3,141.9"/><polygon class="fr e" points="272.5,154.0 238.2,173.8 238.2,143.0 272.5,123.2"/></g><g data-sp="gate 6"><polygon class="tex" points="272.5,154.0 238.2,173.8 238.2,143.0 272.5,123.2"/></g><g data-sp="gate 6"><polygon class="ft e" points="235.3,134.7 239.1,136.9 235.3,139.2 231.5,137.0"/><polygon class="fl e" points="231.5,176.6 235.3,178.8 235.3,139.2 231.5,137.0"/><polygon class="fr e" points="239.1,176.5 235.3,178.8 235.3,139.2 239.1,136.9"/></g><path class="co-l" d="M-7.6 -25.3L-7.6 -75.3"/><circle class="co-d" cx="-7.6" cy="-25.3" r="2.6"/><path class="co-l" d="M44.8 4.9L44.8 54.9"/><circle class="co-d" cx="44.8" cy="4.9" r="2.6"/><path class="co-l" d="M97.2 35.2L97.2 -14.8"/><circle class="co-d" cx="97.2" cy="35.2" r="2.6"/><path class="co-l" d="M149.6 65.4L149.6 115.4"/><circle class="co-d" cx="149.6" cy="65.4" r="2.6"/><path class="co-l" d="M202.0 95.7L202.0 45.7"/><circle class="co-d" cx="202.0" cy="95.7" r="2.6"/><path class="co-l" d="M254.4 125.9L254.4 175.9"/><circle class="co-d" cx="254.4" cy="125.9" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:13.24%;--y:11.13%"><span class="hk-co__k" aria-hidden="true">1</span><b>Bench tests</b><span class="hk-co__v">outside the body</span></span><span class="hk-co" data-side="below" style="--x:26.90%;--y:51.38%"><span class="hk-co__k" aria-hidden="true">2</span><b>Animal tests</b><span class="hk-co__v">lab rule 21 CFR 58</span></span><span class="hk-co" data-side="above" style="--x:40.56%;--y:29.83%"><span class="hk-co__k" aria-hidden="true">3</span><b>Permission to test</b><span class="hk-co__v">an IDE from the FDA</span></span><span class="hk-co" data-side="below" style="--x:54.22%;--y:70.08%"><span class="hk-co__k" aria-hidden="true">4</span><b>Small test in people</b><span class="hk-co__v">mainly safety</span></span><span class="hk-co" data-side="above" style="--x:67.88%;--y:48.52%"><span class="hk-co__k" aria-hidden="true">5</span><b>Larger test</b><span class="hk-co__v">several hospitals</span></span><span class="hk-co" data-side="below" style="--x:81.55%;--y:88.78%"><span class="hk-co__k" aria-hidden="true">6</span><b>Full approval</b><span class="hk-co__v">a PMA</span></span></div></div><ul class="hk-sr"><li>1: Bench tests, outside the body</li><li>2: Animal tests, lab rule 21 CFR 58</li><li>3: Permission to test, an IDE from the FDA</li><li>4: Small test in people, mainly safety</li><li>5: Larger test, several hospitals</li><li>6: Full approval, a PMA</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 3</b><span class="hk-figplate__t">Six gates, in order. Each is drawn shut: none has started. The order is our reading of the FDA path for a Class III implant.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>Animal safety studies must follow Good Laboratory Practice, US rule 21 CFR 58. Our summary is that only a few labs run them; we have not checked a source.</p>
+ <p>The adapting decoder would also need a PCCP (predetermined change control plan): a plan agreed in advance for how self-updating software may change.</p>
+ <p>Getting paid is a separate hurdle. In our summary, hospitals can be paid through a Medicare payment group for brain surgery with a major implant. We know of no lasting payment category for this kind of implant yet.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Seven questions we have not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Whole implant, or only the checks?</b> <span>We could offer the safety checks and folder to existing implant makers instead.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Wireless link or cable through the skin?</b> <span>For the first version.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Typing or speech first?</b> <span>Typing is our current plan, because it is simpler to check.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Which teaching hospital first?</b> <span>And who makes that contact. No contact route exists yet.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>Grants, investors, or both?</b> <span>How to fund the example cost picture above.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">6</span><div><b>Who can see the patient's words?</b> <span>This must be decided before any test in people.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">7</span><div><b>Keep "OS" in the name?</b> <span>OS means operating system, and it needs explaining every time.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>ALS</dt><dd>Amyotrophic lateral sclerosis: a disease that slowly stops nerves moving muscles.</dd></div>
+ <div><dt>Decoder</dt><dd>Software that turns brain signals into commands, such as picking a letter.</dd></div>
+ <div><dt>Class III</dt><dd>The FDA's highest-risk group of medical devices.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>IDE</dt><dd>Investigational device exemption: FDA permission to test an unapproved device in people.</dd></div>
+ <div><dt>PMA</dt><dd>Premarket approval: the FDA's full review for highest-risk devices.</dd></div>
+ <div><dt>510(k)</dt><dd>An FDA route that clears a device similar to one already on sale. Clearance is not approval.</dd></div>
+ <div><dt>PCCP</dt><dd>Predetermined change control plan: an agreed plan for how self-updating software may change.</dd></div>
+ <div><dt>Good Laboratory Practice</dt><dd>The FDA lab rule for animal safety studies, US rule 21 CFR 58.</dd></div>
+ <div><dt>ISO 14708-1</dt><dd>A safety standard for active implants, including how far their surface may warm.</dd></div>
+ <div><dt>NEJM</dt><dd>The New England Journal of Medicine, a medical journal.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../startups/spikelink-os.html">SpikeLink OS idea page</a></li>
+ <li><a href="../memos/spikelink-os.html">Full notes (memo)</a></li>
+ <li><a href="../decks/spikelink-os.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or plan. Teaching picture: a drawing or example numbers. Design goals and our summaries carry no label.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>
