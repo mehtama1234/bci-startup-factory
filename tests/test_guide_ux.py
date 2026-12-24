@@ -1,4 +1,4 @@
-"""S2S UX smoke suite: the ux/ front end is served by the gateway and its simulator endpoint fails closed."""
+"""Guide UX smoke suite: the ux/ front end is served by the gateway and its simulator endpoint fails closed."""
 from __future__ import annotations
 
 import http.client
@@ -80,35 +80,35 @@ def run_tests() -> None:
             # 7. Startup sheets: one page per startup in visions/ with an app folder, linked from the index
             visions = [json.loads(f.read_text(encoding="utf-8")) for f in sorted((FACTORY_ROOT / "visions").glob("*.json"))]
             slugs = [v["slug"] for v in visions if (FACTORY_ROOT / "apps" / v["slug"] / "server.py").is_file()]
-            st, _b, _ct = req("GET", "/s2s")
+            st, _b, _ct = req("GET", "/guide")
             assert st == 301, st
-            st, body, ct = req("GET", "/s2s/")
+            st, body, ct = req("GET", "/guide/")
             index = body.decode("utf-8")
             assert st == 200 and ct.startswith("text/html") and index.count("<h1") == 1, (st, ct)
-            st, body, _ct = req("GET", "/s2s/api/startups.json")
+            st, body, _ct = req("GET", "/guide/api/startups.json")
             assert st == 200 and sorted(x["slug"] for x in json.loads(body)["startups"]) == sorted(slugs)
             for slug in slugs:
                 assert f'href="startups/{slug}.html"' in index, slug
-                st, body, _ct = req("GET", f"/s2s/startups/{slug}.html")
+                st, body, _ct = req("GET", f"/guide/startups/{slug}.html")
                 sheet = body.decode("utf-8")
                 assert st == 200 and f"/{slug}/api/regulatory/dhf" in sheet, slug
                 for word in (*NFM_CATALOG, "NeuroFlow", "SDL-OS", "fonts.googleapis.com"):
                     assert word not in sheet, (slug, word)
-            st, body, _ct = req("GET", "/s2s/evidence.html")
+            st, body, _ct = req("GET", "/guide/evidence.html")
             assert st == 200 and "gateway.py:" in body.decode("utf-8")
-            for bad in ("/s2s/startups/nope.html", "/s2s/assets/../../gateway.py", "/s2s/assets/%2e%2e/site.py"):
+            for bad in ("/guide/startups/nope.html", "/guide/assets/../../gateway.py", "/guide/assets/%2e%2e/site.py"):
                 st, _b, _ct = req("GET", bad)
                 assert st == 404, (bad, st)
-            st, _b, ct = req("GET", "/s2s/assets/fonts/fraunces-latin-400-normal.woff2")
+            st, _b, ct = req("GET", "/guide/assets/fonts/fraunces-latin-400-normal.woff2")
             assert st == 200 and ct == "font/woff2", (st, ct)
-            print("[PASS] S2S UX smoke suite")
+            print("[PASS] Guide UX smoke suite")
         finally:
             server.shutdown()
             server.server_close()
 
     # the page generators' own checks: workbenches, landing pages, slides, white papers and the hero picker
     import importlib.util
-    for name in ("s2s_bench_check", "s2s_landing_check", "s2s_deck_check", "s2s_paper_check", "s2s_hero_check"):
+    for name in ("guide_bench_check", "guide_landing_check", "guide_deck_check", "guide_paper_check", "guide_hero_check"):
         spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(f"{name}.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)

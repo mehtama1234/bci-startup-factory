@@ -1,4 +1,4 @@
-"""S2S white papers: every startup's paper is served by the gateway, well formed and free of names. Run as a script."""
+"""Guide white papers: every startup's paper is served by the gateway, well formed and free of names. Run as a script."""
 from __future__ import annotations
 
 import http.client
@@ -20,7 +20,7 @@ def run_tests() -> None:
         os.environ["SF_LAUNCH_APPS_DIR"] = str(Path(tmp) / "launched_apps")
         from gateway import build_gateway_server
         from packages.bci_decoders import NFM_CATALOG
-        from s2s import site
+        from guide import site
 
         server, _fleet = build_gateway_server("127.0.0.1", 0)
         port = server.server_address[1]
@@ -40,7 +40,7 @@ def run_tests() -> None:
             _f, startups = site.load()
             assert startups, "no startups loaded"
             for s in startups:
-                st, page = get(f"/s2s/startups/{s['slug']}/paper.html")
+                st, page = get(f"/guide/startups/{s['slug']}/paper.html")
                 assert st == 200, (s["slug"], st)
                 assert len(re.findall(r"<h1[\s>]", page)) == 1, (s["slug"], "exactly one <h1>")
                 ids = set(re.findall(r'\bid="([^"]+)"', page))
@@ -56,9 +56,9 @@ def run_tests() -> None:
                              f'href="../../bench/startups/{s["slug"]}.html"'):
                     assert link in page, (s["slug"], link)
                 assert "@media print" in page, (s["slug"], "print stylesheet")
-            st, _page = get("/s2s/startups/no-such-startup/paper.html")
+            st, _page = get("/guide/startups/no-such-startup/paper.html")
             assert st == 404, st
-            print(f"s2s paper check: {len(startups)} papers OK")
+            print(f"guide paper check: {len(startups)} papers OK")
         finally:
             server.shutdown()
             server.server_close()

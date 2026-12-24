@@ -1,4 +1,4 @@
-"""One startup's workbench: /s2s/bench/startups/<slug>.html, one page per startup in site.load().
+"""One startup's workbench: /guide/bench/startups/<slug>.html, one page per startup in site.load().
 
 Its journey, step by step, through that startup's own app routes under /<slug>/api/... (apps/<slug>/server.py; every
 app serves the same routes). The HTML holds no figures: the physics form is filled from GET /<slug>/api/meta in the
@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from . import s2s_core as core
+from . import guide_core as core
 from .bench_console import NORAW_JS, noraw
 from .site import REPO, _clean
 
@@ -202,7 +202,7 @@ def _downloads(slug: str) -> str:
     items = "".join(f'<li><a href="{core.esc(h)}">{core.esc(t)}</a> <code>{core.esc(h)}</code></li>' for t, h in links)
     return ('<section class="hk-panel" id="act-downloads" aria-labelledby="dl-h"><div class="hk-panel__head">'
             '<p class="hk-kicker">Proof · GET</p></div><h2 id="dl-h" class="hk-panel__sub">Downloads</h2>'
-            f"<ul>{items}</ul><p class=\"s2s-note\">Built by this startup's server when you click. {REG}</p></section>")
+            f"<ul>{items}</ul><p class=\"guide-note\">Built by this startup's server when you click. {REG}</p></section>")
 
 
 def _side(s: dict[str, Any], steps: list[tuple[str, dict[str, Any]]]) -> str:
@@ -214,7 +214,7 @@ def _side(s: dict[str, Any], steps: list[tuple[str, dict[str, Any]]]) -> str:
         groups += f'<h3 class="hk-kicker">{core.esc(step)}</h3><ul>{li}</ul>'
     return (
         '<section class="hk-panel" aria-labelledby="steps-h"><h2 id="steps-h" class="hk-panel__sub">Steps</h2>'
-        f"{groups}<p class=\"s2s-note\">Every result is worked out on a computer. Bench measurements: Not run.</p></section>"
+        f"{groups}<p class=\"guide-note\">Every result is worked out on a computer. Bench measurements: Not run.</p></section>"
         '<section class="hk-panel" aria-labelledby="go-h"><h2 id="go-h" class="hk-panel__sub">Go to</h2><ul>'
         f'<li><a href="../../startups/{core.esc(s["slug"])}.html">This startup\'s sheet</a></li>'
         '<li><a href="../console.html">Factory console</a></li><li><a href="../../index.html">Factory index</a></li></ul></section>'
@@ -236,7 +236,7 @@ def render(rel: str, factory: dict[str, Any], startups: list[dict[str, Any]]) ->
         html = core.action_panel(p)
         panels.append(noraw(html) if hide else html)
     panels.append(_downloads(slug))
-    from . import s2s_hero as hero
+    from . import guide_hero as hero
 
     i = next(k for k, x in enumerate(startups) if x["slug"] == slug)
     vp = REPO / "visions" / f"{slug}.json"

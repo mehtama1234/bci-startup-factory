@@ -1,6 +1,6 @@
-"""S2S hero picker: every startup gets a product drawing chosen from its own vision file, never from a slug list.
+"""Guide hero picker: every startup gets a product drawing chosen from its own vision file, never from a slug list.
 
-    python3 tests/s2s_hero_check.py
+    python3 tests/guide_hero_check.py
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ if str(FACTORY_ROOT) not in sys.path:
 
 
 def run_tests() -> None:
-    from s2s import bench_startup, deck, landing, paper, s2s_hero as hero, site
+    from guide import bench_startup, deck, landing, paper, guide_hero as hero, site
 
     # The picker reads the vision file: a software / quality-system tool, then the modality, then its own words.
     assert hero.pick({"name": "X QMS", "tagline": "Design History File traceability and audit trails", "modality": "cmos_afe"}) == "qms"
@@ -51,7 +51,7 @@ def run_tests() -> None:
     for s in startups:
         by_mod.setdefault(s["group"], set()).add(seen[s["slug"]])
     assert len(set().union(*by_mod.values())) >= min(len(by_mod), len(hero.TEMPLATES)), by_mod
-    print(f"s2s hero check: {len(startups)} startups, {len(set(seen.values()))} templates - OK")
+    print(f"guide hero check: {len(startups)} startups, {len(set(seen.values()))} templates - OK")
 
 
 if __name__ == "__main__":

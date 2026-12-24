@@ -1,4 +1,4 @@
-"""S2S slide decks: every startup's deck is served by the gateway, has one <h1>, its slides, and no names."""
+"""Guide slide decks: every startup's deck is served by the gateway, has one <h1>, its slides, and no names."""
 from __future__ import annotations
 
 import http.client
@@ -24,7 +24,7 @@ def run_tests() -> None:
         os.environ["SF_LAUNCH_APPS_DIR"] = str(Path(tmp) / "launched_apps")
         from gateway import build_gateway_server
         from packages.bci_decoders import NFM_CATALOG
-        from s2s import site
+        from guide import site
 
         _f, startups = site.load()
         assert startups, "no startups loaded"
@@ -46,7 +46,7 @@ def run_tests() -> None:
             counts = set()
             for s in startups:
                 slug = s["slug"]
-                st, page, ct = get(f"/s2s/startups/{slug}/deck.html")
+                st, page, ct = get(f"/guide/startups/{slug}/deck.html")
                 assert st == 200 and ct.startswith("text/html"), (slug, st, ct)
                 assert len(re.findall(r"<h1[\s>]", page)) == 1, (slug, "one <h1>")
                 n = len(re.findall(r'<section class="slide[ "]', page))
@@ -57,19 +57,19 @@ def run_tests() -> None:
                 for w in deny:
                     assert not re.search(r"(?<![\w-])" + re.escape(w) + r"(?![\w])", text), (slug, w)
                 assert "Lab test: Not run" in page, slug
-                assert "s2s-deck.js" in page and "s2s-deck.css" in page, slug
+                assert "guide-deck.js" in page and "guide-deck.css" in page, slug
                 for bad in ("<img", "linear-gradient", "radial-gradient"):
                     assert bad not in page, (slug, bad)
             assert len(counts) == 1, f"decks differ in slide count: {counts}"
-            for asset in ("s2s-deck.js", "s2s-deck.css"):
-                st, _b, _ct = get(f"/s2s/assets/{asset}")
+            for asset in ("guide-deck.js", "guide-deck.css"):
+                st, _b, _ct = get(f"/guide/assets/{asset}")
                 assert st == 200, (asset, st)
-            st, _b, _ct = get("/s2s/startups/no-such-startup/deck.html")
+            st, _b, _ct = get("/guide/startups/no-such-startup/deck.html")
             assert st == 404, st
         finally:
             server.shutdown()
             server.server_close()
-    print(f"s2s deck check: {len(startups)} decks, {counts.pop()} slides each - OK")
+    print(f"guide deck check: {len(startups)} decks, {counts.pop()} slides each - OK")
 
 
 if __name__ == "__main__":

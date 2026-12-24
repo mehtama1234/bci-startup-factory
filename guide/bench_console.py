@@ -1,4 +1,4 @@
-"""Factory console workbench: /s2s/bench/console.html.
+"""Factory console workbench: /guide/bench/console.html.
 
 The whole BCI factory through the gateway's own routes (gateway.py _dispatch_request): health, fleet telemetry, the
 tool count, jobs, and four worked-out runs (federation, red team, advisor, venture pipeline). The HTML holds no
@@ -10,13 +10,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from . import s2s_core as core
+from . import guide_core as core
 
 # Panels whose full answer carries site, peer or neural-model names: the raw "full answer" fold is removed in the
 # browser once it renders, so only the chosen rows show.
 NORAW_JS = """<script>
 (function () {
-  function strip(root) { Array.prototype.forEach.call(root.querySelectorAll('[data-noraw] .s2s-raw'), function (d) { d.remove(); }); }
+  function strip(root) { Array.prototype.forEach.call(root.querySelectorAll('[data-noraw] .guide-raw'), function (d) { d.remove(); }); }
   var mo = new MutationObserver(function () { strip(document); });
   mo.observe(document.documentElement, { childList: true, subtree: true });
 })();
@@ -27,7 +27,7 @@ NOTE_CALC = "Worked out on a computer in the gateway's memory; writes nothing to
 
 
 def noraw(html: str) -> str:
-    return html.replace('class="hk-panel s2s-act"', 'class="hk-panel s2s-act" data-noraw', 1)
+    return html.replace('class="hk-panel guide-act"', 'class="hk-panel guide-act" data-noraw', 1)
 
 
 def _panels(modalities: list[str]) -> list[tuple[dict[str, Any], bool]]:
@@ -111,7 +111,7 @@ def _side(startups: list[dict[str, Any]]) -> str:
         "<li>The runs below work a result out on a computer and write nothing.</li>"
         "<li>Each startup has its own workbench, linked here.</li>"
         "<li>Nothing here is a lab test: bench measurements are Not run.</li></ol>"
-        "<p class=\"s2s-note\">Left out: starting a new startup from this page, because that writes an app folder to disk.</p></section>"
+        "<p class=\"guide-note\">Left out: starting a new startup from this page, because that writes an app folder to disk.</p></section>"
         '<section class="hk-panel" aria-labelledby="go-h"><h2 id="go-h" class="hk-panel__sub">Go to</h2>'
         '<ul><li><a href="../index.html">Factory index</a></li><li><a href="../evidence.html">How we know</a></li></ul>'
         f'<h3 class="hk-kicker">Startup workbenches</h3><ul>{items or "<li>None found.</li>"}</ul></section>'

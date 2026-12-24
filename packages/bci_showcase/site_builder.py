@@ -205,7 +205,7 @@ def build_static_showcase_site(output_dir: Path | None = None) -> Dict[str, Any]
   <main class="idx-wrap">
     <section class="idx-hero">
       <div>
-        <p class="idx-kicker" data-plain="Signal Desk Showcase · Self-Contained Field Guide" data-tech="Sense-to-Silicon Editorial Edition · Signal Desk UI · Zero PyPI Runtime Deps">Signal Desk Showcase · Self-Contained Field Guide</p>
+        <p class="idx-kicker" data-plain="Signal Desk Showcase · Self-Contained Field Guide" data-tech="Editorial Edition · Signal Desk UI · Zero PyPI Runtime Deps">Signal Desk Showcase · Self-Contained Field Guide</p>
         <h1 data-plain="One shared safety desk for <em>every brain-device startup</em>" data-tech="NeuroForge OS · End-to-End <em>BCI Startup Factory</em>">One shared safety desk for <em>every brain-device startup</em></h1>
         <p class="idx-sub" data-plain="Explore interactive device cutaways, inspect how tissue-heating and stimulation guardrails trip before patient harm, and review our 40 standalone neurotech SaaS products, executive pitch deck, and technical white paper." data-tech="Zero-dependency vertical BCI Venture Factory composing Startup Factory Layer 0 Kernel, SDL-OS Scientific Safety Gates, and NeuroFlow Optical/NFM Physics.">Explore interactive device cutaways, inspect how tissue-heating and stimulation guardrails trip before patient harm, and review our 40 standalone neurotech SaaS products, executive pitch deck, and technical white paper.</p>
         <div class="idx-cta no-print">
