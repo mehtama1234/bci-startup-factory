@@ -2,8 +2,14 @@
 from __future__ import annotations
 
 import json
+import math
 import os
+import socketserver
 import sys
+import threading
+
+# Prevent Windows loopback SYN queue drops under concurrent load (stdlib default is 5)
+socketserver.TCPServer.request_queue_size = 128
 from pathlib import Path
 from typing import Any, Dict
 
@@ -61,20 +67,43 @@ STARTUP_META: Dict[str, Any] = {
 }
 
 
+def _finite_float(val: Any, name: str) -> float:
+    if isinstance(val, bool):
+        raise ValueError(f"{name} must be a finite number, not bool")
+    num = float(val)
+    if not math.isfinite(num):
+        raise ValueError(f"{name} must be finite (got {val!r})")
+    return num
+
+
+def _parse_bool(val: Any, name: str) -> bool:
+    if isinstance(val, bool):
+        return val
+    if isinstance(val, (int, float)) and val in (0, 1):
+        return bool(val)
+    if isinstance(val, str):
+        low = val.strip().lower()
+        if low in ("true", "1", "yes"):
+            return True
+        if low in ("false", "0", "no"):
+            return False
+    raise ValueError(f"{name} must be a boolean (got {val!r})")
+
+
 def run_modality_physics(modality: str, params: Dict[str, Any]) -> Dict[str, Any]:
     mod = modality.lower()
     if mod == "intracortical":
         stim = evaluate_stimulation_safety(
-            current_ua=float(params.get("current_ua", 35.0)),
-            pulse_width_us=float(params.get("pulse_width_us", 200.0)),
-            electrode_area_um2=float(params.get("electrode_area_um2", 1200.0)),
+            current_ua=_finite_float(params.get("current_ua", 35.0), "current_ua"),
+            pulse_width_us=_finite_float(params.get("pulse_width_us", 200.0), "pulse_width_us"),
+            electrode_area_um2=_finite_float(params.get("electrode_area_um2", 1200.0), "electrode_area_um2"),
             material=str(params.get("material", "SIROF")),
-            biphasic_balanced=bool(params.get("biphasic_balanced", True)),
+            biphasic_balanced=_parse_bool(params.get("biphasic_balanced", True), "biphasic_balanced"),
         )
         heat = evaluate_implant_bioheat(
-            asic_power_mw=float(params.get("asic_power_mw", 22.0)),
-            rf_wireless_loss_mw=float(params.get("rf_wireless_loss_mw", 8.0)),
-            housing_surface_area_cm2=float(params.get("housing_surface_area_cm2", 4.5)),
+            asic_power_mw=_finite_float(params.get("asic_power_mw", 22.0), "asic_power_mw"),
+            rf_wireless_loss_mw=_finite_float(params.get("rf_wireless_loss_mw", 8.0), "rf_wireless_loss_mw"),
+            housing_surface_area_cm2=_finite_float(params.get("housing_surface_area_cm2", 4.5), "housing_surface_area_cm2"),
         )
         return {
             "safe": stim.safe and heat.safe,
@@ -145,6 +174,7 @@ def build_app() -> FactoryAppServer:
     hitl = HitlQueue()
     shadow = ShadowDiffEngine()
     metering = MeteringTracker()
+    write_lock = threading.Lock()
     policy = PolicyGate(
         rules=[
             PolicyRule(
@@ -181,23 +211,24 @@ def build_app() -> FactoryAppServer:
             # Fail closed with a readable 400 instead of dropping the connection.
             return 400, {"error": "invalid_physics_params", "detail": str(exc)}
         decision = policy.evaluate({"physics_safe": result["safe"]})
-        ledger.append(
-            tenant_id=ctx.tenant_id,
-            domain=STARTUP_META["modality"],
-            actor=ctx.actor,
-            action="physics_safety_gate",
-            resource_id=STARTUP_META["slug"],
-            payload={"safe": result["safe"], "reasons": result.get("reasons", [])},
-        )
-        if not result["safe"]:
-            hitl.enqueue(
+        with write_lock:
+            ledger.append(
                 tenant_id=ctx.tenant_id,
                 domain=STARTUP_META["modality"],
-                title=f"{STARTUP_META['name']} Physics Safety Block",
-                summary="; ".join(result.get("reasons", ["Biophysical limit exceeded"])),
-                severity="high",
-                payload=result,
+                actor=ctx.actor,
+                action="physics_safety_gate",
+                resource_id=STARTUP_META["slug"],
+                payload={"safe": result["safe"], "reasons": result.get("reasons", [])},
             )
+            if not result["safe"]:
+                hitl.enqueue(
+                    tenant_id=ctx.tenant_id,
+                    domain=STARTUP_META["modality"],
+                    title=f"{STARTUP_META['name']} Physics Safety Block",
+                    summary="; ".join(result.get("reasons", ["Biophysical limit exceeded"])),
+                    severity="high",
+                    payload=result,
+                )
         return 200, {"result": result, "policy_decision": decision.to_dict() if hasattr(decision, "to_dict") else str(decision)}
 
     def api_signals_qc(body: Dict[str, Any], _ctx: Any, _q: Any):
@@ -356,10 +387,17 @@ def build_app() -> FactoryAppServer:
 
     def api_signals_simulate(body: Dict[str, Any], _ctx: Any, _q: Any):
         body = body or {}
+        try:
+            n_samples = int(body.get("n_samples", 120))
+            if n_samples < 10 or n_samples > 5000:
+                raise ValueError("n_samples must be between 10 and 5000")
+            inject_artifact = _parse_bool(body.get("inject_artifact", False), "inject_artifact")
+        except (TypeError, ValueError) as exc:
+            return 400, {"error": "invalid_simulate_params", "detail": str(exc)}
         return 200, simulate_neural_epoch(
             modality=str(body.get("modality", STARTUP_META["modality"])),
-            n_samples=int(body.get("n_samples", 120)),
-            inject_artifact=bool(body.get("inject_artifact", False)),
+            n_samples=n_samples,
+            inject_artifact=inject_artifact,
         )
 
     def api_benchmarks(_body: Dict[str, Any], _ctx: Any, _q: Any):
@@ -370,12 +408,18 @@ def build_app() -> FactoryAppServer:
         csv_text = str(body.get("csv_text", "")).strip()
         if not csv_text:
             return 400, {"error": "csv_text is required"}
-        res = ingest_neural_csv(
-            csv_text=csv_text,
-            modality=str(body.get("modality", STARTUP_META["modality"])),
-            sampling_rate_hz=float(body.get("sampling_rate_hz", 250.0)),
-            source_name=str(body.get("source_name", "recording.csv")),
-        )
+        try:
+            sampling_rate_hz = _finite_float(body.get("sampling_rate_hz", 250.0), "sampling_rate_hz")
+            if sampling_rate_hz <= 0:
+                raise ValueError("sampling_rate_hz must be positive")
+            res = ingest_neural_csv(
+                csv_text=csv_text,
+                modality=str(body.get("modality", STARTUP_META["modality"])),
+                sampling_rate_hz=sampling_rate_hz,
+                source_name=str(body.get("source_name", "recording.csv")),
+            )
+        except (TypeError, ValueError) as exc:
+            return 400, {"error": "invalid_ingest_params", "detail": str(exc)}
         ledger.append(
             tenant_id=ctx.tenant_id,
             domain="signal_ingestion",
@@ -413,12 +457,20 @@ def build_app() -> FactoryAppServer:
 
     def api_clinical_efs(body: Dict[str, Any], ctx: Any, _q: Any):
         body = body or {}
+        try:
+            n_subjects = int(body.get("n_subjects", 10))
+            months = int(body.get("months", 12))
+            if n_subjects < 1 or n_subjects > 500 or months < 1 or months > 120:
+                raise ValueError("n_subjects must be 1..500 and months must be 1..120")
+            inject_sae_cluster = _parse_bool(body.get("inject_sae_cluster", False), "inject_sae_cluster")
+        except (TypeError, ValueError) as exc:
+            return 400, {"error": "invalid_clinical_params", "detail": str(exc)}
         res = simulate_efs_clinical_trial(
             device_name=STARTUP_META["name"],
             modality=STARTUP_META["modality"],
-            n_subjects=int(body.get("n_subjects", 10)),
-            months=int(body.get("months", 12)),
-            inject_sae_cluster=bool(body.get("inject_sae_cluster", False)),
+            n_subjects=n_subjects,
+            months=months,
+            inject_sae_cluster=inject_sae_cluster,
         )
         if res["dsmb_halted"]:
             hitl.enqueue(
@@ -433,7 +485,12 @@ def build_app() -> FactoryAppServer:
 
     def api_optimizer_run(body: Dict[str, Any], _ctx: Any, _q: Any):
         body = body or {}
-        rounds = int(body.get("rounds", 36))
+        try:
+            rounds = int(body.get("rounds", 36))
+            if rounds < 1 or rounds > 200:
+                raise ValueError("rounds must be between 1 and 200")
+        except (TypeError, ValueError) as exc:
+            return 400, {"error": "invalid_optimizer_params", "detail": str(exc)}
         return 200, optimize_bci_design_pareto(STARTUP_META["modality"], rounds=rounds)
 
     def api_ethics_neurorights(_body: Dict[str, Any], _ctx: Any, _q: Any):

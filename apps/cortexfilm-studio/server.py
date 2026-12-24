@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -61,6 +62,36 @@ STARTUP_META: Dict[str, Any] = {
 }
 
 
+def _finite_float(val: Any, name: str, *, positive: bool = False, non_negative: bool = False) -> float:
+    if isinstance(val, bool) or val is None:
+        raise ValueError(f"{name} must be a finite number")
+    try:
+        num = float(val)
+    except (ValueError, TypeError) as exc:
+        raise ValueError(f"{name} must be a finite number") from exc
+    if not math.isfinite(num):
+        raise ValueError(f"{name} must be finite (no NaN or Infinity)")
+    if positive and num <= 0.0:
+        raise ValueError(f"{name} must be > 0")
+    if non_negative and num < 0.0:
+        raise ValueError(f"{name} must be >= 0")
+    return num
+
+
+def _bounded_int(val: Any, name: str, *, min_val: int | None = None, max_val: int | None = None) -> int:
+    if isinstance(val, bool) or val is None:
+        raise ValueError(f"{name} must be an integer")
+    try:
+        num = int(val)
+    except (ValueError, TypeError) as exc:
+        raise ValueError(f"{name} must be an integer") from exc
+    if min_val is not None and num < min_val:
+        raise ValueError(f"{name} must be >= {min_val}")
+    if max_val is not None and num > max_val:
+        raise ValueError(f"{name} must be <= {max_val}")
+    return num
+
+
 def run_modality_physics(modality: str, params: Dict[str, Any]) -> Dict[str, Any]:
     mod = modality.lower()
     if mod == "intracortical":
@@ -105,9 +136,9 @@ def run_modality_physics(modality: str, params: Dict[str, Any]) -> Dict[str, Any
         return res.to_dict()
     if mod == "ecog":
         res = evaluate_ecog_surface_array(
-            film_thickness_um=float(params.get("film_thickness_um", 12.0)),
-            electrode_diameter_um=float(params.get("electrode_diameter_um", 50.0)),
-            site_pitch_um=float(params.get("site_pitch_um", 400.0)),
+            film_thickness_um=_finite_float(params.get("film_thickness_um", 12.0), "film_thickness_um", positive=True),
+            electrode_diameter_um=_finite_float(params.get("electrode_diameter_um", 50.0), "electrode_diameter_um", positive=True),
+            site_pitch_um=_finite_float(params.get("site_pitch_um", 400.0), "site_pitch_um", positive=True),
         )
         return res.to_dict()
     if mod == "retinal":
@@ -175,7 +206,14 @@ def build_app() -> FactoryAppServer:
 
     def api_physics(body: Dict[str, Any], ctx: Any, _q: Any):
         merged = {**STARTUP_META["default_physics_params"], **(body or {})}
-        result = run_modality_physics(STARTUP_META["modality"], merged)
+        try:
+            result = run_modality_physics(STARTUP_META["modality"], merged)
+        except (ValueError, TypeError) as exc:
+            return 400, {
+                "error": "invalid_physics_parameters",
+                "detail": str(exc),
+                "result": {"safe": False, "reasons": [str(exc)]},
+            }
         decision = policy.evaluate({"physics_safe": result["safe"]})
         ledger.append(
             tenant_id=ctx.tenant_id,
@@ -198,15 +236,19 @@ def build_app() -> FactoryAppServer:
 
     def api_signals_qc(body: Dict[str, Any], _ctx: Any, _q: Any):
         body = body or {}
-        qc = evaluate_signal_qc(
-            modality=str(body.get("modality", STARTUP_META["modality"])),
-            total_channels=int(body.get("total_channels", 128)),
-            bad_channels=int(body.get("bad_channels", 4)),
-            median_impedance_kohm=float(body.get("median_impedance_kohm", 32.0)),
-            cardiac_snr_db=float(body.get("cardiac_snr_db", 8.5)),
-            line_noise_ratio=float(body.get("line_noise_ratio", 0.04)),
-            motion_burst_pct=float(body.get("motion_burst_pct", 2.0)),
-        )
+        try:
+            qc = evaluate_signal_qc(
+                modality=str(body.get("modality", STARTUP_META["modality"])),
+                total_channels=_bounded_int(body.get("total_channels", 128), "total_channels", min_val=1),
+                bad_channels=_bounded_int(body.get("bad_channels", 4), "bad_channels", min_val=0),
+                median_impedance_kohm=_finite_float(body.get("median_impedance_kohm", 32.0), "median_impedance_kohm", non_negative=True),
+                cardiac_snr_db=_finite_float(body.get("cardiac_snr_db", 8.5), "cardiac_snr_db"),
+                line_noise_ratio=_finite_float(body.get("line_noise_ratio", 0.04), "line_noise_ratio", non_negative=True),
+                motion_burst_pct=_finite_float(body.get("motion_burst_pct", 2.0), "motion_burst_pct", non_negative=True),
+            )
+            budget_p95_ms = _finite_float(body.get("budget_p95_ms", 20.0), "budget_p95_ms", positive=True)
+        except (ValueError, TypeError) as exc:
+            return 400, {"error": "invalid_signal_qc_parameters", "detail": str(exc)}
         manifest_check = validate_neural_manifest(
             str(body.get("format", "NWB" if STARTUP_META["modality"] == "intracortical" else "SNIRF")),
             body.get("manifest") or {
@@ -223,21 +265,24 @@ def build_app() -> FactoryAppServer:
         )
         latency = profile_edge_latency(
             body.get("latency_samples_ms") or [10.2, 11.4, 12.1, 13.0, 14.2, 15.8],
-            budget_p95_ms=float(body.get("budget_p95_ms", 20.0)),
+            budget_p95_ms=budget_p95_ms,
         )
         return 200, {"qc": qc.to_dict(), "manifest": manifest_check, "latency": latency}
 
     def api_pccp(body: Dict[str, Any], ctx: Any, _q: Any):
         body = body or {}
-        verdict = evaluate_pccp_decoder_update(
-            model_id=str(body.get("model_id", STARTUP_META["nfm_id"])),
-            candidate_version=str(body.get("candidate_version", "v2.1-adapt")),
-            drift_zscore=float(body.get("drift_zscore", 1.1)),
-            baseline_bitrate_bps=float(body.get("baseline_bitrate_bps", 8.5)),
-            candidate_bitrate_bps=float(body.get("candidate_bitrate_bps", 9.4)),
-            latency_p95_ms=float(body.get("latency_p95_ms", 14.5)),
-            safety_regressions=int(body.get("safety_regressions", 0)),
-        )
+        try:
+            verdict = evaluate_pccp_decoder_update(
+                model_id=str(body.get("model_id", STARTUP_META["nfm_id"])),
+                candidate_version=str(body.get("candidate_version", "v2.1-adapt")),
+                drift_zscore=_finite_float(body.get("drift_zscore", 1.1), "drift_zscore", non_negative=True),
+                baseline_bitrate_bps=_finite_float(body.get("baseline_bitrate_bps", 8.5), "baseline_bitrate_bps", non_negative=True),
+                candidate_bitrate_bps=_finite_float(body.get("candidate_bitrate_bps", 9.4), "candidate_bitrate_bps", non_negative=True),
+                latency_p95_ms=_finite_float(body.get("latency_p95_ms", 14.5), "latency_p95_ms", positive=True),
+                safety_regressions=_bounded_int(body.get("safety_regressions", 0), "safety_regressions", min_val=0),
+            )
+        except (ValueError, TypeError) as exc:
+            return 400, {"error": "invalid_pccp_parameters", "detail": str(exc)}
         shadow.record(
             case_id=f"{STARTUP_META['slug']}-{verdict.candidate_version}",
             live_decision="v1-locked",
@@ -340,9 +385,13 @@ def build_app() -> FactoryAppServer:
 
     def api_signals_simulate(body: Dict[str, Any], _ctx: Any, _q: Any):
         body = body or {}
+        try:
+            n_samples = _bounded_int(body.get("n_samples", 120), "n_samples", min_val=16, max_val=2000)
+        except (ValueError, TypeError) as exc:
+            return 400, {"error": "invalid_simulate_parameters", "detail": str(exc)}
         return 200, simulate_neural_epoch(
             modality=str(body.get("modality", STARTUP_META["modality"])),
-            n_samples=int(body.get("n_samples", 120)),
+            n_samples=n_samples,
             inject_artifact=bool(body.get("inject_artifact", False)),
         )
 
@@ -354,12 +403,16 @@ def build_app() -> FactoryAppServer:
         csv_text = str(body.get("csv_text", "")).strip()
         if not csv_text:
             return 400, {"error": "csv_text is required"}
-        res = ingest_neural_csv(
-            csv_text=csv_text,
-            modality=str(body.get("modality", STARTUP_META["modality"])),
-            sampling_rate_hz=float(body.get("sampling_rate_hz", 250.0)),
-            source_name=str(body.get("source_name", "recording.csv")),
-        )
+        try:
+            sampling_rate_hz = _finite_float(body.get("sampling_rate_hz", 250.0), "sampling_rate_hz", positive=True)
+            res = ingest_neural_csv(
+                csv_text=csv_text,
+                modality=str(body.get("modality", STARTUP_META["modality"])),
+                sampling_rate_hz=sampling_rate_hz,
+                source_name=str(body.get("source_name", "recording.csv")),
+            )
+        except (ValueError, TypeError) as exc:
+            return 400, {"error": "invalid_csv_ingest", "detail": str(exc)}
         ledger.append(
             tenant_id=ctx.tenant_id,
             domain="signal_ingestion",
@@ -397,11 +450,16 @@ def build_app() -> FactoryAppServer:
 
     def api_clinical_efs(body: Dict[str, Any], ctx: Any, _q: Any):
         body = body or {}
+        try:
+            n_subjects = _bounded_int(body.get("n_subjects", 10), "n_subjects", min_val=1, max_val=500)
+            months = _bounded_int(body.get("months", 12), "months", min_val=1, max_val=120)
+        except (ValueError, TypeError) as exc:
+            return 400, {"error": "invalid_clinical_efs_parameters", "detail": str(exc)}
         res = simulate_efs_clinical_trial(
             device_name=STARTUP_META["name"],
             modality=STARTUP_META["modality"],
-            n_subjects=int(body.get("n_subjects", 10)),
-            months=int(body.get("months", 12)),
+            n_subjects=n_subjects,
+            months=months,
             inject_sae_cluster=bool(body.get("inject_sae_cluster", False)),
         )
         if res["dsmb_halted"]:
@@ -417,7 +475,10 @@ def build_app() -> FactoryAppServer:
 
     def api_optimizer_run(body: Dict[str, Any], _ctx: Any, _q: Any):
         body = body or {}
-        rounds = int(body.get("rounds", 36))
+        try:
+            rounds = _bounded_int(body.get("rounds", 36), "rounds", min_val=4, max_val=200)
+        except (ValueError, TypeError) as exc:
+            return 400, {"error": "invalid_optimizer_parameters", "detail": str(exc)}
         return 200, optimize_bci_design_pareto(STARTUP_META["modality"], rounds=rounds)
 
     def api_ethics_neurorights(_body: Dict[str, Any], _ctx: Any, _q: Any):
@@ -533,18 +594,18 @@ def build_app() -> FactoryAppServer:
     <div class="kpi"><span data-plain="Repeatability Score" data-tech="Longitudinal ICC(2,1)">Repeatability Score</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
     <div class="kpi"><span data-plain="Paperwork Readiness" data-tech="DHF Readiness">Paperwork Readiness</span><strong>{dhf['overall_readiness_pct']}%</strong></div>
   </div>
-  <h3>1. Clinical Study Design &amp; Statistical Power (FDA Q-Sub Draft)</h3>
+  <h2>1. Clinical Study Design &amp; Statistical Power (FDA Q-Sub Draft)</h2>
   <p><strong>Indication:</strong> {STARTUP_META['indication']}<br/>
      <strong>Design:</strong> {qsub['study_design']}<br/>
      <strong>Recommended EFS Sample Size:</strong> N = {qsub['statistical_power']['recommended_sample_size_n']} (alpha=0.05, power=80%, +20% attrition buffer)<br/>
      <strong>DSMB Stopping Rule:</strong> {qsub['dsmb_stopping_rule']}</p>
-  <h3>2. Biophysical Safety &amp; Benchmark Summary</h3>
+  <h2>2. Biophysical Safety &amp; Benchmark Summary</h2>
   <pre>{json.dumps({"physics": physics, "benchmark": bench}, indent=2)}</pre>
-  <h3>3. Unit Economics, CPT Reimbursement &amp; NeuroForge OS Acceleration</h3>
+  <h2>3. Unit Economics, CPT Reimbursement &amp; NeuroForge OS Acceleration</h2>
   <p><strong>Payer Pathway:</strong> {econ['payer_pathway']}<br/>
      <strong>Gross Margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Annual Break-Even:</strong> {econ['unit_economics']['annual_breakeven_units']} units<br/>
      <strong>FIH Runway Acceleration:</strong> Saves ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months vs. building from scratch.</p>
-  <h3>4. Cryptographic Audit Ledger Provenance</h3>
+  <h2>4. Cryptographic Audit Ledger Provenance</h2>
   <p>SHA-256 Chain Verified: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
   </main>
   <script>
@@ -598,6 +659,8 @@ def build_app() -> FactoryAppServer:
 
 
 if __name__ == "__main__":
+    import http.server
+    http.server.ThreadingHTTPServer.request_queue_size = 64
     app = build_app()
     port = int(os.environ.get("PORT", str(DEFAULT_PORT)))
     httpd = app.build_http_server("0.0.0.0", port)

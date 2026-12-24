@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict
 
@@ -62,6 +64,23 @@ STARTUP_META: Dict[str, Any] = {
 }
 
 
+def _parse_finite_float(val: Any, name: str) -> float:
+    if isinstance(val, bool) or val is None:
+        raise ValueError(f"{name} must be a finite number")
+    num = float(val)
+    if not math.isfinite(num):
+        raise ValueError(f"{name} must be finite")
+    return num
+
+
+def _parse_int_param(val: Any, name: str) -> int:
+    if isinstance(val, bool) or val is None:
+        raise ValueError(f"{name} must be an integer")
+    if isinstance(val, float) and not math.isfinite(val):
+        raise ValueError(f"{name} must be finite")
+    return int(val)
+
+
 def run_modality_physics(modality: str, params: Dict[str, Any]) -> Dict[str, Any]:
     mod = modality.lower()
     if mod == "intracortical":
@@ -86,15 +105,29 @@ def run_modality_physics(modality: str, params: Dict[str, Any]) -> Dict[str, Any
             "reasons": stim.reasons + heat.reasons,
         }
     if mod == "endovascular":
+        vessel_dia = _parse_finite_float(params.get("vessel_diameter_mm", 4.2), "vessel_diameter_mm")
+        obstruction = _parse_finite_float(params.get("stent_strut_obstruction_pct", 11.5), "stent_strut_obstruction_pct")
+        dapt_days = _parse_int_param(params.get("dapt_protocol_days", 180), "dapt_protocol_days")
+        radial_sf = _parse_finite_float(params.get("radial_force_safety_factor", 2.8), "radial_force_safety_factor")
+        fluoro_gy = _parse_finite_float(params.get("fluoroscopy_skin_dose_gy", 0.85), "fluoroscopy_skin_dose_gy")
         res = verify_endovascular_bci(
             device_name=STARTUP_META["name"],
-            vessel_diameter_mm=float(params.get("vessel_diameter_mm", 4.2)),
-            stent_strut_obstruction_pct=float(params.get("stent_strut_obstruction_pct", 11.5)),
-            dapt_protocol_days=int(params.get("dapt_protocol_days", 180)),
-            radial_force_safety_factor=float(params.get("radial_force_safety_factor", 2.8)),
-            fluoroscopy_skin_dose_gy=float(params.get("fluoroscopy_skin_dose_gy", 0.85)),
+            vessel_diameter_mm=vessel_dia,
+            stent_strut_obstruction_pct=obstruction,
+            dapt_protocol_days=dapt_days,
+            radial_force_safety_factor=radial_sf,
+            fluoroscopy_skin_dose_gy=fluoro_gy,
         )
-        return {"safe": res["passed"], **res}
+        violations = list(res.get("violations", []))
+        if obstruction < 0.0:
+            violations.append(f"INVALID_NEGATIVE_OBSTRUCTION: {obstruction:.2f}% < 0.0% physical minimum.")
+        if fluoro_gy < 0.0:
+            violations.append(f"INVALID_NEGATIVE_FLUORO_DOSE: {fluoro_gy:.2f} Gy < 0.0 Gy physical minimum.")
+        passed = bool(res.get("passed", False)) and len(violations) == 0
+        res["violations"] = violations
+        res["passed"] = passed
+        res["verdict"] = "PASS_ENDOVASCULAR_SAFE" if passed else "BLOCKED_VASCULAR_HAZARD"
+        return {"safe": passed, "reasons": violations, **res}
     if mod == "tfus":
         res = evaluate_tfus_protocol(
             frequency_mhz=float(params.get("frequency_mhz", 0.5)),
@@ -185,8 +218,13 @@ def build_app() -> FactoryAppServer:
         }
 
     def api_physics(body: Dict[str, Any], ctx: Any, _q: Any):
+        if body is not None and not isinstance(body, dict):
+            return 400, {"error": "invalid_parameters", "detail": "Request body must be a JSON object"}
         merged = {**STARTUP_META["default_physics_params"], **(body or {})}
-        result = run_modality_physics(STARTUP_META["modality"], merged)
+        try:
+            result = run_modality_physics(STARTUP_META["modality"], merged)
+        except (ValueError, TypeError) as exc:
+            return 400, {"error": "invalid_parameters", "detail": str(exc)}
         decision = policy.evaluate({"physics_safe": result["safe"]})
         ledger.append(
             tenant_id=ctx.tenant_id,
@@ -201,7 +239,7 @@ def build_app() -> FactoryAppServer:
                 tenant_id=ctx.tenant_id,
                 domain=STARTUP_META["modality"],
                 title=f"{STARTUP_META['name']} Physics Safety Block",
-                summary="; ".join(result.get("reasons", ["Biophysical limit exceeded"])),
+                summary="; ".join(result.get("reasons") or ["Biophysical limit exceeded"]),
                 severity="high",
                 payload=result,
             )
@@ -209,15 +247,19 @@ def build_app() -> FactoryAppServer:
 
     def api_signals_qc(body: Dict[str, Any], _ctx: Any, _q: Any):
         body = body or {}
-        qc = evaluate_signal_qc(
-            modality=str(body.get("modality", STARTUP_META["modality"])),
-            total_channels=int(body.get("total_channels", 128)),
-            bad_channels=int(body.get("bad_channels", 4)),
-            median_impedance_kohm=float(body.get("median_impedance_kohm", 32.0)),
-            cardiac_snr_db=float(body.get("cardiac_snr_db", 8.5)),
-            line_noise_ratio=float(body.get("line_noise_ratio", 0.04)),
-            motion_burst_pct=float(body.get("motion_burst_pct", 2.0)),
-        )
+        try:
+            qc = evaluate_signal_qc(
+                modality=str(body.get("modality", STARTUP_META["modality"])),
+                total_channels=_parse_int_param(body.get("total_channels", 128), "total_channels"),
+                bad_channels=_parse_int_param(body.get("bad_channels", 4), "bad_channels"),
+                median_impedance_kohm=_parse_finite_float(body.get("median_impedance_kohm", 32.0), "median_impedance_kohm"),
+                cardiac_snr_db=_parse_finite_float(body.get("cardiac_snr_db", 8.5), "cardiac_snr_db"),
+                line_noise_ratio=_parse_finite_float(body.get("line_noise_ratio", 0.04), "line_noise_ratio"),
+                motion_burst_pct=_parse_finite_float(body.get("motion_burst_pct", 2.0), "motion_burst_pct"),
+            )
+            budget_p95_ms = _parse_finite_float(body.get("budget_p95_ms", 20.0), "budget_p95_ms")
+        except (ValueError, TypeError) as exc:
+            return 400, {"error": "invalid_parameters", "detail": str(exc)}
         manifest_check = validate_neural_manifest(
             str(body.get("format", "NWB" if STARTUP_META["modality"] == "intracortical" else "SNIRF")),
             body.get("manifest") or {
@@ -234,21 +276,24 @@ def build_app() -> FactoryAppServer:
         )
         latency = profile_edge_latency(
             body.get("latency_samples_ms") or [10.2, 11.4, 12.1, 13.0, 14.2, 15.8],
-            budget_p95_ms=float(body.get("budget_p95_ms", 20.0)),
+            budget_p95_ms=budget_p95_ms,
         )
         return 200, {"qc": qc.to_dict(), "manifest": manifest_check, "latency": latency}
 
     def api_pccp(body: Dict[str, Any], ctx: Any, _q: Any):
         body = body or {}
-        verdict = evaluate_pccp_decoder_update(
-            model_id=str(body.get("model_id", STARTUP_META["nfm_id"])),
-            candidate_version=str(body.get("candidate_version", "v2.1-adapt")),
-            drift_zscore=float(body.get("drift_zscore", 1.1)),
-            baseline_bitrate_bps=float(body.get("baseline_bitrate_bps", 8.5)),
-            candidate_bitrate_bps=float(body.get("candidate_bitrate_bps", 9.4)),
-            latency_p95_ms=float(body.get("latency_p95_ms", 14.5)),
-            safety_regressions=int(body.get("safety_regressions", 0)),
-        )
+        try:
+            verdict = evaluate_pccp_decoder_update(
+                model_id=str(body.get("model_id", STARTUP_META["nfm_id"])),
+                candidate_version=str(body.get("candidate_version", "v2.1-adapt")),
+                drift_zscore=_parse_finite_float(body.get("drift_zscore", 1.1), "drift_zscore"),
+                baseline_bitrate_bps=_parse_finite_float(body.get("baseline_bitrate_bps", 8.5), "baseline_bitrate_bps"),
+                candidate_bitrate_bps=_parse_finite_float(body.get("candidate_bitrate_bps", 9.4), "candidate_bitrate_bps"),
+                latency_p95_ms=_parse_finite_float(body.get("latency_p95_ms", 14.5), "latency_p95_ms"),
+                safety_regressions=_parse_int_param(body.get("safety_regressions", 0), "safety_regressions"),
+            )
+        except (ValueError, TypeError) as exc:
+            return 400, {"error": "invalid_parameters", "detail": str(exc)}
         shadow.record(
             case_id=f"{STARTUP_META['slug']}-{verdict.candidate_version}",
             live_decision="v1-locked",
@@ -351,9 +396,13 @@ def build_app() -> FactoryAppServer:
 
     def api_signals_simulate(body: Dict[str, Any], _ctx: Any, _q: Any):
         body = body or {}
+        try:
+            n_samples = _parse_int_param(body.get("n_samples", 120), "n_samples")
+        except (ValueError, TypeError) as exc:
+            return 400, {"error": "invalid_parameters", "detail": str(exc)}
         return 200, simulate_neural_epoch(
             modality=str(body.get("modality", STARTUP_META["modality"])),
-            n_samples=int(body.get("n_samples", 120)),
+            n_samples=max(10, min(n_samples, 5000)),
             inject_artifact=bool(body.get("inject_artifact", False)),
         )
 
@@ -408,11 +457,16 @@ def build_app() -> FactoryAppServer:
 
     def api_clinical_efs(body: Dict[str, Any], ctx: Any, _q: Any):
         body = body or {}
+        try:
+            n_subjects = _parse_int_param(body.get("n_subjects", 10), "n_subjects")
+            months = _parse_int_param(body.get("months", 12), "months")
+        except (ValueError, TypeError) as exc:
+            return 400, {"error": "invalid_parameters", "detail": str(exc)}
         res = simulate_efs_clinical_trial(
             device_name=STARTUP_META["name"],
             modality=STARTUP_META["modality"],
-            n_subjects=int(body.get("n_subjects", 10)),
-            months=int(body.get("months", 12)),
+            n_subjects=max(1, n_subjects),
+            months=max(1, months),
             inject_sae_cluster=bool(body.get("inject_sae_cluster", False)),
         )
         if res["dsmb_halted"]:
@@ -428,8 +482,11 @@ def build_app() -> FactoryAppServer:
 
     def api_optimizer_run(body: Dict[str, Any], _ctx: Any, _q: Any):
         body = body or {}
-        rounds = int(body.get("rounds", 36))
-        return 200, optimize_bci_design_pareto(STARTUP_META["modality"], rounds=rounds)
+        try:
+            rounds = _parse_int_param(body.get("rounds", 36), "rounds")
+        except (ValueError, TypeError) as exc:
+            return 400, {"error": "invalid_parameters", "detail": str(exc)}
+        return 200, optimize_bci_design_pareto(STARTUP_META["modality"], rounds=max(4, min(rounds, 200)))
 
     def api_ethics_neurorights(_body: Dict[str, Any], _ctx: Any, _q: Any):
         return 200, audit_neurorights_and_ethics(
@@ -602,8 +659,36 @@ def build_app() -> FactoryAppServer:
     server.route("GET", "/api/hitl", api_hitl_list)
     server.route("POST", "/api/hitl/decide", api_hitl_decide)
     server.raw_route("GET", "/dossier", api_dossier_html)
+    def api_asset_hero(_body: Dict[str, Any], _ctx: Any, _q: Any, **_kwargs: Any) -> RawResponse:
+        for candidate in (
+            FACTORY_ROOT / "docs" / "assets" / "venolink_stent_25d.jpg",
+            FACTORY_ROOT / "site" / "assets" / "venolink_stent_25d.jpg",
+        ):
+            if candidate.is_file():
+                return RawResponse(status=200, body=candidate.read_bytes(), content_type="image/jpeg")
+        return RawResponse(status=404, body=b"not found", content_type="text/plain")
+
+    def api_favicon(_body: Dict[str, Any], _ctx: Any, _q: Any, **_kwargs: Any) -> RawResponse:
+        return RawResponse(status=204, body=b"", content_type="image/x-icon")
+
+    server.raw_route("GET", "/assets/venolink_stent_25d.jpg", api_asset_hero)
+    server.raw_route("GET", "/favicon.ico", api_favicon)
     server.raw_route("GET", "/api/regulatory/receipt.zip", api_receipt_zip)
     server.raw_route("GET", "/api/dataroom.zip", api_dataroom_zip)
+
+    class _HardenedThreadingHTTPServer(ThreadingHTTPServer):
+        request_queue_size = 128
+        daemon_threads = True
+
+    _orig_build_http_server = server.build_http_server
+
+    def _hardened_build_http_server(host: str, port: int):
+        base_httpd = _orig_build_http_server(host, port)
+        handler_cls = base_httpd.RequestHandlerClass
+        base_httpd.server_close()
+        return _HardenedThreadingHTTPServer((host, port), handler_cls)
+
+    server.build_http_server = _hardened_build_http_server  # type: ignore[method-assign]
 
     return server
 

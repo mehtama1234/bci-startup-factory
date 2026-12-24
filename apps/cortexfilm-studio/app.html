@@ -58,7 +58,8 @@
       .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
     }
     .wrap { max-width: 1200px; margin: 0 auto; padding: 20px 20px 48px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
     .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; }
     .card.conflict { border: 3px double var(--hold); background: var(--hold-wash); }
     .card h3 { font-family: Fraunces, Georgia, serif; font-size: 20px; margin: 0 0 8px; }
@@ -74,22 +75,7 @@
     .hk-where__k{font-family:ui-monospace,monospace;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
     .hk-where__links{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
     .hk-where__links a{color:var(--rust-dark);text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:13px}
-    .hk-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;margin:0 0 18px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-    .hk-counts>div{padding:14px 16px;background:var(--paper)}
-    .hk-counts dt{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-    .hk-counts dd{margin:4px 0 0}
-    .hk-counts b{display:block;font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:400;line-height:1.15;color:var(--ink)}
-    .hk-counts dd span{font-family:system-ui,-apple-system,sans-serif;font-size:12.5px;color:var(--muted)}
-    .hk-counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(125,114,104,.22) 6px 7.25px),var(--paper)}
-    .hk-counts>div[data-state=notrun] b{font-style:italic;color:var(--muted)}
-
-  
-    /* House-Style Step Strip & Counts Row */
-    .hk-where{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-height:48px;padding:6px 20px;border-bottom:1px solid var(--line);background:var(--page);font-family:system-ui,-apple-system,sans-serif;font-size:13.5px}
-    .hk-where__k{font-family:ui-monospace,monospace;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-    .hk-where__links{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
-    .hk-where__links a{color:var(--rust-dark);text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:13px}
-    .hk-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;margin:0 0 18px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+    .hk-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:1px;margin:0 0 18px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
     .hk-counts>div{padding:14px 16px;background:var(--paper)}
     .hk-counts dt{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
     .hk-counts dd{margin:4px 0 0}
@@ -134,6 +120,7 @@
     </div>
   </nav>
   <main class="wrap">
+    <h1 style="margin:0 0 14px;font-family:Fraunces,Georgia,serif;font-size:clamp(22px,2.4vw,28px);font-weight:600;color:var(--ink);">CortexFilm Studio — Live Signal Desk Workbench</h1>
     <dl class="hk-counts" aria-label="CortexFilm Studio key profile">
       <div><dt>Approach</dt><dd><b>Thin-Film Subdural Micro-ECoG</b><span>Planned: Class II 510(k) route for the surgery-only film (not filed); a later long-term implant would need an IDE first (not started)</span></dd></div>
       <div><dt>Surgical depth</dt><dd><b>72 / 100</b><span>higher means deeper inside skull</span></dd></div>
@@ -170,9 +157,9 @@
           <h3 style="margin:0;" data-plain="1. Device Safety Check" data-tech="1. Pre-Flight Biophysical Safety Gate">1. Device Safety Check</h3>
           <span id="phys-pill" class="sd-state sd-state--verified">READY</span>
         </div>
-        <canvas id="cortex-canvas" width="440" height="190"></canvas>
+        <canvas id="cortex-canvas" width="440" height="190" role="img" aria-label="MNI-152 cortical target and ECoG safety status diagram"></canvas>
         <p style="font-size:13px;color:var(--muted);margin:6px 0;" data-plain="Edit device settings or test an unsafe value:" data-tech="Edit modality parameters (JSON) or test hard-block:">Edit device settings or test an unsafe value:</p>
-        <textarea id="phys-params">{
+        <textarea id="phys-params" aria-label="ECoG biophysical parameters JSON">{
   "film_thickness_um": 12.0,
   "electrode_diameter_um": 50.0,
   "site_pitch_um": 400.0
@@ -193,7 +180,7 @@
 
       <div class="card">
         <h3 data-plain="3. Live Brain Signal &amp; Drift Guard" data-tech="3. Live Neural Oscilloscope, Signal QC &amp; PCCP">3. Live Brain Signal &amp; Drift Guard</h3>
-        <canvas id="wave-canvas" width="440" height="120" style="height:120px;"></canvas>
+        <canvas id="wave-canvas" width="440" height="120" style="height:120px;" role="img" aria-label="Live simulated cortical neural waveform oscilloscope"></canvas>
         <div class="btn-row">
           <button type="button" class="sd-btn sd-btn-primary" onclick="simWave(false)">Simulate Clean Epoch</button>
           <button type="button" class="sd-btn sd-btn-fail" onclick="simWave(true)">Inject Artifact Burst</button>
@@ -225,11 +212,11 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
         <div>
           <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED COMMERCIAL WEDGE SIMULATOR · WAVE-1 510(K) TO CHRONIC</span>
-          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">30-Day Surgical Mapping Resolution &amp; Hospital Case Margin</h3>
+          <h2 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">30-Day Surgical Mapping Resolution &amp; Hospital Case Margin</h2>
         </div>
         <span class="sd-state sd-state--verified" id="cf-pill">POSITIVE HOSPITAL MARGIN</span>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:18px;align-items:start;">
         <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
           <label style="font-weight:600;">Thin-Film Contact Density: <strong id="cf-ch-lbl" style="color:var(--rust);">512 contacts</strong>
             <input type="range" id="cf-ch" min="64" max="1024" step="64" value="512" style="width:100%;margin-top:4px;" />
@@ -288,7 +275,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
         <div>
           <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BESPOKE NEUROSURGERY WORKFLOW · 30-DAY 510(K) MAPPING</span>
-          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">OR Cortical Mapping Case Builder &amp; Grid-Coverage Selector</h3>
+          <h2 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">OR Cortical Mapping Case Builder &amp; Grid-Coverage Selector</h2>
         </div>
         <button type="button" class="sd-btn no-print" id="w2-copy">Copy OR Case Plan (.md)</button>
       </div>
@@ -298,10 +285,10 @@
         <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>Temporal Lobe Focus</span></button>
         <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Bilateral EMU Grid</span></button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;align-items:start;">
         <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;">
           <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w2-kicker">SPEECH CORTEX · 510(K)</div>
-          <h4 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">High-Density Speech Mapping Array</h4>
+          <h3 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">High-Density Speech Mapping Array</h3>
           <p style="margin:0 0 10px;font-size:14px;color:var(--ink);" id="w2-desc"></p>
           <div style="font-size:13px;color:var(--muted);" id="w2-action"></div>
         </div>
@@ -359,7 +346,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
         <div>
           <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BUYER DILIGENCE &amp; COMPETITOR BENCHMARK · 30-DAY 510(K) ECOG</span>
-          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Mapping Resolution Trade-Off &amp; Annual Epilepsy-Center Margin</h3>
+          <h2 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Mapping Resolution Trade-Off &amp; Annual Epilepsy-Center Margin</h2>
         </div>
         <button type="button" class="sd-btn no-print" id="w3-copy">Copy Buyer ROI Brief (.md)</button>
       </div>
@@ -368,7 +355,7 @@
         <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs. Stereo-EEG Depth Leads</span></button>
         <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs. PMA-Only Chronic BCI</span></button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;align-items:start;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:16px;align-items:start;">
         <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
           <label style="font-weight:600;display:block;margin-bottom:10px;">Annual Epilepsy &amp; Tumor Mapping Cases: <strong id="w3-vol-lbl" style="color:var(--rust);">36 cases / yr</strong>
             <input type="range" id="w3-vol" min="8" max="120" step="4" value="36" style="width:100%;margin-top:6px;" />
@@ -429,7 +416,7 @@
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h3 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:20px;">Product Management &amp; Clinical Readiness Ledger</h3>
+        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:20px;">Product Management &amp; Clinical Readiness Ledger</h2>
         <button type="button" class="sd-btn no-print" id="hkCopyPmBtn">Copy PM Brief (.md)</button>
       </div>
       <svg viewBox="0 0 720 64" role="img" aria-label="Three-stage maturity bar: Stage 1 in-silico model complete, Stage 2 bench and animal not run, Stage 3 human trial not run" style="width:100%;height:auto;margin:12px 0 4px;display:block;">
