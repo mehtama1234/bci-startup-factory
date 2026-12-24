@@ -172,7 +172,7 @@ def render_peer_deck(s: dict) -> str:
           <span class="pub-badge">{esc(pathway)}</span>
         </div>
       </div>
-      <div class="slide-foot"><span>Sense.Silicon · 38-Company BCI Deal Room</span><span>Slide 1 / 8</span></div>
+      <div class="slide-foot"><span>NeuroForge · 38-Company BCI Deal Room</span><span>Slide 1 / 8</span></div>
     </section>
 
     <section class="slide">
@@ -266,7 +266,7 @@ def render_peer_deck(s: dict) -> str:
     <section class="slide slide--cover">
       <div>
         <p class="slide-kicker">08 · LIVE DILIGENCE NEXT STEPS</p>
-        <h2 class="slide-h">Compare {esc(name)} Live in Sense.Silicon</h2>
+        <h2 class="slide-h">Compare {esc(name)} Live in NeuroForge</h2>
         <p style="font-size:16px;max-width:66ch;">Benchmark {esc(name)} side-by-side against any of the other 37 brain-device companies, test its chip heat envelope, or model hospital Medicare margin in real time.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;" class="no-print">
           <a class="pub-btn" style="background:var(--rust);border-color:var(--rust);color:#fbf7f0;text-decoration:none;" href="../memos/{esc(sid)}.html">Read Full Diligence Memo &rarr;</a>
@@ -275,7 +275,7 @@ def render_peer_deck(s: dict) -> str:
           <a class="pub-btn" style="text-decoration:none;" href="../BCI_REIMBURSEMENT_PAYER.html">Model Hospital Pay &rarr;</a>
         </div>
       </div>
-      <div class="slide-foot"><span>Sense.Silicon · Peer Briefing</span><span>Slide 8 / 8</span></div>
+      <div class="slide-foot"><span>NeuroForge · Peer Briefing</span><span>Slide 8 / 8</span></div>
     </section>
   </main>
 

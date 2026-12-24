@@ -1,10 +1,10 @@
-# NeuroForge OS (Sense.Silicon) — Plain-English Brain-Computer Interface Platform
+# NeuroForge OS — Plain-English Brain-Computer Interface Platform
 
 ## What Problem This Platform Solves
 Starting a company that builds devices to read or help the human brain normally takes 2 to 3 years and \$15M to \$30M before the team even learns whether its chip will warm the brain past the 2 °C health limit, whether another company already owns the legal rights to the design, or whether hospitals will lose money buying it because government health insurance pays a fixed amount per surgery.
 
 ## What Our Product & Solution Is
-**NeuroForge OS (Sense.Silicon)** is one shared workspace for designing and checking brain-interface devices from basic physical and financial facts—assuming **zero medical, electronics, or business background**:
+**NeuroForge OS** is one shared workspace for designing and checking brain-interface devices from basic physical and financial facts—assuming **zero medical, electronics, or business background**:
 
 1. **Test every real-world limit before spending money in a lab:** Check whether a device stays below a 2 °C heat rise inside the head, pulls back every bit of electricity sent into brain tissue, responds in under one-seventh of a second (150 milliseconds), keeps warm salty body fluid out for 5+ years, stays safe inside a hospital MRI scanner, finishes surgery in under 2 hours, and earns hospitals more from insurance than the surgery and device cost.
 2. **Reuse the same core parts across 15 companies:** Instead of 15 separate startups each paying \$10M+ to build their own low-power chips, wireless privacy locks, safety shutoffs, and government safety paperwork, all 15 companies reuse one shared set of core rules and parts—saving roughly 30% of startup money and years of waiting.

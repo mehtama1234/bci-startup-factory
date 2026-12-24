@@ -1,4 +1,4 @@
-"""Zero-dependency SQLite persistence, org-isolation, audit-log, Stripe & email store for Sense.Silicon.
+"""Zero-dependency SQLite persistence, org-isolation, audit-log, Stripe & email store for NeuroForge.
 
 Provides production-ready multi-user persistence using Python 3.12 stdlib only:
 - User accounts & organization workspaces (PBKDF2-HMAC-SHA256 + session tokens)
@@ -122,8 +122,8 @@ def init_db() -> None:
                         "Outside-the-head seizure headband",
                         "Verified public Medicare add-on effective Oct 1, 2026 proving fast 1-to-2-year hospital headbands can earn positive margin immediately.",
                         "https://www.cms.gov/",
-                        "Sense.Silicon Editorial",
-                        "Sense.Silicon Research",
+                        "NeuroForge Editorial",
+                        "NeuroForge Research",
                         14,
                         "verified",
                         now - 86400 * 3,
@@ -528,7 +528,7 @@ def upvote_community(sub_id: str) -> Dict[str, Any]:
 def send_transactional_email(to_email: str, subject: str, html_body: str) -> Dict[str, Any]:
     """Production Resend email adapter (stdlib urllib). Gracefully no-ops if RESEND_API_KEY is unset."""
     api_key = os.environ.get("RESEND_API_KEY", "").strip()
-    sender = os.environ.get("SENSE_EMAIL_FROM", "Sense.Silicon <noreply@sensesilicon.com>").strip()
+    sender = os.environ.get("SENSE_EMAIL_FROM", "NeuroForge <noreply@sensesilicon.com>").strip()
     if not api_key:
         return {"ok": False, "mode": "unconfigured", "note": "Set RESEND_API_KEY in env for live email delivery."}
     req = urllib.request.Request(
@@ -614,7 +614,7 @@ def create_pilot_lead(name: str, email: str, org_name: str, plan_tier: str, use_
     if notify_to:
         send_transactional_email(
             notify_to,
-            f"New Sense.Silicon Pilot Request: {org_clean} ({plan_tier})",
+            f"New NeuroForge Pilot Request: {org_clean} ({plan_tier})",
             f"<p><strong>{name}</strong> ({email_clean}, {org_clean}) requested <strong>{plan_tier}</strong>: {use_case}</p>",
         )
     return {"ok": True, "id": lid, "plan_tier": plan_tier}
@@ -653,8 +653,8 @@ def invite_org_member(user: Optional[Dict[str, Any]], invite_email: str, role: s
             conn.close()
     mail_res = send_transactional_email(
         em,
-        f"You're invited to {user['org_name']} on Sense.Silicon",
-        f"<p><strong>{user['name']}</strong> invited you to join <strong>{user['org_name']}</strong> as <code>{rl}</code> on Sense.Silicon.</p>",
+        f"You're invited to {user['org_name']} on NeuroForge",
+        f"<p><strong>{user['name']}</strong> invited you to join <strong>{user['org_name']}</strong> as <code>{rl}</code> on NeuroForge.</p>",
     )
     return {"ok": True, "invited_email": em, "org_name": user["org_name"], "role": rl, "email_delivery": mail_res.get("mode", "unconfigured")}
 

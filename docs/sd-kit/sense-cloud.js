@@ -1,4 +1,4 @@
-/* Sense.Silicon Frontend-to-Backend Persistence & Workspace UX SDK (sense-cloud.js)
+/* NeuroForge Frontend-to-Backend Persistence & Workspace UX SDK (sense-cloud.js)
    - Persistent Live Workspace & Account Pill across all connected pages
    - Visual Coffee & Cream "Save & Share Run" Modal (Public Link vs. Private to My Org)
    - Automatic ?run=<id> hydration & honest offline fallback */

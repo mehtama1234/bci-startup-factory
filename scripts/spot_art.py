@@ -1,4 +1,4 @@
-"""Hand-drawn spot illustrations and icons for the Sense.Silicon coffee & cream system.
+"""Hand-drawn spot illustrations and icons for the NeuroForge coffee & cream system.
 
 Every drawing is inline SVG coloured only through CSS classes (see .sp-* in premium-wow.css), so the
 art follows light and dark mode. Style rules: 2.5D three-quarter view, espresso outline 1.6px with round

@@ -56,7 +56,7 @@ landing page's opening and in the product screen's app bar.
 1. **Opening.** One failed step in a removed implant's return log holds the whole log. Before the first button: who it
    is for, the hold rule and the honest state only. The lede carries the state in the same sentence: "Once the screen is
    public, you paste the log of every handling step." One company name, NeuroForge OS, before the buttons. The sentence
-   that explains NeuroForge OS and Sense.Silicon sits below the fold, in the side column. Definitions and notes come
+   that explains NeuroForge OS and NeuroForge sits below the fold, in the side column. Definitions and notes come
    after the buttons. FIG. 1: the broken chain.
 2. **Counts.** What it reads, the hold rule (a setting, not a result) and real use (not yet, drawn as a gap).
 3. **A removed implant passes through many hands before the failure lab.** The quality lead's worry, in our words.

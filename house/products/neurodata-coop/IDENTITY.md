@@ -87,7 +87,7 @@ single-ruled with a tick, "pass". If the screen's tile or gate styling changes, 
 
 ## Said the same way on both pages
 
-- **Maker.** "A software prototype by NeuroForge OS", the code project that builds the prototypes on Sense.Silicon.
+- **Maker.** "A software prototype by NeuroForge OS", the code project that builds the prototypes on this site.
   Never "a small startup team".
 - **Who can see runs.** "Other testers in the shared demo may be able to see your runs. Use made-up rows only."
   The workspace is a random ID kept in the browser, not a lock, so never say other testers cannot open runs.

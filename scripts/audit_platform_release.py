@@ -1,8 +1,8 @@
-"""Automated Sense.Silicon Platform Release, Link Integrity & CLI Auditor.
+"""Automated NeuroForge Platform Release, Link Integrity & CLI Auditor.
 
-Audits all primary Sense.Silicon HTML pages under docs/ (flagship hubs, 19 decks, 38 memos):
+Audits all primary NeuroForge HTML pages under docs/ (flagship hubs, 19 decks, 38 memos):
   1. Zero broken relative href / src / CSS / SVG icon mask-image links
-  2. 100% Sense.Silicon CSS (bci-sense-board.css) adoption across all primary pages
+  2. 100% NeuroForge CSS (bci-sense-board.css) adoption across all primary pages
   3. Zero banned buzzwords / clichés / placeholders
   4. SHA-256 cryptographic parity between atlas_data/*.json and docs/atlas_data/*.json
   5. Live zero-dependency CLI smoke tests (`verify`, `search`, `compare`, `score`, `graph`)
@@ -184,7 +184,7 @@ def main() -> int:
         encoding="utf-8",
     )
     print(json.dumps(cert, indent=2))
-    print(f"[PASS] Audited {link_report['pages_audited']} Sense.Silicon pages + {len(cli_report)} CLI commands + {len(bespoke_art)} bespoke 2.5D artworks: 0 broken links, 0 clichés, 100% zero-bg primer & CSS parity.")
+    print(f"[PASS] Audited {link_report['pages_audited']} NeuroForge pages + {len(cli_report)} CLI commands + {len(bespoke_art)} bespoke 2.5D artworks: 0 broken links, 0 clichés, 100% zero-bg primer & CSS parity.")
     return 0
 
 

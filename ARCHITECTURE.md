@@ -6,7 +6,7 @@
 
 ## 1. End-to-End Architecture at a Glance
 
-Sense.Silicon / NeuroForge BCI is organized into **five clean layers** so the exact same platform works as an offline `.zip` deal room, a local developer workspace, or a live cloud-hosted multi-tenant SaaS application:
+NeuroForge BCI is organized into **five clean layers** so the exact same platform works as an offline `.zip` deal room, a local developer workspace, or a live cloud-hosted multi-tenant SaaS application:
 
 ```text
 +-------------------------------------------------------------------------+

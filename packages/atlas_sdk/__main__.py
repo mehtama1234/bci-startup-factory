@@ -17,7 +17,7 @@ from .client import BCIAtlasClient
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m packages.atlas_sdk", description="Sense.Silicon BCI Atlas CLI")
+    parser = argparse.ArgumentParser(prog="python -m packages.atlas_sdk", description="NeuroForge BCI Atlas CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("verify", help="Verify SHA-256 integrity across all 9 canonical Atlas datasets")
@@ -39,7 +39,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_kg = sub.add_parser("graph", help="Query the 4-column plain-English BCI Knowledge Graph")
     p_kg.add_argument("--node", default=None, help="Optional node ID (e.g. prob_paralysis_speech)")
 
-    p_exp = sub.add_parser("export-bundle", help="Export portable offline Sense.Silicon Deal-Room .zip bundle")
+    p_exp = sub.add_parser("export-bundle", help="Export portable offline NeuroForge Deal-Room .zip bundle")
     p_exp.add_argument("--out", default="exports/sense_silicon_bci_deal_room.zip", help="Output .zip path")
 
     p_lp = sub.add_parser("launch-plan", help="Generate a structured 90-day execution plan for a NeuroForge startup")

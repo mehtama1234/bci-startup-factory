@@ -1,4 +1,4 @@
-"""Seed a realistic investor/team Demo Workspace into the Sense.Silicon SQLite store."""
+"""Seed a realistic investor/team Demo Workspace into the NeuroForge SQLite store."""
 import json
 import sys
 from pathlib import Path

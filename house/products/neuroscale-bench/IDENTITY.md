@@ -52,7 +52,7 @@ and in the product screen's app bar. Page CSS sets its type with kit tokens only
      does, and who it is for, in one sentence: engineers at device companies and research hospitals who test
      brain implants in sheep, pigs or monkeys. The audience is said once, here, not repeated.
    - Status and next step read together, in one paragraph: prototype, not tested, not approved; who is who
-     (NeuroForge OS built it and any offer is theirs; Sense.Silicon only describes it); "Can I see the screen?
+     (NeuroForge OS built it and any offer is theirs; NeuroForge only describes it); "Can I see the screen?
      Not yet."; no pilot has run; no sign-up or contact route.
    - Sample result, labelled Our calculation because it is real output: the built-in example with problems
      (60 days, 4,096 channels, 60 mW, compression 50, $5,000) gave "Not ready yet: 3 problems found" twice on

@@ -1,7 +1,7 @@
-"""Build a self-contained, air-gapped Offline Sense.Silicon BCI Deal-Room .zip bundle.
+"""Build a self-contained, air-gapped Offline NeuroForge BCI Deal-Room .zip bundle.
 
 Includes:
-  - All primary Sense.Silicon HTML pages (index.html, 12 hubs, 19 decks, 38 memos)
+  - All primary NeuroForge HTML pages (index.html, 12 hubs, 19 decks, 38 memos)
   - Local sd-kit/ CSS, self-hosted fonts & 166 SVG icons (zero external CDN calls)
   - All 9 canonical atlas_data/*.json datasets
   - Cryptographic BUNDLE_MANIFEST.json with SHA-256 digests for every packaged file
@@ -77,7 +77,7 @@ def build_deal_room_zip_bytes() -> Tuple[bytes, Dict[str, object]]:
             zf.writestr(arc, raw)
         manifest = {
             "schema_version": "1.0.0",
-            "bundle_name": "sense-silicon-neuroforge-bci-deal-room",
+            "bundle_name": "neuroforge-bci-deal-room",
             "file_count": len(sha_map),
             "entry_point": "index.html",
             "files_sha256": sha_map,
@@ -87,7 +87,7 @@ def build_deal_room_zip_bytes() -> Tuple[bytes, Dict[str, object]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Export portable offline Sense.Silicon BCI Deal-Room .zip")
+    parser = argparse.ArgumentParser(description="Export portable offline NeuroForge BCI Deal-Room .zip")
     parser.add_argument(
         "--out",
         default=str(FACTORY_ROOT / "exports" / "sense_silicon_bci_deal_room.zip"),

@@ -1,6 +1,6 @@
 # BioMerge Lab — end-to-end plan
 
-BioMerge Lab is one of 15 studio ideas by NeuroForge OS, the small team behind the Sense.Silicon site. The name is a working name we made up. It is a plan on paper and in
+BioMerge Lab is one of 15 studio ideas by NeuroForge OS, the small team behind this site. The name is a working name we made up. It is a plan on paper and in
 computer models. It has not been tested in people. No regulator has allowed it for sale. It has no revenue, no
 customers, no sales and no signed partners. Every figure below carries one evidence label:
 
