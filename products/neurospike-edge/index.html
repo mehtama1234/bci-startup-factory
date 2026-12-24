@@ -120,6 +120,8 @@
     .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
     .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
     .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
+    .bar-btn{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:var(--s0);min-height:var(--hit);min-width:var(--hit);padding:0 var(--s15);background:transparent;color:var(--on-bar);border:1px solid var(--bar-line);border-radius:var(--r);font:500 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    .bar-btn:hover{background:color-mix(in srgb,var(--on-bar) 10%,transparent)}
     .appbar :focus-visible{outline:2px solid var(--on-bar);outline-offset:2px}
 
     /* ---- the "you are here" strip: the screen's one rust mark is the current step ---- */
@@ -269,7 +271,12 @@
       .panel{padding:var(--s2)}
       .appbar,.where{padding-inline:var(--gutter)}
       .steps{margin-left:0}
+      .bar-btn{margin-left:0}
       .hk-mark{width:220px;height:40px}
+    }
+    @media print{
+      .skip,.where,.acts,.drag,.bar-btn{display:none!important}
+      body{background:#fff;color:#000}
     }
     @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
@@ -283,6 +290,7 @@
     <svg class="hk-mark" width="264" height="46" viewBox="0 0 232 40" role="img" aria-label="NeuroSpike Edge mark: a small chip with one spike drawn inside it, and a thin probe shank with two recording sites hanging below it"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 4.6 C16.8 4.2, 23.6 4.9, 29.6 4.4 C29.9 10.2, 29.3 16.4, 29.8 21.6 C23.4 22.1, 16.6 21.4, 10.2 21.9 C10.6 15.8, 9.9 10.4, 10.4 4.6 Z" stroke-width="1.7"/><path d="M6.2 9.1 L10.2 9.0 M6.4 13.2 L10.1 13.1 M6.1 17.3 L10.2 17.4 M29.8 9.0 L33.7 9.2 M29.9 13.1 L33.9 13.0 M29.8 17.4 L33.6 17.3" stroke-width="1.4"/><path d="M12.8 14.6 L16.9 14.4 L18.7 8.2 L21.0 19.0 L22.8 14.3 L27.2 14.5" stroke-width="1.5"/><path d="M17.6 22.0 C18.2 27.0, 19.0 32.4, 20.0 37.6 C21.0 32.3, 21.7 27.1, 22.4 21.9" stroke-width="1.5"/></g><circle cx="20" cy="26.4" r="1" fill="currentColor"/><circle cx="20.1" cy="31" r="1" fill="currentColor"/><text x="44" y="27">NeuroSpike</text><text class="hk-mark__tag" x="166" y="27">EDGE</text></svg>
   </a>
   <span class="bar-pill">Prototype, not a chip test</span>
+  <button type="button" class="bar-btn" id="themeBtn" aria-pressed="false" aria-label="Switch color theme">Dark theme</button>
 </header>
 
 <nav class="where" aria-label="You are here">
@@ -344,6 +352,7 @@
         <div class="acts">
           <button class="btn btn--main" id="runBtn" type="submit">Run check</button>
           <button class="btn" id="resetBtn" type="button">Reset example</button>
+          <button class="btn" id="failPresetBtn" type="button">Over-limit example</button>
         </div>
         <p class="hint">The result appears beside this form, or below it on a phone. The page moves to the result.</p>
       </form>
@@ -514,7 +523,7 @@
     var W = 600, X0 = 4, X1 = W - 4, sx = function (v) { return X0 + (X1 - X0) * (v / max); };
     var px = function (v) { return Math.max(v > 0 ? 2 : 0, sx(v) - X0); };
     var yT = 26, h = 40;
-    var svg = "<svg class=\"ruler\" viewBox=\"0 0 " + W + " 84\" role=\"img\" aria-labelledby=\"rulerDesc\">";
+    var svg = "<svg class=\"ruler\" viewBox=\"0 0 " + W + " 84\" role=\"img\" aria-label=\"Chip memory ruler\" aria-labelledby=\"rulerDesc\">";
     svg += "<rect class=\"r-room\" x=\"" + X0 + "\" y=\"" + yT + "\" width=\"" + (sx(s.lim) - X0).toFixed(1) + "\" height=\"" + h + "\"/>";
     svg += "<rect class=\"r-model\" x=\"" + X0 + "\" y=\"" + yT + "\" width=\"" + px(s.w).toFixed(1) + "\" height=\"" + h + "\"/>";
     var xa = X0 + px(s.w);
@@ -648,7 +657,7 @@
     if (problems.length) {
       html += "<h3>Problems found</h3><ul class=\"plain\">" + problems.map(function (p) { return "<li>" + esc(plainProblem(p)) + "</li>"; }).join("") + "</ul>";
     }
-    html += "<div class=\"runcode\"><p>Run code: <code id=\"runCode\">" + esc(d.project_id || "") + "</code></p><div class=\"acts\"><button type=\"button\" class=\"btn\" id=\"copyBtn\">Copy run code</button><span id=\"copyMsg\" role=\"status\"></span></div><p class=\"muted\">Quote this code when you send a screenshot to your chip team, so everyone knows which run you mean. Looking up past runs by code is not built yet.</p></div>";
+    html += "<div class=\"runcode\"><p>Run code: <code id=\"runCode\">" + esc(d.project_id || "") + "</code></p><div class=\"acts\"><button type=\"button\" class=\"btn\" id=\"copyBtn\">Copy run code</button><button type=\"button\" class=\"btn\" id=\"exportBtn\">Export JSON</button><button type=\"button\" class=\"btn\" id=\"printBtn\">Print report</button><span id=\"copyMsg\" role=\"status\"></span></div><p class=\"muted\">Quote this code when you send a screenshot to your chip team, so everyone knows which run you mean. Looking up past runs by code is not built yet.</p></div>";
     html += "<details><summary>Show the raw data (for developers)</summary>" +
       "<p><strong>Fingerprint code (not the run code):</strong> <code>" + esc(d.receipt_sha256 || "not available") + "</code><br>A fingerprint of this stored result. It is meant to stop matching if the result is changed. Checking it on this page is not built yet.</p>" +
       "<p><strong>Raw data rate:</strong> about " + fmt(s.raw_bandwidth_mbps) + " Mbps (megabits per second). For information only; it is not one of the limits.</p>" +
@@ -661,6 +670,21 @@
       var code = document.getElementById("runCode").textContent, msg = document.getElementById("copyMsg");
       var done = function () { msg.textContent = "Copied."; }, fail = function () { msg.textContent = "Could not copy. Select the code and copy it by hand."; };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fail); else fail();
+    });
+    document.getElementById("exportBtn").addEventListener("click", function () {
+      var blob = new Blob([JSON.stringify(d, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "neurospike-edge-" + String(d.project_id || "run").replace(/[^A-Za-z0-9._-]/g, "_") + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      document.getElementById("copyMsg").textContent = "Exported JSON.";
+    });
+    document.getElementById("printBtn").addEventListener("click", function () {
+      window.print();
     });
     setStep(3);
     var h = document.getElementById("res-h");
@@ -704,6 +728,34 @@
     probe.value = "Example-probe-1536"; ch.value = "1536"; chipSel.value = "IMPLANT_22NM_FDSOI";
     setErr(probe, "probe-err", ""); setErr(ch, "ch-err", "");
     markStale();
+  });
+  document.getElementById("failPresetBtn").addEventListener("click", function () {
+    probe.value = "Overlimit-probe-10000"; ch.value = "10000"; chipSel.value = "IMPLANT_22NM_FDSOI";
+    setErr(probe, "probe-err", ""); setErr(ch, "ch-err", "");
+    markStale();
+  });
+
+  var themeBtn = document.getElementById("themeBtn");
+  function applyTheme(mode) {
+    document.documentElement.setAttribute("data-theme", mode);
+    var isDark = mode === "dark";
+    themeBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    themeBtn.textContent = isDark ? "Light theme" : "Dark theme";
+    try { localStorage.setItem("nse_theme", mode); } catch (e) {}
+  }
+  (function initTheme() {
+    var saved = "";
+    try { saved = localStorage.getItem("nse_theme") || ""; } catch (e) {}
+    if (saved === "dark" || saved === "light") {
+      applyTheme(saved);
+    } else {
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyTheme(prefersDark ? "dark" : "light");
+    }
+  })();
+  themeBtn.addEventListener("click", function () {
+    var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    applyTheme(cur === "dark" ? "light" : "dark");
   });
 })();
 </script>

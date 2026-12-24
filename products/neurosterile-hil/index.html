@@ -311,6 +311,7 @@
         <div class="btns">
           <button type="submit" class="btn btn-primary" id="runBtn">Run check</button>
           <button type="button" class="btn" id="resetBtn">Reset example</button>
+          <button type="button" class="btn" id="failPresetBtn">Failing example</button>
         </div>
         <p class="hint" id="demoNote">Demo only: each run is saved in a demo account on this server. Do not enter confidential device names.</p>
       </form>
@@ -352,6 +353,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
   const DEFAULTS = {dev:"Example nerve stimulator (rechargeable)", method:"EtO_ISO11135", sh:"24", chem:"medical_li_ion_lco", yrs:"10", rpw:"5"};
+  const FAIL_PRESET = {dev:"High-drain stimulator (short shelf)", method:"EtO_ISO11135", sh:"6", chem:"medical_li_ion_lco", yrs:"15", rpw:"12"};
 
   const REASONS = {
     SAL_INSUFFICIENT: ["The chance of a live germ surviving is too high. Implants need one in a million or better.", "This value is fixed in the prototype, so you cannot change it here."],
@@ -535,7 +537,7 @@
     const crossTxt = firstUnder ? "The model's capacity first falls under 78% in year " + firstUnder.year + "." : "The model's capacity stays at or above 78% through year " + curve[curve.length - 1].year + ".";
     let h = '<div class="tl-wrap"><h3>The two-clock timeline <span class="pill">drag or use the arrow keys</span></h3>';
     h += '<p class="hint">One line from the day the pack is sealed to the last year in the body. Bars are the server\'s yearly capacity, the share of new charge left; the dashed line is the 78% limit. ' + esc(crossTxt) + '</p>';
-    h += '<svg class="tl" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false">' + g + '</svg>';
+    h += '<svg class="tl" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Two-clock timeline of packaging shelf life and yearly battery capacity" focusable="false">' + g + '</svg>';
     h += '<label for="tlRange" class="hint">Point on the timeline</label>';
     h += '<input class="tl-range" id="tlRange" type="range" min="0" max="' + n + '" step="1" value="' + (keep === null ? nShelf - 1 : keep) + '" />';
     h += '<p class="tl-say" id="tlSay" aria-live="polite"></p>';
@@ -654,6 +656,12 @@
     $("detail").innerHTML = "";
     $("tlBox").innerHTML = '<div class="tl-gap"><p><strong>The two-clock timeline: not run.</strong> Run a check to draw the shelf months and the battery\'s years here.</p></div>';
     setStatus("The example is back in the form. Press <strong>Run check</strong> to see its result.");
+  });
+  $("failPresetBtn").addEventListener("click", () => {
+    Object.keys(FAIL_PRESET).forEach((k) => { $(k).value = FAIL_PRESET[k]; const er = $(k + "Err"); if (er) er.textContent = ""; $(k).setAttribute("aria-invalid", "false"); });
+    markStale();
+    setStep(1);
+    setStatus("A failing example is loaded in the form. Press <strong>Run check</strong> to see which limits are crossed.");
   });
 
   (function theme() {

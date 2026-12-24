@@ -677,7 +677,9 @@
     html += renderPart("phased_tfus", j.phased_tfus) + renderPart("opm_meg", j.opm_meg) + renderPart("sws_memory", j.sws_memory);
     lastId = j.receipt_sha256 || "";
     html += '<div class="rid"><span>Record ID: <span class="code">' + (lastId ? esc(lastId.slice(0, 12)) + "…" : "not returned") + "</span></span>" +
-      (lastId ? '<button type="button" class="btn btn--ghost" id="copy-id">Copy full ID</button>' : "") + '<span id="copy-msg" role="status" aria-live="polite"></span></div>';
+      (lastId ? '<button type="button" class="btn btn--ghost no-print" id="copy-id">Copy full ID</button>' : "") +
+      '<button type="button" class="btn btn--ghost no-print" id="print-verdict">Print verdict</button>' +
+      '<span id="copy-msg" role="status" aria-live="polite"></span></div>';
     html += '<details class="fold"><summary>Show the raw server reply (for developers)</summary><pre>' + esc(JSON.stringify(j, null, 2)) + "</pre></details>";
     results.innerHTML = html;
     results.removeAttribute("data-stale");
@@ -685,6 +687,8 @@
     setStep(3);
     var cb = $("copy-id");
     if (cb) cb.addEventListener("click", copyId);
+    var pb = $("print-verdict");
+    if (pb) pb.addEventListener("click", function () { window.print(); });
   }
 
   function copyId() {
