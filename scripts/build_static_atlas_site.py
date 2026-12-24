@@ -130,7 +130,7 @@ def build_memos_index(startups: list, links_ours: list, links_peers: list) -> st
       <a href="../index.html">Home</a>
       <a href="../BCI_INTELLIGENCE_ATLAS.html">7-Layer Atlas</a>
       <a href="../BCI_KNOWLEDGE_GRAPH.html">Knowledge Graph</a>
-      <a href="../decks/index.html">45 Decks <span class="hk-pill hk-label">Our calculation</span></a>
+      <a href="../decks/index.html">90 Decks <span class="hk-pill hk-label">Our calculation</span></a>
     </nav>
     <div class="hk-appbar__end"></div><!-- sense-cloud.js puts the #sense-account-pill here -->
   </header>

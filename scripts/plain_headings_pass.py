@@ -46,7 +46,7 @@ HEADINGS = {
     "IP Design-Around & Science": "Patents and Research Papers",
     "4-Column Knowledge Graph": "Map of How Everything Connects",
     "15-Chapter White Paper": "The Full Written Report",
-    "45 Decks & 38 Memos": "45 Slide Decks and 38 Company Briefs",
+    "90 Decks & 38 Memos": "90 Slide Decks and 38 Company Briefs",
     "Live MCP, Python SDK & SHA-256": "Data for AI Assistants and Programmers",
     "15-Startup Executive Scorecard": "Scorecard for Our 15 Companies",
     "M&A Exit & Acquirer Matchmaker": "Who Might Buy Each Company",
