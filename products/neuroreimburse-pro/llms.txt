@@ -1,0 +1,29 @@
+# NeuroReimburse (prototype): check a batch of insurance claims for a brain-device procedure (neuroreimburse-pro)
+
+> Paste or upload your claims list. In one click you see how many claims insurers denied and how much they paid. It also roughly checks whether the standard payment plus add-on is at least $5,000 (an example threshold) abo
+
+## Quick Access
+- Gateway Path: /p/neuroreimburse-pro/
+- OpenAPI 3.1 Spec: /openapi.json
+- Agent Card: /.well-known/agent.json
+- Health Check: /api/healthz
+- Prometheus Metrics: /metrics
+- Lean Canvas & Investor Brief: /docs/lean/neuroreimburse-pro.html
+- Slide Deck: /docs/decks/neuroreimburse-pro.html
+- White Paper: /docs/papers/neuroreimburse-pro.html
+
+## Domain Endpoints
+- POST /api/reimburse/model
+- POST /api/reimburse/upload-claims
+- GET /api/reimburse/export.pdf
+- GET /api/reimburse/export.zip
+
+## Lean Startup Pilot & Funnel Endpoints
+- POST /api/leads (JSON: email, name, organization, role, use_case, consent=true)
+- GET /api/leads/summary (aggregate counts only, no personal data)
+- POST /api/events (JSON: event_type, step)
+
+## Strict Input Rules
+- Send a JSON object `{}` with `Content-Type: application/json`.
+- Never pass `NaN`, `Infinity`, booleans in numeric fields, or negative physical quantities; the server rejects them with HTTP 400.
+- Respect HTTP 429 `Retry-After` headers.

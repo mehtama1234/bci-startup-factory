@@ -27,6 +27,14 @@ if str(FACTORY_ROOT) not in sys.path:
 
 from packages.bci_prod_guard import ProdSecurityGuard
 from packages.bci_storage import SQLiteProjectStore
+from packages.kernel.enterprise_extras import (
+    LeadAndEventStore,
+    RuntimeMetrics,
+    SlidingWindowRateLimiter,
+    build_agent_card,
+    build_agent_llms_txt,
+    load_or_synthesize_openapi,
+)
 from server.middleware import build_security_headers, make_request_id
 
 
@@ -130,16 +138,32 @@ def build_standalone_product_server(
 ) -> ThreadingHTTPServer:
     root_data = Path(data_dir or os.environ.get("SF_DATA_DIR", str(FACTORY_ROOT / ".data" / product_slug)))
     store = SQLiteProjectStore(db_path=root_data / f"{product_slug}.sqlite3")
+    lead_store = LeadAndEventStore(db_path=root_data / f"{product_slug}_leads.sqlite3")
+    rate_limiter = SlidingWindowRateLimiter(default_per_min=600)
+    rt_metrics = RuntimeMetrics(product_slug)
     guard = ProdSecurityGuard(is_revoked_fn=store.is_token_revoked)
     webhook_secret = os.environ.get("STRIPE_WEBHOOK_SECRET", f"whsec_dev_{product_slug}")
+    app_dir = ui_html_path.parent
 
     class ProductHandler(BaseHTTPRequestHandler):
-        def _send_json(self, status: int, data: Any, req_id: str) -> None:
+        def _send_json(self, status: int, data: Any, req_id: str, extra_headers: Dict[str, str] | None = None) -> None:
             raw = json.dumps(data, indent=2).encode("utf-8")
             self.send_response(status)
             for k, v in build_security_headers(req_id).items():
                 self.send_header(k, v)
+            for k, v in (extra_headers or {}).items():
+                self.send_header(k, v)
             self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _send_text(self, status: int, text: str, content_type: str, req_id: str) -> None:
+            raw = text.encode("utf-8")
+            self.send_response(status)
+            for k, v in build_security_headers(req_id).items():
+                self.send_header(k, v)
+            self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
@@ -164,8 +188,23 @@ def build_standalone_product_server(
             self.wfile.write(data)
 
         def _dispatch(self, method: str) -> None:
+            t0 = time.perf_counter()
             req_id = make_request_id(self.headers.get("X-Request-Id", ""))
             path = urlparse(self.path).path
+
+            client_ip = self.client_address[0] if self.client_address else "local"
+            rl_bucket = self.headers.get("X-RateLimit-Bucket") or self.headers.get("X-API-Key") or client_ip
+            allowed, remaining, retry_after = rate_limiter.check(str(rl_bucket))
+            if not allowed:
+                rt_metrics.record(429, (time.perf_counter() - t0) * 1000.0)
+                self._send_json(
+                    429,
+                    {"ok": False, "error": "rate_limit_exceeded", "retry_after_seconds": retry_after},
+                    req_id,
+                    {"Retry-After": str(retry_after), "X-RateLimit-Remaining": "0"},
+                )
+                return
+
             raw_body = b""
             body: Dict[str, Any] = {}
             if method == "POST":
@@ -175,14 +214,69 @@ def build_standalone_product_server(
                     try:
                         body = json.loads(raw_body.decode("utf-8"))
                     except Exception:
+                        rt_metrics.record(400, (time.perf_counter() - t0) * 1000.0)
                         self._send_json(400, {"ok": False, "error": "invalid_json"}, req_id)
                         return
 
             if method == "GET" and path in ("/", "/app"):
+                rt_metrics.record(200, (time.perf_counter() - t0) * 1000.0)
                 self._send_html(200, ui_html_path.read_bytes(), req_id)
                 return
 
+            if method == "GET" and path == "/metrics":
+                rt_metrics.record(200, (time.perf_counter() - t0) * 1000.0)
+                self._send_text(200, rt_metrics.render_prometheus(), "text/plain; version=0.0.4; charset=utf-8", req_id)
+                return
+
+            if method == "GET" and path == "/llms.txt":
+                rt_metrics.record(200, (time.perf_counter() - t0) * 1000.0)
+                llms_path = app_dir / "llms.txt"
+                txt = llms_path.read_text(encoding="utf-8") if llms_path.is_file() else build_agent_llms_txt(product_slug, product_name, "product")
+                self._send_text(200, txt, "text/plain; charset=utf-8", req_id)
+                return
+
+            if method == "GET" and path == "/.well-known/agent.json":
+                rt_metrics.record(200, (time.perf_counter() - t0) * 1000.0)
+                self._send_json(200, build_agent_card(product_slug, product_name, "product"), req_id)
+                return
+
+            if method == "GET" and path == "/openapi.json":
+                rt_metrics.record(200, (time.perf_counter() - t0) * 1000.0)
+                self._send_json(200, load_or_synthesize_openapi(app_dir, product_slug, product_name, "product"), req_id)
+                return
+
+            if method == "POST" and path == "/api/leads":
+                try:
+                    rec = lead_store.record_lead(product_slug, body)
+                    rt_metrics.record(201, (time.perf_counter() - t0) * 1000.0)
+                    self._send_json(201, rec, req_id)
+                except ValueError as exc:
+                    rt_metrics.record(400, (time.perf_counter() - t0) * 1000.0)
+                    self._send_json(400, {"ok": False, "error": str(exc)}, req_id)
+                return
+
+            if method == "GET" and path == "/api/leads/summary":
+                rt_metrics.record(200, (time.perf_counter() - t0) * 1000.0)
+                self._send_json(200, lead_store.leads_summary(product_slug), req_id)
+                return
+
+            if method == "POST" and path == "/api/events":
+                try:
+                    rec = lead_store.record_event(product_slug, body)
+                    rt_metrics.record(201, (time.perf_counter() - t0) * 1000.0)
+                    self._send_json(201, rec, req_id)
+                except ValueError as exc:
+                    rt_metrics.record(400, (time.perf_counter() - t0) * 1000.0)
+                    self._send_json(400, {"ok": False, "error": str(exc)}, req_id)
+                return
+
+            if method == "GET" and path == "/api/events/summary":
+                rt_metrics.record(200, (time.perf_counter() - t0) * 1000.0)
+                self._send_json(200, lead_store.events_summary(product_slug), req_id)
+                return
+
             if method == "GET" and path == "/api/healthz":
+                rt_metrics.record(200, (time.perf_counter() - t0) * 1000.0)
                 self._send_json(200, {"status": "ok", "product": product_slug, "name": product_name, "ts": round(time.time(), 3)}, req_id)
                 return
 
@@ -297,13 +391,14 @@ def build_standalone_product_server(
             return
 
     class _ProdServer(ThreadingHTTPServer):
-        request_queue_size = 64
+        request_queue_size = 128
         daemon_threads = True
 
     srv = _ProdServer((host, port), ProductHandler)
     _orig_close = srv.server_close
 
     def _close_all() -> None:
+        lead_store.close()
         store.close()
         _orig_close()
 

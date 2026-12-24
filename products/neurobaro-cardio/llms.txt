@@ -1,0 +1,26 @@
+# NeuroBaro Cardio: the dip gauge and settings check (prototype) (neurobaro-cardio)
+
+> For engineering teams building blood pressure and vagus nerve stimulators. Type the expected dips for your planned settings. This untested prototype checks them against simple built-in rules. It does not use patient data
+
+## Quick Access
+- Gateway Path: /p/neurobaro-cardio/
+- OpenAPI 3.1 Spec: /openapi.json
+- Agent Card: /.well-known/agent.json
+- Health Check: /api/healthz
+- Prometheus Metrics: /metrics
+- Lean Canvas & Investor Brief: /docs/lean/neurobaro-cardio.html
+- Slide Deck: /docs/decks/neurobaro-cardio.html
+- White Paper: /docs/papers/neurobaro-cardio.html
+
+## Domain Endpoints
+- POST /api/baro/verify
+
+## Lean Startup Pilot & Funnel Endpoints
+- POST /api/leads (JSON: email, name, organization, role, use_case, consent=true)
+- GET /api/leads/summary (aggregate counts only, no personal data)
+- POST /api/events (JSON: event_type, step)
+
+## Strict Input Rules
+- Send a JSON object `{}` with `Content-Type: application/json`.
+- Never pass `NaN`, `Infinity`, booleans in numeric fields, or negative physical quantities; the server rejects them with HTTP 400.
+- Respect HTTP 429 `Retry-After` headers.

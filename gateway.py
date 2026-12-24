@@ -766,6 +766,11 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
             self.send_header("X-Frame-Options", "SAMEORIGIN")
             self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
             self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+            self.send_header("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload")
+            self.send_header(
+                "Content-Security-Policy",
+                "default-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self';",
+            )
 
         def _send_json(self, status: int, data: Any, extra_headers: Dict[str, str] | None = None) -> None:
             if status >= 400:
@@ -846,6 +851,49 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
             if method == "GET" and path == "/":
                 self._send_bytes(200, _render_portal_html(fleet), "text/html; charset=utf-8")
                 return
+
+            if method == "GET" and path == "/llms.txt":
+                llms_file = FACTORY_ROOT / "llms.txt"
+                if llms_file.is_file():
+                    self._send_bytes(200, llms_file.read_bytes(), "text/plain; charset=utf-8")
+                    return
+                from packages.kernel.enterprise_extras import build_agent_llms_txt
+                self._send_bytes(200, build_agent_llms_txt("neuroforge-gateway", "NeuroForge BCI Startup Factory", "gateway").encode("utf-8"), "text/plain; charset=utf-8")
+                return
+
+            if method == "GET" and path == "/.well-known/agent.json":
+                agent_file = FACTORY_ROOT / "docs" / ".well-known" / "agent.json"
+                if agent_file.is_file():
+                    self._send_bytes(200, agent_file.read_bytes(), "application/json; charset=utf-8")
+                    return
+                from packages.kernel.enterprise_extras import build_agent_card
+                self._send_json(200, build_agent_card("neuroforge-gateway", "NeuroForge BCI Startup Factory", "gateway"))
+                return
+
+            if method in ("POST", "GET") and path in ("/api/leads", "/api/leads/summary", "/api/events", "/api/events/summary"):
+                from packages.kernel.enterprise_extras import LeadAndEventStore
+                if not hasattr(self.server, "_lead_store"):
+                    self.server._lead_store = LeadAndEventStore(db_path=Path(data_dir) / "gateway_leads.sqlite3")
+                lstore = self.server._lead_store
+                slug_q = (query.get("startup_slug", [None])[0] or "").strip() or None
+                if method == "POST" and path == "/api/leads":
+                    try:
+                        self._send_json(201, lstore.record_lead("neuroforge-gateway", body_dict))
+                    except ValueError as exc:
+                        self._send_json(400, {"ok": False, "error": str(exc)})
+                    return
+                if method == "GET" and path == "/api/leads/summary":
+                    self._send_json(200, lstore.leads_summary(slug_q))
+                    return
+                if method == "POST" and path == "/api/events":
+                    try:
+                        self._send_json(201, lstore.record_event("neuroforge-gateway", body_dict))
+                    except ValueError as exc:
+                        self._send_json(400, {"ok": False, "error": str(exc)})
+                    return
+                if method == "GET" and path == "/api/events/summary":
+                    self._send_json(200, lstore.events_summary(slug_q))
+                    return
 
             # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /demo, /org, /intel, /ventures, /fleet, /health)
             if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/")):

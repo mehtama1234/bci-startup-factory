@@ -166,7 +166,48 @@
         <li><b>Whole implant, or safety checks only?</b>Or offer the checks to makers already in this field.</li>
       </ul>
     </section>
-  </main>
+  
+<!-- NF_PILOT_INTAKE_V1 -->
+<section id="pilot-intake" aria-label="Request a 60-day pilot" style="max-width:960px;margin:36px auto;padding:24px;background:#fbf8f2;border:1px solid #d8ccb9;border-radius:10px;color:#211a16">
+  <h2 style="margin:0 0 8px;font-size:22px;color:#2a1f19">Request a 60-day pilot for VenoLink Stent-16 · Our untested brain vein implant idea</h2>
+  <p style="margin:0 0 14px;font-size:15px;color:#5c4b40">Leave your work email to test this studio with your own device numbers, or read the <a href="/docs/lean/venolink-stent.html" style="color:#9b4019">Lean Canvas and 5-year plan</a>.</p>
+  <form id="nfPilotForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px" novalidate>
+    <input type="email" name="email" required aria-label="Work email" placeholder="name@organization.org" style="padding:10px 12px;border:1px solid #d8ccb9;border-radius:6px;min-height:44px;background:#fff;color:#211a16">
+    <input type="text" name="organization" aria-label="Organization" placeholder="Hospital, lab, or company" style="padding:10px 12px;border:1px solid #d8ccb9;border-radius:6px;min-height:44px;background:#fff;color:#211a16">
+    <select name="role" aria-label="Role" style="padding:10px 12px;border:1px solid #d8ccb9;border-radius:6px;min-height:44px;background:#fff;color:#211a16">
+      <option value="engineer">Engineer</option>
+      <option value="clinician">Clinician</option>
+      <option value="founder">Founder</option>
+      <option value="investor">Investor</option>
+      <option value="regulator">Regulatory / Quality</option>
+      <option value="hospital_buyer">Hospital Buyer</option>
+      <option value="researcher">Researcher</option>
+    </select>
+    <button type="submit" style="background:#9b4019;color:#fbf8f2;border:none;border-radius:6px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px">Request pilot</button>
+  </form>
+  <p id="nfPilotMsg" role="status" aria-live="polite" style="margin:10px 0 0;font-size:14px;color:#2a1f19"></p>
+</section>
+<script>
+(function(){
+  var f = document.getElementById("nfPilotForm");
+  var m = document.getElementById("nfPilotMsg");
+  if(!f) return;
+  f.addEventListener("submit", function(e){
+    e.preventDefault();
+    var fd = new FormData(f);
+    var p = { startup_slug: "venolink-stent", email: String(fd.get("email")||"").trim(), organization: String(fd.get("organization")||"").trim(), role: String(fd.get("role")||"engineer"), consent: true };
+    fetch("/api/leads", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(p) })
+      .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, data:d}; }); })
+      .then(function(res){
+        m.textContent = res.ok ? ("Pilot request recorded (" + res.data.lead_id + ").") : ("Please enter a valid work email (" + (res.data.error || "invalid") + ").");
+        if(res.ok) f.reset();
+      })
+      .catch(function(){ m.textContent = "Start the local server to submit live pilot requests."; });
+  });
+})();
+</script>
+
+</main>
   <footer>VenoLink Stent-16 is a made-up working name for one of our untested ideas, by NeuroForge OS. It is a plan on paper. The FDA has not allowed it for sale.</footer>
 </body>
 </html>

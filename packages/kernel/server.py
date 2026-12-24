@@ -13,10 +13,19 @@ from urllib.parse import urlparse, parse_qs
 
 from .auth import TenantContext, get_auth_status, parse_tenant_context
 from .billing import BillingEngine, PLANS
+from .enterprise_extras import (
+    LeadAndEventStore,
+    RuntimeMetrics,
+    SlidingWindowRateLimiter,
+    build_agent_card,
+    build_agent_llms_txt,
+    load_or_synthesize_openapi,
+)
 from .ledger import AuditLedger
 from .metering import MeteringTracker
 from .onboarding import TenantRegistry
 from .pg_store import get_persistence_status
+import uuid
 
 
 @dataclass
@@ -83,6 +92,14 @@ class FactoryAppServer:
             db_path=tenants_db,
             jwt_secret=resolved_jwt_secret,
         )
+        leads_db = (
+            str(Path(tenants_db).with_name(f"{Path(tenants_db).stem}_leads.sqlite3"))
+            if tenants_db != ":memory:"
+            else ":memory:"
+        )
+        self.lead_store = LeadAndEventStore(db_path=leads_db)
+        self.rate_limiter = SlidingWindowRateLimiter(default_per_min=600)
+        self.rt_metrics = RuntimeMetrics(self.app_name)
         if jobs is not None:
             self.jobs = jobs
         else:
@@ -95,6 +112,10 @@ class FactoryAppServer:
             close_jobs = jobs is None
 
             def _close_with_tenants() -> None:
+                try:
+                    self.lead_store.close()
+                except Exception:
+                    pass
                 if close_tenants:
                     try:
                         self.tenants.close()
@@ -142,6 +163,51 @@ class FactoryAppServer:
 
         def get_metrics(_body: Dict[str, Any], _ctx: TenantContext, _q: Dict[str, list[str]]) -> Tuple[int, Dict[str, Any]]:
             return 200, self.metering.snapshot()
+
+        def get_prometheus_metrics(_body: Dict[str, Any], _ctx: TenantContext, _q: Dict[str, list[str]]) -> RawResponse:
+            return RawResponse(
+                status=200,
+                body=self.rt_metrics.render_prometheus().encode("utf-8"),
+                content_type="text/plain; version=0.0.4; charset=utf-8",
+            )
+
+        def get_llms_txt(_body: Dict[str, Any], _ctx: TenantContext, _q: Dict[str, list[str]]) -> RawResponse:
+            p = self.app_dir / "llms.txt"
+            txt = p.read_text(encoding="utf-8") if p.is_file() else build_agent_llms_txt(self.app_name, self.app_name, "hardware_studio")
+            return RawResponse(status=200, body=txt.encode("utf-8"), content_type="text/plain; charset=utf-8")
+
+        def get_agent_card(_body: Dict[str, Any], _ctx: TenantContext, _q: Dict[str, list[str]]) -> Tuple[int, Dict[str, Any]]:
+            return 200, build_agent_card(self.app_name, self.app_name, "hardware_studio")
+
+        def get_openapi_json(_body: Dict[str, Any], _ctx: TenantContext, _q: Dict[str, list[str]]) -> Tuple[int, Dict[str, Any]]:
+            return 200, load_or_synthesize_openapi(self.app_dir, self.app_name, self.app_name, "hardware_studio")
+
+        def post_lead(body: Dict[str, Any], _ctx: TenantContext, _q: Dict[str, list[str]]) -> Tuple[int, Dict[str, Any]]:
+            try:
+                return 201, self.lead_store.record_lead(self.app_name, body)
+            except ValueError as exc:
+                return 400, {"ok": False, "error": str(exc)}
+
+        def get_leads_summary(_body: Dict[str, Any], _ctx: TenantContext, _q: Dict[str, list[str]]) -> Tuple[int, Dict[str, Any]]:
+            return 200, self.lead_store.leads_summary(self.app_name)
+
+        def post_event(body: Dict[str, Any], _ctx: TenantContext, _q: Dict[str, list[str]]) -> Tuple[int, Dict[str, Any]]:
+            try:
+                return 201, self.lead_store.record_event(self.app_name, body)
+            except ValueError as exc:
+                return 400, {"ok": False, "error": str(exc)}
+
+        def get_events_summary(_body: Dict[str, Any], _ctx: TenantContext, _q: Dict[str, list[str]]) -> Tuple[int, Dict[str, Any]]:
+            return 200, self.lead_store.events_summary(self.app_name)
+
+        self.route("GET", "/metrics", get_prometheus_metrics)
+        self.route("GET", "/llms.txt", get_llms_txt)
+        self.route("GET", "/.well-known/agent.json", get_agent_card)
+        self.route("GET", "/openapi.json", get_openapi_json)
+        self.route("POST", "/api/leads", post_lead)
+        self.route("GET", "/api/leads/summary", get_leads_summary)
+        self.route("POST", "/api/events", post_event)
+        self.route("GET", "/api/events/summary", get_events_summary)
 
         def register_tenant(body: Dict[str, Any], _ctx: TenantContext, _q: Dict[str, list[str]]) -> Tuple[int, Dict[str, Any]]:
             try:
@@ -370,6 +436,13 @@ class FactoryAppServer:
                 self.send_header("X-Content-Type-Options", "nosniff")
                 self.send_header("X-Frame-Options", "SAMEORIGIN")
                 self.send_header("Referrer-Policy", "no-referrer")
+                self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+                self.send_header("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload")
+                self.send_header(
+                    "Content-Security-Policy",
+                    "default-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self';",
+                )
+                self.send_header("X-Request-Id", getattr(self, "_req_id", f"req_{uuid.uuid4().hex[:16]}"))
                 self.send_header("Cache-Control", "no-store")
                 if extra_headers:
                     for key, value in extra_headers.items():
@@ -429,6 +502,14 @@ class FactoryAppServer:
                     if path in (
                         "/health",
                         "/api/health",
+                        "/metrics",
+                        "/llms.txt",
+                        "/.well-known/agent.json",
+                        "/openapi.json",
+                        "/api/leads",
+                        "/api/leads/summary",
+                        "/api/events",
+                        "/api/events/summary",
                         "/api/tenants/register",
                         "/api/billing/plans",
                         "/api/billing/webhook",
@@ -605,12 +686,47 @@ class FactoryAppServer:
                 self._send_json(404, {"error": "not_found", "path": path})
 
             def do_GET(self) -> None:
+                self._req_id = (self.headers.get("X-Request-Id") or "").strip() or f"req_{uuid.uuid4().hex[:16]}"
+                t0 = time.perf_counter()
+                client_ip = self.client_address[0] if self.client_address else "local"
+                rl_bucket = self.headers.get("X-RateLimit-Bucket") or self.headers.get("X-API-Key") or client_ip
+                allowed, _rem, retry_after = parent.rate_limiter.check(str(rl_bucket))
+                if not allowed:
+                    parent.rt_metrics.record(429, (time.perf_counter() - t0) * 1000.0)
+                    self._send_bytes(
+                        429,
+                        json.dumps({"error": "rate_limit_exceeded", "retry_after_seconds": retry_after}).encode("utf-8"),
+                        "application/json; charset=utf-8",
+                        {"Retry-After": str(retry_after), "X-RateLimit-Remaining": "0"},
+                    )
+                    return
                 self._handle("GET")
+                parent.rt_metrics.record(200, (time.perf_counter() - t0) * 1000.0)
 
             def do_POST(self) -> None:
+                self._req_id = (self.headers.get("X-Request-Id") or "").strip() or f"req_{uuid.uuid4().hex[:16]}"
+                t0 = time.perf_counter()
+                client_ip = self.client_address[0] if self.client_address else "local"
+                rl_bucket = self.headers.get("X-RateLimit-Bucket") or self.headers.get("X-API-Key") or client_ip
+                allowed, _rem, retry_after = parent.rate_limiter.check(str(rl_bucket))
+                if not allowed:
+                    parent.rt_metrics.record(429, (time.perf_counter() - t0) * 1000.0)
+                    self._send_bytes(
+                        429,
+                        json.dumps({"error": "rate_limit_exceeded", "retry_after_seconds": retry_after}).encode("utf-8"),
+                        "application/json; charset=utf-8",
+                        {"Retry-After": str(retry_after), "X-RateLimit-Remaining": "0"},
+                    )
+                    return
                 self._handle("POST")
+                parent.rt_metrics.record(200, (time.perf_counter() - t0) * 1000.0)
 
             def do_PUT(self) -> None:
+                self._req_id = (self.headers.get("X-Request-Id") or "").strip() or f"req_{uuid.uuid4().hex[:16]}"
                 self._handle("PUT")
 
-        return ThreadingHTTPServer((host, port), Handler)
+        class _HardenedHTTPServer(ThreadingHTTPServer):
+            request_queue_size = 128
+            daemon_threads = True
+
+        return _HardenedHTTPServer((host, port), Handler)

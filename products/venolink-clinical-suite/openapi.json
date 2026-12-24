@@ -1,0 +1,332 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "VenoLink Clinical Suite (prototype): a vein fit check for a planned brain-signal stent, segment by segment",
+    "version": "4.0.0",
+    "description": "Holds each vein segment up against size limits we set ourselves for a planned brain-signal stent. It is for device engineers and clinical researchers. This is an untested prototype.",
+    "x-startup-slug": "venolink-clinical-suite",
+    "x-startup-kind": "product"
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  },
+  "paths": {
+    "/api/healthz": {
+      "get": {
+        "summary": "Service health check",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "summary": "Prometheus runtime metrics",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/llms.txt": {
+      "get": {
+        "summary": "Plain-text guide for automated agents",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/.well-known/agent.json": {
+      "get": {
+        "summary": "Structured agent capability card",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "summary": "OpenAPI 3.1 schema for this service",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/leads": {
+      "post": {
+        "summary": "Submit a pilot or early-access request",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/leads/summary": {
+      "get": {
+        "summary": "Aggregate pilot lead counts without personal data",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/events": {
+      "post": {
+        "summary": "Record a privacy-safe product funnel event",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/pricing": {
+      "get": {
+        "summary": "Public pricing tiers",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/auth/token": {
+      "post": {
+        "summary": "Issue short-lived JWT for API calls",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "summary": "Register a workspace user",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Sign in with email and password",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/runs/history": {
+      "get": {
+        "summary": "List signed verification runs for the active tenant",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/venolink/verify": {
+      "post": {
+        "summary": "VenoLink Clinical Suite (prototype): a vein fit check for a planned brain-signal stent, segment by segment domain operation (POST /api/venolink/verify)",
+        "responses": {
+          "200": {
+            "description": "Verification result with signed receipt"
+          },
+          "400": {
+            "description": "Fail-closed validation error (non-finite, negative, boolean, or out-of-range input)"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token / API key"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/venolink/upload-vessels": {
+      "post": {
+        "summary": "VenoLink Clinical Suite (prototype): a vein fit check for a planned brain-signal stent, segment by segment domain operation (POST /api/venolink/upload-vessels)",
+        "responses": {
+          "200": {
+            "description": "Verification result with signed receipt"
+          },
+          "400": {
+            "description": "Fail-closed validation error (non-finite, negative, boolean, or out-of-range input)"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token / API key"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/venolink/export.pdf": {
+      "get": {
+        "summary": "VenoLink Clinical Suite (prototype): a vein fit check for a planned brain-signal stent, segment by segment domain operation (GET /api/venolink/export.pdf)",
+        "responses": {
+          "200": {
+            "description": "Verification result with signed receipt"
+          },
+          "400": {
+            "description": "Fail-closed validation error (non-finite, negative, boolean, or out-of-range input)"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token / API key"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/venolink/export.zip": {
+      "get": {
+        "summary": "VenoLink Clinical Suite (prototype): a vein fit check for a planned brain-signal stent, segment by segment domain operation (GET /api/venolink/export.zip)",
+        "responses": {
+          "200": {
+            "description": "Verification result with signed receipt"
+          },
+          "400": {
+            "description": "Fail-closed validation error (non-finite, negative, boolean, or out-of-range input)"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token / API key"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    }
+  }
+}

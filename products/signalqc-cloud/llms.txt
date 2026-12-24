@@ -1,0 +1,29 @@
+# SignalQC Cloud (prototype) · Find the flat or overloaded channel in an EEG recording (signalqc-cloud)
+
+> For research labs that record EEG (electrical brain activity) and want a quick quality check before analysis. Upload a file and see which channels look flat or overloaded (and, for EDF files, mains hum).
+
+## Quick Access
+- Gateway Path: /p/signalqc-cloud/
+- OpenAPI 3.1 Spec: /openapi.json
+- Agent Card: /.well-known/agent.json
+- Health Check: /api/healthz
+- Prometheus Metrics: /metrics
+- Lean Canvas & Investor Brief: /docs/lean/signalqc-cloud.html
+- Slide Deck: /docs/decks/signalqc-cloud.html
+- White Paper: /docs/papers/signalqc-cloud.html
+
+## Domain Endpoints
+- POST /api/qc/analyze
+- POST /api/qc/upload-recording
+- GET /api/qc/export.pdf
+- GET /api/qc/export.zip
+
+## Lean Startup Pilot & Funnel Endpoints
+- POST /api/leads (JSON: email, name, organization, role, use_case, consent=true)
+- GET /api/leads/summary (aggregate counts only, no personal data)
+- POST /api/events (JSON: event_type, step)
+
+## Strict Input Rules
+- Send a JSON object `{}` with `Content-Type: application/json`.
+- Never pass `NaN`, `Infinity`, booleans in numeric fields, or negative physical quantities; the server rejects them with HTTP 400.
+- Respect HTTP 429 `Retry-After` headers.
