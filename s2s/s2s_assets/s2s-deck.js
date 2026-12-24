@@ -1,4 +1,4 @@
-/* S2S slide decks: keyboard navigation only. The deck works without this file (real #s-n links). */
+/* House slide decks: keyboard navigation only. The deck works without this file (real #s-n links). */
 (function () {
   "use strict";
   var deck = document.querySelector("main.s2d");

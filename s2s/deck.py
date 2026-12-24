@@ -1,4 +1,4 @@
-"""S2S slide decks for the BCI startup factory: one deck per startup at startups/<slug>/deck.html.
+"""House-style slide decks for the BCI startup factory: one deck per startup at startups/<slug>/deck.html.
 
 Ported from the silicon factory's s2s_deck.py. This repo has one edition (no internal deck, no staff key). Every slide
 is real HTML (<section class="slide" id="s-n">) with real prev/next links, so the deck reads without scripts;

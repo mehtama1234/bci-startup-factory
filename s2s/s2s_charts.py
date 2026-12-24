@@ -1,6 +1,6 @@
 """House-style charts for S2S pages, drawn server-side as SVG (no scripts, no images).
 
-The grammar follows the Sense-to-Silicon atlas: ruled axes, direct labels on leaders (no legends), one rust mark for
+The grammar follows the house-style atlas: ruled axes, direct labels on leaders (no legends), one rust mark for
 the one thing in focus, missing values as a hatched dashed ghost marked "not wired" (never a zero), a FIG plate with
 one evidence label, and a data table for screen readers. Every chart is drawn twice: a wide variant (960 units) and a
 compact one (360 units); s2s.css picks one by the figure's own width (a container query) and caps how far each may

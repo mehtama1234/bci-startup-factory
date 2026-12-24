@@ -1,4 +1,4 @@
-/* S2S pages: runs each live panel through loading -> populated | empty | error (with retry). No data is made up here. */
+/* House pages: runs each live panel through loading -> populated | empty | error (with retry). No data is made up here. */
 (function () {
   'use strict';
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }

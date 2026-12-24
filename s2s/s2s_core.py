@@ -1,4 +1,4 @@
-"""Sense-to-Silicon (S2S) pages, built on the house kit: factory index, one sheet per startup, evidence page.
+"""House-style pages, built on the house kit: factory index, one sheet per startup, evidence page.
 
 Stdlib only. A repo adapter supplies two plain dicts (factory, startups); this module turns them into HTML. Nothing here
 invents data: every value comes from the adapter, and a value with no source is passed as None and drawn as a hatched
@@ -158,8 +158,8 @@ def _shell(f: dict[str, Any], *, title: str, depth: int, active: str, body: str,
         f"</head><body>{defs()}"
         '<a class="hk-skip" href="#main">Skip to the board</a>'
         f'<header class="hk-appbar"><a class="hk-appbar__brand" href="{up}index.html"><b>{esc(f["name"])}</b>'
-        '<span>Sense to Silicon</span></a>'
-        f'<nav class="hk-appbar__nav" aria-label="S2S pages">{nav_html}</nav></header>'
+        '<span>House style</span></a>'
+        f'<nav class="hk-appbar__nav" aria-label="House pages">{nav_html}</nav></header>'
         f"{band}{where}{body}"
         f'<footer class="s2s-ft"><p>Built from this repository\'s own files by <code>{esc(f["generator"])}</code>. '
         "A gap marked “not wired” has no source yet; it is never a zero.</p></footer>"

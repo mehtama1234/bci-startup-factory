@@ -1,4 +1,4 @@
-"""S2S startup sheets for the BCI startup factory: one generator, one page per startup.
+"""House-style startup sheets for the BCI startup factory: one generator, one page per startup.
 
 Startups are the visions/<slug>.json files that have a complete apps/<slug>/ folder (the same rule the gateway
 uses to load its fleet), so adding a startup adds a sheet. Every value is read from those files or from the
@@ -169,7 +169,7 @@ def load() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     factory = {
         "name": "NeuroForge BCI Factory",
         "generator": "s2s/site.py",
-        "dwg": "BCI-S2S-01",
+        "dwg": "BCI-HK-01",
         "rev": version.group(1) if version else "—",
         "scale": "NTS",
         "status": "LIVE · FILES",
@@ -267,7 +267,7 @@ is_internal = core.is_internal
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Export the S2S startup sheets as static files")
+    ap = argparse.ArgumentParser(description="Export the house-style startup sheets as static files")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     n = core.export(a.out, load, include_internal=False)
