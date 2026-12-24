@@ -1,9 +1,9 @@
-# AGENTS.md — Sense.Silicon / NeuroForge BCI Operating System
+# AGENTS.md — NeuroForge BCI Operating System
 
 > **Agent Entrypoint:** Read this file first before modifying code, docs, decks, or data in `bci-startup-factory`. It gives you the exact repository map, commands, design rules, and automated quality gates.
 
 ## 1. What This Repository Is
-Sense.Silicon / NeuroForge BCI is a self-contained, production-ready brain-computer interface (BCI) engineering, hospital-economics, and 38-company venture diligence platform:
+NeuroForge BCI is a self-contained, production-ready brain-computer interface (BCI) engineering, hospital-economics, and 38-company venture diligence platform:
 - **Zero-dependency Python backend** (`gateway.py`, `run_neuroforge.py`, `packages/bci_platform_store.py`) with multi-user SQLite persistence, Private-Org isolation, CSV audit logs, Stripe/Resend env-gated adapters, and 41 MCP tools.
 - **Static-first + live-connected HTML/CSS/JS frontend** (`docs/`) with 27 flagship hubs/workbenches, 45 slide decks (7 master + 15 studio + 23 external peers), 38 diligence memos, 3 white papers, 7 bespoke 2.5D illustrations, and 160+ Signal Desk SVG icons.
 - **Full cloud deployment package** (`Dockerfile`, `render.yaml`, `fly.toml`, `docker-compose.yml`).
@@ -48,7 +48,7 @@ python tests/verify_fullstack_production.py
 ```
 
 ## 4. Non-Negotiable Rules for All Agents
-1. **Visual Palette:** Strictly Sense.Silicon Coffee Espresso (`#241c17`, `#3a2e26`), Warm Cream (`#f3ede2`, `#fbf7f0`, `#ece4d5`), Burnt Rust (`#9a4a22`), and Warm Peach (`#e3b98f`). Zero neon, zero cold blue/purple SaaS gradients, zero generic green badges.
+1. **Visual Palette:** Strictly NeuroForge Coffee Espresso (`#241c17`, `#3a2e26`), Warm Cream (`#f3ede2`, `#fbf7f0`, `#ece4d5`), Burnt Rust (`#9a4a22`), and Warm Peach (`#e3b98f`). Zero neon, zero cold blue/purple SaaS gradients, zero generic green badges.
 2. **Plain-English Zero-Background Copy:** Write in everyday words anyone without medical, electronics, or finance background can understand. **Zero clichés** (checked automatically by `audit_platform_release.py`), **zero analogies**, **zero unexplained jargon**.
 3. **Truth-in-Evidence:** Keep `verified_primary_public` records strictly separated from `in_silico_engineering_model` and `illustrative_commercial_model` estimates.
 4. **Preserve Test & UX Hooks:** Never remove `#nsThemeBtn`, `#ns-role-panel`, `.ns-role-btn`, `#wb-layers`, `#wb-power`, `#ns-search`, `#ns-search-results`, `#sr-count`, `.hub-card`, `#sense-account-pill`, `#sense-save-modal`, `#sense-shared-run-banner`, or `sense-cmdk.js`.

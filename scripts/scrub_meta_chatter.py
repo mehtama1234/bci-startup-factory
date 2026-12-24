@@ -14,7 +14,7 @@ REPLACEMENTS = [
     (r"\s*·\s*ZERO[- ]BACKGROUND ASSUMED", ""),
     (r"\s*·\s*PLAIN-ENGLISH EDITION", ""),
     (r"\s*·\s*PLAIN ENGLISH", ""),
-    (r"ZERO-BACKGROUND PUBLICATIONS HUB\s*·\s*NO JARGON\s*·\s*NO ANALOGIES\s*·\s*NO CLICH[ÉE]S", "REPORTS & PRESENTATIONS · SENSE.SILICON"),
+    (r"ZERO-BACKGROUND PUBLICATIONS HUB\s*·\s*NO JARGON\s*·\s*NO ANALOGIES\s*·\s*NO CLICH[ÉE]S", "REPORTS & PRESENTATIONS · NEUROFORGE"),
     (r"No medical, electronics, or finance background needed\.\s*", ""),
     (r"with zero assumed medical or engineering background", "for clinicians, engineers, and investors"),
     (r"with zero unexplained jargon", "with direct physical and clinical explanations"),

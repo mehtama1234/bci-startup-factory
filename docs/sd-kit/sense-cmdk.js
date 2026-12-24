@@ -1,4 +1,4 @@
-/* Sense.Silicon Universal Command Palette (Ctrl+K / Cmd+K)
+/* NeuroForge Universal Command Palette (Ctrl+K / Cmd+K)
    Zero-dependency global navigation across all 11 Flagship Hubs, 38 Startups, 19 Decks & 38 Memos.
    Palette: Coffee Espresso (#241c17 / #3a2e26) + Warm Cream (#f3ede2 / #fbf7f0) + Occasional Rust (#9a4a22). */
 (function () {
@@ -84,7 +84,7 @@
   backdrop.id = "sense-cmdk-modal";
   backdrop.setAttribute("role", "dialog");
   backdrop.setAttribute("aria-modal", "true");
-  backdrop.setAttribute("aria-label", "Sense.Silicon Global Command Palette");
+  backdrop.setAttribute("aria-label", "NeuroForge Global Command Palette");
   backdrop.innerHTML =
     '<div class="scmd-dialog">'
     + '<div class="scmd-head">'
@@ -92,7 +92,7 @@
     + '<span class="scmd-kbd">ESC</span>'
     + '</div>'
     + '<div id="sense-cmdk-list" class="scmd-list"></div>'
-    + '<div class="scmd-foot"><span>&uarr;&darr; Navigate &middot; Enter Open</span><span>Sense.Silicon NeuroForge BCI OS</span></div>'
+    + '<div class="scmd-foot"><span>&uarr;&darr; Navigate &middot; Enter Open</span><span>NeuroForge BCI OS</span></div>'
     + '</div>';
   document.body.appendChild(backdrop);
 

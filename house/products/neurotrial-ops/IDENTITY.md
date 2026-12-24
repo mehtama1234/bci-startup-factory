@@ -1,6 +1,6 @@
 # NeuroTrial Ops: identity brief
 
-NeuroTrial Ops is a software prototype by NeuroForge OS, the small team that runs the Sense.Silicon site. It runs on our own test server. It has not been tested with
+NeuroTrial Ops is a software prototype by NeuroForge OS, the small team that runs this site. It runs on our own test server. It has not been tested with
 real users or in a real trial, and no regulator has approved it. This brief sets how the product looks and sounds inside
 the shared house style (`house/HOUSE_STYLE_BRIEF.md`). It never overrides that style.
 
@@ -37,7 +37,7 @@ Words we avoid: screen-fail rate (say "did not qualify"), seats (say "team membe
 attention" as a verdict (say pass or hold), "registry" for the public trial listing, any claim of results, users or
 customers.
 
-One maker line, the same on the landing page and the screen: "NeuroForge OS, the small team that runs the Sense.Silicon
+One maker line, the same on the landing page and the screen: "NeuroForge OS, the small team that runs this site
 site". One question, the same on both: "will this screening list fill the trial by its target month?" One lede, the
 same on both: "For teams who run brain-implant trials at several hospitals. Give it a screening list. It forecasts the
 month your qualified people would all be enrolled, gives pass-or-hold checks and writes a report. For an uploaded list

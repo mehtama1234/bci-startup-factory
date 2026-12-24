@@ -19,7 +19,7 @@ from typing import Any, Dict, List
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_PATH = ROOT / "docs" / "atlas_data" / "live_feed.json"
-UA = {"User-Agent": "SenseSilicon-BCI-IntelSync/1.0 (https://github.com/mehtama1234/bci-startup-factory)"}
+UA = {"User-Agent": "NeuroForge-BCI-IntelSync/1.0 (https://github.com/mehtama1234/bci-startup-factory)"}
 
 PEER_TRIAL_QUERIES = [
     ("Neuralink", "Neuralink"),

@@ -393,7 +393,7 @@ def build_whitepaper(data: Dict[str, Any]) -> str:
   </header>
   <main class="wp-shell">
     <section class="wp-chapter sd-espresso-band" style="border-top:4px solid var(--rust);">
-      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/document.svg');mask-image:url('sd-kit/icons/document.svg');" aria-hidden="true"></span> SENSE.SILICON PLAIN-ENGLISH MONOGRAPH · 2026 EDITION · FIRST PRINCIPLES</p>
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/document.svg');mask-image:url('sd-kit/icons/document.svg');" aria-hidden="true"></span> NEUROFORGE PLAIN-ENGLISH MONOGRAPH · 2026 EDITION · FIRST PRINCIPLES</p>
       <h1 class="wp-h1" style="color:var(--on-espresso);">The State of Brain-Computer Interfaces: Science, Patents, Trials &amp; Hospital Economics</h1>
       <p class="wp-lead" style="color:var(--on-espresso-muted);">
         Most writing about brain-computer interfaces (BCIs) is full of hype and vague promises. This paper strips all of that away.

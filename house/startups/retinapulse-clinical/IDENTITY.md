@@ -1,7 +1,7 @@
 # RetinaPulse Clinical: identity brief
 
 RetinaPulse Clinical is our untested idea, and the name is a made-up working name. Nothing is built or tested.
-This brief sets how the idea looks and sounds inside the shared Sense.Silicon house style. The page is
+This brief sets how the idea looks and sounds inside the shared NeuroForge house style. The page is
 `docs/startups/retinapulse-clinical.html`; the plan is `PLAN.md` in this folder.
 
 ## The one idea only this startup has

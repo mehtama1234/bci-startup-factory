@@ -76,7 +76,7 @@ mono, set with kit tokens only. The same SVG is used in the landing page's openi
    the lede, one status line (prototype, not tested, not approved, no quote or advice, actuary must review), one
    button ("Explore the other ideas") and one note under it (no public demo, sign-up or contact form; private test
    server). No stack of small caveat paragraphs. "Aimed at insurers for now" lives in the open question on makers;
-   the NeuroForge OS and Sense.Silicon sentence lives in the footer; the storage gap lives in step 6.
+   the NeuroForge OS and NeuroForge sentence lives in the footer; the storage gap lives in step 6.
 2. **A first implant trial arrives with no claims history to price from.** The insurer's view, marked as our guess.
    No quotation marks around invented words: they read as a real source. Each claim about insurer behaviour starts
    "Our guess, not checked with any insurer:".

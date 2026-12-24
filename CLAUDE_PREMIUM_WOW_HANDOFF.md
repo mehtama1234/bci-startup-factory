@@ -1,7 +1,7 @@
-# Claude Handoff Brief: Sense.Silicon / NeuroForge BCI — Premium Wow Design, Data Visualization, 2.5D Illustration & Product UX Pass
+# Claude Handoff Brief: NeuroForge BCI — Premium Wow Design, Data Visualization, 2.5D Illustration & Product UX Pass
 
 > **Quick-Start Prompt to Paste into Claude:**
-> *"Read `CLAUDE_PREMIUM_WOW_HANDOFF.md` in `C:\Users\mehta\.gemini\antigravity\scratch\bci-startup-factory` completely before making any edits. Execute all 5 workstreams cleanly using the existing Sense.Silicon Coffee Espresso & Warm Cream design system, plain everyday zero-background English, and Signal Desk UI icons/components. After editing, run all 3 verification suites (`scripts/audit_platform_release.py`, `tests/verify_bci_atlas.py`, and `tests/verify_fullstack_production.py`) plus DPR-2 desktop (`1440x900`) and mobile (`390x844`) visual checks until everything passes with 0 errors, 0 broken links, 0 clichés, and 0px mobile overflow."*
+> *"Read `CLAUDE_PREMIUM_WOW_HANDOFF.md` in `C:\Users\mehta\.gemini\antigravity\scratch\bci-startup-factory` completely before making any edits. Execute all 5 workstreams cleanly using the existing NeuroForge Coffee Espresso & Warm Cream design system, plain everyday zero-background English, and Signal Desk UI icons/components. After editing, run all 3 verification suites (`scripts/audit_platform_release.py`, `tests/verify_bci_atlas.py`, and `tests/verify_fullstack_production.py`) plus DPR-2 desktop (`1440x900`) and mobile (`390x844`) visual checks until everything passes with 0 errors, 0 broken links, 0 clichés, and 0px mobile overflow."*
 
 ---
 
@@ -49,7 +49,7 @@
 
 Do **NOT** violate any of these rules during the Premium Wow pass:
 
-### A. Visual Palette (Sense.Silicon — Coffee Espresso, Warm Cream & Burnt Rust)
+### A. Visual Palette (NeuroForge — Coffee Espresso, Warm Cream & Burnt Rust)
 - **Light Mode (default `research-light`):**
   - Page canvas: Warm Cream (`#f3ede2`), Paper cards (`#fbf7f0`), Sand insets (`#ece4d5`)
   - Primary Ink / Espresso bands: Coffee Espresso (`#241c17`, `#3a2e26`)

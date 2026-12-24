@@ -1,4 +1,4 @@
-"""Shared inline-SVG builders for the Sense.Silicon premium visual layer.
+"""Shared inline-SVG builders for the NeuroForge premium visual layer.
 
 Pure functions that return self-contained SVG/HTML strings styled by docs/sd-kit/premium-wow.css.
 No external chart libraries, no network: every chart works offline and follows the light/dark theme.

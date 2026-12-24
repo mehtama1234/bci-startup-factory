@@ -1,4 +1,4 @@
-"""Recursive multi-dimension quality diagnostic & auto-remediation pass for Sense.Silicon.
+"""Recursive multi-dimension quality diagnostic & auto-remediation pass for NeuroForge.
 
 Checks and fixes across ALL docs/*.html, docs/decks/*.html, and docs/memos/*.html:
 1. Clarity: fixes any awkward duplicate phrases or remaining insider shorthand in visible text.
@@ -55,8 +55,8 @@ def _ensure_meta_description(raw: str) -> str:
     if re.search(r'<meta\s+name=["\']description["\']', raw, re.I):
         return raw
     m_title = re.search(r"<title>(.*?)</title>", raw, re.S | re.I)
-    title = re.sub(r"\s+", " ", m_title.group(1)).strip() if m_title else "Sense.Silicon Brain-Computer Interface Platform"
-    desc = f"{title} — Plain-English, zero-background guide and interactive workbench from Sense.Silicon (NeuroForge OS)."
+    title = re.sub(r"\s+", " ", m_title.group(1)).strip() if m_title else "NeuroForge Brain-Computer Interface Platform"
+    desc = f"{title} — Plain-English, zero-background guide and interactive workbench from NeuroForge OS."
     return re.sub(
         r"(<title>.*?</title>)",
         rf'\1\n  <meta name="description" content="{desc}" />',

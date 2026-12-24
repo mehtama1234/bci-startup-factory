@@ -972,7 +972,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     fmt = (query.get("format", ["json"])[0] or "json").lower()
                     if fmt == "csv":
                         csv_data = _pstore.audit_logs_to_csv(rows).encode("utf-8")
-                        self._send_bytes(200, csv_data, "text/csv; charset=utf-8", {"Content-Disposition": 'attachment; filename="sense-silicon-audit-log.csv"'})
+                        self._send_bytes(200, csv_data, "text/csv; charset=utf-8", {"Content-Disposition": 'attachment; filename="neuroforge-audit-log.csv"'})
                     else:
                         self._send_json(200, {"ok": True, "org_name": u["org_name"], "events": rows})
                     return

@@ -105,7 +105,7 @@ def enhance_deck(path: Path, s, startups, profiles, codes) -> None:
         '\n    <section class="slide pw-slide" id="slide-pw-position"><div>'
         f'<p class="slide-kicker">APPENDIX · INDUSTRY POSITION · SCORECARD · 2026–2031 OUTLOOK</p>'
         f"{insight_panel(s, startups, profiles, codes, heading_tag='h2', for_deck=True)}"
-        f'</div><div class="slide-foot"><span>{P.esc(s["name"])} · Appendix</span><span>Sense.Silicon · 38-Company BCI Deal Room</span></div></section>',
+        f'</div><div class="slide-foot"><span>{P.esc(s["name"])} · Appendix</span><span>NeuroForge · 38-Company BCI Deal Room</span></div></section>',
     )
     k = txt.index("</main>")
     txt = txt[:k].rstrip() + slide + "\n  " + txt[k:]
