@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
@@ -19,6 +21,30 @@ from packages.bci_storage import SQLiteProjectStore
 from packages.bci_wireless_charging_thermal import verify_wireless_charging_thermal
 from products._report_export import build_branded_pdf, build_signed_dossier_zip
 from products._shared_saas import build_standalone_product_server
+
+ALLOWED_CONDUCTOR_MATERIALS = {
+    "MP35N_COIL",
+    "PT_IR_WIRE",
+    "POLYIMIDE_THIN_FILM",
+    "LCP_FLEX",
+}
+MAX_BENCH_CSV_BYTES = 2_000_000
+MAX_BENCH_CSV_ROWS = 50_000
+MAX_DEVICE_NAME_LEN = 120
+RF_TIP_LIMIT_C = 2.0
+SKIN_TEMP_LIMIT_C = 41.0
+COIL_DELTA_T_LIMIT_C = 2.0
+BENCH_STRAIN_LIMIT_PCT = 0.35
+KNOWN_BENCH_COLUMNS = {
+    "rf_tip_delta_t_c",
+    "rf_dt_c",
+    "skin_temp_c",
+    "skin_surface_temp_c",
+    "coil_delta_t_c",
+    "implant_coil_delta_t_c",
+    "strain_pct",
+    "peak_cyclic_strain_pct",
+}
 
 PRICING = [
     {
@@ -67,8 +93,92 @@ def _plain(v: Any) -> str:
     return text.split(":", 1)[1].strip() if ":" in text and code.isupper() else text
 
 
-def _parse_benchlog_csv(csv_text: str) -> Dict[str, Any]:
-    reader = csv.DictReader(io.StringIO(csv_text.strip()))
+def _safe_filename_slug(name: str) -> str:
+    cleaned = re.sub(r"[^a-z0-9_-]+", "_", str(name or "").lower()).strip("_")
+    return cleaned[:48] or "implant"
+
+
+def _validate_text(val: Any, field: str, *, max_len: int = MAX_DEVICE_NAME_LEN) -> str:
+    if not isinstance(val, str):
+        raise ValueError(f"invalid_{field}_type")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in val):
+        raise ValueError(f"invalid_{field}_control_chars")
+    cleaned = val.strip()
+    if not cleaned:
+        raise ValueError(f"empty_{field}")
+    if len(cleaned) > max_len:
+        raise ValueError(f"{field}_too_long")
+    return cleaned
+
+
+def _validate_finite_float(
+    val: Any,
+    field: str,
+    *,
+    min_val: float,
+    max_val: float,
+    min_exclusive: bool = False,
+) -> float:
+    if isinstance(val, bool) or val is None or isinstance(val, (list, dict)):
+        raise ValueError(f"invalid_{field}_type")
+    try:
+        num = float(val)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"invalid_{field}_number") from exc
+    if not math.isfinite(num):
+        raise ValueError(f"non_finite_{field}")
+    if (min_exclusive and num <= min_val) or (not min_exclusive and num < min_val) or num > max_val:
+        raise ValueError(f"out_of_range_{field}")
+    return num
+
+
+def _validate_strict_int(val: Any, field: str, *, min_val: int, max_val: int) -> int:
+    if isinstance(val, bool) or val is None or isinstance(val, (list, dict)):
+        raise ValueError(f"invalid_{field}_type")
+    if isinstance(val, int):
+        num = val
+    elif isinstance(val, float):
+        if not math.isfinite(val) or not val.is_integer():
+            raise ValueError(f"invalid_{field}_int")
+        num = int(val)
+    elif isinstance(val, str):
+        s = val.strip()
+        if not re.fullmatch(r"[+-]?\d+", s):
+            raise ValueError(f"invalid_{field}_int")
+        num = int(s)
+    else:
+        raise ValueError(f"invalid_{field}_type")
+    if num < min_val or num > max_val:
+        raise ValueError(f"out_of_range_{field}")
+    return num
+
+
+def _parse_csv_float(raw: str, col: str, *, default: float, min_val: float, max_val: float) -> float:
+    if raw == "":
+        return default
+    try:
+        num = float(raw)
+    except ValueError as exc:
+        raise ValueError(f"could not convert {col}: {raw!r}") from exc
+    if not math.isfinite(num):
+        raise ValueError(f"non_finite_{col}")
+    if num < min_val or num > max_val:
+        raise ValueError(f"out_of_range_{col}")
+    return num
+
+
+def _parse_benchlog_csv(csv_text: Any) -> Dict[str, Any]:
+    if not isinstance(csv_text, str):
+        raise ValueError("bench_csv_must_be_string")
+    if len(csv_text.encode("utf-8")) > MAX_BENCH_CSV_BYTES:
+        raise ValueError("bench_csv_too_large")
+    stripped = csv_text.strip()
+    if not stripped:
+        raise ValueError("benchlog_csv_has_no_rows")
+    reader = csv.DictReader(io.StringIO(stripped))
+    fieldnames = [str(f or "").strip().lower() for f in (reader.fieldnames or [])]
+    if not any(f in KNOWN_BENCH_COLUMNS for f in fieldnames):
+        raise ValueError("benchlog_missing_known_columns")
     samples = 0
     max_rf_dt = 0.0
     max_skin_c = 37.0
@@ -77,15 +187,40 @@ def _parse_benchlog_csv(csv_text: str) -> Dict[str, Any]:
     for r in reader:
         if not r:
             continue
-        norm = {str(k or "").strip().lower(): str(v or "").strip() for k, v in r.items()}
+        norm: Dict[str, str] = {}
+        for k, v in r.items():
+            if k is None:
+                continue
+            key = str(k).strip().lower()
+            val = "" if v is None else (str(v[0]).strip() if isinstance(v, list) else str(v).strip())
+            norm[key] = val
+        if not any(norm.values()):
+            continue
         samples += 1
-        max_rf_dt = max(max_rf_dt, float(norm.get("rf_tip_delta_t_c") or norm.get("rf_dt_c") or "0"))
-        max_skin_c = max(max_skin_c, float(norm.get("skin_temp_c") or norm.get("skin_surface_temp_c") or "37.0"))
-        max_coil_dt = max(max_coil_dt, float(norm.get("coil_delta_t_c") or norm.get("implant_coil_delta_t_c") or "0"))
-        max_strain_pct = max(max_strain_pct, float(norm.get("strain_pct") or norm.get("peak_cyclic_strain_pct") or "0"))
+        if samples > MAX_BENCH_CSV_ROWS:
+            raise ValueError("benchlog_too_many_rows")
+        rf_raw = norm.get("rf_tip_delta_t_c") or norm.get("rf_dt_c") or ""
+        skin_raw = norm.get("skin_temp_c") or norm.get("skin_surface_temp_c") or ""
+        coil_raw = norm.get("coil_delta_t_c") or norm.get("implant_coil_delta_t_c") or ""
+        strain_raw = norm.get("strain_pct") or norm.get("peak_cyclic_strain_pct") or ""
+
+        rf_val = _parse_csv_float(rf_raw, "rf_tip_delta_t_c", default=0.0, min_val=0.0, max_val=200.0)
+        skin_val = _parse_csv_float(skin_raw, "skin_temp_c", default=37.0, min_val=0.0, max_val=200.0)
+        coil_val = _parse_csv_float(coil_raw, "coil_delta_t_c", default=0.0, min_val=0.0, max_val=200.0)
+        strain_val = _parse_csv_float(strain_raw, "strain_pct", default=0.0, min_val=0.0, max_val=100.0)
+
+        max_rf_dt = max(max_rf_dt, rf_val)
+        max_skin_c = max(max_skin_c, skin_val)
+        max_coil_dt = max(max_coil_dt, coil_val)
+        max_strain_pct = max(max_strain_pct, strain_val)
     if samples == 0:
         raise ValueError("benchlog_csv_has_no_rows")
-    passed = max_rf_dt <= 2.0 and max_skin_c <= 41.0 and max_coil_dt <= 2.0 and max_strain_pct <= 0.35
+    passed = (
+        max_rf_dt <= RF_TIP_LIMIT_C
+        and max_skin_c <= SKIN_TEMP_LIMIT_C
+        and max_coil_dt <= COIL_DELTA_T_LIMIT_C
+        and max_strain_pct <= BENCH_STRAIN_LIMIT_PCT
+    )
     return {
         "format": "HARDWARE_BENCH_CSV",
         "sample_count": samples,
@@ -94,6 +229,62 @@ def _parse_benchlog_csv(csv_text: str) -> Dict[str, Any]:
         "peak_implant_coil_delta_t_c": round(max_coil_dt, 3),
         "peak_cyclic_strain_pct": round(max_strain_pct, 3),
         "passed": passed,
+    }
+
+
+def evaluate_safety_suite(
+    *,
+    device_name: str,
+    field_strength_tesla: float,
+    conductor_material: str,
+    rf_tip_delta_t_c: float,
+    skin_surface_temp_c: float,
+    implant_coil_delta_t_c: float,
+    peak_cyclic_strain_pct: float,
+    target_service_years: int,
+    allow_zero_strain: bool = False,
+) -> Dict[str, Any]:
+    """Validate inputs fail-closed and run all three hardware safety checks."""
+    dev = _validate_text(device_name, "device_name")
+    field_t = _validate_finite_float(field_strength_tesla, "field_strength_tesla", min_val=0.0, max_val=14.0, min_exclusive=True)
+    mat_raw = _validate_text(conductor_material, "conductor_material", max_len=64).upper()
+    if mat_raw not in ALLOWED_CONDUCTOR_MATERIALS:
+        raise ValueError("unsupported_conductor_material")
+    rf_dt = _validate_finite_float(rf_tip_delta_t_c, "rf_tip_delta_t_c", min_val=0.0, max_val=200.0)
+    skin_c = _validate_finite_float(skin_surface_temp_c, "skin_surface_temp_c", min_val=0.0, max_val=200.0)
+    coil_dt = _validate_finite_float(implant_coil_delta_t_c, "implant_coil_delta_t_c", min_val=0.0, max_val=200.0)
+    strain = _validate_finite_float(
+        peak_cyclic_strain_pct,
+        "peak_cyclic_strain_pct",
+        min_val=0.0,
+        max_val=100.0,
+        min_exclusive=not allow_zero_strain,
+    )
+    years = _validate_strict_int(target_service_years, "target_service_years", min_val=1, max_val=100)
+
+    mri = verify_mri_rf_conditional(
+        device_name=dev,
+        field_strength_tesla=field_t,
+        rf_tip_delta_t_c=rf_dt,
+    )
+    fatigue = verify_lead_mech_fatigue(
+        assembly_name=f"{dev}-Lead",
+        conductor_material=mat_raw,
+        peak_cyclic_strain_pct=strain,
+        target_service_years=years,
+    )
+    wireless = verify_wireless_charging_thermal(
+        charger_name=f"{dev}-Charger",
+        skin_surface_temp_c=skin_c,
+        implant_coil_delta_t_c=coil_dt,
+    )
+    hardware_safe = bool(mri["passed"] and fatigue["passed"] and wireless["passed"])
+    return {
+        "device_name": dev,
+        "hardware_safe": hardware_safe,
+        "mri_rf": mri,
+        "lead_fatigue": fatigue,
+        "wireless_charging": wireless,
     }
 
 
@@ -165,28 +356,30 @@ def _handle_api(
 ) -> Tuple[int, Dict[str, Any]] | None:
     tid, actor = str(claims["tenant_id"]), str(claims["sub"])
 
-    if method == "POST" and path == "/api/safety/verify":
-        device = str(body.get("device_name", "SpikeLink-1024"))
-        field_t = float(body.get("field_strength_tesla", 3.0))
-        material = str(body.get("conductor_material", "MP35N_COIL"))
+    if method == "POST" and not isinstance(body, dict):
+        return 400, {"ok": False, "error": "invalid_json_object"}
 
-        mri = verify_mri_rf_conditional(
-            device_name=device,
-            field_strength_tesla=field_t,
-            rf_tip_delta_t_c=float(body.get("rf_tip_delta_t_c", 1.15)),
-        )
-        fatigue = verify_lead_mech_fatigue(
-            assembly_name=f"{device}-Lead",
-            conductor_material=material,
-            peak_cyclic_strain_pct=float(body.get("peak_cyclic_strain_pct", 0.22)),
-            target_service_years=int(body.get("target_service_years", 10)),
-        )
-        wireless = verify_wireless_charging_thermal(
-            charger_name=f"{device}-Charger",
-            skin_surface_temp_c=float(body.get("skin_surface_temp_c", 38.6)),
-            implant_coil_delta_t_c=float(body.get("implant_coil_delta_t_c", 1.25)),
-        )
-        hardware_safe = bool(mri["passed"] and fatigue["passed"] and wireless["passed"])
+    if method == "POST" and path == "/api/safety/verify":
+        try:
+            suite = evaluate_safety_suite(
+                device_name=body.get("device_name", "SpikeLink-1024"),
+                field_strength_tesla=body.get("field_strength_tesla", 3.0),
+                conductor_material=body.get("conductor_material", "MP35N_COIL"),
+                rf_tip_delta_t_c=body.get("rf_tip_delta_t_c", 1.15),
+                skin_surface_temp_c=body.get("skin_surface_temp_c", 38.6),
+                implant_coil_delta_t_c=body.get("implant_coil_delta_t_c", 1.25),
+                peak_cyclic_strain_pct=body.get("peak_cyclic_strain_pct", 0.22),
+                target_service_years=body.get("target_service_years", 10),
+                allow_zero_strain=False,
+            )
+        except ValueError as exc:
+            return 400, {"ok": False, "error": str(exc)}
+
+        device = suite["device_name"]
+        mri = suite["mri_rf"]
+        fatigue = suite["lead_fatigue"]
+        wireless = suite["wireless_charging"]
+        hardware_safe = suite["hardware_safe"]
         proj = store.create_project(tid, actor, device, "implant-hw", "ISO 10974 / 14708-3", 16)
         rec = store.record_run(
             tid,
@@ -208,19 +401,52 @@ def _handle_api(
         }
 
     if method == "POST" and path == "/api/safety/upload-benchlog":
-        fname = str(body.get("filename") or "bench_thermal_log.csv")
-        device = str(body.get("device_name") or Path(fname).stem)
-        if not body.get("bench_csv"):
+        raw_fname = body.get("filename")
+        if raw_fname is None or raw_fname == "":
+            fname = "bench_thermal_log.csv"
+        else:
+            try:
+                fname = _validate_text(raw_fname, "filename", max_len=160)
+            except ValueError as exc:
+                return 400, {"ok": False, "error": str(exc)}
+
+        raw_dev = body.get("device_name")
+        if raw_dev is None or raw_dev == "":
+            device = Path(fname).stem or "Implant"
+            device = device[:MAX_DEVICE_NAME_LEN]
+        else:
+            try:
+                device = _validate_text(raw_dev, "device_name")
+            except ValueError as exc:
+                return 400, {"ok": False, "error": str(exc)}
+
+        raw_csv = body.get("bench_csv")
+        if raw_csv is None or raw_csv == "":
             return 400, {"ok": False, "error": "provide_bench_csv"}
         try:
-            bench = _parse_benchlog_csv(str(body["bench_csv"]))
+            bench = _parse_benchlog_csv(raw_csv)
         except Exception as exc:
             return 400, {"ok": False, "error": f"benchlog_parse_failed: {exc}"}
 
-        mri = verify_mri_rf_conditional(device_name=device, field_strength_tesla=3.0, rf_tip_delta_t_c=bench["peak_rf_tip_delta_t_c"])
-        fatigue = verify_lead_mech_fatigue(assembly_name=f"{device}-Lead", conductor_material="MP35N_COIL", peak_cyclic_strain_pct=bench["peak_cyclic_strain_pct"], target_service_years=10)
-        wireless = verify_wireless_charging_thermal(charger_name=f"{device}-Charger", skin_surface_temp_c=bench["peak_skin_surface_temp_c"], implant_coil_delta_t_c=bench["peak_implant_coil_delta_t_c"])
-        hardware_safe = bool(bench["passed"] and mri["passed"] and fatigue["passed"] and wireless["passed"])
+        try:
+            suite = evaluate_safety_suite(
+                device_name=device,
+                field_strength_tesla=3.0,
+                conductor_material="MP35N_COIL",
+                rf_tip_delta_t_c=bench["peak_rf_tip_delta_t_c"],
+                skin_surface_temp_c=bench["peak_skin_surface_temp_c"],
+                implant_coil_delta_t_c=bench["peak_implant_coil_delta_t_c"],
+                peak_cyclic_strain_pct=bench["peak_cyclic_strain_pct"],
+                target_service_years=10,
+                allow_zero_strain=True,
+            )
+        except ValueError as exc:
+            return 400, {"ok": False, "error": str(exc)}
+
+        mri = suite["mri_rf"]
+        fatigue = suite["lead_fatigue"]
+        wireless = suite["wireless_charging"]
+        hardware_safe = bool(bench["passed"] and suite["hardware_safe"])
         proj = store.create_project(tid, actor, device, "implant-hw-upload", "Uploaded Bench Telemetry", 16)
         rec = store.record_run(
             tid,
@@ -247,7 +473,7 @@ def _handle_api(
         if not run:
             return 404, {"ok": False, "error": "no_safety_runs_to_export"}
         pdf, _verdict, device = _build_pdf_for_run(run)
-        fname = f"neurosafety_{device.lower().replace(' ', '_')}_screening_summary.pdf"
+        fname = f"neurosafety_{_safe_filename_slug(device)}_screening_summary.pdf"
         return 200, {"_binary": pdf, "_content_type": "application/pdf", "_filename": fname}
 
     if method == "GET" and path == "/api/safety/export.zip":
@@ -264,14 +490,14 @@ def _handle_api(
             pdf_bytes=pdf,
             charter_note=CHARTER,
         )
-        fname = f"neurosafety_{device.lower().replace(' ', '_')}_data_bundle.zip"
+        fname = f"neurosafety_{_safe_filename_slug(device)}_data_bundle.zip"
         return 200, {"_binary": zbytes, "_content_type": "application/zip", "_filename": fname}
 
     return None
 
 
 def build_server(host: str = "0.0.0.0", port: int = 8306, data_dir: Path | None = None):
-    return build_standalone_product_server(
+    srv = build_standalone_product_server(
         product_slug="neurosafety-bench",
         product_name="NeuroSafety Bench",
         pricing_tiers=PRICING,
@@ -281,6 +507,12 @@ def build_server(host: str = "0.0.0.0", port: int = 8306, data_dir: Path | None 
         port=port,
         data_dir=data_dir,
     )
+    srv.request_queue_size = 128
+    try:
+        srv.socket.listen(128)
+    except OSError:
+        pass
+    return srv
 
 
 if __name__ == "__main__":

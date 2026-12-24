@@ -120,7 +120,8 @@
     .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
     .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
     .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
-    .bar-link{margin-left:auto;min-height:var(--hit);padding:0 var(--s1);background:transparent;color:var(--on-bar);border:0;font:400 var(--t-label)/1 var(--font-ui);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+    .bar-acts{margin-left:auto;display:flex;align-items:center;gap:var(--s15);flex-wrap:wrap}
+    .bar-link{min-height:var(--hit);padding:0 var(--s1);background:transparent;color:var(--on-bar);border:0;font:400 var(--t-label)/1 var(--font-ui);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
     .appbar :focus-visible{outline:2px solid var(--on-bar);outline-offset:2px}
 
     /* ---- the "you are here" strip: the screen's one rust mark is the current step ---- */
@@ -274,7 +275,7 @@
       .panel{padding:var(--s2)}
       .appbar,.where{padding-inline:var(--gutter)}
       .steps{margin-left:0}
-      .bar-link{margin-left:0}
+      .bar-acts{margin-left:0}
       .hk-mark{width:220px;height:36px}
     }
     @media print{.appbar,.where,.no-print,.side{display:none!important}body{background:var(--card)}}
@@ -290,7 +291,10 @@
     <svg class="hk-mark" width="250" height="40" viewBox="0 0 250 40" role="img" aria-label="NeuroSafety Bench mark: a coiled implant wire whose loops climb toward a dashed limit line and stop just under it"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.6 L38.5 9.2" stroke-width="1.4" stroke-dasharray="3.2 2.6"/><path d="M2.9 32.9 L2.5 32.8 L2.0 32.3 L1.9 31.6 L1.9 30.5 L2.2 29.0 L2.4 27.8 L3.1 26.7 L4.1 25.6 L5.2 25.0 L6.3 24.6 L7.4 24.8 L8.6 25.2 L9.4 26.1 L10.0 27.2 L10.7 28.4 L10.8 29.8 L10.7 31.1 L10.5 32.3 L10.0 32.8 L9.5 32.9 L9.0 32.7 L8.6 32.0 L8.6 31.0 L8.4 29.6 L8.5 27.8 L9.1 26.1 L9.8 24.6 L10.7 23.3 L11.9 22.5 L12.9 22.0 L13.9 22.0 L15.0 22.7 L15.9 23.9 L16.7 25.3 L17.1 27.1 L17.3 28.9 L17.3 30.5 L16.9 32.0 L16.7 32.6 L16.3 33.1 L15.6 32.8 L15.3 31.7 L15.2 30.5 L15.0 28.6 L15.1 26.4 L15.8 24.4 L16.5 22.4 L17.2 20.8 L18.5 19.8 L19.4 19.4 L20.7 19.5 L21.6 20.5 L22.6 22.0 L23.2 23.6 L23.6 25.9 L23.9 28.0 L24.0 30.0 L23.6 31.7 L23.2 32.6 L22.7 33.0 L22.3 32.6 L21.9 31.7 L21.7 29.7 L21.5 27.7 L21.9 25.2 L22.3 22.7 L22.9 20.3 L23.9 18.5 L25.0 17.2 L26.1 16.7 L27.3 17.0 L28.3 18.1 L29.1 19.7 L29.8 22.0 L30.2 24.6 L30.7 27.2 L30.5 29.4 L30.2 31.3 L29.8 32.5 L29.4 33.0 L29.0 32.6 L28.6 31.4 L28.1 29.4 L28.2 26.8 L28.3 24.0 L28.8 20.8 L29.5 18.4 L30.4 16.2 L31.5 14.5 L32.6 13.9" stroke-width="1.5"/></g><circle cx="32.6" cy="13.9" r="1.8" fill="currentColor"/><text x="46" y="27">NeuroSafety</text><text class="hk-mark__tag" x="178" y="27">BENCH</text></svg>
   </a>
   <span class="bar-pill">Prototype, not a lab test</span>
-  <button type="button" id="printBtn" class="bar-link">Print this page</button>
+  <div class="bar-acts">
+    <button type="button" id="themeBtn" class="bar-link" aria-pressed="false" aria-label="Switch to dark theme">Dark theme</button>
+    <button type="button" id="printBtn" class="bar-link" aria-label="Print this page">Print this page</button>
+  </div>
 </header>
 
 <nav class="where no-print" aria-label="You are here">
@@ -573,7 +577,10 @@
         var known = COLS.some(function (c) { return c.names.indexOf(head[j]) >= 0; });
         if (!known) continue;
         var v = (cells[j] || "").trim();
-        if (v !== "" && isNaN(Number(v))) { setErr(input, errEl, "Row " + (i + 1) + " has \"" + v + "\" in column " + head[j] + ". Use plain numbers only, like 1.25."); return false; }
+        if (v !== "") {
+          var parsedNum = Number(v);
+          if (!isFinite(parsedNum) || parsedNum < 0) { setErr(input, errEl, "Row " + (i + 1) + " has \"" + v + "\" in column " + head[j] + ". Use non-negative plain numbers only, like 1.25."); return false; }
+        }
       }
     }
     setErr(input, errEl, "");
@@ -621,7 +628,7 @@
   function apiPost(path, body, auth) {
     var h = { "Content-Type": "application/json" };
     if (auth) h.Authorization = "Bearer " + tok;
-    return fetch("/api/" + path.replace(/^\/api\//, ""), { method:"POST", headers:h, body:JSON.stringify(body) })
+    return fetch(fleetBase() + "/api/" + path.replace(/^\/api\//, ""), { method:"POST", headers:h, body:JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return { ok:false, error:"bad_response" }; }).then(function (d) { d._status = r.status; return d; }); });
   }
   function plainError(d) {
@@ -897,8 +904,9 @@
     return null;
   }
 
-  function ruler(state, value, peak) {
-    var h = '<svg class="ruler" viewBox="0 0 320 36" aria-hidden="true" focusable="false">';
+  function ruler(state, value, peak, label) {
+    var aria = label ? ' role="img" aria-label="' + esc(label) + '"' : ' aria-hidden="true"';
+    var h = '<svg class="ruler" viewBox="0 0 320 36"' + aria + ' focusable="false">';
     if (state === "gap") {
       h += '<rect class="r-gap" x="' + X0 + '" y="10" width="' + (X1 - X0) + '" height="14"></rect>';
     } else {
@@ -962,14 +970,14 @@
           gone ? "Not checked: column missing or empty." : "The limit depends on the wire and life you chose. The server sets it when you run the check.";
         var shown = !gone && lim === null ? "<strong>" + esc(fmt(m.values[c]) + p.unit) + "</strong> typed peak. " : "";
         out += '<li class="peak" data-state="notrun"><div class="peak__head"><b>' + esc(p.name) + '</b><span class="pill pill--notrun">' + (gone ? "Not checked" : "Line set by the server") + '</span></div>' +
-          ruler("gap") + '<p class="peak__t">' + shown + esc(why) + '</p></li>';
+          ruler("gap", null, null, p.name + ": " + (gone ? "not checked" : "limit set by server")) + '<p class="peak__t">' + shown + esc(why) + '</p></li>';
         return;
       }
       var v = m.values[c], over = v > lim + 1e-9, diff = Math.abs(v - lim);
       var offEnd = (v - p.lo) / (lim - p.lo) > 1.5 ? " Off the end of the ruler." : "";
       var offStart = v < p.lo ? " Below the start of the ruler (" + fmt(p.lo) + p.unit + ")." : "";
       out += '<li class="peak" data-over="' + (over ? "yes" : "no") + '"><div class="peak__head"><b>' + esc(p.name) + '</b><span class="pill' + (over ? " pill--past" : "") + '">' + (over ? "Through the line" : "Under the line") + '</span></div>' +
-        ruler("on", v, peakDef) +
+        ruler("on", v, peakDef, p.name + ": " + fmt(v) + p.unit + " against " + fmt(lim) + p.unit + " limit") +
         '<p class="peak__t"><strong>' + esc(fmt(v) + p.unit) + '</strong> peak · limit ' + esc(fmt(lim) + p.unit) + ' · ' +
         esc(over ? "over by " + fmt(diff) + p.unit : fmt(diff) + p.unit + " under the line") + '.' + esc(offEnd + offStart) + '</p></li>';
     });
@@ -1117,6 +1125,24 @@
   $("failSample").addEventListener("click", markStale);
 
   $("printBtn").addEventListener("click", function () { window.print(); });
+  (function initTheme() {
+    var btn = $("themeBtn");
+    function applyTheme(dark) {
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      btn.textContent = dark ? "Light theme" : "Dark theme";
+      btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    }
+    var saved = null;
+    try { saved = window.localStorage.getItem("neurosafety_theme"); } catch (e) {}
+    var startDark = saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    applyTheme(startDark);
+    btn.addEventListener("click", function () {
+      var nextDark = document.documentElement.getAttribute("data-theme") !== "dark";
+      applyTheme(nextDark);
+      try { window.localStorage.setItem("neurosafety_theme", nextDark ? "dark" : "light"); } catch (e) {}
+    });
+  })();
   checkCsv($("csvText").value, $("csvText"), $("csvTextErr"), $("csvTextWarn"));
   $("rowSlider").addEventListener("input", function () { rowPick = Number(this.value); drawRack(); });
   document.querySelectorAll("input[name=src]").forEach(function (r) { r.addEventListener("change", function () { rowPick = null; drawRack(); }); });
