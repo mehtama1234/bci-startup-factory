@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
+from http.server import ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List, Optional
 
 APP_DIR = Path(__file__).resolve().parent
 FACTORY_ROOT = APP_DIR.parents[1]
@@ -65,6 +67,61 @@ STARTUP_META: Dict[str, Any] = {
     "completed_dhf_artifacts": ['q_sub_pre_sub_minutes', 'biophysical_safety_verification', 'pccp_decoder_protocol', 'cybersecurity_sbom_524b'],
     "default_physics_params": {'segmented_contacts': 8, 'target_vta_overlap_pct': 82.0, 'internal_capsule_spillover_pct': 4.5, 'therapeutic_window_ma': 2.4, 'micc_imbalance_pct': 0.3},
 }
+
+
+def _parse_finite_float(
+    params: Dict[str, Any],
+    key: str,
+    default: float,
+    *,
+    min_val: Optional[float] = None,
+    max_val: Optional[float] = None,
+) -> float:
+    raw = params.get(key, default)
+    if raw is None or isinstance(raw, bool):
+        raise ValueError(f"{key} must be a finite number (got {type(raw).__name__})")
+    try:
+        val = float(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{key} must be a finite number") from exc
+    if not math.isfinite(val):
+        raise ValueError(f"{key} must be finite (got {raw!r})")
+    if min_val is not None and val < min_val:
+        raise ValueError(f"{key} must be >= {min_val} (got {val})")
+    if max_val is not None and val > max_val:
+        raise ValueError(f"{key} must be <= {max_val} (got {val})")
+    return val
+
+
+def _parse_strict_int(
+    params: Dict[str, Any],
+    key: str,
+    default: int,
+    *,
+    min_val: Optional[int] = None,
+    max_val: Optional[int] = None,
+) -> int:
+    raw = params.get(key, default)
+    if raw is None or isinstance(raw, bool):
+        raise ValueError(f"{key} must be an integer (got {type(raw).__name__})")
+    if isinstance(raw, float):
+        if not math.isfinite(raw) or not raw.is_integer():
+            raise ValueError(f"{key} must be a finite integer (got {raw!r})")
+        val = int(raw)
+    elif isinstance(raw, int):
+        val = raw
+    elif isinstance(raw, str):
+        try:
+            val = int(raw.strip())
+        except ValueError as exc:
+            raise ValueError(f"{key} must be an integer") from exc
+    else:
+        raise ValueError(f"{key} must be an integer (got {type(raw).__name__})")
+    if min_val is not None and val < min_val:
+        raise ValueError(f"{key} must be >= {min_val} (got {val})")
+    if max_val is not None and val > max_val:
+        raise ValueError(f"{key} must be <= {max_val} (got {val})")
+    return val
 
 
 def run_modality_physics(modality: str, params: Dict[str, Any]) -> Dict[str, Any]:
@@ -146,15 +203,70 @@ def run_modality_physics(modality: str, params: Dict[str, Any]) -> Dict[str, Any
         )
         return {"safe": res["passed"], **res}
     if mod == "directional_dbs":
+        if not isinstance(params, dict):
+            msg = "INVALID_PARAMS: parameters must be a JSON object."
+            return {
+                "safe": False,
+                "passed": False,
+                "schema": "neuroforge.directional_dbs_steering.v1",
+                "device_name": STARTUP_META["name"],
+                "verdict": "DIRECTIONAL_DBS_INVALID_INPUT_BLOCK",
+                "violations": [msg],
+                "reasons": [msg],
+            }
+        invalid_reasons: List[str] = []
+        try:
+            segmented_contacts = _parse_strict_int(params, "segmented_contacts", 8, min_val=3, max_val=64)
+        except ValueError as exc:
+            invalid_reasons.append(f"INVALID_SEGMENTED_CONTACTS: {exc}")
+            segmented_contacts = 0
+        try:
+            target_vta_overlap_pct = _parse_finite_float(params, "target_vta_overlap_pct", 82.0, min_val=0.0, max_val=100.0)
+        except ValueError as exc:
+            invalid_reasons.append(f"INVALID_TARGET_VTA: {exc}")
+            target_vta_overlap_pct = 0.0
+        try:
+            internal_capsule_spillover_pct = _parse_finite_float(params, "internal_capsule_spillover_pct", 4.5, min_val=0.0, max_val=100.0)
+        except ValueError as exc:
+            invalid_reasons.append(f"INVALID_CAPSULE_SPILLOVER: {exc}")
+            internal_capsule_spillover_pct = 100.0
+        try:
+            therapeutic_window_ma = _parse_finite_float(params, "therapeutic_window_ma", 2.4, min_val=0.0, max_val=20.0)
+        except ValueError as exc:
+            invalid_reasons.append(f"INVALID_THERAPEUTIC_WINDOW: {exc}")
+            therapeutic_window_ma = 0.0
+        try:
+            micc_imbalance_pct = _parse_finite_float(params, "micc_imbalance_pct", 0.3, min_val=0.0, max_val=100.0)
+        except ValueError as exc:
+            invalid_reasons.append(f"INVALID_MICC_IMBALANCE: {exc}")
+            micc_imbalance_pct = 100.0
+
+        if invalid_reasons:
+            return {
+                "safe": False,
+                "passed": False,
+                "schema": "neuroforge.directional_dbs_steering.v1",
+                "device_name": STARTUP_META["name"],
+                "segmented_contacts": segmented_contacts,
+                "target_vta_overlap_pct": target_vta_overlap_pct,
+                "internal_capsule_spillover_pct": internal_capsule_spillover_pct,
+                "therapeutic_window_ma": therapeutic_window_ma,
+                "micc_imbalance_pct": micc_imbalance_pct,
+                "verdict": "DIRECTIONAL_DBS_INVALID_INPUT_BLOCK",
+                "violations": invalid_reasons,
+                "reasons": invalid_reasons,
+            }
+
         res = verify_directional_dbs_steering(
             device_name=STARTUP_META["name"],
-            segmented_contacts=int(params.get("segmented_contacts", 8)),
-            target_vta_overlap_pct=float(params.get("target_vta_overlap_pct", 82.0)),
-            internal_capsule_spillover_pct=float(params.get("internal_capsule_spillover_pct", 4.5)),
-            therapeutic_window_ma=float(params.get("therapeutic_window_ma", 2.4)),
-            micc_imbalance_pct=float(params.get("micc_imbalance_pct", 0.3)),
+            segmented_contacts=segmented_contacts,
+            target_vta_overlap_pct=target_vta_overlap_pct,
+            internal_capsule_spillover_pct=internal_capsule_spillover_pct,
+            therapeutic_window_ma=therapeutic_window_ma,
+            micc_imbalance_pct=micc_imbalance_pct,
         )
-        return {"safe": res["passed"], **res}
+        violations = list(res.get("violations", []))
+        return {"safe": bool(res["passed"]), **res, "reasons": violations}
     if mod == "tfus":
         res = evaluate_tfus_protocol(
             frequency_mhz=float(params.get("frequency_mhz", 0.5)),
@@ -269,14 +381,38 @@ def build_app() -> FactoryAppServer:
 
     def api_signals_qc(body: Dict[str, Any], _ctx: Any, _q: Any):
         body = body or {}
+        try:
+            total_channels = _parse_strict_int(body, "total_channels", 128, min_val=1, max_val=100000)
+            bad_channels = _parse_strict_int(body, "bad_channels", 4, min_val=0, max_val=total_channels)
+            median_impedance_kohm = _parse_finite_float(body, "median_impedance_kohm", 32.0, min_val=0.0, max_val=1e6)
+            cardiac_snr_db = _parse_finite_float(body, "cardiac_snr_db", 8.5, min_val=-60.0, max_val=120.0)
+            line_noise_ratio = _parse_finite_float(body, "line_noise_ratio", 0.04, min_val=0.0, max_val=10.0)
+            motion_burst_pct = _parse_finite_float(body, "motion_burst_pct", 2.0, min_val=0.0, max_val=100.0)
+            budget_p95_ms = _parse_finite_float(body, "budget_p95_ms", 20.0, min_val=0.1, max_val=60000.0)
+            raw_lat = body.get("latency_samples_ms")
+            if raw_lat is None:
+                latency_samples = [10.2, 11.4, 12.1, 13.0, 14.2, 15.8]
+            else:
+                if not isinstance(raw_lat, list) or not raw_lat:
+                    raise ValueError("latency_samples_ms must be a non-empty list of finite numbers")
+                latency_samples = []
+                for idx, item in enumerate(raw_lat):
+                    if item is None or isinstance(item, bool):
+                        raise ValueError(f"latency_samples_ms[{idx}] must be a finite number")
+                    fv = float(item)
+                    if not math.isfinite(fv) or fv < 0.0:
+                        raise ValueError(f"latency_samples_ms[{idx}] must be a non-negative finite number")
+                    latency_samples.append(fv)
+        except (ValueError, TypeError) as exc:
+            return 400, {"error": "invalid_parameters", "detail": str(exc)}
         qc = evaluate_signal_qc(
             modality=str(body.get("modality", STARTUP_META["modality"])),
-            total_channels=int(body.get("total_channels", 128)),
-            bad_channels=int(body.get("bad_channels", 4)),
-            median_impedance_kohm=float(body.get("median_impedance_kohm", 32.0)),
-            cardiac_snr_db=float(body.get("cardiac_snr_db", 8.5)),
-            line_noise_ratio=float(body.get("line_noise_ratio", 0.04)),
-            motion_burst_pct=float(body.get("motion_burst_pct", 2.0)),
+            total_channels=total_channels,
+            bad_channels=bad_channels,
+            median_impedance_kohm=median_impedance_kohm,
+            cardiac_snr_db=cardiac_snr_db,
+            line_noise_ratio=line_noise_ratio,
+            motion_burst_pct=motion_burst_pct,
         )
         manifest_check = validate_neural_manifest(
             str(body.get("format", "NWB" if STARTUP_META["modality"] == "intracortical" else "SNIRF")),
@@ -293,21 +429,29 @@ def build_app() -> FactoryAppServer:
             },
         )
         latency = profile_edge_latency(
-            body.get("latency_samples_ms") or [10.2, 11.4, 12.1, 13.0, 14.2, 15.8],
-            budget_p95_ms=float(body.get("budget_p95_ms", 20.0)),
+            latency_samples,
+            budget_p95_ms=budget_p95_ms,
         )
         return 200, {"qc": qc.to_dict(), "manifest": manifest_check, "latency": latency}
 
     def api_pccp(body: Dict[str, Any], ctx: Any, _q: Any):
         body = body or {}
+        try:
+            drift_zscore = _parse_finite_float(body, "drift_zscore", 1.1, min_val=-50.0, max_val=50.0)
+            baseline_bitrate_bps = _parse_finite_float(body, "baseline_bitrate_bps", 8.5, min_val=0.0, max_val=10000.0)
+            candidate_bitrate_bps = _parse_finite_float(body, "candidate_bitrate_bps", 9.4, min_val=0.0, max_val=10000.0)
+            latency_p95_ms = _parse_finite_float(body, "latency_p95_ms", 14.5, min_val=0.0, max_val=60000.0)
+            safety_regressions = _parse_strict_int(body, "safety_regressions", 0, min_val=0, max_val=10000)
+        except ValueError as exc:
+            return 400, {"error": "invalid_parameters", "detail": str(exc)}
         verdict = evaluate_pccp_decoder_update(
             model_id=str(body.get("model_id", STARTUP_META["nfm_id"])),
             candidate_version=str(body.get("candidate_version", "v2.1-adapt")),
-            drift_zscore=float(body.get("drift_zscore", 1.1)),
-            baseline_bitrate_bps=float(body.get("baseline_bitrate_bps", 8.5)),
-            candidate_bitrate_bps=float(body.get("candidate_bitrate_bps", 9.4)),
-            latency_p95_ms=float(body.get("latency_p95_ms", 14.5)),
-            safety_regressions=int(body.get("safety_regressions", 0)),
+            drift_zscore=drift_zscore,
+            baseline_bitrate_bps=baseline_bitrate_bps,
+            candidate_bitrate_bps=candidate_bitrate_bps,
+            latency_p95_ms=latency_p95_ms,
+            safety_regressions=safety_regressions,
         )
         shadow.record(
             case_id=f"{STARTUP_META['slug']}-{verdict.candidate_version}",
@@ -362,7 +506,11 @@ def build_app() -> FactoryAppServer:
     def api_hitl_decide(body: Dict[str, Any], ctx: Any, _q: Any):
         body = body or {}
         item_id = str(body.get("item_id", "")).strip()
+        if not item_id:
+            return 400, {"error": "item_id_required"}
         decision_str = str(body.get("status", "approved")).strip()
+        if decision_str not in {"approved", "rejected", "escalated", "pending"}:
+            return 400, {"error": "invalid_status", "allowed": ["approved", "rejected", "escalated", "pending"]}
         note = str(body.get("note", "Reviewed by qualified clinical neuroengineer")).strip()
         updated = hitl.decide(item_id=item_id, new_status=decision_str, actor=ctx.actor, note=note)
         if updated is None:
@@ -411,9 +559,13 @@ def build_app() -> FactoryAppServer:
 
     def api_signals_simulate(body: Dict[str, Any], _ctx: Any, _q: Any):
         body = body or {}
+        try:
+            n_samples = _parse_strict_int(body, "n_samples", 120, min_val=16, max_val=10000)
+        except ValueError as exc:
+            return 400, {"error": "invalid_parameters", "detail": str(exc)}
         return 200, simulate_neural_epoch(
             modality=str(body.get("modality", STARTUP_META["modality"])),
-            n_samples=int(body.get("n_samples", 120)),
+            n_samples=n_samples,
             inject_artifact=bool(body.get("inject_artifact", False)),
         )
 
@@ -425,12 +577,19 @@ def build_app() -> FactoryAppServer:
         csv_text = str(body.get("csv_text", "")).strip()
         if not csv_text:
             return 400, {"error": "csv_text is required"}
-        res = ingest_neural_csv(
-            csv_text=csv_text,
-            modality=str(body.get("modality", STARTUP_META["modality"])),
-            sampling_rate_hz=float(body.get("sampling_rate_hz", 250.0)),
-            source_name=str(body.get("source_name", "recording.csv")),
-        )
+        try:
+            sampling_rate_hz = _parse_finite_float(body, "sampling_rate_hz", 250.0, min_val=1.0, max_val=100000.0)
+        except ValueError as exc:
+            return 400, {"error": "invalid_parameters", "detail": str(exc)}
+        try:
+            res = ingest_neural_csv(
+                csv_text=csv_text,
+                modality=str(body.get("modality", STARTUP_META["modality"])),
+                sampling_rate_hz=sampling_rate_hz,
+                source_name=str(body.get("source_name", "recording.csv")),
+            )
+        except (ValueError, TypeError) as exc:
+            return 400, {"error": "invalid_csv", "detail": str(exc)}
         ledger.append(
             tenant_id=ctx.tenant_id,
             domain="signal_ingestion",
@@ -468,11 +627,16 @@ def build_app() -> FactoryAppServer:
 
     def api_clinical_efs(body: Dict[str, Any], ctx: Any, _q: Any):
         body = body or {}
+        try:
+            n_subjects = _parse_strict_int(body, "n_subjects", 10, min_val=1, max_val=500)
+            months = _parse_strict_int(body, "months", 12, min_val=1, max_val=120)
+        except ValueError as exc:
+            return 400, {"error": "invalid_parameters", "detail": str(exc)}
         res = simulate_efs_clinical_trial(
             device_name=STARTUP_META["name"],
             modality=STARTUP_META["modality"],
-            n_subjects=int(body.get("n_subjects", 10)),
-            months=int(body.get("months", 12)),
+            n_subjects=n_subjects,
+            months=months,
             inject_sae_cluster=bool(body.get("inject_sae_cluster", False)),
         )
         if res["dsmb_halted"]:
@@ -488,7 +652,10 @@ def build_app() -> FactoryAppServer:
 
     def api_optimizer_run(body: Dict[str, Any], _ctx: Any, _q: Any):
         body = body or {}
-        rounds = int(body.get("rounds", 36))
+        try:
+            rounds = _parse_strict_int(body, "rounds", 36, min_val=1, max_val=500)
+        except ValueError as exc:
+            return 400, {"error": "invalid_parameters", "detail": str(exc)}
         return 200, optimize_bci_design_pareto(STARTUP_META["modality"], rounds=rounds)
 
     def api_ethics_neurorights(_body: Dict[str, Any], _ctx: Any, _q: Any):
@@ -604,18 +771,18 @@ def build_app() -> FactoryAppServer:
     <div class="kpi"><span data-plain="Repeatability Score" data-tech="Longitudinal ICC(2,1)">Repeatability Score</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
     <div class="kpi"><span data-plain="Paperwork Readiness" data-tech="DHF Readiness">Paperwork Readiness</span><strong>{dhf['overall_readiness_pct']}%</strong></div>
   </div>
-  <h3>1. Clinical Study Design &amp; Statistical Power (FDA Q-Sub Draft)</h3>
+  <h2>1. Clinical Study Design &amp; Statistical Power (FDA Q-Sub Draft)</h2>
   <p><strong>Indication:</strong> {STARTUP_META['indication']}<br/>
      <strong>Design:</strong> {qsub['study_design']}<br/>
      <strong>Recommended EFS Sample Size:</strong> N = {qsub['statistical_power']['recommended_sample_size_n']} (alpha=0.05, power=80%, +20% attrition buffer)<br/>
      <strong>DSMB Stopping Rule:</strong> {qsub['dsmb_stopping_rule']}</p>
-  <h3>2. Biophysical Safety &amp; Benchmark Summary</h3>
+  <h2>2. Biophysical Safety &amp; Benchmark Summary</h2>
   <pre>{json.dumps({"physics": physics, "benchmark": bench}, indent=2)}</pre>
-  <h3>3. Unit Economics, CPT Reimbursement &amp; NeuroForge OS Acceleration</h3>
+  <h2>3. Unit Economics, CPT Reimbursement &amp; NeuroForge OS Acceleration</h2>
   <p><strong>Payer Pathway:</strong> {econ['payer_pathway']}<br/>
      <strong>Gross Margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Annual Break-Even:</strong> {econ['unit_economics']['annual_breakeven_units']} units<br/>
      <strong>FIH Runway Acceleration:</strong> Saves ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months vs. building from scratch.</p>
-  <h3>4. Cryptographic Audit Ledger Provenance</h3>
+  <h2>4. Cryptographic Audit Ledger Provenance</h2>
   <p>SHA-256 Chain Verified: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
   </main>
   <script>
@@ -664,6 +831,21 @@ def build_app() -> FactoryAppServer:
     server.raw_route("GET", "/dossier", api_dossier_html)
     server.raw_route("GET", "/api/regulatory/receipt.zip", api_receipt_zip)
     server.raw_route("GET", "/api/dataroom.zip", api_dataroom_zip)
+
+    _orig_build_http_server = server.build_http_server
+
+    def _build_http_server_with_backlog(host: str, port: int):
+        ThreadingHTTPServer.request_queue_size = max(getattr(ThreadingHTTPServer, "request_queue_size", 5), 128)
+        httpd = _orig_build_http_server(host, port)
+        httpd.request_queue_size = 128
+        httpd.daemon_threads = True
+        try:
+            httpd.socket.listen(128)
+        except OSError:
+            pass
+        return httpd
+
+    server.build_http_server = _build_http_server_with_backlog  # type: ignore[method-assign]
 
     return server
 
