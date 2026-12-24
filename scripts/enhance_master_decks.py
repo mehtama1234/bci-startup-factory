@@ -174,7 +174,6 @@ def enhance(name: str, plan: dict, lib: dict) -> int:
     txt = "".join(out)
     k = txt.rindex("</body>")
     txt = txt[:k].rstrip() + "\n" + V._block("notes-js", NOTES_JS) + "\n" + txt[k:]
-    txt = re.sub(r"(columns\.svg'\);\" aria-hidden=\"true\"></span>) All 19 Decks</a>", r"\1 All 44 Decks</a>", txt)
     p.write_text(txt, encoding="utf-8")
     return added
 
