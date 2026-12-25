@@ -1,45 +1,40 @@
-# NeuroICU Care Desk (neuroicu-critical) — First-Principles Technical & Commercial Writeup
+# NeuroICU & Home Care Desk
 
 > **Category:** Clinical & Operations Software
-> **Summary:** For hospital ICU (intensive care unit) teams and home care teams judging a quick EEG (brain-wave recording) kit. Use it before a trial to see which places need testing first.
-> **Primary API Endpoint:** `POST /api/care/audit` | **Live Path:** `/p/neuroicu-critical/`
+> **Summary:** Evaluates rapid bedside brain-wave kits across three operational settings—intensive care setup, shift-long nurse workload, and home caregiver fitting—against fixed fail-closed planning limits.
+> **Primary API Endpoint:** `POST /api/care/audit`
+> **Live Path:** /p/neuroicu-critical/
 
-## 1. Deep five-whys analysis explains why NeuroICU Care Desk catches failures before teams lose months of rework
+## 1. Deep five-whys behind rapid ICU EEG triage and home-care readiness
 
-- **Why 1 — What exact failure happens without NeuroICU Care Desk?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroICU Care Desk eliminate silent pass bugs?** Every input sent to `POST /api/care/audit` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do intensive care teams miss silent seizures in critically ill patients?** Between 10% and 30% of comatose or brain-injured intensive care patients experience nonconvulsive status epilepticus, where continuous seizure firing damages neurons without any visible shaking. Standard 21-lead electroencephalography requires a trained technologist to measure the scalp, abrade skin, and glue electrodes, which often takes 45 to 120 minutes during night or weekend shifts.
+- **Why 2 — Why does a delay of one hour change patient survival?** Every 30 minutes of untreated continuous seizure activity increases metabolic oxygen demand, exhausts cellular energy stores, and accelerates irreversible hippocampal and cortical cell death. Rapid headband kits cut setup to a few minutes, but only if bedside nurses can apply them reliably under time pressure.
+- **Why 3 — Why do technically accurate rapid brain-wave kits fail after hospital purchase?** A headset that catches seizures in a quiet engineering lab frequently generates false alarms or loses scalp contact when placed on a sweating, restless patient by an exhausted nurse. When false alarms climb, staff silence alerts or stop applying the headset altogether.
+- **Why 4 — Why does hospital discharge break continuity of brain monitoring and home BCI use?** Once a patient leaves the hospital, no trained technologist is present. Family caregivers must position the headset, confirm clean contact, and troubleshoot dropped wireless connections alone every morning; if fitting takes more than a few minutes or fails frequently, families abandon the device within weeks.
+- **Why 5 — Why must one operational gate check bedside speed, seizure detection, nurse workload, and caregiver fitting together?** Buying or deploying a kit based on laboratory sensitivity alone hides workflow bottlenecks that cause clinical abandonment. Checking all four metrics together before a hospital pilot exposes whether a device will fail at the bed, during a 12-hour shift, or in a patient's living room.
 
-## 2. Focused Ultrasound & BBB Opening holds 74/100 open patent white space around NeuroICU Care Desk
+## 2. Exact limits and pass/hold rules verified by NeuroICU & Home Care Desk
 
-- **Focused Ultrasound & BBB Opening** (Crowded: 58/100 | Open White Space: 74/100): Closed-loop EEG or TD-fNIRS triggered low-intensity focused ultrasound (LIFU) enforcing real-time Mechanical Index (MI) and Thermal Index (TI) hard-blocks; CT-free optical and acoustic hybrid skull-thickness estimation.
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
+`POST /api/care/audit` validates all numeric fields fail-closed (rejecting non-finite values, payloads over 1 MiB, and control characters in `device_name`) and sets `care_ready` to `true` only when all three care environments pass simultaneously:
 
-## 3. Peer-reviewed evidence from Science Translational Medicine, CNS (Congress of Neurological Surgeons / Cognitive Neuroscience Society) defines the exact technical bar to clear
+- **Bedside setup time (`setup_to_signal_minutes`):** Must be `<= 6.0` minutes from opening the kit to acquiring a usable brain-wave signal (accepted input range `0.5` to `60.0` minutes).
+- **Silent seizure sensitivity (`ncse_sensitivity_pct`):** Must be `>= 90.0%` detection of nonconvulsive status epilepticus compared against full neurologist review (accepted input range `0.0` to `100.0%`).
+- **Staff cognitive workload (`nasa_tlx_score_0_100`):** Must be `<= 65.0` on the 0–100 NASA Task Load Index scale (accepted input range `0.0` to `100.0`).
+- **Home caregiver fitting time (`caregiver_donning_minutes`):** Must be `<= 5.0` minutes for an untrained family caregiver to put the headset on and reach clean contact (accepted input range `0.5` to `60.0` minutes).
+- **Fixed background checks and tamper-evident receipt:** The backend suites also check 10 default planning parameters (including false alarms `<= 0.5` per hour, nurse first-time fit `>= 90%`, 4-hour performance drop `<= 10%`, caregiver first-time fit `>= 95%`, headset slip tolerance `>= 8 mm`, 30-day uptime `>= 97%`, and remote support resolution `<= 15` minutes) and log every evaluation with a `receipt_sha256` digest in SQLite.
 
-- **2021 (Science Translational Medicine) — Long-term brain network reorganization predicts responsive neurostimulation outcomes for focal epilepsy:** Uses long-term implanted recordings from responsive neurostimulators to predict which epilepsy patients will achieve major seizure reductions. Challenge: Responsive neurostimulation takes months to reshape seizure networks, so doctors lacked an early biomarker to tell responders from non-responders.
-- **2025 (CNS (Congress of Neurological Surgeons / Cognitive Neuroscience Society)) — Symposium: Decoding Spontaneous Thought and Cognitive States from Neural Activity:** Tests how well non-invasive brain sensors (EEG, fMRI, optical imaging) decode natural human thought, attention shifts, and cognitive load outside rigid lab trials. Challenge: Spontaneous cognition changes every second across distributed cortical networks, so single-visit models fail unless calibrated for repeat-visit stability.
-- **2023 (IEEE TBME / TNSRE) — EEG Conformer: Convolutional Transformer for EEG Decoding and Visualization:** Combines local convolutional filtering with global transformer attention so scalp EEG decoders capture both quick spikes and long trial context. Challenge: Pure transformers struggle on short, noisy EEG segments, while pure CNNs miss long-range dependencies across multi-second motor imagery trials.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Carthera SAS, Ceribell, Inc. show the endpoints reviewers require
-
-- **NCT05902169 (Carthera SAS — Pivotal Phase 3 RCT):** Compares 24-month Overall Survival (OS) when an implanted skull ultrasound grid opens the blood-brain barrier before carboplatin versus standard chemo.
-- **NCT03534258 (Ceribell, Inc. — Clinical Utility Trial (510(k) Commercial)):** Measures how much faster doctors rule in or rule out silent seizures using a 5-minute nurse-applied headband versus waiting hours for standard EEG.
-
-## 5. Adjacent peer companies including Ceribell, Blackrock Neurotech show where hardware crowds and software stays open
-
-- **Ceribell (Point-of-Care Rapid ICU EEG System — Multiple FDA 510(k) Clearances + ClarityPro Breakthrough Designation & CMS NTAP):** Commercial acute-care EEG leader; FDA 510(k)-cleared Clarity/ClarityPro seizure detection across pre-term neonates, pediatrics, and adults plus qEEG trends.
-- **Blackrock Neurotech (Utah Array Intracortical BCI — FDA 510(k) Cleared NeuroPort Research/Monitoring (K110010, K202174); MoveAgain FDA Breakthrough Designation):** Decades of human-year Utah Array clinical research data; sells 510(k)-cleared NeuroPort data systems to labs while advancing MoveAgain home-use BCI.
-- **Kernel (Time-Domain Functional NIRS (TD-fNIRS) — Commercial Research Hardware & Pharma Biomarker Platform (Non-diagnostic Research / Clinical Trials)):** Deploying Kernel Flow2 TD-fNIRS + EEG headsets across multi-site CNS trials (PREDICT depression, MCI AUC=0.92 paper, ketamine study, OpenNeuro ds005927/ds006545).
+Hospital value-analysis committees and clinical trial leads typically evaluate bedside monitors using vendor brochures that report ideal laboratory sensitivity while omitting nurse setup times, alarm fatigue rates, and post-discharge caregiver dropout. This software screen is an early planning gate, not a cleared medical device; its thresholds are planning assumptions rather than binding clinical standards. Before clinical adoption or regulatory clearance, manufacturers and hospitals must produce prospective human-factors usability studies with real intensive care nurses and family caregivers, neurologist-adjudicated electroencephalography sensitivity trials, and accredited IEC 60601-1-11 home-healthcare electrical safety test reports.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.
-- **CMS:** Centers for Medicare & Medicaid Services — the U.S. agency that sets hospital payment codes and rules for what public insurance pays.
-- **BBB:** Blood-brain barrier — the tight layer of cells lining brain blood vessels that keeps most drugs and large molecules out of brain tissue.
+
+- **BCI (Brain-Computer Interface):** Hardware and software that reads electrical brain signals or delivers targeted stimulation to restore communication, movement, or monitoring.
+- **EEG (Electroencephalography):** Recording the brain's electrical voltage fluctuations through metal electrodes placed on the scalp.
+- **Fail-closed:** A software safety design where missing, malformed, or out-of-bounds inputs automatically trigger a hold instead of a pass.
+- **ICU (Intensive Care Unit):** A specialized hospital ward providing continuous life support and organ monitoring for critically ill patients.
+- **IEC 60601-1-11:** The international electrical and mechanical safety standard governing medical devices operated by laypeople in home environments.
+- **NASA-TLX (NASA Task Load Index):** A standardized 0-to-100 survey measuring mental demand, physical effort, time pressure, and frustration during a task.
+- **NCSE (Nonconvulsive Status Epilepticus):** Continuous, damaging electrical seizure activity in the brain that occurs without visible muscle jerking or convulsions.
+- **SHA-256:** A cryptographic hash function that produces a fixed 64-character fingerprint of a record so any later alteration changes the fingerprint.
+- **SQLite:** A self-contained relational database stored in a single local file used here to log audit runs and receipts.

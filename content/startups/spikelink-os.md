@@ -1,44 +1,60 @@
-# SpikeLink OS · a typing implant plan, untested (spikelink-os) — First-Principles Technical & Commercial Writeup
+# SpikeLink OS
 
 > **Category:** Hardware Engineering Studio
-> **Summary:** It would stop itself for some faults, such as running too warm. None of it is tested yet.
-> **Primary API Endpoint:** `POST /api/physics/evaluate` | **Live Path:** `/apps/spikelink-os`
+> **Summary:** Coupled electrochemical, bioheat, and decoder-drift verification studio for an intracortical typing and speech implant with fail-closed thermal lockouts.
+> **Primary API Endpoint:** `POST /api/physics/evaluate` (paired with `POST /api/signals/qc`, `POST /api/decoders/pccp`, `GET /api/regulatory/dhf`, and `GET /api/dataroom.zip`)
+> **Live Path:** /apps/spikelink-os
 
-## 1. Deep five-whys analysis explains why SpikeLink OS · a typing implant plan, untested catches failures before teams lose months of rework
+## 1. Deep five-whys behind fail-closed intracortical typing and speech implants
 
-- **Why 1 — What exact failure happens without SpikeLink OS · a typing implant plan, untested?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does SpikeLink OS · a typing implant plan, untested eliminate silent pass bugs?** Every input sent to `POST /api/physics/evaluate` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do people with severe paralysis or advanced ALS still lack fast, reliable communication tools?** Eye-tracking cameras and cheek switches tire out remaining muscles and break down in bright light or as paralysis progresses. Reading motor and speech intent directly from single neurons inside the motor cortex offers much higher communication speed than scalp sensors, which blur signals through the skull.
+- **Why 2 — Why is placing active electronics and microelectrodes directly inside brain tissue physically hazardous?** Every electrical pulse injected into cortex risks driving irreversible chemical reactions at the metal-tissue boundary that corrode the electrode and injure nearby neurons. At the same time, the implanted amplifier chip and wireless link dissipate heat directly into enclosed brain tissue that has limited cooling capacity.
+- **Why 3 — Why do small surface temperature increases matter so much inside the skull?** Brain cells suffer thermal injury and accelerated scarring when surrounding tissue warms more than 2.0 °C above normal 37.0 °C core temperature. Because an implanted housing sits flush against living cortex, even tens of milliwatts of excess chip power or wireless coil loss can push local temperature past safe regulatory bounds.
+- **Why 4 — Why is a simple software warning insufficient when an implanted decoder or stimulation loop faults?** Home users with severe paralysis cannot unplug an implanted chip themselves, and a remote restart after a thermal or electrochemical fault could mask an ongoing hardware short or tissue inflammation. A latching stop that stays off until two qualified team members inspect the system in person prevents repeated injury.
+- **Why 5 — Why does SpikeLink OS couple Shannon electrochemistry, Pennes bioheat, and decoder drift into one auditable gate?** In a real Class III implant, stimulation safety, chip heating, and adaptive decoding interact continuously. Evaluating all three deterministically behind a single policy gate ensures that no parameter combination exceeding water-window voltage, Shannon damage bounds, or cortical heating limits can ever pass into clinical test paperwork.
 
-## 2. Low-Power CMOS AFE & Neural Decoders holds 72/100 open patent white space around SpikeLink OS · a typing implant plan, untested
+## 2. Exact physical and regulatory limits verified by SpikeLink OS
 
-- **Hermetic Packaging & Feedthroughs** (Crowded: 76/100 | Open White Space: 54/100): Built-in continuous moisture, impedance, and seal-integrity self-diagnostics integrated directly into regulatory design-history-file (DHF) audit records; Wafer-level silicon-carbide or atomic-layer-deposited thin-film.
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
+Every call to `POST /api/physics/evaluate` merges incoming values with the default intracortical baseline (`current_ua = 30.0`, `pulse_width_us = 200.0`, `electrode_area_um2 = 1200.0`, `material = "SIROF"`, `biphasic_balanced = True`, `asic_power_mw = 22.0`, `rf_wireless_loss_mw = 8.0`, `housing_surface_area_cm2 = 4.5`) and runs two coupled verifiers.
 
-## 3. Peer-reviewed evidence from Nature Biomedical Engineering, IEEE TBME / TNSRE defines the exact technical bar to clear
+First, the electrochemical safety calculator computes charge per phase `Q = current_ua × pulse_width_us × 1e-6` (µC) and charge density `D = Q / (electrode_area_um2 × 1e-8)` (µC/cm²), then checks four hard boundaries:
 
-- **2025 (Nature Biomedical Engineering) — Long-term unsupervised recalibration of cursor-based intracortical brain–computer interfaces using a hidden Markov model:** Keeps an implanted BCI cursor accurate over months without forcing the patient through tedious daily recalibration drills. Challenge: Micro-motion and scar tissue shift which neurons an electrode hears from day to day, causing decoders to drift unless software adapts safely on its own.
-- **2024 (IEEE TBME / TNSRE) — Nanorobot-based Direct Implantation of Flexible Neural Electrode for BCI:** Inserts ultra-soft flexible polymer neural probes into brain tissue without rigid shuttles that tear blood vessels. Challenge: Soft electrodes buckle like wet noodles against brain membranes unless guided by precision micro-actuation that minimizes tissue strain.
-- **2025 (Nature Neuroscience) — A streaming brain-to-voice neuroprosthesis to restore naturalistic communication:** Turns brain surface signals into audible synthesized voice in real time as a person silently attempts to speak, without waiting for a full sentence to finish. Challenge: Sentence-level decoders introduce awkward multi-second pauses that break natural conversation, while streaming audio synthesis must stay intelligible on noisy.
+- **Charge balance:** Monophasic or net direct-current pulses (`biphasic_balanced = False`) are blocked immediately to prevent tissue electrolysis.
+- **Shannon tissue damage limit:** `k = log10(D) + log10(Q)` must stay at or below `1.85`.
+- **Material charge injection capacity (CIC):** Charge density `D` must stay within the coating limit (`PtIr`: `150 µC/cm²`, `TiN`: `900 µC/cm²`, `SIROF`: `2000 µC/cm²`, `PEDOT:PSS`: `2500 µC/cm²`).
+- **Water-window voltage ceiling:** Estimated polarization voltage (`current × typical_impedance`) must stay at or below the material water window (`0.6 V` for `PtIr`, `SIROF`, and `PEDOT:PSS`; `0.9 V` for `TiN`).
 
-## 4. Active clinical trials led by Massachusetts General Hospital / BrainGate Consortium, Neuralink Corp. show the endpoints reviewers require
+Second, the spherical Pennes bioheat model calculates steady-state cortical temperature rise `delta_T = P / (4 × pi × k × r0 × (1 + beta × r0))` using gray-matter thermal conductivity `0.51 W/(m·K)`, blood density `1050 kg/m³`, blood specific heat `3617 J/(kg·K)`, cortical blood perfusion `0.0085 /s`, and `37.0 °C` ambient brain temperature:
 
-- **NCT00912041 (Massachusetts General Hospital / BrainGate Consortium — Multi-Center Academic IDE):** Tracks multi-year safety of implanted Utah silicon needle arrays and tests typing, tablet control, and speech decoding.
-- **NCT06429735 (Neuralink Corp. — US IDE Early Feasibility):** Counts device-related serious adverse events and checks whether the wireless implant safely lets paralyzed users control a computer cursor.
+- **ISO 14708-3 outer-surface heating limit:** `delta_T` must stay at or below `2.0 °C` (the studio interface also rehearses an early lockout at `1.8 °C` above body heat).
+- **Surface heat flux ceiling:** Total power divided by housing surface area must stay at or below `40.0 mW/cm²`.
 
-## 5. Adjacent peer companies including Carthera, Neuralink show where hardware crowds and software stays open
+Any violation fails closed through `bci-physics-fail-closed`, writes a SHA-256 entry to the SQLite audit ledger, and queues a high-severity human review item. Regulatory tracking covers Class III `FDA 21 CFR 812 IDE / PMA`, `ISO 14708-3`, `ISO 10993-1`, `IEC 62304 Class C`, and `NDT3` adaptive decoder updates.
 
-- **Carthera (Implantable Ultrasound BBB Opening (SonoCloud-9) — FDA Breakthrough Device Designation; Pivotal SONOBIRD IDE/Phase 3 Trial (NCT05902169); Investigational):** Clinical-stage French/US medtech running the international randomized SONOBIRD pivotal trial (NCT05902169) pairing implantable SonoCloud-9 with carboplatin in recurrent.
-- **Neuralink (Intracortical Thread BCI — Class III IDE (US Telepathy/PRIME + UK GB-PRIME); FDA Speech Breakthrough Designation; Not FDA Approved):** Clinical trials ongoing across US, Canada, and UK (21 Telepathy participants reported; transdural insertion milestone announced; $650M Series E in 2025).
-- **Synchron (Endovascular Stent-Electrode BCI — Class III IDE (US COMMAND & Australia SWITCH); Investigational, Not FDA Approved):** Completed 4-patient and 6-patient Australian trial cohorts plus US IDE enrollment; backed by AUD $305M Series D round context including AUD $54M NRFC investment.
+## 3. Where current research stands and what still blocks clinical adoption
+
+Academic clinical trials using implanted microelectrode arrays have enabled people with severe paralysis to control computer cursors and decode attempted speech at conversational rates. SpikeLink OS itself is an untested design and software model: no electrode array, implanted chip, or hermetic package has been built or tested in animals or humans, and nothing has been filed with the FDA.
+
+Long-term adoption of intracortical implants still faces three unsolved engineering barriers: chronic glial scarring and micro-motion that degrade single-neuron signal quality over years, hermetic feedthrough packaging that must keep body fluids out of thousands of channels for a decade, and daily neural signal drift that forces decoders to recalibrate safely without producing unintended actions.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
+
+- **ALS (Amyotrophic lateral sclerosis):** A progressive neurological disease that destroys motor neurons and gradually removes the ability to move or speak.
+- **ASIC (Application-specific integrated circuit):** A custom-built microchip designed to amplify and digitize tiny electrical signals from brain electrodes.
+- **Biphasic charge-balanced pulse:** An electrical pulse that delivers equal positive and negative charge so no net electric charge builds up in brain tissue.
+- **Charge injection capacity (CIC):** The maximum amount of electric charge per unit area an electrode coating can deliver safely without triggering harmful chemical reactions.
+- **Class III (IDE / PMA):** The highest-risk FDA medical device category, requiring an Investigational Device Exemption for human trials and Premarket Approval before commercial sale.
+- **Electrolysis:** An unwanted chemical breakdown of water and salts in body tissue caused by excessive electrical voltage or unbalanced current.
+- **Glial scarring:** The immune response in which support cells wrap around an implanted wire over time, pushing neurons farther away and weakening recorded signals.
+- **Hermetic feedthrough:** An airtight, waterproof electrical seal that passes wires from inside a metal implant case out to electrodes in the body.
+- **Intracortical implant:** A brain-computer interface whose microscopic probes sit directly inside the outer layer of brain tissue.
+- **ISO 10993-1:** The international standard framework for evaluating whether medical device materials are biologically safe inside the human body.
+- **ISO 14708-3:** The international safety standard for active implantable neurostimulators, including limits on outer-surface heating.
+- **NDT3:** A neural decoding software architecture tracked by the studio for translating spike patterns into cursor or speech outputs.
+- **PEDOT:PSS / PtIr / SIROF / TiN:** Four specialized electrode coating materials (conductive polymer, platinum-iridium, sputtered iridium oxide film, and titanium nitride) used to lower impedance and safely deliver charge.
+- **Pennes bioheat equation:** A standard physics equation that calculates how heat from an implant spreads through tissue while flowing blood carries heat away.
+- **Shannon limit (`k = 1.85`):** An empirical safety boundary relating total charge per pulse and charge density to predict whether electrical stimulation will damage neural tissue.
+- **Tetraplegia:** Paralysis affecting both arms and both legs, typically caused by a high spinal cord injury or motor neuron disease.
+- **Water window:** The safe voltage range within which an electrode can operate in body fluid without splitting water molecules into gas bubbles.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
 - **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.
-- **BBB:** Blood-brain barrier — the tight layer of cells lining brain blood vessels that keeps most drugs and large molecules out of brain tissue.

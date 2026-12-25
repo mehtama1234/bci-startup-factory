@@ -1,44 +1,54 @@
-# NeuroCochlear Hear · Design check against limits we set (neurocochlear-hear) — First-Principles Technical & Commercial Writeup
+# NeuroCochlear Hear
 
 > **Category:** Clinical & Operations Software
-> **Summary:** For engineers designing a cochlear implant (an inner-ear hearing implant) or a skin-pad stimulator (for migraine or ADHD, attention deficit hyperactivity disorder).
-> **Primary API Endpoint:** `POST /api/cochlear/verify` | **Live Path:** `/p/neurocochlear-hear/`
+> **Summary:** Design-check software that verifies cochlear implant insertion push force and cranial skin-pad stimulator current density against fixed safety bounds before bench testing.
+> **Primary API Endpoint:** `POST /api/cochlear/verify`
+> **Live Path:** `/p/neurocochlear-hear/`
 
-## 1. Deep five-whys analysis explains why NeuroCochlear Hear · Design check against limits we set catches failures before teams lose months of rework
+## 1. Deep five-whys behind cochlear insertion trauma and cranial skin-pad burn risk
 
-- **Why 1 — What exact failure happens without NeuroCochlear Hear · Design check against limits we set?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroCochlear Hear · Design check against limits we set eliminate silent pass bugs?** Every input sent to `POST /api/cochlear/verify` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do patients lose remaining natural hearing during cochlear implant surgery or stop using cranial nerve skin stimulators?**
+  During cochlear implantation, the surgeon threads a thin electrode lead into the fluid-filled spiral chamber of the inner ear called the scala tympani. If the insertion push force spikes too high, the tip punctures the basilar membrane and crosses into the adjacent chamber, destroying surviving hair cells. Separately, in external trigeminal nerve stimulation (eTNS) and remote electrical neuromodulation (REN) for migraine or attention deficit hyperactivity disorder (ADHD), concentrating too much electrical current through a small skin pad causes painful erythema and chemical skin burns.
+- **Why 2 — Why do these mechanical and electrical overloads reach late-stage prototypes?**
+  Hardware teams often size electrode stiffness for easy surgical handling and raise stimulator current to reach deep nerve fibers, without checking the resulting insertion force or skin current density against hard ceilings early in design.
+- **Why 3 — Why can't visual inspection or basic continuity tests catch the failure?**
+  An electrode lead that looks straight and passes electrical continuity checks can still buckle against the spiral wall of the cochlea at forces above 30 millinewtons (mN). Likewise, a stimulator that delivers a valid milliamp (mA) pulse on an oscilloscope still burns skin if the pad contact area shrinks and pushes current density above 0.50 mA/cm².
+- **Why 4 — Why does catching these limits before cadaver and clinical testing matter economically?**
+  Temporal bone cadaver insertion studies, biocompatibility tests, and Food and Drug Administration (FDA) Class II 510(k) or Class III Premarket Approval (PMA) submissions cost hundreds of thousands of dollars per design iteration. Discovering scalar translocation or dermal irritation after tooling freeze forces a full lead or patch redesign and delays hospital launch by a year or more.
+- **Why 5 — Why does NeuroCochlear Hear pair both checks under a single deterministic gate?**
+  The server enforces strict fail-closed validation on both `insertion_peak_force_mn` and `peak_current_ma`, rejects missing, negative, or non-finite inputs with HTTP 400, computes skin current density over a 16 cm² pad, and records an immutable SHA-256 verification receipt for every run.
 
-## 2. Wireless Power & SAR Safety holds 64/100 open patent white space around NeuroCochlear Hear · Design check against limits we set
+## 2. Exact limits and pass/hold rules verified by NeuroCochlear Hear
 
-- **Wireless Power & SAR Safety** (Crowded: 68/100 | Open White Space: 64/100): Closed-loop tissue-heating throttling that ties on-die bioheat models (ISO 14708-3 2.0 C delta-T cap) directly to transmitter power cutback; Distance- and link-quality-gated wireless command authentication paired with.
-- **Hermetic Packaging & Feedthroughs** (Crowded: 76/100 | Open White Space: 54/100): Built-in continuous moisture, impedance, and seal-integrity self-diagnostics integrated directly into regulatory design-history-file (DHF) audit records; Wafer-level silicon-carbide or atomic-layer-deposited thin-film.
+Every request to `POST /api/cochlear/verify` requires a non-empty `device_name` (1 to 80 characters) and positive finite numbers for `insertion_peak_force_mn` (default 18.5 mN) and `peak_current_ma` (default 4.2 mA). The gate returns `auditory_safe = true` only when every cochlear and cranial REN check passes simultaneously:
 
-## 3. Peer-reviewed evidence from BCI Society Meeting, IEEE TBME / TNSRE defines the exact technical bar to clear
+- **Cochlear insertion peak force (`insertion_peak_force_mn`):** Must be `<= 30.0 mN`. Values above 30.0 mN trigger `SCALAR_TRANSLOCATION_RISK` and hold the run.
+- **Skin-pad pulsed current density (`pulsed_current_density_ma_cm2`):** Computed as `peak_current_ma / 16.0 cm²` and must be `<= 0.50 mA/cm²` (an effective ceiling of 8.0 mA on a 16 cm² pad). Values above 0.50 mA/cm² trigger `DERMAL_IRRITATION_RISK`.
+- **Sound processing delay (`cis_processing_latency_ms`):** Fixed prototype baseline of `6.2 ms` against a ceiling of `<= 10.0 ms` (`AUDIO_SYNC_LAG`).
+- **Electrode contact overlap (`channel_crosstalk_pct`):** Fixed prototype baseline of `14%` against a ceiling of `<= 25%` (`CURRENT_SPREAD_HIGH`).
+- **Subcutaneous microphone signal-to-noise ratio (`subcutaneous_mic_snr_db`):** Fixed prototype baseline of `22 dB` against a floor of `>= 15 dB` (`MIC_SNR_LOW`).
+- **Cranial REN adherence and response benchmarks:** Fixed prototype baselines of `86%` nightly use (`>= 70%` floor, `LOW_ADHERENCE`) and `64%` symptom responder rate (`>= 45%` floor, `RESPONDER_BELOW_BENCHMARK`).
 
-- **2025 (BCI Society Meeting) — 11th International BCI Meeting 2025, Abstract Book: Building Momentum: Fostering Collaboration in BCI:** Aligns global invasive and wearable BCI teams around shared clinical outcome metrics, caregiver usability, and open public datasets. Challenge: Labs historically reported custom bit-rate or accuracy numbers on tiny cohorts, making honest side-by-side comparison across implants nearly impossible.
-- **2024 (IEEE TBME / TNSRE) — Nanorobot-based Direct Implantation of Flexible Neural Electrode for BCI:** Inserts ultra-soft flexible polymer neural probes into brain tissue without rigid shuttles that tear blood vessels. Challenge: Soft electrodes buckle like wet noodles against brain membranes unless guided by precision micro-actuation that minimizes tissue strain.
-- **2021 (Science Translational Medicine) — Long-term brain network reorganization predicts responsive neurostimulation outcomes for focal epilepsy:** Uses long-term implanted recordings from responsive neurostimulators to predict which epilepsy patients will achieve major seizure reductions. Challenge: Responsive neurostimulation takes months to reshape seizure networks, so doctors lacked an early biomarker to tell responders from non-responders.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by NeuroPace, Inc., Synchron Inc. show the endpoints reviewers require
-
-- **NCT02403843 (NeuroPace, Inc. — FDA Post-Approval Study):** Tracks real-world seizure reduction and long-term surgical safety over 5 years after commercial hospital implantation.
-- **NCT05035823 (Synchron Inc. — US IDE Early Feasibility):** Tracks device-related serious adverse events through 12 months after threading the stent-electrode into a brain vein without open skull surgery.
-
-## 5. Adjacent peer companies including Motif Neurotech, NeuroPace show where hardware crowds and software stays open
-
-- **Motif Neurotech (Wireless Magnetoelectric Epidural Stimulator — Class III FDA IDE Approved (RESONATE EFS, NCT07594483); Investigational):** Received FDA IDE approval and launched the RESONATE early feasibility study (NCT07594483) of the wirelessly powered DOT/XCS epidural implant for treatment-resistant depression.
-- **NeuroPace (Closed-Loop Responsive Neurostimulator (RNS) — FDA PMA P100026 Approved (Adult Refractory Focal Epilepsy)):** Commercial public medical device company; RNS System holds FDA PMA P100026 and reported 82% median seizure reduction at 3 years in post-approval study (2025 AAN).
-- **Precision Neuroscience (Thin-Film Subdural Micro-ECoG — FDA 510(k) K242618 Cleared (Layer 7-T Temporary <=30d); Chronic BCI Investigational):** Layer 7-T temporary cortical electrode holds FDA 510(k) clearance (K242618) for recording/stimulation; chronic BCI remains investigational; $250M Series D announced.
+Early acoustic and neuromodulation teams frequently track insertion force logs, sound-processor timing, and patch electrical calculations in disconnected design notes that do not enforce a hard stop when a single parameter drifts over limit. A software pre-check cannot substitute for physical verification. Before clinical use, FDA reviewers and institutional review boards (IRBs) require bench-top force-gauge measurements in human temporal bones, post-insertion micro-CT imaging confirming no scalar translocation, IEC 60601-2-10 electrical safety testing for skin stimulators, and prospective clinical efficacy data.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **ECoG:** Electrocorticography — a thin, flexible sheet of contacts placed on the surface of the brain under the skull, without piercing into brain tissue.
-- **RNS:** Responsive neurostimulation — an implanted device that listens for early seizure patterns and sends a short pulse only when a seizure starts.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **SAR:** Specific absorption rate — the amount of radio-wave energy absorbed per kilogram of body tissue, measured in watts per kilogram.
+
+- **ADHD (Attention Deficit Hyperactivity Disorder):** A neurological condition involving persistent difficulty with attention, impulse control, or hyperactivity.
+- **Basilar membrane:** The thin tissue floor inside the inner ear spiral that supports the sensory cells responsible for hearing.
+- **Class II 510(k) / Class III PMA:** FDA clearance and approval pathways for medical devices; Class III Premarket Approval requires clinical evidence of safety and effectiveness for high-risk implants.
+- **Cochlear implant:** A surgically implanted electronic hearing device that bypasses damaged inner-ear hair cells and directly stimulates the auditory nerve.
+- **Current density (mA/cm²):** The amount of electrical current flowing through each square centimeter of skin contact area.
+- **Decibel (dB):** A logarithmic unit measuring the strength of a desired signal relative to background noise.
+- **Dermal irritation / erythema:** Redness, heat, or tissue injury on the skin caused by excessive electrical charge or chemical reactions under a pad.
+- **eTNS (External Trigeminal Nerve Stimulation):** Mild electrical pulses delivered through a forehead skin pad to stimulate branches of the trigeminal nerve.
+- **FDA (Food and Drug Administration):** The United States federal agency that regulates the safety and effectiveness of medical devices.
+- **IEC 60601-2-10:** The international safety standard governing nerve and muscle electrical stimulators.
+- **IRB (Institutional Review Board):** An independent ethics committee that reviews and approves human clinical studies before they begin.
+- **Millinewton (mN):** One thousandth of a newton, a unit of mechanical push force used to measure delicate surgical insertion loads.
+- **Micro-CT:** High-resolution X-ray tomography used to image tiny internal structures such as the inner ear after electrode insertion.
+- **REN (Remote Electrical Neuromodulation):** Wearable skin-pad nerve stimulation used to trigger pain-blocking pathways for migraine relief.
+- **Scala tympani:** The lower fluid-filled tunnel inside the spiral cochlea where a cochlear implant electrode array is placed.
+- **Scalar translocation:** Surgical puncture of the inner-ear partition when an implant lead crosses from the scala tympani into the adjacent chamber.
+- **SHA-256 receipt:** A 64-character cryptographic fingerprint computed from a run's inputs and outputs so later edits to the saved record can be detected.

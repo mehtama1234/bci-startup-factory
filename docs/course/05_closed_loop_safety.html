@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lecture 5: Why Closed-Loop Brain Stimulation Must Stop Itself Within Milliseconds on Any Fault</title>
-<meta name="description" content="Devices that both read brain activity and deliver electrical pulses can harm tissue or trigger unwanted sensations if a software error or wireless attack injects unsafe current.">
+<title>Lecture 5: Why Closed-Loop Brain Stimulation Requires Hardware Charge Limits and Runaway Guards</title>
+<meta name="description" content="Writing electrical pulses back into the brain can halt seizures, restore touch, or smooth Parkinson&#x27;s tremor, but exceeding electrochemical voltage limits splits water into gas and damages tissue unless hardware enforces strict charge balance and runaway watchdogs.">
 <style>
 :root{--bg:#f4ede1;--card:#fbf8f2;--ink:#211a16;--espresso:#2a1f19;--muted:#5c4b40;--line:#d8ccb9;--rust:#9b4019;--rust-soft:#f3e1d6}
 *{box-sizing:border-box}
@@ -37,22 +37,37 @@ ul.defs{padding-left:20px;font-family:system-ui,sans-serif;font-size:14.5px;disp
 </header>
 <main>
   <div class="kicker">FIRST-PRINCIPLES COURSE &middot; SOURCE: content/course/05_closed_loop_safety.md</div>
-  <h1>Lecture 5: Why Closed-Loop Brain Stimulation Must Stop Itself Within Milliseconds on Any Fault</h1>
-  <p class="lead">Devices that both read brain activity and deliver electrical pulses can harm tissue or trigger unwanted sensations if a software error or wireless attack injects unsafe current.</p>
-  <figure><img src="../sd-kit/illustrations/course_05_closed_loop_stim.jpg" alt="Lecture 5: Why Closed-Loop Brain Stimulation Must Stop Itself Within Milliseconds on Any Fault"></figure>
+  <h1>Lecture 5: Why Closed-Loop Brain Stimulation Requires Hardware Charge Limits and Runaway Guards</h1>
+  <p class="lead">Writing electrical pulses back into the brain can halt seizures, restore touch, or smooth Parkinson&#x27;s tremor, but exceeding electrochemical voltage limits splits water into gas and damages tissue unless hardware enforces strict charge balance and runaway watchdogs.</p>
+  <figure><img src="../sd-kit/illustrations/course_05_closed_loop_stim.jpg" alt="Lecture 5: Why Closed-Loop Brain Stimulation Requires Hardware Charge Limits and Runaway Guards"></figure>
 
   <h2>1. Deep five-whys breakdown explains the exact physical cause from scratch</h2>
-  <ul class="whys"><li><strong>Why 1 — Why is electrical stimulation riskier than pure recording?</strong> Recording only listens passively; stimulation injects electrical charge directly into living neurons, where excessive charge density causes irreversible electrochemical reactions.</li>
-<li><strong>Why 2 — Why must stimulation pulses be charge-balanced?</strong> If more current flows in one direction than the return direction, residual voltage builds up on the electrode surface, corroding metal and injuring nearby cells.</li>
-<li><strong>Why 3 — Why can safety limits never live only in cloud or phone software?</strong> Software crashes, wireless dropouts, and malicious commands happen; an independent hardware limiter inside the implant must cap charge per phase regardless of software state.</li>
-<li><strong>Why 4 — Why does FDA Section 524B cybersecurity matter for implants?</strong> Any wireless telemetry link that can change stimulation settings must use strong cryptographic signing, replay protection, and a complete software bill of materials.</li>
-<li><strong>Why 5 — What engineering rule follows from this?</strong> Enforce Shannon charge-density limits, biphasic balance, hardware cutoff switches, and signed firmware checks fail-closed on every command.</li></ul>
+  <ul class="whys"><li><strong>Why 1 — Why can a brain stimulator not simply deliver a steady direct-current (DC) voltage?</strong> Continuous DC current drives irreversible chemical reactions at the electrode surface, splitting water, altering local acidity, corroding the metal contact, and killing nearby neurons within minutes.</li>
+<li><strong>Why 2 — Why is software charge balancing alone insufficient to protect brain tissue?</strong> A software crash, memory corruption, or transistor failure could leave a current source stuck on; placing a physical series blocking capacitor and independent analog current-clamp hardware in the circuit path guarantees zero sustained DC current even during a complete processor failure.</li>
+<li><strong>Why 3 — Why does shrinking an electrode contact make stimulation harder even if total current stays small?</strong> Charge density equals total charge divided by contact surface area; cutting electrode diameter in half cuts surface area by four and multiplies charge density by four, pushing smooth metal past its safe water window unless rough, high-surface-area coatings such as SIROF or titanium nitride (TiN) are added.</li>
+<li><strong>Why 4 — Why can closed-loop stimulation trigger a dangerous feedback runaway loop?</strong> If the recording amplifier mistakes its own leftover electrical stimulation artifact for an oncoming seizure or tremor burst, the controller immediately fires another pulse, locking the brain into continuous high-frequency stimulation that can itself provoke a seizure.</li>
+<li><strong>Why 5 — What control-system architecture prevents closed-loop runaway?</strong> Separate sensing intelligence from safety enforcement: allow adaptive algorithms to adjust therapy inside clinician-prescribed bounds, while an independent, non-software hardware watchdog strictly caps pulse amplitude, pulse width, repetition rate, duty cycle, and maximum bursts per hour.</li></ul>
 
   <h2>2. Hard engineering safety limit verified automatically before hardware freeze</h2>
-  <div class="limit-box">Verified limit: Charge density &lt;= 30 uC/cm2, Shannon k &lt;= 1.80, biphasic balance required, and kill-switch override latency &lt;= 100 ms.</div>
+  <div class="limit-box">Verified stimulation safety gate: All clinical stimulation protocols must stay strictly within <code>k &lt;= 1.5</code> on the Shannon curve, remain below the electrode coating&#x27;s verified water-window charge injection limit, enforce biphasic charge imbalance &lt; 1% per pulse, and hold net DC leakage strictly below 100 nA via hardware blocking capacitors. Every closed-loop controller must incorporate an independent hardware watchdog enforcing absolute ceilings on current amplitude, pulse duration, maximum charge per phase, and refractory lockout time between bursts; any out-of-range command, electrode impedance fault, or clock anomaly triggers an immediate fail-closed stimulation disconnect and logs a fault event.</div>
 
   <h2>3. Plain definitions for every technical and regulatory term used in this lecture</h2>
-  <ul class="defs"><li><strong>FDA:</strong> U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.</li></ul>
+  <ul class="defs"><li><strong>Adaptive deep brain stimulation (aDBS):</strong> A closed-loop therapy that senses movement-related brain rhythms (such as 13 to 30 Hz beta waves in Parkinson&#x27;s disease) and adjusts stimulation strength automatically.</li>
+<li><strong>Anodic / Cathodic pulse:</strong> The positive (anodic) and negative (cathodic) halves of an electrical stimulation pulse; cathodic pulses typically excite neurons, while anodic pulses reverse electrochemical charge.</li>
+<li><strong>Biphasic charge-balanced pulse:</strong> A stimulation waveform pairing a negative phase with an equal-area positive phase so zero net electrical charge remains in tissue.</li>
+<li><strong>Charge density (µC/cm²):</strong> Total electrical charge delivered during one pulse phase divided by the active surface area of the electrode contact.</li>
+<li><strong>Closed-loop neurostimulation:</strong> A system that continuously records brain activity, detects a specific biological state, and delivers electrical pulses only when needed.</li>
+<li><strong>DC-blocking capacitor:</strong> A passive electronic component wired in series with an electrode that lets rapid biphasic pulses pass through while physically blocking steady direct current.</li>
+<li><strong>Electrode-tissue interface:</strong> The microscopic boundary where electrons moving through a metal contact convert into ions moving through salty brain fluid.</li>
+<li><strong>Electrolysis (water window):</strong> The voltage range within which an electrode operates safely without chemically splitting surrounding water into hydrogen and oxygen gas.</li>
+<li><strong>Hardware watchdog:</strong> An independent safety circuit that monitors system timing and output limits, shutting down stimulation automatically if software malfunctions.</li>
+<li><strong>Microcoulomb (µC):</strong> One millionth of a coulomb, the standard unit for measuring electrical charge delivered during a neural stimulation pulse.</li>
+<li><strong>Nanoampere (nA):</strong> One billionth of an ampere of electrical current.</li>
+<li><strong>Refractory lockout:</strong> A mandatory waiting period enforced after a stimulation burst during which the system is prohibited from firing again, preventing runaway feedback loops.</li>
+<li><strong>Responsive neurostimulation (RNS):</strong> An implanted closed-loop epilepsy therapy that detects early seizure patterns and delivers brief electrical pulses to stop them before symptoms spread.</li>
+<li><strong>Shannon curve (<code>k &lt;= 1.5</code>):</strong> An experimentally established safety boundary relating total pulse charge and charge density to predict whether stimulation will damage brain tissue.</li>
+<li><strong>Sputtered iridium oxide film (SIROF):</strong> A specialized microscopic rough metal-oxide coating applied to electrodes to safely inject 3x to 10x more electrical charge without splitting water.</li>
+<li><strong>Stimulation artifact:</strong> The massive leftover electrical voltage created by a stimulation pulse that temporarily blinds nearby neural recording amplifiers.</li></ul>
 
   <nav class="pager" aria-label="Lecture sequence"><span><a href="04_watertight_seal_and_battery.html">&larr; Previous lecture</a></span><span><a href="06_hospital_to_home.html">Next lecture &rarr;</a></span></nav>
 </main>

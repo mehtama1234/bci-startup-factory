@@ -1,47 +1,54 @@
-# NeuroStim Closed-Loop (neurostim-closedloop) — First-Principles Technical & Commercial Writeup
+# NeuroStim Closed-Loop
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Prototype for learning only. Not cleared by the FDA. Not for patient care.
-> **Primary API Endpoint:** `POST /api/stim/audit` | **Live Path:** `/p/neurostim-closedloop/`
+> **Summary:** Pre-clinical closed-loop neuromodulation design gate checking biomarker accuracy, daily charge caps, pain-reduction floors, and pediatric skull-growth margins across mood DBS, chronic pain, and child epilepsy RNS.
+> **Primary API Endpoint:** `POST /api/stim/audit`
+> **Live Path:** `/p/neurostim-closedloop/`
 
-## 1. Deep five-whys analysis explains why NeuroStim Closed-Loop catches failures before teams lose months of rework
+## 1. Deep five-whys: adaptive brain stimulators fail clinical translation when biomarker drift, overstimulation, and child anatomy are checked too late
 
-- **Why 1 — What exact failure happens without NeuroStim Closed-Loop?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroStim Closed-Loop eliminate silent pass bugs?** Every input sent to `POST /api/stim/audit` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1:** Open-loop brain stimulators deliver constant electrical pulses regardless of a patient's symptoms, which drains implant batteries quickly, causes side effects during calm periods, and loses effectiveness as brain circuits adapt.
+- **Why 2:** Switching to closed-loop stimulation solves continuous pulsing only if the onboard biomarker detector is accurate; a noisy mood detector fires false pulses that can trigger insomnia or hypomania, while an insensitive pain detector misses breakthrough pain episodes.
+- **Why 3:** Psychiatric, chronic pain, and pediatric epilepsy teams face completely different failure modes: mood implants require daily charge limits and nighttime sleep lockouts, pain implants must reduce opioid reliance without uncomfortable tingling, and child epilepsy implants must fit thin developing skulls without tethering leads as the child grows.
+- **Why 4:** Hardware engineers designing a single adaptive pulse generator often test one indication's electrical limits while leaving safety interlocks—such as circadian lockouts, hypomania watchdogs, or pediatric consent boards—to late-stage clinical protocol drafts.
+- **Why 5:** Putting all three closed-loop therapy profiles behind one fail-closed audit forces design teams to check biomarker reliability, charge delivery, symptom responder floors, and anatomical margins before entering animal studies or FDA pre-submission meetings.
 
-## 2. Focused Ultrasound & BBB Opening holds 74/100 open patent white space around NeuroStim Closed-Loop
+## 2. Exact limits and pass/hold rules verified by NeuroStim Closed-Loop
 
-- **Focused Ultrasound & BBB Opening** (Crowded: 58/100 | Open White Space: 74/100): Closed-loop EEG or TD-fNIRS triggered low-intensity focused ultrasound (LIFU) enforcing real-time Mechanical Index (MI) and Thermal Index (TI) hard-blocks; CT-free optical and acoustic hybrid skull-thickness estimation.
-- **Wireless Power & SAR Safety** (Crowded: 68/100 | Open White Space: 64/100): Closed-loop tissue-heating throttling that ties on-die bioheat models (ISO 14708-3 2.0 C delta-T cap) directly to transmitter power cutback; Distance- and link-quality-gated wireless command authentication paired with.
+Calling `POST /api/stim/audit` validates all numeric inputs fail-closed (rejecting non-finite values, strings, or out-of-range numbers) and evaluates three therapy modules. The combined `therapy_safe` gate passes only when all three pass, and each run stores a SHA-256 receipt. In the web interface, a user edits one therapy at a time while the other two run on server defaults.
 
-## 3. Peer-reviewed evidence from Science Translational Medicine, North American Neuromodulation Society (NANS) defines the exact technical bar to clear
+- **Psychiatric adaptive deep brain stimulation (`verify_psych_biomarker_dbs`):**
+  - User-editable limits: personalized mood biomarker area under the curve (`biomarker_auc`, range `0.0` to `1.0`, default `0.87`) must be `>= 0.80`; cumulative daily electrical charge (`daily_charge_budget_mc`, range `0.0` to `100.0`, default `8.4`) must be `<= 15.0 mC/day`.
+  - Fixed prototype guardrails: false-positive stimulation rate `<= 1.0` per hour (fixed at `0.35/hr`), circadian nighttime sleep lockout enabled (`True`), and independent hypomania/agitation clinician-alert watchdog active (`True`).
+- **Chronic neuropathic pain closed-loop stimulator (`verify_pain_biomarker_bci`):**
+  - User-editable limits: neural pain biomarker `pain_biomarker_auc` (range `0.0` to `1.0`, default `0.88`) must be `>= 0.82`; expected Numeric Rating Scale pain reduction (`nrs_pain_reduction_pct`, range `0.0` to `100.0`, default `46.0%`) must be `>= 30.0%`.
+  - Fixed prototype guardrails: missed breakthrough pain rate `<= 10.0%` (fixed at `5.5%`), morphine milligram equivalent opioid reduction `>= 25.0%` (fixed at `38.0%`), and paresthesia-free sub-perception waveform verified (`True`).
+- **Pediatric refractory epilepsy responsive neurostimulation (`verify_pediatric_rns_growth`):**
+  - User-editable inputs: `patient_age_years` (integer `1` to `17`, default `9`, logged for context without a hard threshold) and `skull_thickness_mm` (range `0.5` to `15.0`, default `5.2 mm`), which must be `>= 4.0 mm` to seat a cranial ferrule safely.
+  - Fixed prototype guardrails: lead strain-relief growth slack `>= 15.0 mm` (fixed at `22.0 mm`), seizure-onset detection latency `<= 1.5 s` (fixed at `0.85 s`), median seizure reduction `>= 50.0%` (fixed at `64.0%`), and FDA 21 CFR 50 Subpart D pediatric assent plus pediatric data safety monitoring board oversight active (`True`).
 
-- **2021 (Science Translational Medicine) — Long-term brain network reorganization predicts responsive neurostimulation outcomes for focal epilepsy:** Uses long-term implanted recordings from responsive neurostimulators to predict which epilepsy patients will achieve major seizure reductions. Challenge: Responsive neurostimulation takes months to reshape seizure networks, so doctors lacked an early biomarker to tell responders from non-responders.
-- **2026 (North American Neuromodulation Society (NANS)) — NANS Annual Meeting — Biomarkers, Closed-Loop & Neural Engineering Clinical Tracks:** Translates closed-loop neural sensing—such as evoked compound action potentials (ECAPs) and local field potentials—into billable hospital pain, epilepsy, and DBS therapies. Challenge: Even accurate closed-loop devices stall in clinics if surgical workflow time increases or if hospital value committees cannot justify reimbursement.
-- **2015 (Nature Neuroscience) — Therapeutic deep brain stimulation reduces cortical phase-amplitude coupling in Parkinson's disease:** Identifies an objective cortical brain-wave marker of Parkinson's motor rigidity that drops immediately when deep brain stimulation works. Challenge: Subcortical local field potentials are tiny compared to stimulation artifacts, so clinicians needed a clean cortical-subcortical readout to guide adaptive.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by NeuroPace, Inc. show the endpoints reviewers require
+Stimulator startups routinely report offline classifier scores from short clinic recordings without proving that the biomarker stays above `0.80` AUC during everyday activities or that false triggers stay under one per hour. Pediatric programs also face delays when adult cranial hardware is proposed for children whose skull bone is thinner than `4.0 mm` without a chest-mounted alternative or documented lead growth slack.
 
-- **NCT05339126 (NeuroPace, Inc. — Pivotal Expansion Study):** Tests whether closed-loop thalamic-cortical stimulation cuts disabling drop seizures in generalized epilepsy.
-- **NCT02403843 (NeuroPace, Inc. — FDA Post-Approval Study):** Tracks real-world seizure reduction and long-term surgical safety over 5 years after commercial hospital implantation.
-
-## 5. Adjacent peer companies including NeuroPace, Ceribell show where hardware crowds and software stays open
-
-- **NeuroPace (Closed-Loop Responsive Neurostimulator (RNS) — FDA PMA P100026 Approved (Adult Refractory Focal Epilepsy)):** Commercial public medical device company; RNS System holds FDA PMA P100026 and reported 82% median seizure reduction at 3 years in post-approval study (2025 AAN).
-- **Ceribell (Point-of-Care Rapid ICU EEG System — Multiple FDA 510(k) Clearances + ClarityPro Breakthrough Designation & CMS NTAP):** Commercial acute-care EEG leader; FDA 510(k)-cleared Clarity/ClarityPro seizure detection across pre-term neonates, pediatrics, and adults plus qEEG trends.
-- **Synchron (Endovascular Stent-Electrode BCI — Class III IDE (US COMMAND & Australia SWITCH); Investigational, Not FDA Approved):** Completed 4-patient and 6-patient Australian trial cohorts plus US IDE enrollment; backed by AUD $305M Series D round context including AUD $54M NRFC investment.
+This software prototype compares typed numbers against draft engineering limits and fixed sample values; it is not cleared by the FDA and never guides patient care. Before human trials, reviewers require institutional review board approval, prospective psychiatric or pain clinical trial protocols with independent safety monitoring boards, FDA Investigational Device Exemption (IDE) or Humanitarian Device Exemption (HDE) review, and documented Subpart D pediatric assent procedures for any study enrolling minors.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **DBS:** Deep brain stimulation — a thin wire placed inside a deep brain region that sends timed electrical pulses to calm abnormal firing.
-- **RNS:** Responsive neurostimulation — an implanted device that listens for early seizure patterns and sends a short pulse only when a seizure starts.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **SAR:** Specific absorption rate — the amount of radio-wave energy absorbed per kilogram of body tissue, measured in watts per kilogram.
-- **CMS:** Centers for Medicare & Medicaid Services — the U.S. agency that sets hospital payment codes and rules for what public insurance pays.
-- **BBB:** Blood-brain barrier — the tight layer of cells lining brain blood vessels that keeps most drugs and large molecules out of brain tissue.
+
+- **AUC (Area Under the Curve):** A `0` to `1` score measuring how reliably a detector separates true symptom states from normal background brain activity; `0.5` equals random guessing and `1.0` is perfect separation.
+- **Biomarker:** A measurable electrical brain signal pattern that rises or falls reliably with a specific symptom, such as severe low mood, pain, or seizure onset.
+- **Circadian sleep lockout:** A programmed nighttime schedule that pauses automatic stimulation during sleep hours to prevent insomnia or mood elevation.
+- **Closed-loop stimulation:** A brain implant that continuously reads neural signals and delivers electrical pulses only when a symptom pattern is detected.
+- **Cranial ferrule:** A recessed metal tray fitted into a cutout in the skull bone to hold a flush-mounted brain implant.
+- **DBS (Deep Brain Stimulation):** Electrical pulses delivered through thin insulated leads placed into deep brain structures.
+- **DSMB (Data Safety Monitoring Board):** An independent group of physicians and statisticians that reviews safety data during a clinical trial and can pause the study if harm appears.
+- **FDA 21 CFR 50 Subpart D:** Federal regulations governing additional ethical protections, parental permission, and child assent required when clinical studies enroll children.
+- **HDE (Humanitarian Device Exemption):** An FDA approval pathway for medical devices targeting rare conditions affecting small patient populations.
+- **Hypomania:** A state of abnormally elevated mood, agitation, or reduced need for sleep that can be triggered by excessive psychiatric brain stimulation.
+- **IDE (Investigational Device Exemption):** FDA permission to test an unapproved medical device in a supervised human clinical trial.
+- **mC (Millicoulomb):** A unit of total electrical charge delivered to brain tissue over a full day of pulses.
+- **Morphine milligram equivalent (MME):** A standardized unit used to compare daily doses across different opioid pain medications.
+- **NRS (Numeric Rating Scale):** A standard `0` to `10` clinical pain rating scale used to track symptom reduction.
+- **Paresthesia-free sub-perception mode:** A stimulation setting that relieves pain below the level where the patient feels tingling or buzzing.
+- **RNS (Responsive Neurostimulation):** A skull-mounted closed-loop implant that detects abnormal seizure activity and delivers brief pulses to stop it.
+- **SHA-256 receipt:** A 64-character digital fingerprint computed from a check's inputs and results to confirm the record has not been altered.

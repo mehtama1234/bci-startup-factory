@@ -1,44 +1,51 @@
-# NeuroSeizure Guard · Prototype timing check for epilepsy and stroke-rehab implants (neuroseizure-guard) — First-Principles Technical & Commercial Writeup
+# NeuroSeizure Guard
 
 > **Category:** Clinical & Operations Software
-> **Summary:** For device engineers. Check a brain implant meant to cut down seizures, a nerve stimulator for stroke rehab used with a powered hand brace, or both.
-> **Primary API Endpoint:** `POST /api/seizure/verify` | **Live Path:** `/p/neuroseizure-guard/`
+> **Summary:** Verifies closed-loop epilepsy seizure-detection latency and battery longevity alongside paired vagus nerve stimulation timing and hand-brace force limits for stroke rehabilitation.
+> **Primary API Endpoint:** `POST /api/seizure/verify`
+> **Live Path:** /p/neuroseizure-guard/
 
-## 1. Deep five-whys analysis explains why NeuroSeizure Guard · Prototype timing check for epilepsy and stroke-rehab implants catches failures before teams lose months of rework
+## 1. Deep five-whys behind millisecond closed-loop timing checks for epilepsy and stroke
 
-- **Why 1 — What exact failure happens without NeuroSeizure Guard · Prototype timing check for epilepsy and stroke-rehab implants?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroSeizure Guard · Prototype timing check for epilepsy and stroke-rehab implants eliminate silent pass bugs?** Every input sent to `POST /api/seizure/verify` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do closed-loop epilepsy implants miss the chance to stop a seizure early?** Focal epileptic seizures begin as localized abnormal electrical bursts and spread rapidly across surrounding brain networks within fractions of a second. If an implanted detector takes too long to recognize the onset pattern, the responsive stimulation pulse arrives after seizure activity has already generalized.
+- **Why 2 — Why must responsive neurostimulation balance fast detection against daily false triggers and battery life?** Lowering a seizure detector's threshold speeds up detection but causes unnecessary stimulation bursts during normal brain activity. Excessive false stimulation drains the sealed primary battery prematurely, forcing patients into avoidable skull-implant replacement surgeries before the 8-year service target.
+- **Why 3 — Why does paired vagus nerve stimulation for stroke recovery depend on a 500-millisecond window?** Brief electrical pulses to the neck's vagus nerve trigger neuromodulator release in the brain that strengthens active motor circuits. To reinforce arm recovery during therapy, the nerve pulse must arrive within `500` milliseconds of the patient's arm movement; later pulses fail to drive targeted synaptic strengthening.
+- **Why 4 — Why must a powered rehabilitation hand brace enforce strict grip-force and emergency-release caps?** Stroke survivors often experience muscle spasticity and fragile finger joints. A motorized brace that applies excessive grip force or fails to release within `300` milliseconds during a spasm or fault can injure the hand and halt outpatient therapy.
+- **Why 5 — Why does checking both timing windows and physical safety bounds together catch system-level failures?** Implant firmware teams often tune detection filters and wireless triggers independently of mechanical braces and battery budgets. Enforcing all nine numeric limits in a single fail-closed check exposes latency drift, battery shortfalls, and actuator hazards before clinical verification.
 
-## 2. Focused Ultrasound & BBB Opening holds 74/100 open patent white space around NeuroSeizure Guard · Prototype timing check for epilepsy and stroke-rehab implants
+## 2. Exact limits and pass/hold rules verified by NeuroSeizure Guard
 
-- **Closed-Loop Stimulation** (Crowded: 78/100 | Open White Space: 52/100): Three-link hardware-enforced safety: coupling ML decoder uncertainty and Shannon charge-density limits (k <= 1.80, <= 30 uC/cm2) to an independently powered hardware cutoff; Deterministic pre-validated fallback.
-- **Focused Ultrasound & BBB Opening** (Crowded: 58/100 | Open White Space: 74/100): Closed-loop EEG or TD-fNIRS triggered low-intensity focused ultrasound (LIFU) enforcing real-time Mechanical Index (MI) and Thermal Index (TI) hard-blocks; CT-free optical and acoustic hybrid skull-thickness estimation.
+NeuroSeizure Guard exposes `POST /api/seizure/verify`, which validates `device_name` and eleven numeric parameters, requires both sub-suites to pass with zero violations to set `seizure_ready` to true, and logs a `receipt_sha256` digest in SQLite:
 
-## 3. Peer-reviewed evidence from Science Translational Medicine, The Lancet Neurology defines the exact technical bar to clear
+- **Closed-loop epilepsy RNS check (`verify_closed_loop_seizure_rns`):**
+  - `detection_latency_ms <= 100.0` ms (`DETECTION_LIMIT_MS`, default `62.0` ms, allowed `> 0` to `60,000` ms; fail code `DETECTION_TOO_SLOW`).
+  - `seizure_sensitivity_pct >= 92.0%` (default `95.4%`, allowed `0` to `100%`).
+  - `false_stim_per_day <= 2.0` unnecessary pulses per day (default `0.8`, allowed `0` to `1,000`).
+  - Battery longevity `>= 8.0` years derived from `battery_capacity_mah` (default `1,200.0` mAh), `quiescent_current_ua` (default `9.5` uA), and `stim_avg_current_ua` (default `4.2` uA).
+- **Paired-VNS stroke plasticity check (`verify_paired_stroke_plasticity`):**
+  - `vns_movement_pairing_ms <= 500.0` ms (`PAIRING_LIMIT_MS`, default `240.0` ms, allowed `> 0` to `60,000` ms; fail code `PLASTICITY_WINDOW_MISS`).
+  - `exoskeleton_max_force_n <= 25.0` N maximum hand-brace grip force (default `16.0` N, allowed `0` to `500` N).
+  - `rehab_repetitions_per_session >= 150` movements per session (default `320`, integer `0` to `10,000`).
+  - `projected_fma_ue_gain_pts >= 5.0` points on the Fugl-Meyer arm score (default `6.4`, allowed `-66` to `66`).
+  - `emergency_release_ms <= 300.0` ms emergency brace release time (default `150.0` ms, allowed `> 0` to `60,000` ms).
 
-- **2021 (Science Translational Medicine) — Long-term brain network reorganization predicts responsive neurostimulation outcomes for focal epilepsy:** Uses long-term implanted recordings from responsive neurostimulators to predict which epilepsy patients will achieve major seizure reductions. Challenge: Responsive neurostimulation takes months to reshape seizure networks, so doctors lacked an early biomarker to tell responders from non-responders.
-- **2019 (The Lancet Neurology) — An exoskeleton controlled by an epidural wireless brain–machine interface in a tetraplegic patient: a proof-of-concept demonstration:** Lets a tetraplegic patient walk and move both arms in a robotic exoskeleton for over two years using two wireless 64-channel epidural implants. Challenge: Epidural sensors sit outside the dura mater, giving weaker signals than intracortical needles while still demanding full skull-flush wireless power and data.
-- **2025 (Nature Biomedical Engineering) — Long-term unsupervised recalibration of cursor-based intracortical brain–computer interfaces using a hidden Markov model:** Keeps an implanted BCI cursor accurate over months without forcing the patient through tedious daily recalibration drills. Challenge: Micro-motion and scar tissue shift which neurons an electrode hears from day to day, causing decoders to drift unless software adapts safely on its own.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Synchron Inc., Synchron Australia Pty Ltd show the endpoints reviewers require
-
-- **NCT05035823 (Synchron Inc. — US IDE Early Feasibility):** Tracks device-related serious adverse events through 12 months after threading the stent-electrode into a brain vein without open skull surgery.
-- **NCT03834857 (Synchron Australia Pty Ltd — First-in-Human Feasibility):** Checks whether a brain-vein stent implant stays open and safe for 12 months while patients text, email, and bank online at home.
-
-## 5. Adjacent peer companies including Motif Neurotech, ONWARD Medical show where hardware crowds and software stays open
-
-- **Motif Neurotech (Wireless Magnetoelectric Epidural Stimulator — Class III FDA IDE Approved (RESONATE EFS, NCT07594483); Investigational):** Received FDA IDE approval and launched the RESONATE early feasibility study (NCT07594483) of the wirelessly powered DOT/XCS epidural implant for treatment-resistant depression.
-- **ONWARD Medical (Brain-Spine & Spinal Cord Stimulation — FDA De Novo Authorized (ARC-EX Non-Invasive); Investigational IDE/Feasibility (ARC-IM & ARC-BCI)):** Commercial-stage public neurotech company; received FDA De Novo authorization for ARC-EX hand-function therapy (Up-LIFT trial) while advancing implantable ARC-IM and ARC-BCI.
-- **NeuroPace (Closed-Loop Responsive Neurostimulator (RNS) — FDA PMA P100026 Approved (Adult Refractory Focal Epilepsy)):** Commercial public medical device company; RNS System holds FDA PMA P100026 and reported 82% median seizure reduction at 3 years in post-approval study (2025 AAN).
+Device teams frequently report offline seizure-detection accuracy without measuring real-time embedded latency, or test vagus nerve timing without logging powered-brace release speed. NeuroSeizure Guard is an engineering prototype, not a clinical test: its web interface only lets users edit the two timing sliders (`detection_latency_ms` and `vns_movement_pairing_ms`) while filling the other seven limits with fixed example values, and all thresholds are prototype targets rather than clinical standards. Formal FDA Premarket Approval requires prospective randomized human clinical trials, long-term intracranial electroencephalography validation, battery-depletion bench testing, and physician-supervised safety monitoring.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **RNS:** Responsive neurostimulation — an implanted device that listens for early seizure patterns and sends a short pulse only when a seizure starts.
+
+- **Exoskeleton / Hand Brace:** A wearable motorized frame placed over the hand and fingers to assist movement during stroke rehabilitation.
+- **FMA-UE (Fugl-Meyer Assessment for Upper Extremity):** A standard 66-point clinical rating scale used to measure arm and hand motor recovery after stroke.
+- **Intracranial Electroencephalography:** Recording electrical brain waves directly from electrodes placed inside the skull to detect seizure onset.
+- **mAh (Milliampere-Hour):** A unit measuring how much total electrical charge a battery stores.
+- **ms (Millisecond):** One thousandth of a second (`1,000` ms equals `1` second).
+- **N (Newton):** The standard metric unit of physical force; `25` newtons is roughly the downward force of a `2.5`-kilogram weight.
+- **Neuromodulator:** A chemical messenger released in the brain (such as acetylcholine or norepinephrine) that helps strengthen active nerve connections during learning.
+- **PMA (Premarket Approval):** The FDA's strictest review pathway required for high-risk Class III implantable medical devices before commercial sale.
+- **Quiescent Current (uA):** The tiny continuous electrical current, measured in microamperes (millionths of an ampere), that an implant draws while listening for seizures between pulses.
+- **RNS (Responsive Neurostimulation):** An implanted brain device that monitors electrical brain activity continuously and delivers a brief counter-pulse only when abnormal seizure patterns begin.
+- **SHA-256:** A cryptographic hash function that generates a 64-character digital fingerprint of a run record so later edits can be detected.
+- **SQLite:** A local single-file database used by the server to store verification runs and receipts.
+- **VNS (Vagus Nerve Stimulation):** Mild electrical pulses delivered to the vagus nerve in the neck to support epilepsy control or paired stroke rehabilitation.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **BBB:** Blood-brain barrier — the tight layer of cells lining brain blood vessels that keeps most drugs and large molecules out of brain tissue.

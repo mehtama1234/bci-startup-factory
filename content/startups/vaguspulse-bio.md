@@ -1,44 +1,57 @@
-# VagusPulse Bio · Studio overview of our untested nerve implant idea (vaguspulse-bio) — First-Principles Technical & Commercial Writeup
+# VagusPulse Bio
 
 > **Category:** Hardware Engineering Studio
-> **Summary:** Studio overview for VagusPulse Bio, our untested idea for a neck implant that would pulse the vagus nerve and listen to its reply before each dose.
-> **Primary API Endpoint:** `POST /api/physics/evaluate` | **Live Path:** `/apps/vaguspulse-bio`
+> **Summary:** Closed-loop vagus nerve stimulation safety studio verifying cuff sizing, cardiac bradycardia floors, and fiber-selectivity limits for rheumatoid arthritis.
+> **Primary API Endpoint:** `POST /api/physics/evaluate` (paired with `POST /api/signals/qc`, `POST /api/decoders/pccp`, `GET /api/regulatory/dhf`, and `GET /api/dataroom.zip`)
+> **Live Path:** /apps/vaguspulse-bio
 
-## 1. Deep five-whys analysis explains why VagusPulse Bio · Studio overview of our untested nerve implant idea catches failures before teams lose months of rework
+## 1. Deep five-whys behind listening before dosing on the cervical vagus nerve
 
-- **Why 1 — What exact failure happens without VagusPulse Bio · Studio overview of our untested nerve implant idea?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does VagusPulse Bio · Studio overview of our untested nerve implant idea eliminate silent pass bugs?** Every input sent to `POST /api/physics/evaluate` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do many adults with rheumatoid arthritis seek an alternative after multiple biologic drugs fail?** Biologic immune drugs suppress systemic inflammation across the entire body, cost tens of thousands of dollars per year, carry serious infection risks, and still lose effectiveness in a substantial share of patients. Stimulating the cervical vagus nerve activates the inflammatory reflex, lowering inflammatory cytokines without systemic drug toxicity.
+- **Why 2 — Why do fixed open-loop vagus nerve stimulation schedules cause side effects or inconsistent relief?** The cervical vagus nerve is a mixed cable carrying thousands of fibers that control heart rate, vocal cords, throat sensation, and immune organs. Because nerve contact impedance shifts as fibrous tissue grows around the cuff, a fixed current pulse can gradually become too weak to recruit target A- and B-fibers or too strong, spilling into nearby fibers that cause hoarseness, coughing, or throat pain.
+- **Why 3 — Why does wrapping a cuff around a peripheral nerve introduce mechanical and cardiac hazards?** A cuff whose inner diameter is too close to the nerve diameter pinches the tiny blood vessels supplying the outer nerve sheath, causing epineural ischemia and permanent nerve damage. At the same time, excessive stimulation of cardiac-bound efferent vagal fibers can slow the heart dangerously into bradycardia.
+- **Why 4 — Why must a closed-loop implant abstain from dosing when the nerve reply is unclear?** Reading the evoked compound action potential immediately after a test pulse confirms whether target fibers actually fired. If electrode motion or noise hides that reply, guessing a higher current risks recruiting painful unmyelinated C-fibers or slowing the heart without verified therapeutic engagement.
+- **Why 5 — Why does VagusPulse Bio enforce cuff geometry, charge, C-fiber, duty-cycle, and heart-rate gates in one fail-closed server?** Every peripheral nerve implant must satisfy mechanical perfusion, electrochemical charge, autonomic cardiac, and chronic fatigue limits simultaneously. Locking those thresholds into a deterministic server gate lets engineers and rheumatologists verify dosing boundaries before hardware prototyping or animal studies begin.
 
-## 2. Hermetic Packaging & Feedthroughs holds 54/100 open patent white space around VagusPulse Bio · Studio overview of our untested nerve implant idea
+## 2. Exact physical and regulatory limits verified by VagusPulse Bio
 
-- **Closed-Loop Stimulation** (Crowded: 78/100 | Open White Space: 52/100): Three-link hardware-enforced safety: coupling ML decoder uncertainty and Shannon charge-density limits (k <= 1.80, <= 30 uC/cm2) to an independently powered hardware cutoff; Deterministic pre-validated fallback.
-- **Hermetic Packaging & Feedthroughs** (Crowded: 76/100 | Open White Space: 54/100): Built-in continuous moisture, impedance, and seal-integrity self-diagnostics integrated directly into regulatory design-history-file (DHF) audit records; Wafer-level silicon-carbide or atomic-layer-deposited thin-film.
+Every request to `POST /api/physics/evaluate` merges caller inputs with the default parameter set (`nerve_diameter_mm = 2.4`, `cuff_inner_diameter_mm = 3.1`, `stim_current_ma = 1.25`, `pulse_width_us = 250.0`, `min_heart_rate_bpm = 56.0`, `off_target_c_fiber_pct = 6.5`, `duty_cycle_pct = 10.0`). Non-finite values or non-positive diameters fail closed immediately with `BIOELECTRONIC_VNS_SAFETY_BLOCK`.
 
-## 3. Peer-reviewed evidence from Journal of Neural Engineering, Nature Biomedical Engineering defines the exact technical bar to clear
+Valid inputs are evaluated across seven hard pass/hold rules combining `server.py` and `verify_vagus_bioelectronic_therapy`:
 
-- **2023 (Journal of Neural Engineering) — Vagus nerve stimulation using an endovascular electrode array:** Tests stimulating the vagus nerve from inside the adjacent internal jugular vein so patients might avoid open neck dissection surgery. Challenge: Stimulating across a vein wall requires higher current and risks activating nearby neck muscles or off-target nerve fibers unless electrode geometry is.
-- **2022 (Nature Biomedical Engineering) — A wireless millimetric magnetoelectric implant for the endovascular stimulation of peripheral nerves:** Eliminates bulky chest batteries and tunneled wires by powering a millimeter-scale vascular implant wirelessly with magnetic fields. Challenge: Conventional RF coils lose efficiency sharply when shrunk below a few millimeters, while magnetoelectric films must remain sealed, biocompatible, and aligned.
-- **2026 (North American Neuromodulation Society (NANS)) — NANS Annual Meeting — Biomarkers, Closed-Loop & Neural Engineering Clinical Tracks:** Translates closed-loop neural sensing—such as evoked compound action potentials (ECAPs) and local field potentials—into billable hospital pain, epilepsy, and DBS therapies. Challenge: Even accurate closed-loop devices stall in clinics if surgical workflow time increases or if hospital value committees cannot justify reimbursement.
+- **Epineural perfusion cuff ratio:** `cuff_to_nerve_ratio = cuff_inner_diameter_mm / max(nerve_diameter_mm, 0.2)` must sit between `1.15x` and `1.60x` inclusive (`CUFF_SIZING_HAZARD` outside that window).
+- **Stimulation current cap:** `stim_current_ma` must stay within `(0.0, 3.5]` mA (`STIM_CURRENT_LIMIT`).
+- **Pulse width cap:** `pulse_width_us` must stay within `(0.0, 1000.0]` µs (`PULSE_WIDTH_LIMIT`).
+- **Charge per phase cap:** `charge_per_phase_uc = (stim_current_ma × pulse_width_us) / 1000.0` must stay at or below `2.5 µC` (`CHARGE_PER_PHASE_LIMIT`).
+- **Cardiac bradycardia safety floor:** `min_heart_rate_bpm` must remain at or above `45.0 bpm` (`VAGAL_BRADYCARDIA_HALT`).
+- **Unmyelinated pain-fiber spillover cap:** `off_target_c_fiber_pct` must stay at or below `15.0%` (`C_FIBER_PAIN_SPILLOVER`).
+- **Chronic nerve-fatigue duty cycle cap:** `duty_cycle_pct` must stay at or below `35.0%` (`NERVE_FATIGUE_DUTY`).
 
-## 4. Active clinical trials led by SetPoint Medical Corporation, Carthera SAS show the endpoints reviewers require
+Protocols passing all seven limits return `BIOELECTRONIC_VNS_SAFE_PASS`. Any violation triggers `bci-physics-fail-closed`, writes a SHA-256 ledger entry, and queues a high-severity clinician review item. Regulatory tracking targets Class III `FDA 21 CFR 812 (IDE / PMA)`, `ISO 14708-3`, `ISO 10993-6` (peripheral nerve biocompatibility), `IEC 62304 Class C`, and `CBraMod` under a Predetermined Change Control Plan.
 
-- **NCT04539964 (SetPoint Medical Corporation — Pivotal RCT (FDA PMA Approved)):** Compares 3-month ACR20 joint-inflammation improvement between active miniature vagus-nerve stimulation and sham control.
-- **NCT05902169 (Carthera SAS — Pivotal Phase 3 RCT):** Compares 24-month Overall Survival (OS) when an implanted skull ultrasound grid opens the blood-brain barrier before carboplatin versus standard chemo.
+## 3. Where current research stands and what still blocks clinical adoption
 
-## 5. Adjacent peer companies including SetPoint Medical, Science Corp show where hardware crowds and software stays open
+An FDA-approved vagus nerve implant already exists for rheumatoid arthritis, proving that bioelectronic stimulation of the cervical vagus nerve can reduce joint inflammation in patients who failed drug therapy. VagusPulse Bio is an untested software model and concept: no cuff, implanted pulse generator, or sensing circuit has been built or tested in animals or people, and no clinical superiority over existing open-loop implants has been shown.
 
-- **SetPoint Medical (Bioelectronic Vagus Nerve Neuroimmune Implant — FDA PMA P240039 Approved (Moderately to Severely Active Rheumatoid Arthritis)):** Achieved FDA PMA approval (P240039) for the SetPoint System after the randomized sham-controlled RESET-RA IDE trial (NCT04539964) met primary endpoints.
-- **Science Corp (Subretinal Photovoltaic BCI (+ Biohybrid & Foundry) — EU CE Mark (MDR) for PRIMA Retinal Implant; FDA Breakthrough & HUD Designations):** Achieved EU CE Mark authorization for the PRIMA subretinal implant in geographic atrophy (AMD), alongside Science Foundry MEMS/CMOS services and biohybrid R&D.
-- **OpenBCI (Open-Source Biosensing & XR EEG/EMG Platform — Research & Developer Hardware (Non-Medical Open-Source Electronics)):** Commercial research/developer hardware company shipping Cyton/Ganglion biosensing boards, Ultracortex headsets, and Galea XR biosensing rigs.
+Three technical gaps still limit closed-loop vagus nerve implants in practice: reliably isolating faint nerve replies from much larger neck-muscle electrical artifacts during everyday movement; mapping each patient's individual nerve fascicle layout so stimulation avoids vocal-cord fibers; and proving in controlled trials that closed-loop dose adjustment produces measurably better arthritis remission than fixed daily dosing.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **DBS:** Deep brain stimulation — a thin wire placed inside a deep brain region that sends timed electrical pulses to calm abnormal firing.
+
+- **A-fibers and B-fibers:** Insulated nerve fibers inside the vagus nerve that conduct electrical signals rapidly and are targeted for anti-inflammatory therapy.
+- **Biologic drugs:** Engineered protein medications, typically injected or infused, that block specific immune signals driving rheumatoid arthritis.
+- **Bradycardia:** An abnormally slow heart rate, which can cause dizziness or fainting if vagus nerve stimulation slows cardiac pacing too far.
+- **C-fibers:** Thin, uninsulated nerve fibers that conduct pain and sensory irritation signals when stimulation current is too high.
+- **Cervical vagus nerve:** The main parasympathetic nerve running down both sides of the neck between the brain and major internal organs.
+- **Compound action potential:** The combined electrical reply produced by a group of nerve fibers firing together immediately after a stimulation pulse.
+- **Cytokines:** Signaling proteins released by immune cells that drive swelling and joint damage in rheumatoid arthritis.
+- **Duty cycle:** The percentage of total time during which electrical stimulation pulses are actively delivered to the nerve.
+- **Epineural ischemia:** Restricted blood flow to the outer protective layer of a nerve caused by mechanical pressure from an overly tight cuff.
+- **Fascicle:** A distinct sub-bundle of nerve fibers grouped inside a larger peripheral nerve trunk.
+- **Inflammatory reflex:** A neural circuit in which vagus nerve signals instruct the spleen and immune system to lower inflammatory protein production.
+- **ISO 10993-6:** The international standard for testing local biological tissue reactions after implanting a medical material next to living tissue or nerves.
+- **ISO 14708-3:** The international safety standard for active implantable neurostimulators.
+- **Open-loop stimulation:** Delivering pre-scheduled electrical pulses without measuring the nerve's live electrical reply to adjust the dose.
+- **Rheumatoid arthritis:** A chronic autoimmune disorder in which the immune system attacks joint linings, causing pain, swelling, and cartilage erosion.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
 - **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
 - **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.

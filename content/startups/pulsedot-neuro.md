@@ -1,42 +1,45 @@
-# PulseDot Neuro · our untested idea for a cap-powered brain implant · workbench start (pulsedot-neuro) — First-Principles Technical & Commercial Writeup
+# PulseDot Neuro
 
 > **Category:** Hardware Engineering Studio
-> **Summary:** A planned pea-sized brain implant that a cap would power through the skull, so it would need no neck wires or chest battery.
-> **Primary API Endpoint:** `POST /api/physics/evaluate` | **Live Path:** `/apps/pulsedot-neuro`
+> **Summary:** Battery-free pea-sized epidural brain implant powered wirelessly through the skull by a wearable cap for outpatient treatment-resistant major depressive disorder.
+> **Primary API Endpoint:** `POST /api/physics/evaluate`
+> **Live Path:** `/apps/pulsedot-neuro`
 
-## 1. Deep five-whys analysis explains why PulseDot Neuro · our untested idea for a cap-powered brain implant · workbench start catches failures before teams lose months of rework
+## 1. Deep five-whys on why outpatient depression neuromodulation needs battery-free magnetoelectric power
 
-- **Why 1 — What exact failure happens without PulseDot Neuro · our untested idea for a cap-powered brain implant · workbench start?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does PulseDot Neuro · our untested idea for a cap-powered brain implant · workbench start eliminate silent pass bugs?** Every input sent to `POST /api/physics/evaluate` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do millions of adults with treatment-resistant major depressive disorder (TRD) remain untreated even when implanted brain stimulation can help?** Conventional deep brain stimulation (DBS) requires an inpatient neurosurgical operation to insert deep brain leads, tunnel extension wires down the neck, and implant a large battery pack in the chest, which most patients and psychiatrists reject for a psychiatric indication.
+- **Why 2 — Why do chest batteries and tunneled neck wires create high long-term surgical burden?** Tunneled wires fracture or erode under skin over time, chest pulse generators require repeat surgeries every few years to replace depleted batteries, and every added incision raises infection risk.
+- **Why 3 — Why not simply place a miniature rechargeable battery inside a skull-mounted implant?** Even small lithium-ion cells dominate implant volume, carry strict thermal and swelling safety risks inside the cranial vault, and still force eventual explant surgery when cell capacity degrades over years of charge cycles.
+- **Why 4 — Why does magnetoelectric wireless power outperform standard inductive coils for small implants beneath the skull?** Standard magnetic inductive coils lose efficiency sharply when shrunk to millimeter scale and when displaced laterally by a few millimeters, whereas a magnetoelectric transducer converts a low-frequency external magnetic field into mechanical strain and then electrical voltage with gentler depth attenuation and higher tolerance to cap misalignment.
+- **Why 5 — Why does PulseDot Neuro couple wireless power margin, head SAR, tissue heating, and multi-node timing jitter in one fail-closed gate?** A battery-free epidural implant only functions safely if the external cap delivers enough surplus power through bone and slight misalignment to run the stimulator without exceeding federal radiofrequency absorption limits, heating adjacent brain tissue past `2.0 °C`, or losing phase lock across distributed stimulation nodes.
 
-## 2. Wireless Power & SAR Safety holds 64/100 open patent white space around PulseDot Neuro · our untested idea for a cap-powered brain implant · workbench start
+## 2. Exact physical and regulatory limits verified by PulseDot Neuro
 
-- **Wireless Power & SAR Safety** (Crowded: 68/100 | Open White Space: 64/100): Closed-loop tissue-heating throttling that ties on-die bioheat models (ISO 14708-3 2.0 C delta-T cap) directly to transmitter power cutback; Distance- and link-quality-gated wireless command authentication paired with.
-- **Hermetic Packaging & Feedthroughs** (Crowded: 76/100 | Open White Space: 54/100): Built-in continuous moisture, impedance, and seal-integrity self-diagnostics integrated directly into regulatory design-history-file (DHF) audit records; Wafer-level silicon-carbide or atomic-layer-deposited thin-film.
+`POST /api/physics/evaluate` parses and bounds all inputs (`link_modality` in `{"magnetoelectric", "inductive", "ultrasonic"}`, `0 < tx_power_mw <= 100000.0`, `0 <= implant_depth_mm <= 500.0`, `0 <= lateral_misalignment_mm <= 500.0`, `0 < implant_load_mw <= 10000.0`, `1 <= distributed_nodes <= 1024`, and `0 <= tdma_sync_jitter_us <= 1000000.0`) before invoking `verify_battery_free_wireless_power`. Studio defaults are `link_modality = "magnetoelectric"`, `tx_power_mw = 120.0`, `implant_depth_mm = 12.0`, `lateral_misalignment_mm = 3.0`, `implant_load_mw = 4.5`, `distributed_nodes = 4`, and `tdma_sync_jitter_us = 45.0`.
 
-## 3. Peer-reviewed evidence from Nature Biomedical Engineering, The Lancet Neurology defines the exact technical bar to clear
+- **Wireless link efficiency and power margin floor:** Efficiency is modeled as `link_eff = base_eff * exp(-depth_decay * implant_depth_mm) * exp(-(lateral_misalignment_mm / 8.0)^2)`, where magnetoelectric coupling uses `base_eff = 0.24` and `depth_decay = 0.08/mm` (compared to `0.38` and `0.14/mm` for inductive, or `0.18` and `0.06/mm` for ultrasonic). Delivered power `rx_power_mw = tx_power_mw * link_eff` (`9.59 mW` at defaults, `7.99%` efficiency) must achieve a `power_margin_ratio` (`rx_power_mw / max(implant_load_mw, 0.1)`) of at least `1.25x` (`2.13x` at defaults); lower margins trigger `INSUFFICIENT_LINK_POWER`.
+- **Head Specific Absorption Rate (SAR) ceiling:** Estimated scalp SAR is `(tx_power_mw / 1000.0) * 6.5` (`0.78 W/kg` at defaults) and must remain at or below `1.6 W/kg` per `FCC 47 CFR 2.1093`; higher values trigger `SAR_LIMIT_EXCEEDED`.
+- **Implant and tissue thermal rise ceiling:** Local temperature rise is modeled as `(tx_power_mw * 0.005) + (implant_load_mw * 0.04)` (`0.78 °C` at defaults) and must remain at or below `2.0 °C` per `ISO 14708-3`; higher values trigger `ISO14708_THERMAL_EXCEEDED`.
+- **Multi-node TDMA synchronization ceiling:** Inter-node time-division multiple access jitter `tdma_sync_jitter_us` must remain at or below `200.0 us` to preserve phase-locked multi-site stimulation; higher jitter triggers `MULTI_NODE_SYNC_DRIFT`.
+- **Fail-closed governance and Class III regulatory standards:** Any violation returns `BATTERY_FREE_POWER_LINK_BLOCK`, trips `bci-physics-fail-closed`, creates a high-severity item in `HitlQueue`, and records a SHA-256 entry in `AuditLedger`. The regulatory plan covers `Class III (21 CFR 812 IDE / PMA)`, `ISO 14708-3`, `MIL-STD-883` hermetic helium leak testing, and `FCC 47 CFR 2.1093`, with `CBraMod` as the planned neural decoder.
 
-- **2022 (Nature Biomedical Engineering) — A wireless millimetric magnetoelectric implant for the endovascular stimulation of peripheral nerves:** Eliminates bulky chest batteries and tunneled wires by powering a millimeter-scale vascular implant wirelessly with magnetic fields. Challenge: Conventional RF coils lose efficiency sharply when shrunk below a few millimeters, while magnetoelectric films must remain sealed, biocompatible, and aligned.
-- **2019 (The Lancet Neurology) — An exoskeleton controlled by an epidural wireless brain–machine interface in a tetraplegic patient: a proof-of-concept demonstration:** Lets a tetraplegic patient walk and move both arms in a robotic exoskeleton for over two years using two wireless 64-channel epidural implants. Challenge: Epidural sensors sit outside the dura mater, giving weaker signals than intracortical needles while still demanding full skull-flush wireless power and data.
-- **2023 (Nature) — An analog-AI chip for energy-efficient speech recognition and transcription:** Runs sequence-to-sequence neural decoding directly in mixed-signal phase-change silicon at a fraction of digital GPU power. Challenge: Analog memory cells drift over time and temperature, so maintaining software-grade transcription accuracy without burning milliwatts of heat requires careful.
+## 3. Where current research stands and what still blocks clinical adoption
 
-## 4. Active clinical trials led by Synchron Inc., Massachusetts General Hospital / BrainGate Consortium show the endpoints reviewers require
-
-- **NCT05035823 (Synchron Inc. — US IDE Early Feasibility):** Tracks device-related serious adverse events through 12 months after threading the stent-electrode into a brain vein without open skull surgery.
-- **NCT00912041 (Massachusetts General Hospital / BrainGate Consortium — Multi-Center Academic IDE):** Tracks multi-year safety of implanted Utah silicon needle arrays and tests typing, tablet control, and speech decoding.
-
-## 5. Adjacent peer companies including Forest Neurotech, Motif Neurotech show where hardware crowds and software stays open
-
-- **Forest Neurotech (Implantable Acoustic-Window Functional Ultrasound — UK Exploratory Clinical Study (HRA / ARIA-funded Forest-1); Pre-commercial Research):** Operating under the name Arbor Neuroscience (Convergent Research FRO); conducting Forest-1 UK exploratory clinical study imaging brain states through a craniectomy window.
-- **Motif Neurotech (Wireless Magnetoelectric Epidural Stimulator — Class III FDA IDE Approved (RESONATE EFS, NCT07594483); Investigational):** Received FDA IDE approval and launched the RESONATE early feasibility study (NCT07594483) of the wirelessly powered DOT/XCS epidural implant for treatment-resistant depression.
-- **Inbrain Neuroelectronics (Nanoporous Graphene Cortical & Subcortical Interface — FDA Breakthrough Device Designation (Parkinson's); First-in-Human Clinical Brain Mapping Trial):** Completed world's first human graphene BCI brain-mapping procedure in neuro-oncology; holds FDA Breakthrough Device designation for Parkinson's network modulation.
+Battery-free magnetoelectric epidural stimulators have advanced into early human feasibility testing in the broader neurotechnology field (notably Motif Neurotech's DOT platform), confirming that millimeter-scale implants placed above the dura can deliver cortical pulses without an internal battery or neck wires. PulseDot Neuro is an untested concept: no magnetoelectric laminate, hermetic ceramic package, or wearable transmitter cap has been built, and the exact cortical target for depression remains unselected. Major hurdles before clinical adoption include passing `MIL-STD-883` hermetic helium leak tests on a pea-sized ceramic enclosure that does not shield magnetic fields, proving reliable cap alignment by patients at home when hair thickness and head geometry vary, and demonstrating durable antidepressant efficacy over sham stimulation in randomized pivotal trials.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
+
+- **21 CFR 812 IDE / PMA:** FDA regulations governing clinical trial authorization (IDE) and commercial approval (PMA) for high-risk Class III medical implants.
+- **Dura (dura mater):** The tough, fibrous outer membrane that encloses the brain and spinal cord beneath the skull bone.
+- **Epidural:** Positioned between the inner surface of the skull bone and the outer surface of the dura, without entering brain tissue.
+- **FCC 47 CFR 2.1093:** The Federal Communications Commission rule setting the United States safety limit for radiofrequency energy absorbed by human head tissue at `1.6 W/kg`.
+- **Hermetic seal:** An airtight, moisture-proof package enclosure verified against microscopic leaks so body fluids cannot corrode implanted electronics.
+- **ISO 14708-3:** The international safety standard for active implantable neurostimulators, which caps outer housing temperature rise in tissue at `2.0 °C`.
+- **Magnetoelectric transducer:** A thin composite film that changes shape in a magnetic field (magnetostriction) and converts that mechanical strain into electrical voltage (piezoelectricity).
+- **MIL-STD-883:** A microelectronics reliability standard whose fine-leak helium test verifies long-term hermeticity of sealed medical implant enclosures.
+- **Power margin ratio:** The ratio of wireless power delivered to the implant divided by the electrical power required to run its circuits and stimulation pulses.
+- **Specific Absorption Rate (SAR):** The rate at which human tissue absorbs radiofrequency electromagnetic energy, measured in watts per kilogram (`W/kg`).
+- **Time-division multiple access (TDMA):** A scheduling method that assigns separate microsecond time slots to multiple implanted nodes so they synchronize pulses without interfering.
+- **Treatment-resistant major depressive disorder (TRD):** Severe clinical depression that fails to respond to at least two adequate trials of standard antidepressant therapies.
+- **DBS:** Deep brain stimulation — a thin wire placed inside a deep brain region that sends timed electrical pulses to calm abnormal firing.
 - **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **SAR:** Specific absorption rate — the amount of radio-wave energy absorbed per kilogram of body tissue, measured in watts per kilogram.

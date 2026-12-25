@@ -1,45 +1,44 @@
-# NeuroMicro· Two lanes, one gate (neuromicro-robot) — First-Principles Technical & Commercial Writeup
+# NeuroMicro
 
 > **Category:** Clinical & Operations Software
-> **Summary:** For engineers who design tiny magnetic robots for the brain, or directional DBS (deep brain stimulation) leads. A lead is a thin wire placed in the brain to deliver current.
-> **Primary API Endpoint:** `POST /api/micro/verify` | **Live Path:** `/p/neuromicro-robot/`
+> **Summary:** Runs a dual-lane safety limit check for magnetic brain micro-robot navigation and directional deep brain stimulation lead steering, holding any configuration that exceeds speed, tracking, coverage, or nerve-spillover bounds.
+> **Primary API Endpoint:** `POST /api/micro/verify`
+> **Live Path:** /p/neuromicro-robot/
 
-## 1. Deep five-whys analysis explains why NeuroMicro· Two lanes, one gate catches failures before teams lose months of rework
+## 1. Deep five-whys behind dual safety gates for brain micro-robots and directional DBS
 
-- **Why 1 — What exact failure happens without NeuroMicro· Two lanes, one gate?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroMicro· Two lanes, one gate eliminate silent pass bugs?** Every input sent to `POST /api/micro/verify` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do deep-brain interventions cause severe side effects even when the surgical plan looks close to the target?** Deep brain nuclei such as the subthalamic nucleus measure only a few millimeters across and sit directly beside dense white-matter tracts. A positioning error of less than one millimeter can push mechanical force or electrical current into adjacent motor or speech pathways.
+- **Why 2 — Why does moving a tethered or untethered micro-robot too fast injure brain tissue?** Brain parenchyma is soft viscoelastic tissue with a low shear-failure threshold. Driving a magnetic micro-robot faster than a few millimeters per second raises hydrodynamic drag and local shear stress, tearing capillaries and triggering microhemorrhages along the path.
+- **Why 3 — Why does poor real-time scanner localization compound micro-robot risk?** Magnetic actuation steers the robot based on where imaging says the robot currently sits. If tracking error between the true physical position and the scanner estimate exceeds half a millimeter, closed-loop steering commands can drive the robot into an adjacent vessel or off the planned corridor.
+- **Why 4 — Why do conventional cylindrical deep brain stimulation electrodes force clinicians to trade symptom relief against side effects?** A ring electrode spreads electrical current symmetrically in every direction. Increasing current enough to activate the therapeutic target often spills electric field into the neighboring internal capsule, causing involuntary muscle contractions, slurred speech, or visual pulling.
+- **Why 5 — Why must one verification gate enforce both navigation limits and directional stimulation bounds together?** Directional segmented leads and micro-robotic delivery systems both depend on strict spatial confinement inside deep brain structures. Checking travel speed, tracking error, target coverage, and internal-capsule spillover in one fail-closed gate ensures engineers catch unsafe parameter combinations before bench or animal testing.
 
-## 2. Wireless Power & SAR Safety holds 64/100 open patent white space around NeuroMicro· Two lanes, one gate
+## 2. Exact limits and pass/hold rules verified by NeuroMicro
 
-- **Wireless Power & SAR Safety** (Crowded: 68/100 | Open White Space: 64/100): Closed-loop tissue-heating throttling that ties on-die bioheat models (ISO 14708-3 2.0 C delta-T cap) directly to transmitter power cutback; Distance- and link-quality-gated wireless command authentication paired with.
-- **Electrodes & Bio-Materials** (Crowded: 86/100 | Open White Space: 42/100): Self-healing or impedance-drift-aware biohybrid interfaces that pair pre-synthesis biosecurity checks with acoustic or cellular actuators; Bioresorbable temporary carrier films whose dissolution telemetry confirms.
+`POST /api/micro/verify` enforces strict JSON validation (rejecting payloads over 1 MiB, non-finite numbers, booleans, and control characters in `robot_name`) and sets `precision_safe` to `true` only when both Lane A (micro-robot) and Lane B (directional lead) pass every bound:
 
-## 3. Peer-reviewed evidence from CNS (Congress of Neurological Surgeons / Cognitive Neuroscience Society), The Lancet Neurology defines the exact technical bar to clear
+- **Travel speed (`propulsion_speed_mm_s`):** Must be `<= 2.0` mm/s through brain tissue (accepted input range `0.0` to `10.0` mm/s).
+- **Tracking error (`tracking_error_mm`):** Must be `<= 0.5` mm between true robot position and imaging localization (accepted input range `0.0` to `10.0` mm).
+- **Target coverage (`target_vta_overlap_pct`):** Must be `>= 70.0%` overlap between the volume of tissue activated and the anatomical target (accepted input range `0.0` to `100.0%`).
+- **Internal capsule spillover (`internal_capsule_spillover_pct`):** Must be `<= 10.0%` of the activated electric field leaking into the adjacent internal capsule nerve bundle (accepted input range `0.0` to `100.0%`).
+- **Fixed background checks and receipt:** The underlying verification modules also include fixed placeholder checks for tissue shear stress (`180 Pa` against a `400 Pa` ceiling), robot retrieval status, current adjustment range (`2.4 mA` against a `1.5 mA` floor), and charge balance, then persist the run in SQLite with a `project_id` and `receipt_sha256` digest.
 
-- **2025 (CNS (Congress of Neurological Surgeons / Cognitive Neuroscience Society)) — Section on Stereotactic and Functional Neurosurgery: Advances in Brain-Machine Interfaces and Emerging Translational Technologies:** Trains practicing neurosurgeons on safe surgical workflows for directional DBS leads, thin-film ECoG grids, and catheter-placed BCI stents. Challenge: A device that adds operating-room risk, bleeding, or complex cable routing will be rejected by surgeons regardless of how good its decoder looks in papers.
-- **2020 (The Lancet Neurology) — Subthalamic nucleus deep brain stimulation with a multiple independent constant current-controlled device in Parkinson's disease (INTREPID): a multicentre, double-blind, randomised, sham-controlled study:** Improves Parkinson's motor-on time without dyskinesia by giving each DBS contact an independent constant-current source to shape the electric field. Challenge: Brain tissue impedance varies around the lead, so older single-source voltage stimulators leak current into nearby fiber tracts and cause speech or tingling.
-- **2015 (Nature Neuroscience) — Therapeutic deep brain stimulation reduces cortical phase-amplitude coupling in Parkinson's disease:** Identifies an objective cortical brain-wave marker of Parkinson's motor rigidity that drops immediately when deep brain stimulation works. Challenge: Subcortical local field potentials are tiny compared to stimulation artifacts, so clinicians needed a clean cortical-subcortical readout to guide adaptive.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Neuralink Corp., Paradromics Inc. show the endpoints reviewers require
-
-- **NCT06429735 (Neuralink Corp. — US IDE Early Feasibility):** Counts device-related serious adverse events and checks whether the wireless implant safely lets paralyzed users control a computer cursor.
-- **NCT07357428 (Paradromics Inc. — US IDE Early Feasibility):** Evaluates 12-month implant safety and whether high-bandwidth microwire recording restores real-time speech synthesis.
-
-## 5. Adjacent peer companies including Inbrain Neuroelectronics, Precision Neuroscience show where hardware crowds and software stays open
-
-- **Inbrain Neuroelectronics (Nanoporous Graphene Cortical & Subcortical Interface — FDA Breakthrough Device Designation (Parkinson's); First-in-Human Clinical Brain Mapping Trial):** Completed world's first human graphene BCI brain-mapping procedure in neuro-oncology; holds FDA Breakthrough Device designation for Parkinson's network modulation.
-- **Precision Neuroscience (Thin-Film Subdural Micro-ECoG — FDA 510(k) K242618 Cleared (Layer 7-T Temporary <=30d); Chronic BCI Investigational):** Layer 7-T temporary cortical electrode holds FDA 510(k) clearance (K242618) for recording/stimulation; chronic BCI remains investigational; $250M Series D announced.
-- **Nudge (Non-Invasive Phased-Array tFUS — Investigational Clinical Feasibility / IRB Studies (Targeting FDA IDE → De Novo/PMA)):** Raised $100M Series A (Thrive Capital / Greenoaks); built Nudge Zero human clinical research ultrasound system for deep-brain imaging and modulation.
+Early-stage micro-robotics teams and neuromodulation programmers frequently tune speed, imaging frame rates, and segmented-contact current ratios in disconnected spreadsheets without enforcing simultaneous tissue-damage and spillover ceilings. NeuroMicro is a software-only limit checker with rule-of-thumb planning bounds; it does not run finite-element electric-field physics, model blood-vessel anatomy, or steer hardware. Before clinical investigation or FDA approval, device teams must supply validated finite-element tissue-activation models, phantom and large-animal histological safety studies measuring hemorrhage and shear damage, real-time imaging registration accuracy tests, and bench verification of charge-balanced stimulation waveforms.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **ECoG:** Electrocorticography — a thin, flexible sheet of contacts placed on the surface of the brain under the skull, without piercing into brain tissue.
-- **DBS:** Deep brain stimulation — a thin wire placed inside a deep brain region that sends timed electrical pulses to calm abnormal firing.
-- **tFUS:** Transcranial focused ultrasound — sound waves aimed from outside the head through the skull to reach one small spot inside the brain without surgery.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **SAR:** Specific absorption rate — the amount of radio-wave energy absorbed per kilogram of body tissue, measured in watts per kilogram.
+
+- **DBS (Deep Brain Stimulation):** A neurosurgical therapy that implants thin electrodes deep in the brain to deliver controlled electrical pulses that regulate abnormal neural circuits.
+- **Directional lead:** A brain stimulation wire whose metal contacts are split into segments around its circumference so clinicians can steer electrical current toward one side and away from sensitive tissue.
+- **Fail-closed:** A safety rule where invalid, out-of-range, or failing parameters automatically result in a hold rather than a pass.
+- **FDA (Food and Drug Administration):** The United States federal agency responsible for reviewing the safety and effectiveness of medical devices before human trials or sale.
+- **Finite-element model:** A computer simulation that divides tissue into thousands of tiny geometric cells to calculate how electrical current or mechanical force spreads through it.
+- **Internal capsule:** A dense white-matter bundle deep in the brain carrying motor and sensory nerve fibers; unintended electrical spillover into it causes muscle pulling or slurred speech.
+- **Microhemorrhage:** A tiny bleed caused by tearing small blood vessels inside brain tissue.
+- **Parenchyma:** The functional nerve-cell and support-cell tissue of the brain itself, distinct from blood vessels and outer membranes.
+- **Pa (Pascal):** The standard metric unit of pressure or mechanical stress equal to one newton of force per square meter.
+- **SHA-256:** A cryptographic hash function that outputs a unique 64-character fingerprint of a saved run record.
+- **Shear stress:** A parallel sliding mechanical force exerted on tissue as an object moves through it.
+- **SQLite:** A single-file relational database used by the server to store verification runs and receipts.
+- **VTA (Volume of Tissue Activated):** The three-dimensional region of brain tissue around a stimulation electrode where the electric field is strong enough to trigger nerve firing.

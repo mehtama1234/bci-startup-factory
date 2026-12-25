@@ -1,46 +1,50 @@
-# NeuroBoardroom· Will the cash outlast the next FDA step? A runway check for BCI startups (neuroboardroom-vc) — First-Principles Technical & Commercial Writeup
+# NeuroBoardroom VC
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Type six numbers and see the month your cash runs out, set against your next FDA step, plus four warning checks.
-> **Primary API Endpoint:** `POST /api/boardroom/memo` | **Live Path:** `/p/neuroboardroom-vc/`
+> **Summary:** Venture runway, non-dilutive grant leverage, and founder-ownership gate checker that tests whether a brain-computer interface startup's cash will outlast its next FDA milestone.
+> **Primary API Endpoint:** `POST /api/boardroom/memo`
+> **Live Path:** `/p/neuroboardroom-vc/`
 
-## 1. Deep five-whys analysis explains why NeuroBoardroom· Will the cash outlast the next FDA step? A runway check for BCI startups catches failures before teams lose months of rework
+## 1. Deep five-whys on why brain-computer interface startups run out of cash before clearing their next FDA milestone
 
-- **Why 1 — What exact failure happens without NeuroBoardroom· Will the cash outlast the next FDA step? A runway check for BCI startups?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroBoardroom· Will the cash outlast the next FDA step? A runway check for BCI startups eliminate silent pass bugs?** Every input sent to `POST /api/boardroom/memo` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do promising brain-computer interface (BCI) companies stall or fold between Seed and Series B even when their device works on the bench?** Class III implantable medical devices require years of pre-clinical animal testing, biocompatibility studies, quality system audits, and FDA review cycles before generating a single dollar of commercial hospital revenue.
+- **Why 2 — Why do standard software startup fundraising schedules fail for implantable neurotechnology teams?** Software companies can raise a bridge round in 60 days on rising user metrics, whereas a BCI startup approaching an Investigational Device Exemption (IDE) submission or first-in-human clinical milestone faces binary regulatory timelines; running low on cash 2 months before FDA clearance forces distressed down-rounds or trial pauses.
+- **Why 3 — Why does relying solely on venture equity destroy founder control before pivotal clinical trials begin?** Because pre-clinical and clinical hardware burns roughly `$0.5M` to `$2.0M` per month over multi-year timelines, financing every dollar with dilutive equity pushes founder ownership below `40%` after Series A, reducing long-term alignment and making later Series B syndicates harder to close.
+- **Why 4 — Why do founders and boards underestimate the required cash buffer past a planned FDA milestone date?** Regulatory review clocks routinely pause for formal FDA deficiency letters, bench re-tests, or Institutional Review Board (IRB) hospital contracting delays; planning cash to end on the exact target milestone month leaves zero margin to absorb a routine 3-month regulatory slip or to fundraise afterward.
+- **Why 5 — Why does NeuroBoardroom VC enforce five simultaneous capital and dilution gates in one fail-closed endpoint?** Checking total runway months, post-milestone buffer months, non-dilutive grant share, post-Series A founder ownership, and burn multiple together on `POST /api/boardroom/memo` surfaces structural cash-and-dilution risk before a board signs off on a financing plan.
 
-## 2. Focused Ultrasound & BBB Opening holds 74/100 open patent white space around NeuroBoardroom· Will the cash outlast the next FDA step? A runway check for BCI startups
+## 2. Exact limits and pass/hold rules verified by NeuroBoardroom VC
 
-- **Focused Ultrasound & BBB Opening** (Crowded: 58/100 | Open White Space: 74/100): Closed-loop EEG or TD-fNIRS triggered low-intensity focused ultrasound (LIFU) enforcing real-time Mechanical Index (MI) and Thermal Index (TI) hard-blocks; CT-free optical and acoustic hybrid skull-thickness estimation.
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
+Every request to `POST /api/boardroom/memo` runs `_hardened_dispatch` (enforcing `MAX_BODY_BYTES = 1,048,576`, rejecting non-object JSON and non-finite JSON tokens) followed by `validate_runway_inputs` and `evaluate_boardroom_gate`, which calls `model_bci_venture_runway` and `generate_boardroom_ic_memo`. Default startup label is `"VenoLink Stent-16"`.
 
-## 3. Peer-reviewed evidence from Nature Biomedical Engineering, BCI Society Meeting defines the exact technical bar to clear
+- **Accepted input bounds:** `startup_name` must be `1` to `200` characters. Accepted numeric bounds are `equity_raised_usd_m` (`0.0` to `1,000.0 $M`), `non_dilutive_grants_usd_m` (`0.0` to `1,000.0 $M`), `monthly_net_burn_usd_m` (`0.05` to `100.0 $M`), `months_to_next_fda_milestone` (whole integer `1` to `60` months), `founder_ownership_post_series_a_pct` (`0.0` to `100.0%`), and `burn_multiple` (`0.0` to `10.0x`). Booleans, blanks, decimals for months, or non-finite values return HTTP `400`.
+- **Core runway equations:** Total capital is `total_capital_usd_m = equity_raised_usd_m + non_dilutive_grants_usd_m`. Cash runway is `runway_months = total_capital_usd_m / monthly_net_burn_usd_m`. Milestone buffer is `milestone_buffer_months = runway_months - months_to_next_fda_milestone`. Non-dilutive share is `non_dilutive_share_pct = (non_dilutive_grants_usd_m / total_capital_usd_m) × 100`.
+- **Five mandatory pass/hold thresholds:**
+  - **Non-dilutive grant share floor:** `non_dilutive_share_pct >= 20.0%` (`MIN_NON_DILUTIVE_SHARE_PCT`); failing triggers `GRANT_LEVERAGE_LOW`.
+  - **Minimum cash runway floor:** `runway_months >= 18.0 months` (`MIN_RUNWAY_MONTHS`); failing triggers `RUNWAY_UNDER_18`.
+  - **Post-FDA milestone cash buffer floor:** `milestone_buffer_months >= 3.0 months` (`MIN_MILESTONE_BUFFER_MONTHS`); failing triggers `BUFFER_UNDER_3` / `RUNWAY_SHORT`.
+  - **Post-Series A founder ownership floor:** `founder_ownership_post_series_a_pct >= 40.0%` (`MIN_FOUNDER_OWNERSHIP_PCT`); failing triggers `FOUNDER_DILUTION_SEVERE`.
+  - **Burn multiple ceiling:** `burn_multiple <= 1.6x` (`MAX_BURN_MULTIPLE`); failing triggers `BURN_MULTIPLE_HIGH`.
+- **Defense-in-depth verdict (`ic_ready`):** Any single failed threshold or non-finite output sets `passed = false` and `verdict = "VENTURE_RUNWAY_DILUTION_HOLD"`. The response returns `ic_ready = true` only when all five gates pass and `ic_memo_sha256` is a valid 64-character hex digest.
 
-- **2025 (Nature Biomedical Engineering) — Long-term unsupervised recalibration of cursor-based intracortical brain–computer interfaces using a hidden Markov model:** Keeps an implanted BCI cursor accurate over months without forcing the patient through tedious daily recalibration drills. Challenge: Micro-motion and scar tissue shift which neurons an electrode hears from day to day, causing decoders to drift unless software adapts safely on its own.
-- **2025 (BCI Society Meeting) — 11th International BCI Meeting 2025, Abstract Book: Building Momentum: Fostering Collaboration in BCI:** Aligns global invasive and wearable BCI teams around shared clinical outcome metrics, caregiver usability, and open public datasets. Challenge: Labs historically reported custom bit-rate or accuracy numbers on tiny cohorts, making honest side-by-side comparison across implants nearly impossible.
-- **2021 (Science Translational Medicine) — Long-term brain network reorganization predicts responsive neurostimulation outcomes for focal epilepsy:** Uses long-term implanted recordings from responsive neurostimulators to predict which epilepsy patients will achieve major seizure reductions. Challenge: Responsive neurostimulation takes months to reshape seizure networks, so doctors lacked an early biomarker to tell responders from non-responders.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Synchron Inc., Synchron Australia Pty Ltd show the endpoints reviewers require
-
-- **NCT05035823 (Synchron Inc. — US IDE Early Feasibility):** Tracks device-related serious adverse events through 12 months after threading the stent-electrode into a brain vein without open skull surgery.
-- **NCT03834857 (Synchron Australia Pty Ltd — First-in-Human Feasibility):** Checks whether a brain-vein stent implant stays open and safe for 12 months while patients text, email, and bank online at home.
-
-## 5. Adjacent peer companies including Ceribell, SetPoint Medical show where hardware crowds and software stays open
-
-- **Ceribell (Point-of-Care Rapid ICU EEG System — Multiple FDA 510(k) Clearances + ClarityPro Breakthrough Designation & CMS NTAP):** Commercial acute-care EEG leader; FDA 510(k)-cleared Clarity/ClarityPro seizure detection across pre-term neonates, pediatrics, and adults plus qEEG trends.
-- **SetPoint Medical (Bioelectronic Vagus Nerve Neuroimmune Implant — FDA PMA P240039 Approved (Moderately to Severely Active Rheumatoid Arthritis)):** Achieved FDA PMA approval (P240039) for the SetPoint System after the randomized sham-controlled RESET-RA IDE trial (NCT04539964) met primary endpoints.
-- **Synchron (Endovascular Stent-Electrode BCI — Class III IDE (US COMMAND & Australia SWITCH); Investigational, Not FDA Approved):** Completed 4-patient and 6-patient Australian trial cohorts plus US IDE enrollment; backed by AUD $305M Series D round context including AUD $54M NRFC investment.
+Early neurotechnology pitch decks frequently present optimistic cash-out dates without modeling FDA review clock stops, or they omit non-dilutive federal grant programs (such as NIH BRAIN Initiative or SBIR awards) that preserve founder equity during long pre-clinical phases. NeuroBoardroom VC is a prototype finance screening tool, not investment, legal, or tax advice: its six typed numbers drive the runway and dilution checks, while the generated Investment Committee (IC) memo text describes a fixed sample stent device rather than the user's real company. Before signing a term sheet, venture partners and boards require audited bank statements, cap-table schedules verified by corporate counsel, signed grant award notices, and formal FDA Pre-Submission feedback confirming the clinical milestone timeline.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
+
+- **Brain-computer interface (BCI):** A medical device that records electrical signals from the brain or delivers pulses to restore lost movement, speech, or sensory function.
+- **Burn multiple:** Net monthly or annual cash spent divided by net new annual recurring revenue added in the same period; lower values mean more efficient spending.
+- **Cap table (capitalization table):** The official ownership ledger listing every shareholder's percentage stake, stock class, and option pool in a company.
+- **Class III medical device:** The FDA's highest-risk regulatory category, covering life-sustaining or implanted devices that require full clinical trial proof of safety and effectiveness.
+- **Dilution:** The reduction in existing founders' ownership percentage when a company issues new shares to investors.
+- **Institutional Review Board (IRB):** An independent hospital ethics committee that must review and approve a clinical study protocol before any patient can enroll.
+- **Investigational Device Exemption (IDE):** Formal FDA permission allowing an unapproved high-risk medical device to be studied in human patients.
+- **Investment Committee (IC) memo:** A formal written evaluation reviewed by a venture capital firm's partners before voting on whether to fund a startup.
+- **Milestone buffer:** The number of spare months of cash remaining after the startup reaches its next planned FDA regulatory milestone.
+- **Monthly net burn:** Total cash leaving a company each month minus any cash coming in from revenue or reimbursements.
+- **Non-dilutive grant:** Government or philanthropic research funding (such as NIH or SBIR grants) that provides cash without taking equity ownership in the company.
+- **Runway:** The number of months a startup can continue operating before its bank balance reaches zero at its current monthly net burn.
+- **Series A / Series B:** Sequential rounds of institutional venture capital funding used to finance pre-clinical validation, clinical trials, and commercialization.
+- **SHA-256:** A cryptographic hash function that produces a 64-character fingerprint verifying the exact contents of a saved check or memo.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.
-- **CMS:** Centers for Medicare & Medicaid Services — the U.S. agency that sets hospital payment codes and rules for what public insurance pays.
-- **BBB:** Blood-brain barrier — the tight layer of cells lining brain blood vessels that keeps most drugs and large molecules out of brain tissue.

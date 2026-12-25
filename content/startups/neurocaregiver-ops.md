@@ -1,42 +1,41 @@
-# NeuroCaregiver Ops · Weekly check screen (software prototype) (neurocaregiver-ops) — First-Principles Technical & Commercial Writeup
+# NeuroCaregiver Ops
 
 > **Category:** Clinical & Operations Software
-> **Summary:** For teams running home studies of BCIs (brain-computer interfaces, devices that read brain signals). Paste a made-up week of tasks. We tell you whether 85% or more were done.
-> **Primary API Endpoint:** `POST /api/neurocaregiver-ops/verify` | **Live Path:** `/p/neurocaregiver-ops/`
+> **Summary:** Weekly home-use BCI caregiver task tracker that checks pasted CSV logs against an 85% completion threshold while holding unknown status words for manual review.
+> **Primary API Endpoint:** `POST /api/neurocaregiver-ops/verify`
+> **Live Path:** `/p/neurocaregiver-ops/`
 
-## 1. Deep five-whys analysis explains why NeuroCaregiver Ops · Weekly check screen (software prototype) catches failures before teams lose months of rework
+## 1. Deep five-whys on why home-use brain-computer interface trials lose participants when caregiver workload goes unmeasured
 
-- **Why 1 — What exact failure happens without NeuroCaregiver Ops · Weekly check screen (software prototype)?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroCaregiver Ops · Weekly check screen (software prototype) eliminate silent pass bugs?** Every input sent to `POST /api/neurocaregiver-ops/verify` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do paralyzed patients enrolled in home-use brain-computer interface (BCI) studies stop using the device months after surgery?** Even when the neural implant decodes speech or cursor movement accurately in the clinic, daily home operation depends on an unpaid family caregiver who must charge external transmitters, position headsets, and troubleshoot wireless drops every morning and evening.
+- **Why 2 — Why do clinical study coordinators fail to notice caregiver burnout before a family withdraws from the trial?** Standard BCI trial dashboards log neural decoding accuracy and implant impedance, but they do not track the daily mechanical chores performed at the kitchen table or count how many mornings a week the caregiver had to fix a lost connection.
+- **Why 3 — Why does a small increase in daily setup friction quickly push a family past sustainable limits?** Adding 15 minutes of troubleshooting per dropped connection on top of 20 minutes of daily headset fitting and charging rapidly crosses 90 to 200 minutes of extra unpaid labor each week, competing directly with feeding, turning, medication, and sleep schedules.
+- **Why 4 — Why do informal paper logs and free-text spreadsheets hide slipping home adherence?** Caregivers and home nurses write inconsistent status notes—such as `pending`, blanks, or typos—that casual spreadsheet formulas either skip or accidentally count as completed tasks, masking missed sessions until the family abandons the system.
+- **Why 5 — Why does NeuroCaregiver Ops enforce an 85% completion gate with zero tolerance for unclear rows?** Requiring every row to classify cleanly as done or not done, holding any unknown word in `unclear_rows`, and verifying the exact four-count totals server-side on `POST /api/neurocaregiver-ops/verify` prompts a study coordinator to check in early rather than discovering abandonment weeks later.
 
-## 2. Closed-Loop Stimulation holds 52/100 open patent white space around NeuroCaregiver Ops · Weekly check screen (software prototype)
+## 2. Exact limits and pass/hold rules verified by NeuroCaregiver Ops
 
-- **Closed-Loop Stimulation** (Crowded: 78/100 | Open White Space: 52/100): Three-link hardware-enforced safety: coupling ML decoder uncertainty and Shannon charge-density limits (k <= 1.80, <= 30 uC/cm2) to an independently powered hardware cutoff; Deterministic pre-validated fallback.
-- **Electrodes & Bio-Materials** (Crowded: 86/100 | Open White Space: 42/100): Self-healing or impedance-drift-aware biohybrid interfaces that pair pre-synthesis biosecurity checks with acoustic or cellular actuators; Bioresorbable temporary carrier films whose dissolution telemetry confirms.
+Every call to `POST /api/neurocaregiver-ops/verify` executes `evaluate_caregiver_week` on the four integer counts parsed from a weekly comma-separated values (CSV) task log (`total_rows`, `passed_rows`, `blocked_rows`, and `unclear_rows`), saves a `neurocaregiver-ops_verify` run to `SQLiteProjectStore`, and returns a `receipt_sha256`. Task names and free text stay in the browser; only the four integer counts are sent to the server.
 
-## 3. Peer-reviewed evidence from Journal of Neural Engineering, Nature Biomedical Engineering defines the exact technical bar to clear
+- **Row count and conservation bounds:** Each of `total_rows`, `passed_rows`, `blocked_rows`, and `unclear_rows` must be a finite non-negative integer between `0` and `100,000` (`MAX_ROWS`). Booleans, nulls, decimals, and negative numbers fail with HTTP `400`. The three subcategories must sum exactly to total rows (`passed_rows + blocked_rows + unclear_rows == total_rows`); any mismatch fails closed with `row_counts_must_sum_to_total`.
+- **Status word classification rules in the browser parser:** Recognized done words are `done`, `pass`, `passed`, `ok`, `yes`, `complete`, and `completed`. Recognized not-done words are `fail`, `failed`, `error`, `rejected`, `denied`, `missed`, `skipped`, `no`, `not done`, and blank cells. Any other word (such as `pending` or a typo) is counted in `unclear_rows` and never treated as done.
+- **Completion percentage and headroom equations:** Completion share is `pass_pct = round((passed_rows / total_rows) × 100.0, 1)` when `total_rows > 0`, else `0.0`. Required completed tasks to clear the line is `required_rows = ceil((85.0 / 100.0) × total_rows)`. Margin above or below the line is `headroom_rows = passed_rows - required_rows`.
+- **Pass/hold gate (`passed`):** The weekly check passes (`passed = true`) only when all three conditions hold simultaneously: `total_rows > 0`, `unclear_rows == 0`, and `pass_pct >= 85.0` (`PASS_THRESHOLD_PCT`). Even a single unclear row holds the check regardless of how high `pass_pct` is.
+- **Companion weekly workload calculator:** The teaching panel on screen computes weekly caregiver minutes as `daily_setup_minutes × 7 + weekly_lost_connections × 15` against an illustrative `90-minute` weekly line (`7 min/day` with `1` fix equals `64 min`; `22 min/day` with `6` fixes equals `244 min`).
 
-- **2018 (Journal of Neural Engineering) — EEGNet: a compact convolutional neural network for EEG-based brain–computer interfaces:** Decodes multiple EEG tasks accurately using a tiny depthwise-separable convolutional network with only a few thousand parameters. Challenge: Scalp EEG datasets are small and noisy across people, so large deep networks quickly overfit to individual head geometry or muscle artifacts.
-- **2025 (Nature Biomedical Engineering) — Long-term unsupervised recalibration of cursor-based intracortical brain–computer interfaces using a hidden Markov model:** Keeps an implanted BCI cursor accurate over months without forcing the patient through tedious daily recalibration drills. Challenge: Micro-motion and scar tissue shift which neurons an electrode hears from day to day, causing decoders to drift unless software adapts safely on its own.
-- **2025 (Society for Neuroscience (SfN)) — Neuroscience 2025 — Curated Neuroengineering & Brain-Computer Interface Track:** Unifies thousands of early abstracts on high-density cortical arrays, functional ultrasound interfaces, and multimodal neural foundation models into one neuroengineering itinerary. Challenge: New probes and optical sensors fail unpredictably when moved from anesthetized rodents to awake humans, so teams need rapid cross-lab benchmarking.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Neuralink Corp., Synchron Australia Pty Ltd show the endpoints reviewers require
-
-- **NCT06429735 (Neuralink Corp. — US IDE Early Feasibility):** Counts device-related serious adverse events and checks whether the wireless implant safely lets paralyzed users control a computer cursor.
-- **NCT03834857 (Synchron Australia Pty Ltd — First-in-Human Feasibility):** Checks whether a brain-vein stent implant stays open and safe for 12 months while patients text, email, and bank online at home.
-
-## 5. Adjacent peer companies including Cortical Labs, Neuralink show where hardware crowds and software stays open
-
-- **Cortical Labs (Biological Wetware Computing (Living Neuron MEA) — Non-Clinical Research & Biological Computing Hardware (Not a Human Medical Implant)):** Shipping CL1 code-deployable biological computers and Cortical Cloud; deployed a 20-unit CL1 prototype at NUS Medicine (Aug 2026) alongside Melbourne deployments.
-- **Neuralink (Intracortical Thread BCI — Class III IDE (US Telepathy/PRIME + UK GB-PRIME); FDA Speech Breakthrough Designation; Not FDA Approved):** Clinical trials ongoing across US, Canada, and UK (21 Telepathy participants reported; transdural insertion milestone announced; $650M Series E in 2025).
-- **Blackrock Neurotech (Utah Array Intracortical BCI — FDA 510(k) Cleared NeuroPort Research/Monitoring (K110010, K202174); MoveAgain FDA Breakthrough Designation):** Decades of human-year Utah Array clinical research data; sells 510(k)-cleared NeuroPort data systems to labs while advancing MoveAgain home-use BCI.
+Home-use neurotechnology trials rarely report standardized caregiver burden metrics alongside device uptime, leaving payers and regulators blind to why real-world adherence drops outside the lab. NeuroCaregiver Ops is an untested software prototype whose `85%` completion line and `90-minute` weekly workload line are illustrative starting thresholds chosen by the authors rather than validated clinical cutoffs. Counting completed tasks alone cannot measure emotional exhaustion, sleep loss, or physical strain—a caregiver can complete 100% of tasks while severely burned out. Before clinical deployment, study sponsors and Institutional Review Boards require validated caregiver strain instruments (such as the Zarit Burden Interview), real-world usability testing with families, and private tenant storage complying with patient privacy laws.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
+
+- **Brain-computer interface (BCI):** A device that reads brain signals to help people with paralysis communicate or control computers and assistive equipment.
+- **Ceiling function (`ceil`):** A mathematical rounding rule that rounds any fractional number up to the next whole integer.
+- **Comma-Separated Values (CSV):** A plain-text table format where each line is one row and commas separate columns.
+- **Fail-closed validation:** A software rule that rejects incomplete, inconsistent, or unknown entries instead of silently counting them as passing.
+- **Headroom rows:** The number of completed tasks above (positive) or below (negative) the minimum whole number of tasks needed to meet the 85% line.
+- **Impedance:** Electrical resistance at the contact between a brain sensor and tissue, monitored to verify signal quality.
+- **Institutional Review Board (IRB):** An ethics oversight committee that reviews human research studies to protect participants and families.
+- **SHA-256:** A cryptographic hash function that generates a 64-character fingerprint from the four saved counts so any later edit can be detected.
+- **SQLiteProjectStore:** The embedded database that logs each verification run and stores its cryptographic receipt.
+- **Zarit Burden Interview:** A standardized clinical questionnaire used in medical studies to measure stress, fatigue, and strain experienced by family caregivers.

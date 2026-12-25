@@ -1,43 +1,53 @@
-# NeuroSpike Edge (neurospike-edge) — First-Principles Technical & Commercial Writeup
+# NeuroSpike Edge
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Enter your probe and pick a chip. You get a rough estimate of whether the chip has enough memory, speed and power.
-> **Primary API Endpoint:** `POST /api/edge/compile` | **Live Path:** `/p/neurospike-edge/`
+> **Summary:** Analytical silicon roofline and spike-sorting quality gate testing whether a neural foundation model and high-density probe channel count fit inside an implant chip, wearable processor, or bedside computer.
+> **Primary API Endpoint:** `POST /api/edge/compile`
+> **Live Path:** `/p/neurospike-edge/`
 
-## 1. Deep five-whys analysis explains why NeuroSpike Edge catches failures before teams lose months of rework
+## 1. Deep five-whys: high-channel neural probes stall when decoding models outgrow on-implant memory and heat budgets
 
-- **Why 1 — What exact failure happens without NeuroSpike Edge?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroSpike Edge eliminate silent pass bugs?** Every input sent to `POST /api/edge/compile` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1:** Teams building high-channel brain probes train accurate neural decoding models on datacenter graphics cards, then discover late in development that the model cannot run inside a sealed cranial implant or wearable processor.
+- **Why 2:** Streaming raw voltage from 1,536 channels at 30,000 samples per second and 12 bits per sample generates `552.96 Mbps` of continuous data, which exceeds safe wireless bandwidth through skin and forces spike sorting and decoding onto edge silicon.
+- **Why 3:** Every added recording channel expands the working memory needed for live activations, while every million model parameters consumes static random-access memory (SRAM) and burns milliwatts of power that directly heat surrounding brain tissue.
+- **Why 4:** Compressing a model down to 2-bit weights saves memory and power, but aggressive compression degrades decoding accuracy past clinical limits—and if probe drift or missed packets corrupt the incoming spikes first, even a fast chip decodes noise.
+- **Why 5:** Coupling spike-sorting telemetry quality with an analytical silicon roofline check lets chip and probe engineers test channel counts, quantization formats, and thermal rise before committing millions of dollars to custom silicon tape-out.
 
-## 2. Low-Power CMOS AFE & Neural Decoders holds 72/100 open patent white space around NeuroSpike Edge
+## 2. Exact limits and pass/hold rules verified by NeuroSpike Edge
 
-- **Hermetic Packaging & Feedthroughs** (Crowded: 76/100 | Open White Space: 54/100): Built-in continuous moisture, impedance, and seal-integrity self-diagnostics integrated directly into regulatory design-history-file (DHF) audit records; Wafer-level silicon-carbide or atomic-layer-deposited thin-film.
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
+Calling `POST /api/edge/compile` validates all inputs fail-closed (rejecting non-finite numbers, bodies over 1 MiB, channel counts outside `1` to `1,000,000`, or unknown chip/quantization names), evaluates both spike sorting and edge silicon budgets, and returns `edge_ready: true` only when every sub-gate passes, alongside a SHA-256 receipt.
 
-## 3. Peer-reviewed evidence from Nature, Nature Biomedical Engineering defines the exact technical bar to clear
+- **High-density probe spike sorting (`verify_hd_probe_spike_sorting`):**
+  - Computes raw telemetry rate as `(channel_count * sample_rate_hz * 12) / 1,000,000` Mbps (default `1,536` channels at `30,000 Hz` = `552.96 Mbps`).
+  - Pass thresholds: inter-spike interval (ISI) refractory violation rate `<= 1.5%` (default `0.85%`), unit presence ratio across the recording `>= 0.85` (default `0.94`), post-registration residual probe drift `<= 15.0 µm` (default `6.5 µm`), and direct memory access (DMA) packet drop rate `<= 0.01%` (default `0.0%`).
+- **Edge neural foundation model silicon compiler (`compile_edge_nfm_budget`):**
+  - Three silicon profiles: `IMPLANT_22NM_FDSOI` (`4.0 MB` SRAM, `12.0 mW` power cap, `2.5 GOPS/mW`, `0.08 °C/mW` thermal slope), `WEARABLE_NPU_5NM` (`64.0 MB`, `450.0 mW`, `4.0 GOPS/mW`, `0.002 °C/mW`), and `BEDSIDE_ICU_GPU` (`16,000.0 MB`, `45,000.0 mW`, `1.2 GOPS/mW`, `0.0 °C/mW`).
+  - Four quantization profiles: `FP16` (`2.0` bytes/param, `0.0%` accuracy drop, `1.0x` speedup), `INT8` (`1.0` byte/param, `0.6%` drop, `1.85x`), `INT4` (`0.5` bytes/param, `1.9%` drop, `3.10x`), and `INT2_TERNARY` (`0.25` bytes/param, `4.8%` drop, `4.50x`).
+  - Exact equations: weight SRAM = `distilled_params_millions * bytes_per_param` MB; activation SRAM = `(channel_count * 128 * 2) / 1,048,576` MB (256 bytes per channel); operations per frame = `(2 * params * 4 tokens) / 1e9` GOPS; inference power = `(gops_per_frame * frames_per_sec / speedup) / gops_per_mw` mW; latency = `1000 * (gops_per_frame / speedup) / (max_power_mw * gops_per_mw) + 1.8` ms; coupled tissue temperature rise = `inference_power_mw * thermal_c_per_mw` °C.
+  - Pass thresholds: total SRAM `<= silicon_sram_limit_mb` (on `IMPLANT_22NM_FDSOI` with the default `3.2M` `INT4` model using `1.6 MB` weights, memory overflows above roughly `9,830` channels), causal streaming latency `<= 20.0 ms`, inference power `<= max_power_mw`, tissue heating `<= 2.0 °C` (ISO 14708-3 ceiling), and quantization accuracy drop `<= 3.0` percentage points (so `INT2_TERNARY` at `4.8%` always holds).
 
-- **2023 (Nature) — An analog-AI chip for energy-efficient speech recognition and transcription:** Runs sequence-to-sequence neural decoding directly in mixed-signal phase-change silicon at a fraction of digital GPU power. Challenge: Analog memory cells drift over time and temperature, so maintaining software-grade transcription accuracy without burning milliwatts of heat requires careful.
-- **2025 (Nature Biomedical Engineering) — Long-term unsupervised recalibration of cursor-based intracortical brain–computer interfaces using a hidden Markov model:** Keeps an implanted BCI cursor accurate over months without forcing the patient through tedious daily recalibration drills. Challenge: Micro-motion and scar tissue shift which neurons an electrode hears from day to day, causing decoders to drift unless software adapts safely on its own.
-- **2025 (New England Journal of Medicine (NEJM)) — Subretinal Photovoltaic Implant to Restore Vision in Geographic Atrophy Due to AMD:** Restores central letter and word reading in patients blinded by geographic atrophy from dry age-related macular degeneration using a wireless subretinal chip. Challenge: Subretinal implants must convert pulsed near-infrared camera light into safe local currents inside delicate macular tissue without overheating the retina.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Insightec Ltd., University of Washington / CorTec GmbH (NIH-funded) show the endpoints reviewers require
+Machine-learning teams frequently publish offline neural decoder benchmarks on desktop GPUs without accounting for per-channel activation memory, causal 20-millisecond frame windows, or the `2.0 °C` implant heating ceiling. Conversely, silicon teams design memory maps using static parameter counts and overlook how real-time probe drift or dropped telemetry packets degrade decoded output.
 
-- **NCT05317858 (Insightec Ltd. — Phase 2 / Pivotal Oncology):** Checks whether opening the blood-brain barrier with ultrasound lets standard cancer drugs reach brain tumors better and control tumor growth.
-- **NCT06506279 (University of Washington / CorTec GmbH (NIH-funded) — NIH-Funded Chronic EFS):** Tests whether a fully implantable closed-loop cortical strip can sense movement intent and trigger timed pulses to rewire motor recovery.
-
-## 5. Adjacent peer companies including MintNeuro, Paradromics show where hardware crowds and software stays open
-
-- **MintNeuro (Fabless Neural Interface CMOS ASICs — Active Implantable & Wearable Semiconductor Subsystem Vendor (B2B Foundry)):** Commercial UK fabless chip spinout from Imperial College London (founded 2022) building custom ultra-low-power neural recording/stimulation ASICs via commercial foundries.
-- **Paradromics (High-Data-Rate Intracortical Microwire BCI — Class III IDE (Connect-One EFS); FDA Breakthrough Device Designation; Not FDA Approved):** Completed first-in-human Connexus BCI implantation and real-time speech demonstration; FDA approved recruitment expansion across three U.S. academic centers.
-- **Forest Neurotech (Implantable Acoustic-Window Functional Ultrasound — UK Exploratory Clinical Study (HRA / ARIA-funded Forest-1); Pre-commercial Research):** Operating under the name Arbor Neuroscience (Convergent Research FRO); conducting Forest-1 UK exploratory clinical study imaging brain states through a craniectomy window.
+This tool provides an analytical roofline estimate using simplified silicon profiles and fixed sample sorting metrics in the web form. Before clinical or manufacturing sign-off, hardware teams and regulatory reviewers require post-synthesis register-transfer-level (RTL) power analysis, circuit-level SPICE simulation, physical thermal measurements on taped-out silicon, and spike-sorting validation on real neural recordings.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.
+
+- **Activation SRAM:** Temporary on-chip scratchpad memory used to hold live intermediate numbers while a neural network processes incoming brain signals.
+- **Causal streaming latency:** The delay from receiving a short window of brain data to producing a decoded command, using only past and present data.
+- **DMA (Direct Memory Access):** A hardware pathway that moves recorded brain data straight into memory without waiting on the main processor, preventing dropped packets.
+- **FD-SOI (Fully Depleted Silicon-on-Insulator):** A low-power microchip manufacturing process (`22 nm`) commonly used for battery-powered or implanted electronics.
+- **GOPS/mW:** Giga-operations per second per milliwatt, a measure of how many billion math calculations a chip performs for each milliwatt of electrical power.
+- **ISI violation rate:** Inter-spike interval violation percentage, the share of spikes assigned to one brain cell that occur impossibly close together in time, indicating two cells were mixed up.
+- **ISO 14708-3:** The international safety standard for active implantable neurostimulators, including the `2.0 °C` maximum surface temperature rise in tissue.
+- **Mbps:** Megabits per second, a measure of how much raw digital data flows from the probe every second.
+- **NFM (Neural Foundation Model):** A pre-trained artificial intelligence model adapted to read electrical brain activity across sessions or subjects.
+- **Probe drift:** Slow physical movement of a probe relative to brain cells, measured in micrometers (µm), which causes recorded spike shapes to shift.
+- **Quantization:** Storing neural network numbers with fewer bits (`FP16`, `INT8`, `INT4`, or `INT2`) to shrink memory and power at the cost of some accuracy.
+- **RTL synthesis:** Converting a digital chip design from code into actual transistor-level logic gates to measure real area, speed, and power.
+- **SHA-256 receipt:** A 64-character digital fingerprint of a run's inputs and results used to confirm the record has not been altered.
+- **SPICE simulation:** Detailed electrical circuit simulation used to verify transistor voltage, current, and heat before fabricating a chip.
+- **Spike sorting:** Grouping recorded electrical pulses by the individual brain cell that fired them.
+- **SRAM:** Static random-access memory, fast memory built directly onto a processor chip.
+- **Unit presence ratio:** The fraction of a recording session during which a tracked brain cell remains continuously detectable.

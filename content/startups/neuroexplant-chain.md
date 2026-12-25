@@ -1,46 +1,42 @@
-# NeuroSterile Explant Check (neuroexplant-chain) — First-Principles Technical & Commercial Writeup
+# NeuroSterile Explant Check
 
 > **Category:** Clinical & Operations Software
-> **Summary:** For quality teams at brain-implant makers. Paste the log of every handling step. Any step marked fail, failed, error, rejected or denied puts the whole log on hold.
-> **Primary API Endpoint:** `POST /api/neuroexplant-chain/verify` | **Live Path:** `/p/neuroexplant-chain/`
+> **Summary:** Fail-closed chain-of-custody and cold-chain verification tool for tracking removed brain implants from the operating room to the failure-analysis laboratory.
+> **Primary API Endpoint:** `POST /api/neuroexplant-chain/verify`
+> **Live Path:** `/p/neuroexplant-chain/`
 
-## 1. Deep five-whys analysis explains why NeuroSterile Explant Check catches failures before teams lose months of rework
+## 1. Deep five-whys on why removed brain implants lose failure-analysis evidence during hospital-to-lab transit
 
-- **Why 1 — What exact failure happens without NeuroSterile Explant Check?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroSterile Explant Check eliminate silent pass bugs?** Every input sent to `POST /api/neuroexplant-chain/verify` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do brain-implant manufacturers often fail to determine the true root cause when an implanted device stops working and is surgically removed?** The physical and chemical clues on a removed implant—such as microscopic insulation cracks, electrode corrosion, and attached brain-tissue scar layers—are frequently damaged or legally invalidated between operating-room extraction and laboratory intake.
+- **Why 2 — Why does a single broken handling step ruin an entire explant investigation?** If an operating-room nurse drops the device into harsh chemical fixative instead of sterile saline, if a courier breaks the double biohazard pouch seal, or if the shipment sits unrefrigerated on a loading dock for days, the laboratory can no longer tell whether coating delamination or electrical drift happened inside the patient's brain or during transit.
+- **Why 3 — Why do regulators treat an incomplete or ambiguous handling log as a quality-system failure?** Under medical-device complaint-handling and medical-device reporting rules (`21 CFR 820.198` and `21 CFR 803`), a manufacturer must maintain an unbroken chain of custody for returned biohazardous devices; a blank status line or unverified handoff breaks evidentiary traceability and blocks closing the root-cause investigation.
+- **Why 4 — Why do hospital surgical teams and courier handoffs routinely leave gaps in explant logs?** Operating rooms focus on patient safety rather than device forensics, and explant returns cross multiple organizations—the surgical suite, hospital pathology, a third-party biohazard courier, and the manufacturer's failure-analysis lab—each using different paper forms and inconsistent status words.
+- **Why 5 — Why does NeuroSterile Explant Check enforce a strict zero-tolerance hold rule across every row and optional cold-chain bounds?** Requiring 100% of logged steps to carry an explicit clear status, counting any blank, unknown, or missing row as an automatic hold, and checking transit time and peak temperature bounds prevents compromised explants from silently entering failure-analysis reports as clean evidence.
 
-## 2. Focused Ultrasound & BBB Opening holds 74/100 open patent white space around NeuroSterile Explant Check
+## 2. Exact limits and pass/hold rules verified by NeuroSterile Explant Check
 
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
-- **Focused Ultrasound & BBB Opening** (Crowded: 58/100 | Open White Space: 74/100): Closed-loop EEG or TD-fNIRS triggered low-intensity focused ultrasound (LIFU) enforcing real-time Mechanical Index (MI) and Thermal Index (TI) hard-blocks; CT-free optical and acoustic hybrid skull-thickness estimation.
+`NeuroSterile Explant Check` evaluates handling-log counts and optional cold-chain telemetry at `POST /api/neuroexplant-chain/verify` using strict fail-closed validation (`MAX_ROW_COUNT = 10,000,000`, rejecting booleans, negative counts, non-integers, or counts where `passed_rows + blocked_rows + unclear_rows > total_rows`).
 
-## 3. Peer-reviewed evidence from Nature Biomedical Engineering defines the exact technical bar to clear
+- **Row-level status classification (browser parser):** Every CSV handling log must include a `status` column. Explicit clear words are `pass`, `passed`, `done`, and `ok`. Explicit failure words are `fail`, `failed`, `error`, `rejected`, and `denied`. Any blank cell or unrecognized word is classified as `unclear`.
+- **Unaccounted-row fail-closed rule (server):** The server computes `unaccounted = total_rows - (passed_rows + blocked_rows + unclear_rows)` and folds any missing rows into `effective_unclear = unclear_rows + unaccounted`. A log cannot pass by omitting rows.
+- **Strict 100% clear-row pass gate:** `pass_pct` is calculated as `round((passed_rows / total_rows) * 100.0, 1)`. The server marks `passed = True` only when `total_rows > 0`, `blocked_rows == 0`, `effective_unclear == 0`, `passed_rows == total_rows`, and `cold_chain_ok` is `True`. Even a single failed or blank row places the entire return log on hold.
+- **Cold-chain transit and thermal excursion limits:** When optional `transit_hours` (valid range `0.0` to `10,000.0` hours) or `peak_temp_c` (valid range `-100.0` to `200.0 °C`) are supplied to the API, `cold_chain_ok` fails immediately if `transit_hours > 48.0` hours (`MAX_TRANSIT_HOURS = 48.0`) or `peak_temp_c > 15.0 °C` (`MAX_PEAK_TEMP_C = 15.0`).
+- **Cryptographic run receipt and export pack:** Each verified log is stored in SQLite with a `receipt_sha256` fingerprint, and the interface exports a PDF summary and a ZIP bundle containing per-file SHA-256 checksums.
 
-- **2025 (Nature Biomedical Engineering) — Holographic transcranial ultrasound neuromodulation enhances stimulation efficacy by cooperatively recruiting distributed brain circuits:** Shapes transcranial ultrasound waves across multiple deep brain nodes at once so non-invasive stimulation hits distributed networks cleanly. Challenge: Human skull bone scatters and bends sound waves differently in every person, making single-spot targeting imprecise without phase-aberration modeling.
-- **2025 (Nature Biomedical Engineering) — Long-term unsupervised recalibration of cursor-based intracortical brain–computer interfaces using a hidden Markov model:** Keeps an implanted BCI cursor accurate over months without forcing the patient through tedious daily recalibration drills. Challenge: Micro-motion and scar tissue shift which neurons an electrode hears from day to day, causing decoders to drift unless software adapts safely on its own.
-- **2025 (IEEE TBME / TNSRE) — A Noninvasive Focused Ultrasound-Evoked Electrophysiological Mapping Method with High Spatiotemporal Precision:** Maps functional brain zones non-invasively by pairing tightly focused ultrasound pulses with simultaneous electrophysiological readouts. Challenge: Acoustic radiation forces can cause subtle mechanical vibration artifacts in recording electrodes, masking true neural responses.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by SetPoint Medical Corporation, Science Corporation (formerly Pixium Vision) show the endpoints reviewers require
-
-- **NCT04539964 (SetPoint Medical Corporation — Pivotal RCT (FDA PMA Approved)):** Compares 3-month ACR20 joint-inflammation improvement between active miniature vagus-nerve stimulation and sham control.
-- **NCT04676854 (Science Corporation (formerly Pixium Vision) — Pivotal Registration Study):** Measures how many patients gain at least 0.2 logMAR (two lines on an eye chart) of central vision at 12 months plus serious adverse event rates.
-
-## 5. Adjacent peer companies including Inbrain Neuroelectronics, ONWARD Medical show where hardware crowds and software stays open
-
-- **Inbrain Neuroelectronics (Nanoporous Graphene Cortical & Subcortical Interface — FDA Breakthrough Device Designation (Parkinson's); First-in-Human Clinical Brain Mapping Trial):** Completed world's first human graphene BCI brain-mapping procedure in neuro-oncology; holds FDA Breakthrough Device designation for Parkinson's network modulation.
-- **ONWARD Medical (Brain-Spine & Spinal Cord Stimulation — FDA De Novo Authorized (ARC-EX Non-Invasive); Investigational IDE/Feasibility (ARC-IM & ARC-BCI)):** Commercial-stage public neurotech company; received FDA De Novo authorization for ARC-EX hand-function therapy (Up-LIFT trial) while advancing implantable ARC-IM and ARC-BCI.
-- **NeuroPace (Closed-Loop Responsive Neurostimulator (RNS) — FDA PMA P100026 Approved (Adult Refractory Focal Epilepsy)):** Commercial public medical device company; RNS System holds FDA PMA P100026 and reported 82% median seizure reduction at 3 years in post-approval study (2025 AAN).
+Most early-stage neurotechnology teams still track returned explants with emailed PDFs, handwritten biohazard labels, and ad-hoc temperature strips that are reviewed days after the package arrives. NeuroSterile Explant Check demonstrates a strict zero-tolerance gate, but it is currently an untested software prototype that has not been used by an implant maker or reviewed by the FDA. In the current web interface, only the row counts are sent to the server, while the 48-hour and `15.0 °C` cold-chain sliders operate as a local screen preview rather than being bound to a live IoT data logger, and the checker does not yet validate timestamps, courier signatures, or biological contamination tests. Production quality-system use requires validated electronic signatures under `21 CFR Part 11`, automated ingestion from calibrated transit temperature loggers, and documented standard operating procedures signed off by hospital pathology and manufacturer quality assurance teams.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **RNS:** Responsive neurostimulation — an implanted device that listens for early seizure patterns and sends a short pulse only when a seizure starts.
+
+- **21 CFR 803 and 21 CFR 820.198:** US federal regulations requiring medical device manufacturers to report device-related deaths, serious injuries, or malfunctions to the FDA and to maintain formal complaint and failure-investigation files.
+- **21 CFR Part 11:** FDA regulations defining the technical and procedural controls required for electronic records and signatures to be legally trustworthy.
+- **Biohazard chain of custody:** A chronological, signed record documenting every person who handled, sealed, transported, and received a biologically contaminated medical device after surgical removal.
+- **Cold chain:** Temperature-controlled packaging and transport used to preserve biological tissue and delicate materials on a removed implant during shipment.
+- **CSV (comma-separated values):** A plain-text table format where each line is a data record and fields are separated by commas.
+- **Delamination:** Physical separation or peeling of thin protective polymer or metal layers on an implantable electrode array.
+- **Explant:** A medical device that has been surgically removed from a patient's body after implantation and returned for inspection or disposal.
+- **Fail-closed:** A verification rule where any missing data, blank field, or ambiguous status automatically blocks approval instead of assuming the step succeeded.
+- **SHA-256:** A cryptographic fingerprint algorithm that generates a unique 64-character code for a file or record so any later alteration is immediately detectable.
+- **Thermal excursion:** An event in which a shipped package rises above its allowed temperature limit during transit.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.
-- **BBB:** Blood-brain barrier — the tight layer of cells lining brain blood vessels that keeps most drugs and large molecules out of brain tissue.

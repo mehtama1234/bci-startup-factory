@@ -1,46 +1,45 @@
-# CortexFilm Studio · a planned film thin enough to follow the brain's folds · an untested idea by NeuroForge OS (cortexfilm-studio) — First-Principles Technical & Commercial Writeup
+# CortexFilm Studio
 
 > **Category:** Hardware Engineering Studio
-> **Summary:** CortexFilm Studio is a working name for an untested idea: a film thin enough to follow the brain.
-> **Primary API Endpoint:** `POST /api/physics/evaluate` | **Live Path:** `/apps/cortexfilm-studio`
+> **Summary:** Thin-film polyimide subdural micro-ECoG array design that conforms to cortical folds for intraoperative speech and motor mapping without penetrating brain tissue.
+> **Primary API Endpoint:** `POST /api/physics/evaluate`
+> **Live Path:** `/apps/cortexfilm-studio`
 
-## 1. Deep five-whys analysis explains why CortexFilm Studio · a planned film thin enough to follow the brain's folds · an untested idea by NeuroForge OS catches failures before teams lose months of rework
+## 1. Deep five-whys on why rigid surgical grids miss speech boundaries and why thin-film ECoG needs strict mechanical checks
 
-- **Why 1 — What exact failure happens without CortexFilm Studio · a planned film thin enough to follow the brain's folds · an untested idea by NeuroForge OS?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does CortexFilm Studio · a planned film thin enough to follow the brain's folds · an untested idea by NeuroForge OS eliminate silent pass bugs?** Every input sent to `POST /api/physics/evaluate` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do neurosurgeons struggle to map speech and movement boundaries accurately during epilepsy and tumor operations?** Standard clinical electrocorticography (ECoG) grids use thick silicone sheets with wide, coarsely spaced metal discs that bridge across the curved folds (gyri and sulci) of the brain rather than resting flush against the tissue.
+- **Why 2 — Why does bridging across cortical folds degrade surgical mapping quality?** When an electrode contact floats over a fold filled with cerebrospinal fluid instead of touching the cortex, electrical signals smear across neighboring regions and lose high-frequency detail needed to pinpoint exact speech and motor edges.
+- **Why 3 — Why not simply push a thicker grid harder onto the brain or insert penetrating needles?** Pressing a stiff sheet against the brain compresses surface blood vessels and risks tissue bruising, while inserting penetrating needle arrays causes bleeding and local neural damage that is unacceptable during a temporary mapping procedure.
+- **Why 4 — Why is making the film thinner not enough by itself?** Reducing film thickness improves conformability dramatically because bending stiffness scales with the cube of thickness, but shrinking electrode contacts too far drives electrical impedance up above the amplifier noise floor, and spacing contacts too far apart misses millimeter-scale cortical columns.
+- **Why 5 — Why does CortexFilm Studio couple Kirchhoff plate mechanics, electrode impedance, and spatial Nyquist sampling in one fail-closed gate?** A surgical thin-film array only works if three physical constraints hold simultaneously: the polyimide sheet must bend gently onto cortical folds without compressing tissue, each platinum-iridium or PEDOT contact must maintain low impedance, and contact spacing must sample high-gamma brain signals without spatial aliasing.
 
-## 2. Low-Power CMOS AFE & Neural Decoders holds 72/100 open patent white space around CortexFilm Studio · a planned film thin enough to follow the brain's folds · an untested idea by NeuroForge OS
+## 2. Exact physical and regulatory limits verified by CortexFilm Studio
 
-- **Electrodes & Bio-Materials** (Crowded: 86/100 | Open White Space: 42/100): Self-healing or impedance-drift-aware biohybrid interfaces that pair pre-synthesis biosecurity checks with acoustic or cellular actuators; Bioresorbable temporary carrier films whose dissolution telemetry confirms.
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
+`POST /api/physics/evaluate` validates positive finite geometry inputs (returning HTTP `400` on invalid values) and invokes `evaluate_ecog_surface_array`. Default studio parameters are `film_thickness_um = 12.0`, `electrode_diameter_um = 50.0`, `site_pitch_um = 400.0`, and polyimide `youngs_modulus_gpa = 2.8` (Poisson's ratio `0.34`).
 
-## 3. Peer-reviewed evidence from CNS (Congress of Neurological Surgeons / Cognitive Neuroscience Society), IEEE NER / EMBC defines the exact technical bar to clear
+- **Kirchhoff plate bending stiffness and thickness ceiling:** Bending stiffness per unit width is calculated as `D = E * h^3 / (12 * (1 - nu^2))`. Film thickness must remain at or below `25.0 um`; thicker films fail the non-compressive subdural conformability gate.
+- **Electrode site impedance limit:** Approximate 1 kHz thin-film site impedance is computed inversely to contact area as `Z_kOhm = 45000.0 / (pi * (d / 2)^2)`. Impedance must remain at or below `150.0 kOhm` to stay under the micro-ECoG recording noise floor (at the `50.0 um` default diameter, estimated impedance is `22.92 kOhm`).
+- **High-gamma spatial Nyquist sampling:** Because cortical high-gamma (`70-150 Hz`) activity has a spatial correlation length of `1-2 mm`, center-to-center `site_pitch_um` must remain at or below `1000.0 um` (`1.0 mm`) to pass `high_gamma_nyquist_ok`.
+- **Fail-closed governance and regulatory pathway:** Any parameter violation trips `bci-physics-fail-closed`, enqueues a high-severity item in `HitlQueue`, and logs a SHA-256 record to `AuditLedger`. Regulatory planning targets a phased `Class II 510(k)` intraoperative clearance (single-operation use, removed before closing) followed by a `Class III 21 CFR 812 IDE` for chronic implants, tracked against `ISO 10993-1` and `IEC 62304 Class C`.
 
-- **2025 (CNS (Congress of Neurological Surgeons / Cognitive Neuroscience Society)) — Section on Stereotactic and Functional Neurosurgery: Advances in Brain-Machine Interfaces and Emerging Translational Technologies:** Trains practicing neurosurgeons on safe surgical workflows for directional DBS leads, thin-film ECoG grids, and catheter-placed BCI stents. Challenge: A device that adds operating-room risk, bleeding, or complex cable routing will be rejected by surgeons regardless of how good its decoder looks in papers.
-- **2023 (IEEE NER / EMBC) — A Shared Resource for Building Polymer-Based Microelectrode Arrays as Neural Interfaces:** Standardizes fabrication recipes and cleanroom process documentation for flexible polymer neural microelectrode arrays. Challenge: Delamination, trace cracking, and moisture leakage cause polymer thin-film arrays to fail in body fluids unless foundry steps are tightly controlled.
-- **2025 (Nature Neuroscience) — A streaming brain-to-voice neuroprosthesis to restore naturalistic communication:** Turns brain surface signals into audible synthesized voice in real time as a person silently attempts to speak, without waiting for a full sentence to finish. Challenge: Sentence-level decoders introduce awkward multi-second pauses that break natural conversation, while streaming audio synthesis must stay intelligible on noisy.
+## 3. Where current research stands and what still blocks clinical adoption
 
-## 4. Active clinical trials led by University of Manchester / Inbrain Neuroelectronics, University of Washington / CorTec GmbH (NIH-funded) show the endpoints reviewers require
-
-- **NCT06368310 (University of Manchester / Inbrain Neuroelectronics — Intraoperative FIH Mapping):** Tests whether ultra-thin porous graphene electrode sheets safely distinguish tumor tissue from healthy speech cortex during surgery.
-- **NCT06506279 (University of Washington / CorTec GmbH (NIH-funded) — NIH-Funded Chronic EFS):** Tests whether a fully implantable closed-loop cortical strip can sense movement intent and trigger timed pulses to rewire motor recovery.
-
-## 5. Adjacent peer companies including Precision Neuroscience, Forest Neurotech show where hardware crowds and software stays open
-
-- **Precision Neuroscience (Thin-Film Subdural Micro-ECoG — FDA 510(k) K242618 Cleared (Layer 7-T Temporary <=30d); Chronic BCI Investigational):** Layer 7-T temporary cortical electrode holds FDA 510(k) clearance (K242618) for recording/stimulation; chronic BCI remains investigational; $250M Series D announced.
-- **Forest Neurotech (Implantable Acoustic-Window Functional Ultrasound — UK Exploratory Clinical Study (HRA / ARIA-funded Forest-1); Pre-commercial Research):** Operating under the name Arbor Neuroscience (Convergent Research FRO); conducting Forest-1 UK exploratory clinical study imaging brain states through a craniectomy window.
-- **Nudge (Non-Invasive Phased-Array tFUS — Investigational Clinical Feasibility / IRB Studies (Targeting FDA IDE → De Novo/PMA)):** Raised $100M Series A (Thrive Capital / Greenoaks); built Nudge Zero human clinical research ultrasound system for deep-brain imaging and modulation.
+Published human studies and FDA 510(k) clearances for temporary high-density thin-film surface arrays (such as Precision Neuroscience's Layer 7 Cortical Interface) demonstrate that ultra-thin polyimide grids can record high-resolution speech and motor signals from the cortical surface without penetrating parenchyma. For CortexFilm Studio, no physical film, sterile pack, or bedside cart has been manufactured yet. Key hurdles ahead include proving mechanical durability during surgical handling so a 12-micron sheet does not tear or fold on itself, verifying real-world impedance stability in blood and cerebrospinal fluid, and demonstrating in clinical studies that passive recording maps functional boundaries as reliably as direct electrical stimulation.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **ECoG:** Electrocorticography — a thin, flexible sheet of contacts placed on the surface of the brain under the skull, without piercing into brain tissue.
-- **DBS:** Deep brain stimulation — a thin wire placed inside a deep brain region that sends timed electrical pulses to calm abnormal firing.
-- **tFUS:** Transcranial focused ultrasound — sound waves aimed from outside the head through the skull to reach one small spot inside the brain without surgery.
+
+- **510(k) clearance:** An FDA regulatory pathway for Class II medical devices showing that a new device is substantially equivalent in safety and effectiveness to a legally marketed predicate device.
+- **Cerebrospinal fluid (CSF):** The clear liquid surrounding the brain and spinal cord that cushions tissue and carries electrical currents away if electrodes do not sit flush.
+- **Electrocorticography (ECoG):** Recording electrical brain activity directly from the surface of the cerebral cortex using a sheet of metal contacts.
+- **Gyri and sulci:** The raised ridges (gyri) and recessed grooves (sulci) that form the folded surface of the human brain.
+- **High-gamma activity (70-150 Hz):** Fast electrical brain waves tightly linked to local neuron firing during speech, movement, and sensory processing.
+- **Impedance:** The opposition an electrode contact presents to alternating electrical current, measured in kilo-ohms (`kOhm`); higher impedance introduces more thermal noise.
+- **Kirchhoff plate bending stiffness:** A mechanical measure of how hard it is to bend a thin sheet, which grows with the cube of thickness.
+- **Nyquist sampling:** Measuring a signal at spacing fine enough (at least twice per cycle) to capture its true detail without distortion or aliasing.
+- **Parenchyma:** The functional neural tissue of the brain itself, as opposed to its outer protective membranes.
+- **PEDOT and Platinum-Iridium (PtIr):** Conductive electrode coatings used on thin-film brain interfaces to keep electrical impedance low while remaining safe in tissue.
+- **Polyimide:** A flexible, heat-resistant, biocompatible polymer used to manufacture ultra-thin microelectronic films.
+- **Subdural:** Positioned directly on the brain surface beneath the dura mater, the tough outer membrane covering the brain.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
 - **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
 - **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.

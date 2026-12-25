@@ -88,11 +88,12 @@ def audit_all_markdown() -> Dict[str, object]:
             errors.append(f"{rel}: missing Plain Definitions section")
             continue
         body_part, gloss_part = parts[0], parts[1]
-        defined_terms = set(re.findall(r"^- \*\*([^*:]+):\*\*", gloss_part, re.M))
-        total_defs += len(defined_terms)
+        defined_headers = re.findall(r"^- \*\*([^*:]+):\*\*", gloss_part, re.M)
+        defined_blob = "\n".join(defined_headers)
+        total_defs += len(defined_headers)
 
         for term in PLAIN_GLOSSARY:
-            if re.search(rf"\b{re.escape(term)}\b", body_part) and term not in defined_terms:
+            if re.search(rf"\b{re.escape(term)}\b", body_part) and not re.search(rf"\b{re.escape(term)}\b", defined_blob):
                 errors.append(f"{rel}: unexplained term '{term}' missing from Plain Definitions")
 
     return {

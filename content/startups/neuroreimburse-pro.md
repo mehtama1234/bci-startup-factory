@@ -1,42 +1,44 @@
-# NeuroReimburse (neuroreimburse-pro) — First-Principles Technical & Commercial Writeup
+# NeuroReimburse & Payer OS
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Paste or upload your claims list. In one click you see how many claims insurers denied and how much they paid. It also roughly checks whether the standard payment plus add-on is at least $5,000 (an example threshold) above the device price.
-> **Primary API Endpoint:** `POST /api/reimburse/model` | **Live Path:** `/p/neuroreimburse-pro/`
+> **Summary:** Audits uploaded insurance claims CSV batches for denial rate and net payment realization, models Medicare hospital margin against implant selling price, and exports fingerprinted PDF and ZIP reports.
+> **Primary API Endpoint:** `POST /api/reimburse/upload-claims`
+> **Live Path:** /p/neuroreimburse-pro/
 
-## 1. Deep five-whys analysis explains why NeuroReimburse catches failures before teams lose months of rework
+## 1. Deep five-whys behind automated claims audits and hospital margin modeling
 
-- **Why 1 — What exact failure happens without NeuroReimburse?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroReimburse eliminate silent pass bugs?** Every input sent to `POST /api/reimburse/model` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do cleared brain implants stall commercially after FDA approval?** Regulatory clearance allows a company to sell an implant, but it does not force Medicare or private insurers to pay for the surgery. Without predictable insurance payment, hospitals refuse to stock the hardware even when physicians want to prescribe it.
+- **Why 2 — Why do hospital Value Analysis Committees block new neurotechnology implants?** Under Medicare's inpatient payment system, a hospital receives a fixed Diagnosis-Related Group base payment for the entire surgical stay. If the implant's selling price consumes almost all of that fixed payment, the hospital loses money on every patient once operating room time, nursing, and recovery beds are counted.
+- **Why 3 — Why do high prior-authorization denial rates halt clinical adoption?** Commercial insurers frequently require written prior authorization before covering high-cost neural implants, denying claims as investigational when permanent billing codes or coverage policies are missing. When more than a quarter of submitted claims are denied, clinic billing teams spend weeks writing appeals and surgeons stop scheduling cases.
+- **Why 4 — Why does lacking a permanent Category I CPT code create a reimbursement gap?** Temporary tracking codes rarely carry fixed national payment rates, forcing each regional Medicare contractor and private insurer to evaluate medical necessity case by case. Unless a device qualifies for Medicare fast-track coverage or a New Technology Add-on Payment, manufacturers face years of unpaid or underpaid procedures.
+- **Why 5 — Why does combining claims-batch auditing with hospital margin math surface market-access risk early?** Measuring actual denial rates and paid-to-billed ratios alongside hospital headroom against a `$5,000` margin floor shows commercial teams whether to lower device pricing, apply for add-on payments, or strengthen payer appeal dossiers before scaling sales.
 
-## 2. Closed-Loop Stimulation holds 52/100 open patent white space around NeuroReimburse
+## 2. Exact limits and pass/hold rules verified by NeuroReimburse & Payer OS
 
-- **Closed-Loop Stimulation** (Crowded: 78/100 | Open White Space: 52/100): Three-link hardware-enforced safety: coupling ML decoder uncertainty and Shannon charge-density limits (k <= 1.80, <= 30 uC/cm2) to an independently powered hardware cutoff; Deterministic pre-validated fallback.
-- **Electrodes & Bio-Materials** (Crowded: 86/100 | Open White Space: 42/100): Self-healing or impedance-drift-aware biohybrid interfaces that pair pre-synthesis biosecurity checks with acoustic or cellular actuators; Bioresorbable temporary carrier films whose dissolution telemetry confirms.
+NeuroReimburse & Payer OS exposes two verification endpoints (`POST /api/reimburse/upload-claims` and `POST /api/reimburse/model`) and two binary exports (`GET /api/reimburse/export.pdf` and `GET /api/reimburse/export.zip`), recording a `receipt_sha256` digest in SQLite:
 
-## 3. Peer-reviewed evidence from IEEE TBME / TNSRE, Nature Neuroscience defines the exact technical bar to clear
+- **Claims CSV batch audit (`POST /api/reimburse/upload-claims`):** Accepts a CSV string up to `5 MB` containing `billed_usd`, `paid_usd`, `status`, and optional `cpt_code` (defaults to `61867`) and `payer` (defaults to `Medicare_MAC`). Calculates `denial_rate_pct = 100 * denied_claims / total_claims` and `net_realization_pct = 100 * total_paid / max(1, total_billed)`. Passes only when `denial_rate_pct <= 25.0%` and `total_paid > 0.0` (rows with status containing `den` or `reject` count as denied; blank or pending statuses count as approved).
+- **Hospital payment and coding model (`POST /api/reimburse/model` and chained after upload):** Evaluates `device_asp_usd` (default `$34,000`, allowed `> 0` to `$10,000,000`), `ms_drg_base_payment_usd` (default `$42,000`, allowed `0` to `$10,000,000`), `prior_auth_denial_rate_pct` (default `18.0%`, `0` to `100%`), `fda_breakthrough_designated` (default `true`), `existing_cpt_category_i` (default `true`), and `regions_included` (default `4`, integer `1` to `50`).
+- **Pass/hold economic flags:** Triggers `UNDERWATER_DRG` if hospital headroom (`total_hospital_reimb_usd - device_asp_usd`, combining MS-DRG base payment and CMS NTAP add-on) drops below `$5,000` per case; triggers `PRIOR_AUTH_BOTTLENECK` if denial rate exceeds `35.0%`; triggers `REIMBURSEMENT_VALLEY_OF_DEATH` when a device lacks both a permanent Category I CPT code and Medicare fast-track coverage.
+- **Report exports:** `GET /api/reimburse/export.pdf` generates a one-page summary and `GET /api/reimburse/export.zip` bundles the PDF, aggregated totals JSON, and SHA-256 checksum for the latest run.
 
-- **2025 (IEEE TBME / TNSRE) — A Novel Brain–Computer Interface Application: Precise Decoding of Urination and Defecation Motor Attempts in Spinal Cord Injury Patients:** Decodes bladder and bowel motor attempts in spinal-cord-injury patients—consistently ranked by patients as a top quality-of-life priority above walking. Challenge: Pelvic and autonomic representations lie deep in the medial sensorimotor wall and overlap with posture signals, making scalp separation difficult.
-- **2025 (Nature Neuroscience) — A streaming brain-to-voice neuroprosthesis to restore naturalistic communication:** Turns brain surface signals into audible synthesized voice in real time as a person silently attempts to speak, without waiting for a full sentence to finish. Challenge: Sentence-level decoders introduce awkward multi-second pauses that break natural conversation, while streaming audio synthesis must stay intelligible on noisy.
-- **2025 (IEEE TBME / TNSRE) — A Noninvasive Focused Ultrasound-Evoked Electrophysiological Mapping Method with High Spatiotemporal Precision:** Maps functional brain zones non-invasively by pairing tightly focused ultrasound pulses with simultaneous electrophysiological readouts. Challenge: Acoustic radiation forces can cause subtle mechanical vibration artifacts in recording electrodes, masking true neural responses.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Science Corporation (formerly Pixium Vision), Neuralink Corp. show the endpoints reviewers require
-
-- **NCT04676854 (Science Corporation (formerly Pixium Vision) — Pivotal Registration Study):** Measures how many patients gain at least 0.2 logMAR (two lines on an eye chart) of central vision at 12 months plus serious adverse event rates.
-- **NCT06429735 (Neuralink Corp. — US IDE Early Feasibility):** Counts device-related serious adverse events and checks whether the wireless implant safely lets paralyzed users control a computer cursor.
-
-## 5. Adjacent peer companies including NeuroPace, Neuralink show where hardware crowds and software stays open
-
-- **NeuroPace (Closed-Loop Responsive Neurostimulator (RNS) — FDA PMA P100026 Approved (Adult Refractory Focal Epilepsy)):** Commercial public medical device company; RNS System holds FDA PMA P100026 and reported 82% median seizure reduction at 3 years in post-approval study (2025 AAN).
-- **Neuralink (Intracortical Thread BCI — Class III IDE (US Telepathy/PRIME + UK GB-PRIME); FDA Speech Breakthrough Designation; Not FDA Approved):** Clinical trials ongoing across US, Canada, and UK (21 Telepathy participants reported; transdural insertion milestone announced; $650M Series E in 2025).
-- **Synchron (Endovascular Stent-Electrode BCI — Class III IDE (US COMMAND & Australia SWITCH); Investigational, Not FDA Approved):** Completed 4-patient and 6-patient Australian trial cohorts plus US IDE enrollment; backed by AUD $305M Series D round context including AUD $54M NRFC investment.
+Early neurotechnology teams routinely estimate reimbursement from optimistic list prices while ignoring regional payer denials and hospital supply budgets. NeuroReimburse & Payer OS is a prototype, not certified coding advice: the CSV upload route assumes FDA Breakthrough status and an existing Category I CPT code without verifying either, omits non-device inpatient stay costs such as operating room and anesthesia overhead, and runs on a test server not configured for HIPAA patient privacy. Real reimbursement readiness requires review by certified medical coders, binding hospital payer-contract fee schedules, formal CMS NTAP or Transitional Coverage for Emerging Technologies filings, and regional Local Coverage Determination evidence packages.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **RNS:** Responsive neurostimulation — an implanted device that listens for early seizure patterns and sends a short pulse only when a seizure starts.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
+
+- **ASP (Average Selling Price):** The net price a hospital pays a manufacturer to purchase one medical device.
+- **CMS (Centers for Medicare & Medicaid Services):** The United States federal agency that runs Medicare and sets national hospital payment rules.
+- **CPT Category I Code (Current Procedural Terminology):** A permanent five-digit United States billing code describing a standard medical procedure with established payment rates.
+- **CSV (Comma-Separated Values):** A plain-text table format where each line is one row and commas separate columns.
+- **FDA Breakthrough Device Designation:** A United States Food and Drug Administration status granting priority review to devices treating life-threatening or irreversibly debilitating conditions.
+- **HIPAA (Health Insurance Portability and Accountability Act):** The United States federal law setting privacy and security rules for identifiable patient health records.
+- **LCD (Local Coverage Determination):** A regional policy written by a Medicare contractor explaining when a procedure is considered medically necessary and payable.
+- **MS-DRG (Medicare Severity Diagnosis-Related Group):** A fixed lump-sum payment Medicare pays a hospital for an entire inpatient stay based on the diagnosis and procedure.
+- **NTAP (New Technology Add-on Payment):** A temporary extra Medicare payment helping hospitals cover the cost of newly approved, high-cost medical devices.
+- **Prior Authorization:** Written approval required from an insurer before a hospital performs an expensive procedure to confirm the insurer will pay.
+- **SHA-256:** A cryptographic hash function that generates a 64-character fingerprint of a report so later edits can be detected.
+- **SQLite:** A local single-file database used by the server to store audit runs and receipts.
+- **TCET (Transitional Coverage for Emerging Technologies):** A Medicare pathway providing faster national coverage review for eligible FDA Breakthrough devices.
+- **VAC (Value Analysis Committee):** A hospital board of clinicians and finance leaders that approves or rejects new medical devices based on clinical benefit and financial impact.

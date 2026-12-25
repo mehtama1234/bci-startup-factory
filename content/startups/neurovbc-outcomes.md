@@ -1,44 +1,38 @@
-# NeuroVBC Outcomes · check screen (neurovbc-outcomes) — First-Principles Technical & Commercial Writeup
+# NeuroVBC Outcomes
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Paste rows of milestone checks, each with a status, and see whether at least 85% passed. Use made-up rows only, never real patient records.
-> **Primary API Endpoint:** `POST /api/neurovbc-outcomes/verify` | **Live Path:** `/p/neurovbc-outcomes/`
+> **Summary:** Audits batches of neuro-rehabilitation milestone records fail-closed against an 85.0% value-based care attainment line, blocking verdicts whenever rows are unclear, blank, or unaccounted for.
+> **Primary API Endpoint:** `POST /api/neurovbc-outcomes/verify`
+> **Live Path:** `/p/neurovbc-outcomes/`
 
-## 1. Deep five-whys analysis explains why NeuroVBC Outcomes · check screen catches failures before teams lose months of rework
+## 1. Deep five-whys analysis of why value-based care contracts for brain implants break down during outcomes audits
 
-- **Why 1 — What exact failure happens without NeuroVBC Outcomes · check screen?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroVBC Outcomes · check screen eliminate silent pass bugs?** Every input sent to `POST /api/neurovbc-outcomes/verify` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do health insurers demand outcomes-based contracts for high-cost brain implants?** Implantable neurotechnology carries upfront hardware and surgical costs often exceeding $60,000 to $120,000 per patient, so payers increasingly tie full reimbursement or clawback rebates to documented functional recovery milestones at 60, 90, and 365 days.
+- **Why 2 — Why do manual clinic milestone tallies trigger payer disputes and delayed payments?** Clinics frequently export rehabilitation logs containing ambiguous status entries such as `pending`, blank cells, or missing rows; when spreadsheets silently ignore blanks or treat pending entries as passed, the reported attainment percentage is inflated and fails payer audit.
+- **Why 3 — Why does floating-point rounding near a contract threshold create financial disputes?** Under an 85.0% value-based care line, a batch where 16 of 19 rows pass equals 84.21%, whereas rounding shortcuts or inconsistent denominator rules can shift a cohort across the clawback boundary and trigger tens of thousands of dollars in contested rebates.
+- **Why 4 — Why must every row be accounted for before issuing a pass verdict?** If a batch reports 20 total milestone checks but only accounts for 17 passed and 2 failed, the missing row could conceal a dropped patient or device non-use event; accepting an incomplete denominator invalidates the entire cohort audit.
+- **Why 5 — How does NeuroVBC Outcomes enforce unambiguous contract math?** It requires exact integer accounting (`passed_rows + blocked_rows + unclear_rows == total_rows`), blocks passing whenever any row is unclear (`unclear_rows > 0`), evaluates exact cross-multiplied threshold math (`passed_rows × 100.0 >= 85.0 × total_rows`), and saves every check with a SHA-256 receipt.
 
-## 2. Focused Ultrasound & BBB Opening holds 74/100 open patent white space around NeuroVBC Outcomes · check screen
+## 2. Exact limits and pass/hold rules verified by NeuroVBC Outcomes
 
-- **Focused Ultrasound & BBB Opening** (Crowded: 58/100 | Open White Space: 74/100): Closed-loop EEG or TD-fNIRS triggered low-intensity focused ultrasound (LIFU) enforcing real-time Mechanical Index (MI) and Thermal Index (TI) hard-blocks; CT-free optical and acoustic hybrid skull-thickness estimation.
-- **Wireless Power & SAR Safety** (Crowded: 68/100 | Open White Space: 64/100): Closed-loop tissue-heating throttling that ties on-die bioheat models (ISO 14708-3 2.0 C delta-T cap) directly to transmitter power cutback; Distance- and link-quality-gated wireless command authentication paired with.
+- **Strict integer and range validation (`POST /api/neurovbc-outcomes/verify`):** Accepts a JSON object with four non-negative integers: `total_rows`, `passed_rows`, `blocked_rows`, and `unclear_rows`, each bounded between `0` and `1,000,000` (`MAX_ROWS_LIMIT`). Booleans, nulls, strings, fractional floats, or non-finite values fail closed with HTTP 400.
+- **Zero-leakage row accounting:** The server computes `accounted = passed_rows + blocked_rows + unclear_rows`. If `accounted > total_rows`, it returns HTTP 400 (`row_counts_exceed_total`). If `total_rows − accounted > 0`, it returns HTTP 400 (`unaccounted_rows`). An empty batch (`total_rows == 0`) always returns `passed = false` and `pass_pct = 0.0`.
+- **Exact 85.0% attainment gate (`PASS_THRESHOLD_PCT = 85.0`):** Displays `pass_pct = round((passed_rows / total_rows) × 100.0, 1)`, but evaluates the pass condition using exact cross-multiplication: `(passed_rows × 100.0) >= (85.0 × total_rows)`. A batch passes only when `total_rows > 0`, `unclear_rows == 0`, `unaccounted == 0`, and the exact 85.0% threshold is met.
+- **CSV status-word taxonomy in the browser check screen:** Requires a `status` header column and uniform column counts on every row. Only `pass`, `passed`, `done`, and `ok` count as passed; only `fail`, `error`, `rejected`, and `denied` count as blocked; every other label or blank cell is classified as unclear and halts a passing verdict until resolved.
+- **Thread-safe receipt logging:** Every verified request writes under a re-entrant lock (`_STORE_LOCK`) to SQLite and returns `project_id`, `run_id`, and a 64-character `receipt_sha256` alongside all row counts and `threshold_pct`.
 
-## 3. Peer-reviewed evidence from Science Translational Medicine defines the exact technical bar to clear
+## 3. Where current practice fails and what evidence reviewers require
 
-- **2021 (Science Translational Medicine) — Long-term brain network reorganization predicts responsive neurostimulation outcomes for focal epilepsy:** Uses long-term implanted recordings from responsive neurostimulators to predict which epilepsy patients will achieve major seizure reductions. Challenge: Responsive neurostimulation takes months to reshape seizure networks, so doctors lacked an early biomarker to tell responders from non-responders.
-- **2016 (Science Translational Medicine) — Clinical trial of blood-brain barrier disruption by pulsed ultrasound:** Temporarily opens the blood-brain barrier in brain tumor patients using pulsed ultrasound and microbubbles so chemotherapy can reach the brain. Challenge: Too little acoustic pressure leaves the barrier closed, while too much causes vessel bleeding or tissue heating; cavitation must stay tightly controlled.
-- **2025 (Nature Biomedical Engineering) — Long-term unsupervised recalibration of cursor-based intracortical brain–computer interfaces using a hidden Markov model:** Keeps an implanted BCI cursor accurate over months without forcing the patient through tedious daily recalibration drills. Challenge: Micro-motion and scar tissue shift which neurons an electrode hears from day to day, causing decoders to drift unless software adapts safely on its own.
-
-## 4. Active clinical trials led by Synchron Australia Pty Ltd, Insightec Ltd. show the endpoints reviewers require
-
-- **NCT03834857 (Synchron Australia Pty Ltd — First-in-Human Feasibility):** Checks whether a brain-vein stent implant stays open and safe for 12 months while patients text, email, and bank online at home.
-- **NCT05317858 (Insightec Ltd. — Phase 2 / Pivotal Oncology):** Checks whether opening the blood-brain barrier with ultrasound lets standard cancer drugs reach brain tumors better and control tumor growth.
-
-## 5. Adjacent peer companies including Neuralink, Synchron show where hardware crowds and software stays open
-
-- **Neuralink (Intracortical Thread BCI — Class III IDE (US Telepathy/PRIME + UK GB-PRIME); FDA Speech Breakthrough Designation; Not FDA Approved):** Clinical trials ongoing across US, Canada, and UK (21 Telepathy participants reported; transdural insertion milestone announced; $650M Series E in 2025).
-- **Synchron (Endovascular Stent-Electrode BCI — Class III IDE (US COMMAND & Australia SWITCH); Investigational, Not FDA Approved):** Completed 4-patient and 6-patient Australian trial cohorts plus US IDE enrollment; backed by AUD $305M Series D round context including AUD $54M NRFC investment.
-- **Paradromics (High-Data-Rate Intracortical Microwire BCI — Class III IDE (Connect-One EFS); FDA Breakthrough Device Designation; Not FDA Approved):** Completed first-in-human Connexus BCI implantation and real-time speech demonstration; FDA approved recruitment expansion across three U.S. academic centers.
+- **Unresolved ambiguity between counting rows and adjudicating patient outcomes:** In real neuro-rehabilitation programs, a single patient often generates multiple milestone rows (typing speed, home setup time, daily use hours, 90-day retention). Counting raw rows without clinician-verified patient-level deduplication can over-weight patients who complete easy early milestones while missing long-term non-responders.
+- **Required real-world evidence beyond this prototype:** NeuroVBC Outcomes is an operational tally checker using a fixed 85.0% example line and an unlinked $120,000 example clawback calculator; it does not verify clinical improvement or settle real claims. Payers and health systems still require signed clinician outcome attestations, Electronic Health Record (EHR) source verification, HIPAA-compliant audit logging, and executed value-based purchasing contracts defining exact rebate triggers.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **SAR:** Specific absorption rate — the amount of radio-wave energy absorbed per kilogram of body tissue, measured in watts per kilogram.
-- **BBB:** Blood-brain barrier — the tight layer of cells lining brain blood vessels that keeps most drugs and large molecules out of brain tissue.
+
+- **Clawback:** A contract provision requiring a device manufacturer or provider to refund part of a payment to an insurer when patient outcomes fall below an agreed target.
+- **CSV:** Comma-Separated Values — a plain-text table format with one record per line and columns separated by commas.
+- **EHR:** Electronic Health Record — the official digital medical chart maintained by a hospital or clinic for each patient.
+- **Fail-Closed:** A software safety rule where any missing, invalid, or ambiguous input automatically produces a hold or error rather than silently passing.
+- **HIPAA:** Health Insurance Portability and Accountability Act — the U.S. federal law governing privacy and security of patient medical records.
+- **Neuro-Rehabilitation:** Structured clinical therapy helping patients recover movement, speech, or daily independence after a brain or nerve injury.
+- **SHA-256:** A 64-character mathematical fingerprint computed from a verification result so any later edit to the numbers is immediately detectable.
+- **VBC:** Value-Based Care — a healthcare payment model in which part or all of reimbursement depends on patients reaching measurable clinical goals rather than volume of procedures.

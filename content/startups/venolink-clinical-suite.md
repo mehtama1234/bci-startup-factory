@@ -1,45 +1,50 @@
-# VenoLink Clinical Suite (venolink-clinical-suite) — First-Principles Technical & Commercial Writeup
+# VenoLink Clinical Suite
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Holds each vein segment up against size limits we set ourselves for a planned brain-signal stent. It is for device engineers and clinical researchers. This is an untested prototype.
-> **Primary API Endpoint:** `POST /api/venolink/verify` | **Live Path:** `/p/venolink-clinical-suite/`
+> **Summary:** Screens brain-vein measurements segment by segment against planned endovascular stent limits alongside 10-year wire fatigue and 3-tesla MRI heating threshold checks.
+> **Primary API Endpoint:** `POST /api/venolink/upload-vessels`
+> **Live Path:** `/p/venolink-clinical-suite/`
 
-## 1. Deep five-whys analysis explains why VenoLink Clinical Suite catches failures before teams lose months of rework
+## 1. Deep five-whys behind pre-implant vein sizing and chronic mechanical screening
 
-- **Why 1 — What exact failure happens without VenoLink Clinical Suite?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does VenoLink Clinical Suite eliminate silent pass bugs?** Every input sent to `POST /api/venolink/verify` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do endovascular brain-computer interface trials screen out a large share of candidate patients before catheter placement?** Because a sensor-carrying stent placed inside the superior sagittal sinus must match the patient's vein width, narrowing, and bend angles closely; a vein that is too narrow risks blocking blood outflow, while a vein that is too wide prevents electrodes from pressing against the vessel wall.
+- **Why 2 — Why can a single tight bend or narrowed segment along the vein stop an implantation plan?** Because advancing a stent-electrode array around a sharp curve or through a narrowed lumen increases mechanical strain on the vessel wall and can prevent the stent from opening cleanly over the motor cortex.
+- **Why 3 — Why must vessel geometry be evaluated alongside 10-year wire fatigue?** Because every heartbeat and breath flexes the brain and neck slightly, subjecting implanted lead wires to roughly 350 million bending cycles over a 10-year service life; if cyclic strain approaches the metal's endurance limit, wires fracture and the implant stops recording.
+- **Why 4 — Why is 3-tesla MRI radiofrequency heating a critical screening gate for implanted leads?** Because long conductive wires inside a hospital MRI scanner absorb radiofrequency energy and concentrate it as heat at the electrode tips, and warming tissue more than 2.0 °C can injure the surrounding brain or vessel wall.
+- **Why 5 — Why does VenoLink Clinical Suite enforce hard segment-by-segment vessel bounds and fail-closed mechanical/MRI checks before exporting study notes?** Because catching an out-of-window vein segment, an unsafe wire strain margin, or an excessive tip-heating figure on a computer screen prevents unsafe surgical planning and creates a SHA-256 fingerprinted screening record for engineering and hospital teams.
 
-## 2. Low-Power CMOS AFE & Neural Decoders holds 72/100 open patent white space around VenoLink Clinical Suite
+## 2. Exact limits and pass/hold rules verified by VenoLink Clinical Suite
 
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
-- **Closed-Loop Stimulation** (Crowded: 78/100 | Open White Space: 52/100): Three-link hardware-enforced safety: coupling ML decoder uncertainty and Shannon charge-density limits (k <= 1.80, <= 30 uC/cm2) to an independently powered hardware cutoff; Deterministic pre-validated fallback.
+VenoLink Clinical Suite runs vessel sizing on `POST /api/venolink/upload-vessels`, standalone wear and MRI checks on `POST /api/venolink/verify`, and exports via `GET /api/venolink/export.pdf` and `GET /api/venolink/export.zip`:
 
-## 3. Peer-reviewed evidence from Nature Neuroscience, The Lancet Neurology defines the exact technical bar to clear
+- **Venogram vessel sizing (`_parse_vessels_csv`):**
+  - Accepts CSV tables up to `1 MB` and `5,000 rows` with required numeric columns `lumen_diameter_mm` (valid `(0, 100]`), `stenosis_pct` (`[0, 100]`), and `tortuosity_deg` (`[0, 180]`). Rejects blank, non-numeric, or out-of-range cells.
+  - Pass rule across all segments: `min_lumen_diameter_mm >= 2.4 mm`, `max_lumen_diameter_mm <= 6.0 mm`, `max_stenosis_pct <= 35.0%`, and `max_tortuosity_deg <= 65.0°`.
+- **10-year lead mechanical fatigue (`verify_lead_mech_fatigue`):**
+  - Models `35,000,000 * target_service_years` pulsatility cycles (`350,000,000` cycles for 10 years) on `MP35N_COIL` wire with an endurance strain limit of `0.65%`.
+  - Computes `fatigue_safety_factor = effective_endurance / peak_cyclic_strain_pct` (default strain `0.22%` yields `2.95x`; any strain above `0.325%` drops below `2.0x` and triggers `FATIGUE_SF_LOW`).
+  - Pass rules: `fatigue_safety_factor >= 2.0x`, feedthrough helium leak rate `<= 1.0e-8 atm*cm³/s` (MIL-STD-883 Method 1014), bend radius ratio `>= 1.5x`, and anchor pull retention `>= 2.0 N` (ISO 14708-3).
+- **3-tesla MRI RF heating and force screen (`verify_mri_rf_conditional`):**
+  - Compares user-entered `rf_tip_delta_t_c` (default `1.15 °C`) against the `<= 2.0 °C` ceiling (`ASTM_F2182_RF_HEATING_FAIL` above `2.0 °C`). Note: this tool compares the supplied number against the limit and does not calculate electromagnetic heating.
+  - Fixed baseline rules: magnetic displacement force ratio `< 1.0` (ASTM F2052), torque ratio `< 1.0` (ASTM F2213), gradient-induced voltage `< 0.25 V` (ISO/TS 10974), and passive MRI-Safe mode switch verified.
 
-- **2025 (Nature Neuroscience) — A streaming brain-to-voice neuroprosthesis to restore naturalistic communication:** Turns brain surface signals into audible synthesized voice in real time as a person silently attempts to speak, without waiting for a full sentence to finish. Challenge: Sentence-level decoders introduce awkward multi-second pauses that break natural conversation, while streaming audio synthesis must stay intelligible on noisy.
-- **2020 (The Lancet Neurology) — Subthalamic nucleus deep brain stimulation with a multiple independent constant current-controlled device in Parkinson's disease (INTREPID): a multicentre, double-blind, randomised, sham-controlled study:** Improves Parkinson's motor-on time without dyskinesia by giving each DBS contact an independent constant-current source to shape the electric field. Challenge: Brain tissue impedance varies around the lead, so older single-source voltage stimulators leak current into nearby fiber tracts and cause speech or tingling.
-- **2016 (Science Translational Medicine) — Clinical trial of blood-brain barrier disruption by pulsed ultrasound:** Temporarily opens the blood-brain barrier in brain tumor patients using pulsed ultrasound and microbubbles so chemotherapy can reach the brain. Challenge: Too little acoustic pressure leaves the barrier closed, while too much causes vessel bleeding or tissue heating; cavitation must stay tightly controlled.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Synchron Inc., Synchron Australia Pty Ltd show the endpoints reviewers require
-
-- **NCT05035823 (Synchron Inc. — US IDE Early Feasibility):** Tracks device-related serious adverse events through 12 months after threading the stent-electrode into a brain vein without open skull surgery.
-- **NCT03834857 (Synchron Australia Pty Ltd — First-in-Human Feasibility):** Checks whether a brain-vein stent implant stays open and safe for 12 months while patients text, email, and bank online at home.
-
-## 5. Adjacent peer companies including Inbrain Neuroelectronics, Forest Neurotech show where hardware crowds and software stays open
-
-- **Inbrain Neuroelectronics (Nanoporous Graphene Cortical & Subcortical Interface — FDA Breakthrough Device Designation (Parkinson's); First-in-Human Clinical Brain Mapping Trial):** Completed world's first human graphene BCI brain-mapping procedure in neuro-oncology; holds FDA Breakthrough Device designation for Parkinson's network modulation.
-- **Forest Neurotech (Implantable Acoustic-Window Functional Ultrasound — UK Exploratory Clinical Study (HRA / ARIA-funded Forest-1); Pre-commercial Research):** Operating under the name Arbor Neuroscience (Convergent Research FRO); conducting Forest-1 UK exploratory clinical study imaging brain states through a craniectomy window.
-- **Nudge (Non-Invasive Phased-Array tFUS — Investigational Clinical Feasibility / IRB Studies (Targeting FDA IDE → De Novo/PMA)):** Raised $100M Series A (Thrive Capital / Greenoaks); built Nudge Zero human clinical research ultrasound system for deep-brain imaging and modulation.
+Hospital teams often review venogram measurements in unvalidated spreadsheets where a single mistyped cell or one narrow segment can be overlooked, while engineers track fatigue and MRI numbers in separate files. VenoLink Clinical Suite is a computer-only screening prototype: its vessel limits are internal design targets, its upload route uses fixed defaults for fatigue and MRI checks, and its study-planning readiness checklist is marked as an unassessed placeholder. Before any human implantation, teams require independent neuroradiologist review of the raw CT or MR venogram, accredited benchtop flex-fatigue testing (ISO 14708-3), physical RF phantom calorimetry (ASTM F2182 and ISO/TS 10974), Institutional Review Board (IRB) approval, and an FDA Investigational Device Exemption (IDE).
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **DBS:** Deep brain stimulation — a thin wire placed inside a deep brain region that sends timed electrical pulses to calm abnormal firing.
-- **tFUS:** Transcranial focused ultrasound — sound waves aimed from outside the head through the skull to reach one small spot inside the brain without surgery.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.
+
+- **Endovascular Stent-Electrode:** A flexible mesh tube carrying recording sensors that is guided through blood vessels to sit next to the brain without opening the skull.
+- **Superior Sagittal Sinus (SSS):** The large vein running front to back along the top midline of the brain, directly adjacent to the motor cortex.
+- **Venogram:** A CT or MRI scan using contrast dye to map the exact size and shape of veins.
+- **Lumen Diameter:** The clear inside width of a blood vessel, measured in millimeters (mm).
+- **Stenosis:** Narrowing of a blood vessel's inside opening, expressed as a percentage.
+- **Tortuosity:** How sharply a blood vessel curves or bends, measured in degrees (°).
+- **MP35N:** A corrosion-resistant nickel-cobalt-chromium-molybdenum alloy widely used for chronic implantable medical leads.
+- **Cyclic Strain and Endurance Limit:** The percentage a wire stretches on each heartbeat or movement cycle, compared with the maximum strain the metal can survive for hundreds of millions of cycles without breaking.
+- **Helium Leak Rate (MIL-STD-883 Method 1014):** A bench test measuring whether microscopic gaps exist in a sealed implant housing, expressed in atmosphere-cubic-centimeters per second (`atm*cm³/s`).
+- **3-Tesla (3T) MRI:** A standard high-field hospital magnetic resonance imaging scanner.
+- **ISO/TS 10974 and ASTM F2182 / F2052 / F2213:** International test standards governing radiofrequency heating, magnetic pull force, torque, and induced voltage on active medical implants inside MRI scanners.
+- **ISO 14708-3:** The international safety standard for active implantable neurostimulators and recording devices.
+- **IRB (Institutional Review Board) and FDA IDE (Investigational Device Exemption):** The hospital ethics board approval and U.S. FDA permission required before testing an unapproved implantable device in human volunteers.
+- **SHA-256 Fingerprint:** A 64-character tamper-check code included in exported ZIP packs that changes if any value in the record is altered.

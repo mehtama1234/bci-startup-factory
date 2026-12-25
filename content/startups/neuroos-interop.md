@@ -1,45 +1,44 @@
-# NeuroOS Interop (neuroos-interop) — First-Principles Technical & Commercial Writeup
+# NeuroOS Universal Interop Hub
 
 > **Category:** Clinical & Operations Software
-> **Summary:** A bridge is the software that turns decoded brain signals into mouse or switch input on iOS, macOS, Windows or a headset. Type two numbers you measured; read pass or hold.
-> **Primary API Endpoint:** `POST /api/interop/certify` | **Live Path:** `/p/neuroos-interop/`
+> **Summary:** Checks brain-computer interface software bridges against fixed timing ceilings for clock jitter and human-interface input delay, alongside zero-trust raw-stream sandboxing and offline fallback controls.
+> **Primary API Endpoint:** `POST /api/interop/certify`
+> **Live Path:** /p/neuroos-interop/
 
-## 1. Deep five-whys analysis explains why NeuroOS Interop catches failures before teams lose months of rework
+## 1. Deep five-whys behind cross-platform BCI timing, sandboxing, and offline fallback
 
-- **Why 1 — What exact failure happens without NeuroOS Interop?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroOS Interop eliminate silent pass bugs?** Every input sent to `POST /api/interop/certify` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why can a paralyzed patient not use one brain implant smoothly across a phone, laptop, and tablet?** Every brain-computer interface startup builds its own proprietary protocol to send decoded cursor clicks or keystrokes. When a patient switches from a Windows desktop to an iOS tablet or virtual-reality headset, the bridge breaks or requires custom accessibility workarounds.
+- **Why 2 — Why does a small timing delay ruin cursor control and typing speed?** Human motor feedback loops rely on tight visual confirmation of intended movement. When end-to-end input delay from decoded neural intent to cursor motion exceeds 15 milliseconds on top of neural decoding windows, users overshoot targets, make repeated corrections, and experience rapid mental fatigue.
+- **Why 3 — Why does clock jitter corrupt multi-device neural decoding?** Synchronizing brain recordings with eye trackers, display refreshes, or robotic limbs requires every sensor stream to share a single timebase. If Lab Streaming Layer clock jitter drifts past one millisecond, event-locked brain potentials smear across time bins and decoder accuracy drops sharply.
+- **Why 4 — Why is exposing raw brain waveforms to third-party applications a severe privacy hazard?** Raw neural streams carry involuntary emotional, attention, and clinical biomarkers unrelated to the button a user meant to click. If ordinary consumer apps can subscribe directly to raw voltage streams instead of receiving only the final decoded intent token, any third-party app can harvest private cognitive data.
+- **Why 5 — Why must basic assistive cursor and speech control work completely offline?** Patients who rely on a brain interface to call a caregiver, type emergency messages, or operate a wheelchair cannot lose communication when hospital Wi-Fi drops or a cloud server goes down. Enforcing local offline fallback alongside tight timing and sandboxing keeps daily assistive control reliable.
 
-## 2. Focused Ultrasound & BBB Opening holds 74/100 open patent white space around NeuroOS Interop
+## 2. Exact limits and pass/hold rules verified by NeuroOS Universal Interop Hub
 
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
-- **Focused Ultrasound & BBB Opening** (Crowded: 58/100 | Open White Space: 74/100): Closed-loop EEG or TD-fNIRS triggered low-intensity focused ultrasound (LIFU) enforcing real-time Mechanical Index (MI) and Thermal Index (TI) hard-blocks; CT-free optical and acoustic hybrid skull-thickness estimation.
+`POST /api/interop/certify` validates incoming JSON fail-closed (rejecting payloads over 1 MiB, non-finite numbers, invalid types, and control characters in `os_bridge_name`) and sets `interop_certified` to `true` only when zero violations occur:
 
-## 3. Peer-reviewed evidence from Nature Neuroscience, Science defines the exact technical bar to clear
+- **Lab Streaming Layer clock jitter (`lsl_clock_jitter_ms`):** Must be `<= 1.0` ms across synchronized devices (accepted numeric input `0.0` to `10,000.0` ms).
+- **Human Interface Device input latency (`hid_bridge_latency_ms`):** Must be `<= 15.0` ms from decoded neural intent to native operating-system cursor or switch action (accepted numeric input `0.0` to `100,000.0` ms).
+- **Standardized metadata compliance (`ieee_p2731_compliant`):** Boolean check requiring IEEE P2731 unified brain-computer interface metadata export.
+- **Zero-trust raw-stream sandbox (`raw_stream_sandbox_blocked`):** Boolean check confirming third-party apps receive only intent tokens and cannot read raw neural waveforms.
+- **Offline local-inference fallback (`offline_fallback_verified`):** Boolean check confirming basic cursor and speech control function without live cloud connectivity.
+- **Target OS count and receipt:** Records `supported_os_targets` (integer `1` to `20`, default `4`) and logs each run in SQLite with a `project_id` and `receipt_sha256` digest. Note that the browser screen currently asks only for the two timing measurements and marks the safety and IEEE P2731 booleans as untested.
 
-- **2025 (Nature Neuroscience) — A streaming brain-to-voice neuroprosthesis to restore naturalistic communication:** Turns brain surface signals into audible synthesized voice in real time as a person silently attempts to speak, without waiting for a full sentence to finish. Challenge: Sentence-level decoders introduce awkward multi-second pauses that break natural conversation, while streaming audio synthesis must stay intelligible on noisy.
-- **2021 (Science) — A brain-computer interface that evokes tactile sensations improves robotic arm control:** Cuts robotic arm grasp times in half by writing artificial touch signals directly back into the human sensory cortex. Challenge: Stimulation pulses on sensory electrodes create large electrical artifacts that can blind nearby motor-recording channels unless blanking and charge recovery.
-- **2025 (Nature Biomedical Engineering) — Holographic transcranial ultrasound neuromodulation enhances stimulation efficacy by cooperatively recruiting distributed brain circuits:** Shapes transcranial ultrasound waves across multiple deep brain nodes at once so non-invasive stimulation hits distributed networks cleanly. Challenge: Human skull bone scatters and bends sound waves differently in every person, making single-spot targeting imprecise without phase-aberration modeling.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Synchron Inc., Synchron Australia Pty Ltd show the endpoints reviewers require
-
-- **NCT05035823 (Synchron Inc. — US IDE Early Feasibility):** Tracks device-related serious adverse events through 12 months after threading the stent-electrode into a brain vein without open skull surgery.
-- **NCT03834857 (Synchron Australia Pty Ltd — First-in-Human Feasibility):** Checks whether a brain-vein stent implant stays open and safe for 12 months while patients text, email, and bank online at home.
-
-## 5. Adjacent peer companies including Inbrain Neuroelectronics, OpenBCI show where hardware crowds and software stays open
-
-- **Inbrain Neuroelectronics (Nanoporous Graphene Cortical & Subcortical Interface — FDA Breakthrough Device Designation (Parkinson's); First-in-Human Clinical Brain Mapping Trial):** Completed world's first human graphene BCI brain-mapping procedure in neuro-oncology; holds FDA Breakthrough Device designation for Parkinson's network modulation.
-- **OpenBCI (Open-Source Biosensing & XR EEG/EMG Platform — Research & Developer Hardware (Non-Medical Open-Source Electronics)):** Commercial research/developer hardware company shipping Cyton/Ganglion biosensing boards, Ultracortex headsets, and Galea XR biosensing rigs.
-- **Neuralink (Intracortical Thread BCI — Class III IDE (US Telepathy/PRIME + UK GB-PRIME); FDA Speech Breakthrough Designation; Not FDA Approved):** Clinical trials ongoing across US, Canada, and UK (21 Telepathy participants reported; transdural insertion milestone announced; $650M Series E in 2025).
+Most brain-interface software teams measure latency informally on a single developer laptop and grant full raw-stream permissions to every companion app during early pilots, leaving clock drift, privacy leaks, and cloud-outage failures undetected until clinical home deployment. NeuroOS Universal Interop Hub is a software-only bench-number checker whose 1.0 ms and 15.0 ms ceilings are internal working assumptions rather than ratified regulatory standards; it does not connect to hardware or inspect packet captures. Commercial release still requires hardware oscilloscope latency measurements, Bluetooth Special Interest Group qualification for wireless Human Interface Device profiles, operating-system platform certification such as Apple MFi where applicable, and independent penetration testing of the application sandbox.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.
-- **BBB:** Blood-brain barrier — the tight layer of cells lining brain blood vessels that keeps most drugs and large molecules out of brain tissue.
+
+- **BCI (Brain-Computer Interface):** A hardware and software system that translates brain signals into digital control commands such as cursor movement or text entry.
+- **Bluetooth SIG (Special Interest Group):** The industry standards body that qualifies wireless Bluetooth products for compatibility and trademark use.
+- **Clock jitter:** Short-term variation in the timing alignment between two or more digital devices sharing a clock.
+- **Fail-closed:** A software rule where missing, malformed, or out-of-range inputs trigger an error or hold instead of passing.
+- **HID (Human Interface Device):** A standard operating-system input class—used by mice, keyboards, and assistive switches—that computers recognize without custom drivers.
+- **IEEE P2731:** A working standard from the Institute of Electrical and Electronics Engineers defining shared data formats and metadata terms for brain-computer interfaces.
+- **Intent token:** A discrete decoded user command, such as "left click" or "select letter A," stripped of the underlying raw brain-wave recording.
+- **LSL (Lab Streaming Layer):** An open-source networking protocol used in neuroscience labs to synchronize time-stamped data streams across multiple sensors and computers.
+- **MFi (Made for iPhone):** Apple's hardware licensing and certification program for external accessories that connect to iOS devices.
+- **SHA-256:** A cryptographic hash function that produces a 64-character fingerprint of a record to detect later tampering.
+- **SQLite:** A local single-file relational database used here to record audit runs and receipts.
+- **Zero-trust sandbox:** A security boundary that denies every third-party application access to sensitive raw data by default and exposes only explicitly permitted outputs.

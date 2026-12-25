@@ -1,43 +1,44 @@
-# RetinaPulse Clinical · studio overview · untested idea (retinapulse-clinical) — First-Principles Technical & Commercial Writeup
+# RetinaPulse Clinical
 
 > **Category:** Hardware Engineering Studio
-> **Summary:** RetinaPulse Clinical is our untested idea: a chip under the retina, powered by light from camera glasses. This studio holds a working model of the safety software we would build first.
-> **Primary API Endpoint:** `POST /api/physics/evaluate` | **Live Path:** `/apps/retinapulse-clinical`
+> **Summary:** Wire-free subretinal silicon photovoltaic microchip powered by pulsed 880 nm near-infrared light from camera glasses to restore central form vision in geographic atrophy and Stargardt retinal degeneration.
+> **Primary API Endpoint:** `POST /api/physics/evaluate`
+> **Live Path:** `/apps/retinapulse-clinical`
 
-## 1. Deep five-whys analysis explains why RetinaPulse Clinical · studio overview · untested idea catches failures before teams lose months of rework
+## 1. Deep five-whys on why central retinal blindness needs wire-free photovoltaic pixels gated by ocular thermal and charge limits
 
-- **Why 1 — What exact failure happens without RetinaPulse Clinical · studio overview · untested idea?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does RetinaPulse Clinical · studio overview · untested idea eliminate silent pass bugs?** Every input sent to `POST /api/physics/evaluate` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do patients with geographic atrophy from dry age-related macular degeneration (AMD) or Stargardt disease lose the ability to read and recognize faces?** Both diseases destroy the light-sensing photoreceptors (rods and cones) in the central macula, leaving a permanent central blind spot even though the inner retinal bipolar and ganglion neurons that relay signals to the optic nerve remain largely intact.
+- **Why 2 — Why cannot earlier wired retinal implants restore usable reading vision across large patient populations?** Wired epiretinal and subretinal prostheses require routing a physical cable through the eye wall to an external inductive receiver, which complicates surgery, increases infection and retinal detachment risks, and limits electrode count to a few dozen coarse pixels.
+- **Why 3 — Why does a wireless subretinal photovoltaic chip powered by near-infrared glasses eliminate intraocular cables?** Each microscopic silicon pixel on the chip acts as its own solar cell and stimulating electrode: camera glasses project the visual scene as pulsed `880 nm` near-infrared light through the natural pupil, and each pixel directly converts local light into biphasic electrical current to stimulate adjacent bipolar cells.
+- **Why 4 — Why does increasing near-infrared brightness or shrinking pixel size quickly hit hard physical safety walls?** Raising projected light intensity to drive stronger neural responses increases average retinal irradiance and risks cooking delicate eye tissue past `ANSI Z136.1` ocular thermal limits, while shrinking pixel pitch concentrates stimulating current onto a smaller electrode disk and drives electrochemical charge density toward tissue-damaging levels.
+- **Why 5 — Why does RetinaPulse Clinical enforce average ocular irradiance and the Shannon electrochemical damage ceiling together in one fail-closed gate?** A photovoltaic eye implant can only restore functional central vision safely if every combination of laser irradiance, duty cycle, pulse width, and pixel pitch stays simultaneously below the `2.0 mW/mm^2` ocular thermal ceiling and below the conservative `1.85` Shannon electrochemical stimulation limit.
 
-## 2. Wireless Power & SAR Safety holds 64/100 open patent white space around RetinaPulse Clinical · studio overview · untested idea
+## 2. Exact physical and regulatory limits verified by RetinaPulse Clinical
 
-- **Wireless Power & SAR Safety** (Crowded: 68/100 | Open White Space: 64/100): Closed-loop tissue-heating throttling that ties on-die bioheat models (ISO 14708-3 2.0 C delta-T cap) directly to transmitter power cutback; Distance- and link-quality-gated wireless command authentication paired with.
-- **Hermetic Packaging & Feedthroughs** (Crowded: 76/100 | Open White Space: 54/100): Built-in continuous moisture, impedance, and seal-integrity self-diagnostics integrated directly into regulatory design-history-file (DHF) audit records; Wafer-level silicon-carbide or atomic-layer-deposited thin-film.
+`POST /api/physics/evaluate` strictly validates positive finite numeric inputs (returning HTTP `400` on invalid values: `nir_irradiance_mw_mm2 > 0`, `0 < duty_cycle_pct <= 100.0`, `pulse_width_ms > 0`, and `pixel_pitch_um > 0`) and invokes `evaluate_retinal_pv_implant`. Studio defaults are `nir_irradiance_mw_mm2 = 3.5`, `duty_cycle_pct = 15.0`, `pulse_width_ms = 4.0`, and `pixel_pitch_um = 100.0`, using silicon photodiode responsivity `0.35 A/W`.
 
-## 3. Peer-reviewed evidence from New England Journal of Medicine (NEJM), BCI Society Meeting defines the exact technical bar to clear
+- **Ocular near-infrared thermal ceiling:** Average retinal irradiance is computed as `avg_irr = nir_irradiance_mw_mm2 * (duty_cycle_pct / 100.0)` (`0.525 mW/mm^2` at defaults) and must remain at or below `2.0 mW/mm^2` per the `ANSI Z136.1` ocular maximum permissible exposure (MPE) limit.
+- **Photodiode current generation:** With total pixel area `pixel_area_mm2 = (pixel_pitch_um * 1e-3)^2` and active photodiode fill factor `60%`, incident optical power per pixel is `nir_irradiance_mw_mm2 * pixel_area_mm2 * 0.60`, yielding `photocurrent_ua = optical_power_mw * 0.35 * 1000.0` (`7.35 uA` at `100 um` pitch and `3.5 mW/mm^2`).
+- **Electrode charge density and Shannon stimulation ceiling:** With the active stimulating electrode occupying `20%` of pixel area (`elec_area_cm2 = pixel_area_mm2 * 0.20 * 1e-2`), charge per pulse is `q_uc = photocurrent_ua * (pulse_width_ms * 1000.0) * 1e-6` (`0.0294 uC` at defaults) and charge density is `d_uc_cm2 = q_uc / elec_area_cm2` (`1470.0 uC/cm^2`). The electrochemical safety index `shannon_k = log10(d_uc_cm2) + log10(q_uc)` (`1.636` at defaults) must remain at or below `1.85`.
+- **Fail-closed governance and Class III regulatory pathway:** Any limit breach or non-finite computed output trips `bci-physics-fail-closed`, enqueues a high-severity item in `HitlQueue`, and logs a SHA-256 record in `AuditLedger`. Regulatory planning targets `Class III (CE Mark / FDA HDE → PMA)` governed by `FDA 21 CFR 812 (IDE)`, `ISO 14708-3`, `ISO 10993-1`, and `IEC 62304 Class C`, paired with `POYO` as the planned neural decoding model.
 
-- **2025 (New England Journal of Medicine (NEJM)) — Subretinal Photovoltaic Implant to Restore Vision in Geographic Atrophy Due to AMD:** Restores central letter and word reading in patients blinded by geographic atrophy from dry age-related macular degeneration using a wireless subretinal chip. Challenge: Subretinal implants must convert pulsed near-infrared camera light into safe local currents inside delicate macular tissue without overheating the retina.
-- **2025 (BCI Society Meeting) — 11th International BCI Meeting 2025, Abstract Book: Building Momentum: Fostering Collaboration in BCI:** Aligns global invasive and wearable BCI teams around shared clinical outcome metrics, caregiver usability, and open public datasets. Challenge: Labs historically reported custom bit-rate or accuracy numbers on tiny cohorts, making honest side-by-side comparison across implants nearly impossible.
-- **2023 (IEEE NER / EMBC) — A Shared Resource for Building Polymer-Based Microelectrode Arrays as Neural Interfaces:** Standardizes fabrication recipes and cleanroom process documentation for flexible polymer neural microelectrode arrays. Challenge: Delamination, trace cracking, and moisture leakage cause polymer thin-film arrays to fail in body fluids unless foundry steps are tightly controlled.
+## 3. Where current research stands and what still blocks clinical adoption
 
-## 4. Active clinical trials led by Science Corporation (formerly Pixium Vision) show the endpoints reviewers require
-
-- **NCT03392324 (Science Corporation (formerly Pixium Vision) — US IDE Early Feasibility):** Evaluates surgical placement safety of the 2x2 mm wireless subretinal chip and early light-pattern perception in US eye hospitals.
-- **NCT04676854 (Science Corporation (formerly Pixium Vision) — Pivotal Registration Study):** Measures how many patients gain at least 0.2 logMAR (two lines on an eye chart) of central vision at 12 months plus serious adverse event rates.
-
-## 5. Adjacent peer companies including Forest Neurotech, MintNeuro show where hardware crowds and software stays open
-
-- **Forest Neurotech (Implantable Acoustic-Window Functional Ultrasound — UK Exploratory Clinical Study (HRA / ARIA-funded Forest-1); Pre-commercial Research):** Operating under the name Arbor Neuroscience (Convergent Research FRO); conducting Forest-1 UK exploratory clinical study imaging brain states through a craniectomy window.
-- **MintNeuro (Fabless Neural Interface CMOS ASICs — Active Implantable & Wearable Semiconductor Subsystem Vendor (B2B Foundry)):** Commercial UK fabless chip spinout from Imperial College London (founded 2022) building custom ultra-low-power neural recording/stimulation ASICs via commercial foundries.
-- **Inbrain Neuroelectronics (Nanoporous Graphene Cortical & Subcortical Interface — FDA Breakthrough Device Designation (Parkinson's); First-in-Human Clinical Brain Mapping Trial):** Completed world's first human graphene BCI brain-mapping procedure in neuro-oncology; holds FDA Breakthrough Device designation for Parkinson's network modulation.
+Pivotal human clinical data from a comparable wireless subretinal photovoltaic implant (Science Corp's PRIMA system) has demonstrated meaningful central letter-reading gains in patients with geographic atrophy from dry AMD: in the 12-month readout, 26 of 32 evaluated participants read clearly more letters on an acuity chart, though 19 of 38 enrolled subjects experienced serious adverse events related to subretinal surgery or device handling. RetinaPulse Clinical is an untested concept with no fabricated silicon chip, projection glasses, or animal data. The primary barriers before clinical adoption are minimizing surgical trauma during subretinal implantation, shrinking pixel pitch below `100 um` to raise reading acuity without crossing the `shannon_k = 1.85` electrochemical limit or losing electric field reach to bipolar cells, and securing durable hospital reimbursement for both the implant kit and months of post-operative low-vision rehabilitation.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
+
+- **ANSI Z136.1 ocular MPE:** The laser safety ceiling specifying the highest average near-infrared irradiance (`2.0 mW/mm^2` in this model) that can reach the retina without causing thermal tissue damage.
+- **Bipolar and ganglion cells:** Inner layers of retinal neurons that relay visual signals from photoreceptors to the optic nerve and remain alive after photoreceptors degenerate in AMD.
+- **Duty cycle:** The percentage of time a pulsed near-infrared projector is actively emitting light during each frame cycle.
+- **Geographic atrophy (dry AMD):** An advanced stage of age-related macular degeneration in which patches of central retinal photoreceptors die, creating permanent central blindness.
+- **HDE → PMA:** FDA Class III approval pathways; a Humanitarian Device Exemption (HDE) serves rare conditions affecting fewer than 8,000 US patients per year, whereas Premarket Approval (PMA) is required for broad commercial indications such as dry AMD.
+- **Near-infrared (880 nm) light:** Invisible electromagnetic radiation just beyond red visible light that passes cleanly through the cornea and lens without blinding remaining peripheral vision.
+- **Photodiode responsivity (`A/W`):** The electrical current in amperes generated by a silicon photodiode per watt of incident optical power (`0.35 A/W` in this model).
+- **Pixel pitch:** The center-to-center distance between adjacent photovoltaic pixels on the retinal chip, measured in micrometers (`um`), which sets theoretical visual resolution.
+- **Shannon `k` value:** An empirical electrochemical safety metric combining charge per pulse (`uC`) and charge density (`uC/cm^2`) on a logarithmic scale; staying at or below `1.85` avoids irreversible electrode corrosion and neural tissue damage.
+- **Stargardt disease:** An inherited form of juvenile macular degeneration that progressively destroys central photoreceptors.
+- **Subretinal:** Surgical placement directly beneath the neural retina, in the anatomical layer normally occupied by photoreceptors.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
 - **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
 - **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **SAR:** Specific absorption rate — the amount of radio-wave energy absorbed per kilogram of body tissue, measured in watts per kilogram.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.

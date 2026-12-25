@@ -1,45 +1,50 @@
-# NeuroExit· The year ruler (neuroexit-ip) — First-Principles Technical & Commercial Writeup
+# NeuroExit IP
 
 > **Category:** Clinical & Operations Software
-> **Summary:** For founders of brain-computer interface (BCI) startups getting ready to file a patent or talk to buyers. Pick the date you first showed the work in public. The ruler counts the days.
-> **Primary API Endpoint:** `POST /api/exit/audit` | **Live Path:** `/p/neuroexit-ip/`
+> **Summary:** Patent-window, trade-secret split, European medical-device readiness, and US health-data safeguard checker for brain-computer interface startups preparing for patent filing or acquisition review.
+> **Primary API Endpoint:** `POST /api/exit/audit`
+> **Live Path:** `/p/neuroexit-ip/`
 
-## 1. Deep five-whys analysis explains why NeuroExit· The year ruler catches failures before teams lose months of rework
+## 1. Deep five-whys on why brain-device startups lose patent rights and stall during acquisition review
 
-- **Why 1 — What exact failure happens without NeuroExit· The year ruler?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroExit· The year ruler eliminate silent pass bugs?** Every input sent to `POST /api/exit/audit` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do promising brain-computer interface startups lose acquisition deals or get valued far below their engineering spend?** Strategic medical-device buyers price a startup on enforceable exclusivity and market-entry readiness; if a founder's own conference talk or journal paper already destroyed patent rights, or if European and US patient-data compliance files are missing, the buyer cannot safely sell the device or stop competitors from copying it.
+- **Why 2 — Why do academic and early-stage neural engineering teams accidentally forfeit patent eligibility before they even hire a patent lawyer?** University labs and grant-funded teams publish posters, preprints, and live demos early to win funding and clinical collaborators, triggering statutory disclosure clocks that start running on the exact day the invention is shown in public.
+- **Why 3 — Why does a single public showing create two very different legal deadlines in the United States and Europe?** Under US patent law (`35 U.S.C. 102`), an inventor has a 12-month (`365`-day) grace period after their own first public disclosure to file a patent application, whereas Europe and most other major jurisdictions enforce absolute novelty with no general grace period, meaning any public showing before filing can immediately block foreign patent coverage.
+- **Why 4 — Why does filing everything as a patent actually weaken a hardware and software brain-implant company?** Published patent applications disclose manufacturing details after 18 months; exposing cleanroom lithography recipes, parylene-C annealing steps, or neural foundation-model training schedules hands competitors hard-to-detect process knowledge that is far better protected as internal trade secrets, while physical electrode geometries and fail-closed safety interlocks must be patented because buyers and competitors can reverse-engineer them.
+- **Why 5 — Why does NeuroExit IP combine patent timing, European medical-device rules, and US health-data security into one fail-closed audit?** Acquirers examine intellectual property, European CE-mark readiness under EU MDR 2017/745, and US health-data safeguards under HIPAA `45 CFR 164.312` together in the same due-diligence data room; checking all three in one deterministic run exposes any single blocker before attorneys or buyers discover it.
 
-## 2. Low-Power CMOS AFE & Neural Decoders holds 72/100 open patent white space around NeuroExit· The year ruler
+## 2. Exact limits and pass/hold rules verified by NeuroExit IP
 
-- **Closed-Loop Stimulation** (Crowded: 78/100 | Open White Space: 52/100): Three-link hardware-enforced safety: coupling ML decoder uncertainty and Shannon charge-density limits (k <= 1.80, <= 30 uC/cm2) to an independently powered hardware cutoff; Deterministic pre-validated fallback.
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
+`NeuroExit IP` exposes `POST /api/exit/audit` and rejects malformed payloads fail-closed (validating `startup_name` up to `80` characters, `modality` in `intracortical`, `ecog`, `endovascular`, `eeg`, `ultrasound`, or `optogenetic`, `eu_mdr_class` in `Class I` through `Class III`, `public_disclosure_days_ago` from `0` to `36,500`, and `hipaa_auto_logoff_minutes` from `1` to `1,440`). The combined gate `exit_ready` returns `True` only when both the patent filing check and the European/US compliance check pass with zero violations.
 
-## 3. Peer-reviewed evidence from Journal of Neural Engineering, Nature Biomedical Engineering defines the exact technical bar to clear
+- **US 35 U.S.C. 102 grace-period rule:** `filing_eligible` passes only when `public_disclosure_days_ago <= 365`. Any disclosure beyond `365` days triggers `USC_35_102_BAR_EXPIRED` and blocks `exit_ready`. Any disclosure with `public_disclosure_days_ago > 0` sets `foreign_absolute_novelty_risk = True` to warn that European and other absolute-novelty jurisdictions may already be blocked.
+- **Modality-tailored claim outline and trade-secret split:** `generate_provisional_patent_outline` builds three structured claim templates (independent system claim, independent safety-interlock method claim referencing `ISO 14708-3` thermal and Shannon charge limits, and dependent adaptive PCCP decoder claim) alongside a patent-versus-trade-secret split and a SHA-256 fingerprint (`patent_sha256`).
+- **EU MDR 2017/745 Annex I GSPR gates:** `audit_eu_mdr_gspr_and_hipaa` requires all three European regulatory controls to be active: an assigned Basic `UDI-DI` in `EUDAMED` (`EU_MDR_ART27_MISSING_UDI` if false), a completed Clinical Evaluation Report (`EU_MDR_ANNEX14_MISSING_CER` if false), and an active `ISO 13485` Quality Management System (`EU_MDR_ART10_QMS_MISSING` if false).
+- **HIPAA 45 CFR 164.312 technical safeguard gates:** The server enforces encryption at rest and in transit (`AES-256` and `TLS 1.3`), unique user identification with tamper-evident audit logs, and automatic clinical workstation logoff at `<= 30` minutes (`HIPAA_AUTO_LOGOFF_CAP_MINUTES = 30`). Exceeding `30` minutes triggers `HIPAA_AUTO_LOGOFF_LONG` and sets `exit_ready = False`.
+- **Tamper-evident audit receipt:** Every valid run persists the inputs and verdict in SQLite and returns a cryptographic `receipt_sha256`.
 
-- **2018 (Journal of Neural Engineering) — EEGNet: a compact convolutional neural network for EEG-based brain–computer interfaces:** Decodes multiple EEG tasks accurately using a tiny depthwise-separable convolutional network with only a few thousand parameters. Challenge: Scalp EEG datasets are small and noisy across people, so large deep networks quickly overfit to individual head geometry or muscle artifacts.
-- **2025 (Nature Biomedical Engineering) — Long-term unsupervised recalibration of cursor-based intracortical brain–computer interfaces using a hidden Markov model:** Keeps an implanted BCI cursor accurate over months without forcing the patient through tedious daily recalibration drills. Challenge: Micro-motion and scar tissue shift which neurons an electrode hears from day to day, causing decoders to drift unless software adapts safely on its own.
-- **2025 (IEEE TBME / TNSRE) — A Novel Brain–Computer Interface Application: Precise Decoding of Urination and Defecation Motor Attempts in Spinal Cord Injury Patients:** Decodes bladder and bowel motor attempts in spinal-cord-injury patients—consistently ranked by patients as a top quality-of-life priority above walking. Challenge: Pelvic and autonomic representations lie deep in the medial sensorimotor wall and overlap with posture signals, making scalp separation difficult.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Neuralink Corp., Paradromics Inc. show the endpoints reviewers require
-
-- **NCT06429735 (Neuralink Corp. — US IDE Early Feasibility):** Counts device-related serious adverse events and checks whether the wireless implant safely lets paralyzed users control a computer cursor.
-- **NCT07357428 (Paradromics Inc. — US IDE Early Feasibility):** Evaluates 12-month implant safety and whether high-bandwidth microwire recording restores real-time speech synthesis.
-
-## 5. Adjacent peer companies including Inbrain Neuroelectronics, ONWARD Medical show where hardware crowds and software stays open
-
-- **Inbrain Neuroelectronics (Nanoporous Graphene Cortical & Subcortical Interface — FDA Breakthrough Device Designation (Parkinson's); First-in-Human Clinical Brain Mapping Trial):** Completed world's first human graphene BCI brain-mapping procedure in neuro-oncology; holds FDA Breakthrough Device designation for Parkinson's network modulation.
-- **ONWARD Medical (Brain-Spine & Spinal Cord Stimulation — FDA De Novo Authorized (ARC-EX Non-Invasive); Investigational IDE/Feasibility (ARC-IM & ARC-BCI)):** Commercial-stage public neurotech company; received FDA De Novo authorization for ARC-EX hand-function therapy (Up-LIFT trial) while advancing implantable ARC-IM and ARC-BCI.
-- **NeuroPace (Closed-Loop Responsive Neurostimulator (RNS) — FDA PMA P100026 Approved (Adult Refractory Focal Epilepsy)):** Commercial public medical device company; RNS System holds FDA PMA P100026 and reported 82% median seizure reduction at 3 years in post-approval study (2025 AAN).
+Early-stage brain-device founders routinely track conference dates in ad-hoc calendars, defer European regulatory planning until after US clinical trials, and leave HIPAA session timeouts unverified on clinical laptops until a hospital IT team or acquirer blocks onboarding. NeuroExit IP provides a fast pre-check, but it is currently an untested software prototype and not legal advice. Its interactive web screen focuses on the 365-day US patent ruler and does not yet search prior art, draft custom legal claims from invention disclosures, or let users edit the full EU MDR and HIPAA checklist interactively. Before filing a real patent or opening a buyer data room, a registered USPTO patent attorney must perform a freedom-to-operate and prior-art search, an accredited European Notified Body must review the Clinical Evaluation Report and technical documentation, and an independent security auditor must verify live HIPAA controls.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **RNS:** Responsive neurostimulation — an implanted device that listens for early seizure patterns and sends a short pulse only when a seizure starts.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.
+
+- **35 U.S.C. 102:** The section of US patent law that defines when prior public disclosures block an inventor from receiving a patent, including the 12-month grace period for an inventor's own disclosures.
+- **Absolute novelty:** A patent rule used in Europe and many other countries requiring that an invention must never have been publicly disclosed anywhere before a patent application is filed.
+- **AES-256 and TLS 1.3:** Standard cryptographic methods used to protect stored health files (at rest) and data traveling over networks (in transit) from unauthorized reading.
+- **Basic UDI-DI and EUDAMED:** The Unique Device Identification code assigned to a medical device model and the European Database on Medical Devices where manufacturers must register it before selling in Europe.
+- **CE mark:** The official conformity marking required before a medical device can be legally marketed in the European Economic Area.
+- **Clinical Evaluation Report (CER):** A formal document proving from clinical and scientific data that a medical device is safe and performs as intended under European rules.
+- **ECoG (electrocorticography):** A brain-recording method that places a thin grid of electrodes directly on the outer surface of the brain beneath the skull.
+- **EEG (electroencephalography):** A non-invasive method that records electrical brain activity using sensors placed on the scalp.
+- **EU MDR 2017/745 and GSPR:** The European Union Medical Device Regulation and its Annex I General Safety and Performance Requirements, which every medical device sold in Europe must satisfy.
+- **Fail-closed:** A design rule where any missing input, invalid value, or failed check automatically stops approval rather than letting a questionable case pass.
+- **Freedom-to-operate (FTO) opinion:** A legal review by a patent attorney checking whether making or selling a product would infringe someone else's existing active patents.
+- **HIPAA 45 CFR 164.312:** The US federal health-privacy regulation requiring technical safeguards—such as encryption, unique user logins, audit logs, and automatic session timeouts—for electronic patient health data.
+- **ISO 13485:** The international standard specifying requirements for a medical device manufacturer's Quality Management System.
+- **ISO 14708-3:** The international safety standard for active implantable neurostimulators, covering electrical, thermal, and mechanical safety limits.
+- **Notified Body:** An independent organization officially designated by a European country to audit medical device manufacturers and certify higher-risk devices for CE marking.
+- **Parylene-C:** A thin, biocompatible polymer coating used to insulate implantable neural electronics from body fluids.
+- **PCCP (Predetermined Change Control Plan):** An FDA regulatory framework specifying pre-approved boundaries within which an adaptive software algorithm may update after clinical deployment.
+- **SHA-256:** A cryptographic fingerprint function that produces a unique 64-character code for a data record; any edit to the record changes the code completely.
+- **USPTO:** The United States Patent and Trademark Office, the federal agency that examines and grants US patents.

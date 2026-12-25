@@ -1,45 +1,43 @@
-# RapidEEG ICU · Studio overview of our untested bedside brainwave band · NeuroForge OS (rapideeg-icu) — First-Principles Technical & Commercial Writeup
+# RapidEEG ICU
 
 > **Category:** Hardware Engineering Studio
-> **Summary:** RapidEEG ICU is our untested idea: a band a nurse could fit at the bedside, so a remote brain doctor could check for seizures no one can see.
-> **Primary API Endpoint:** `POST /api/physics/evaluate` | **Live Path:** `/apps/rapideeg-icu`
+> **Summary:** Single-use dry-electrode headband and bedside hub designed for emergency and ICU nurses to start brainwave triage within minutes and route flagged traces to remote neurologists for non-convulsive seizure diagnosis.
+> **Primary API Endpoint:** `POST /api/physics/evaluate`
+> **Live Path:** `/apps/rapideeg-icu`
 
-## 1. Deep five-whys analysis explains why RapidEEG ICU · Studio overview of our untested bedside brainwave band · NeuroForge OS catches failures before teams lose months of rework
+## 1. Deep five-whys on why emergency departments miss hidden seizures and why rapid dry-EEG needs strict triage limits
 
-- **Why 1 — What exact failure happens without RapidEEG ICU · Studio overview of our untested bedside brainwave band · NeuroForge OS?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does RapidEEG ICU · Studio overview of our untested bedside brainwave band · NeuroForge OS eliminate silent pass bugs?** Every input sent to `POST /api/physics/evaluate` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do emergency and intensive care teams miss life-threatening seizures in comatose or altered patients?** Roughly 90% of seizures in critically ill ICU patients are non-convulsive status epilepticus (NCSE), meaning the brain fires continuously without any visible shaking or limb jerking, so bedside visual exams cannot detect them.
+- **Why 2 — Why cannot community hospitals simply run a standard hospital EEG on every unresponsive patient within minutes?** Conventional 21-lead electroencephalography (EEG) requires a registered neurodiagnostic technologist to measure the scalp, abrade skin, apply conductive gel, and glue individual wires, a process that often takes 45 minutes to several hours and is unavailable overnight or on weekends at most community hospitals.
+- **Why 3 — Why does waiting hours for a technologist or transferring patients to a tertiary center harm outcomes and hospital budgets?** Every hour of untreated non-convulsive status epilepticus increases permanent neuronal injury and mortality, while transferring unstable ICU patients by ambulance or helicopter solely for an EEG rules-out costs hospitals roughly `$14,500` per transfer and delays definitive care.
+- **Why 4 — Why is swapping wet gel electrodes for a fast dry headband not sufficient by itself?** Dry electrodes contact skin without conductive gel, which raises electrode-skin impedance and makes traces vulnerable to muscle, ventilator, and bedside electrical noise; if the triage algorithm triggers frequent false alarms, overworked ICU nurses mute or ignore the device.
+- **Why 5 — Why does RapidEEG ICU enforce setup speed, NCSE sensitivity, false-alarm fatigue, and nurse donning usability together in one fail-closed gate?** A point-of-care ICU brainwave system only improves clinical triage if a non-specialist nurse can place it in under 6 minutes with high first-try success, the detector catches at least 90% of non-convulsive seizures without exceeding nurse alarm-fatigue limits, and every flagged time window is signed off by a remote neurologist rather than issuing an automated "no seizure" clearance.
 
-## 2. Low-Power CMOS AFE & Neural Decoders holds 72/100 open patent white space around RapidEEG ICU · Studio overview of our untested bedside brainwave band · NeuroForge OS
+## 2. Exact physical and regulatory limits verified by RapidEEG ICU
 
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
-- **Closed-Loop Stimulation** (Crowded: 78/100 | Open White Space: 52/100): Three-link hardware-enforced safety: coupling ML decoder uncertainty and Shannon charge-density limits (k <= 1.80, <= 30 uC/cm2) to an independently powered hardware cutoff; Deterministic pre-validated fallback.
+`POST /api/physics/evaluate` validates bounded finite inputs (returning HTTP `400` on invalid values: `0 < setup_to_signal_minutes <= 10000.0`, `0 <= ncse_sensitivity_pct <= 100.0`, `0 <= false_alarms_per_hour <= 1000.0`, `0 <= nurse_usability_pass_pct <= 100.0`, and `0 <= avoided_icu_transfers_per_yr <= 100000`) and invokes `verify_rapid_icu_eeg_triage`. Studio defaults are `setup_to_signal_minutes = 4.2`, `ncse_sensitivity_pct = 94.0`, `false_alarms_per_hour = 0.25`, `nurse_usability_pass_pct = 96.0`, and `avoided_icu_transfers_per_yr = 42`.
 
-## 3. Peer-reviewed evidence from IEEE TBME / TNSRE, CNS (Congress of Neurological Surgeons / Cognitive Neuroscience Society) defines the exact technical bar to clear
+- **Bedside setup-to-signal ceiling:** `setup_to_signal_minutes` must remain at or below `6.0 min` for emergency triage; slower setup triggers `SETUP_TOO_SLOW`.
+- **Non-convulsive seizure capture floor:** `ncse_sensitivity_pct` must remain at or above `90.0%` to avoid missing status epilepticus; lower sensitivity triggers `NCSE_SENSITIVITY_LOW`.
+- **ICU nurse alarm-fatigue cap:** `false_alarms_per_hour` must remain at or below `0.5` alerts per hour; higher rates trigger `ALARM_FATIGUE`.
+- **Non-neurologist usability floor:** `nurse_usability_pass_pct` must remain at or above `90.0%` across bedside nurse donning tests; lower rates trigger `USABILITY_LOW`.
+- **Transfer-avoidance hospital economics model:** Annual avoided transfer savings are modeled as `avoided_icu_transfers_per_yr * 14500` USD (`$609,000/yr` at the `42` transfers/yr planning default).
+- **Fail-closed governance and Class II regulatory pathway:** Any threshold violation returns `RAPID_ICU_EEG_BLOCK`, trips `bci-physics-fail-closed`, enqueues a high-severity review item in `HitlQueue`, and logs a SHA-256 record in `AuditLedger`. The planned regulatory path is `Class II FDA 510(k) (21 CFR 882.1400)` referencing `IEC 60601-2-26`, `IEC 62304 Class B/C`, and `FDA Section 524B` cybersecurity, with `CBraMod` as the candidate triage model.
 
-- **2025 (IEEE TBME / TNSRE) — A Novel Brain–Computer Interface Application: Precise Decoding of Urination and Defecation Motor Attempts in Spinal Cord Injury Patients:** Decodes bladder and bowel motor attempts in spinal-cord-injury patients—consistently ranked by patients as a top quality-of-life priority above walking. Challenge: Pelvic and autonomic representations lie deep in the medial sensorimotor wall and overlap with posture signals, making scalp separation difficult.
-- **2025 (CNS (Congress of Neurological Surgeons / Cognitive Neuroscience Society)) — Symposium: Decoding Spontaneous Thought and Cognitive States from Neural Activity:** Tests how well non-invasive brain sensors (EEG, fMRI, optical imaging) decode natural human thought, attention shifts, and cognitive load outside rigid lab trials. Challenge: Spontaneous cognition changes every second across distributed cortical networks, so single-visit models fail unless calibrated for repeat-visit stability.
-- **2018 (Journal of Neural Engineering) — EEGNet: a compact convolutional neural network for EEG-based brain–computer interfaces:** Decodes multiple EEG tasks accurately using a tiny depthwise-separable convolutional network with only a few thousand parameters. Challenge: Scalp EEG datasets are small and noisy across people, so large deep networks quickly overfit to individual head geometry or muscle artifacts.
+## 3. Where current research stands and what still blocks clinical adoption
 
-## 4. Active clinical trials led by Ceribell, Inc., Paradromics Inc. show the endpoints reviewers require
-
-- **NCT03534258 (Ceribell, Inc. — Clinical Utility Trial (510(k) Commercial)):** Measures how much faster doctors rule in or rule out silent seizures using a 5-minute nurse-applied headband versus waiting hours for standard EEG.
-- **NCT07357428 (Paradromics Inc. — US IDE Early Feasibility):** Evaluates 12-month implant safety and whether high-bandwidth microwire recording restores real-time speech synthesis.
-
-## 5. Adjacent peer companies including Neuralink, Forest Neurotech show where hardware crowds and software stays open
-
-- **Neuralink (Intracortical Thread BCI — Class III IDE (US Telepathy/PRIME + UK GB-PRIME); FDA Speech Breakthrough Designation; Not FDA Approved):** Clinical trials ongoing across US, Canada, and UK (21 Telepathy participants reported; transdural insertion milestone announced; $650M Series E in 2025).
-- **Forest Neurotech (Implantable Acoustic-Window Functional Ultrasound — UK Exploratory Clinical Study (HRA / ARIA-funded Forest-1); Pre-commercial Research):** Operating under the name Arbor Neuroscience (Convergent Research FRO); conducting Forest-1 UK exploratory clinical study imaging brain states through a craniectomy window.
-- **Nudge (Non-Invasive Phased-Array tFUS — Investigational Clinical Feasibility / IRB Studies (Targeting FDA IDE → De Novo/PMA)):** Raised $100M Series A (Thrive Capital / Greenoaks); built Nudge Zero human clinical research ultrasound system for deep-brain imaging and modulation.
+Rapid point-of-care bedside EEG is an established clinical category: the FDA cleared the Ceribell Pocket EEG Device (`K170363`, May 2017), and multi-center ICU studies (including `NCT03534258`) have examined rapid headband triage for suspected non-convulsive seizures. RapidEEG ICU is an untested concept: no dry headband, bedside hub, or remote neurologist review interface has been manufactured, and no nurse timing or patient recordings exist. The main engineering and clinical hurdles ahead are proving that dry scalp contacts maintain clean low-noise EEG in electrically noisy ICUs with hair and diaphoresis, validating true NCSE sensitivity and false-alarm rates on multi-hospital ICU recordings, and establishing clear clinical workflow boundaries so remote neurologists sign off promptly on each flagged recording window.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **tFUS:** Transcranial focused ultrasound — sound waves aimed from outside the head through the skull to reach one small spot inside the brain without surgery.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
+
+- **21 CFR 882.1400:** The FDA regulatory classification covering electroencephalographs as Class II medical devices eligible for 510(k) clearance.
+- **510(k) clearance:** An FDA review pathway demonstrating that a new Class II device is substantially equivalent in safety and effectiveness to a legally marketed predicate device.
+- **Dry electrode:** A scalp sensor designed to pick up microvolt brainwaves without applying wet conductive gel or abrading the skin.
+- **Electroencephalography (EEG):** Non-invasive recording of electrical voltage fluctuations generated by cortical neurons using sensors placed on the scalp.
+- **FDA Section 524B:** Federal statutory cybersecurity requirements mandating a software bill of materials (SBOM), threat modeling, and vulnerability patching for connected medical devices.
+- **IEC 60601-2-26:** The international electrical safety and essential performance standard specifically governing clinical electroencephalograph hardware.
+- **IEC 62304 Class B/C:** International medical software lifecycle safety tiers covering software whose failure could cause non-serious injury (Class B) or death and serious injury (Class C).
+- **Non-convulsive status epilepticus (NCSE):** Prolonged or continuous electrical seizure activity in the brain occurring without obvious physical convulsions, detectable only by EEG.
+- **Predicate device:** A legally marketed medical device previously cleared by the FDA that serves as the safety and performance reference for a 510(k) submission.
+- **Tertiary center:** A specialized regional hospital with 24/7 neurocritical care, neurodiagnostic technologists, and subspecialty neurologists.
 - **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.

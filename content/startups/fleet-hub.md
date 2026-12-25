@@ -1,48 +1,46 @@
-# NeuroForge Holdings · 20-Startup Production Neurotech SaaS Command Center (fleet-hub) — First-Principles Technical & Commercial Writeup
+# Fleet Hub
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS fleet (40 core startups + 5 new 2026 SignalForge-generated pain-point ventures) with PBKDF2/JWT/X-API-Key auth, 21 CFR Part 11 SHA-256 receipts, PDF 1.4 &amp; ZIP dossiers.
-> **Primary API Endpoint:** `POST /api/fleet/simulate-arr` | **Live Path:** `/p/fleet-hub/`
+> **Summary:** Multi-product command center that tracks production readiness, portfolio annual recurring revenue, gross profit, and burn coverage across a 45-service neurotechnology software fleet.
+> **Primary API Endpoint:** `POST /api/fleet/simulate-arr`
+> **Live Path:** `/p/fleet-hub/`
 
-## 1. Deep five-whys analysis explains why NeuroForge Holdings · 20-Startup Production Neurotech SaaS Command Center catches failures before teams lose months of rework
+## 1. Deep five-whys on why neurotechnology software portfolios lose visibility across clinical, regulatory, and financial operations
 
-- **Why 1 — What exact failure happens without NeuroForge Holdings · 20-Startup Production Neurotech SaaS Command Center?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroForge Holdings · 20-Startup Production Neurotech SaaS Command Center eliminate silent pass bugs?** Every input sent to `POST /api/fleet/simulate-arr` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do multi-product neurotechnology software studios struggle to measure whether their entire portfolio is financially self-sustaining?** Most medical software teams track each tool in an isolated billing account with separate pricing sheets and cloud infrastructure invoices, so leadership cannot see how combined gross profit compares against shared engineering and regulatory compliance overhead.
+- **Why 2 — Why can a neurotechnology holding company not rely on standard generic software-as-a-service (SaaS) revenue dashboards?** Clinical and hardware verification software carries mandatory regulatory overhead—including tenant isolation, cryptographic run receipts, and deployment readiness audits across every standalone service—that must stay synchronized with financial projections.
+- **Why 3 — Why does a small change in paying accounts per product or gross margin swing holding-company solvency so sharply?** When a studio operates 40 or more specialized neurotechnology tools on a shared platform burn, each tool serves a narrow niche of device engineers, clinical trial sites, or venture funds; dropping from 6 active accounts per product to 1 immediately flips a shared platform from a net monthly surplus into a deep burn deficit.
+- **Why 4 — Why do informal spreadsheet forecasts fail during board reviews and enterprise procurement audits?** Manual financial models routinely accept non-finite inputs, negative account counts, or unverified service lists, and they leave no cryptographic record linking the assumed customer counts and valuation multiples to a specific audit timestamp.
+- **Why 5 — Why does Fleet Hub combine a fail-closed portfolio simulator with a live production-readiness audit endpoint?** Running strict input validation on `POST /api/fleet/simulate-arr`, checking live deployment readiness on `GET /api/fleet/ops-audit`, and stamping every simulation with a `SHA-256` receipt gives operators one deterministic record of both technical fleet health and financial break-even status.
 
-## 2. Low-Power CMOS AFE & Neural Decoders holds 72/100 open patent white space around NeuroForge Holdings · 20-Startup Production Neurotech SaaS Command Center
+## 2. Exact limits and pass/hold rules verified by Fleet Hub
 
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
-- **Wireless Power & SAR Safety** (Crowded: 68/100 | Open White Space: 64/100): Closed-loop tissue-heating throttling that ties on-die bioheat models (ISO 14708-3 2.0 C delta-T cap) directly to transmitter power cutback; Distance- and link-quality-gated wireless command authentication paired with.
+Every call to `POST /api/fleet/simulate-arr` executes `simulate_fleet_arr` inside a hardened request handler (`_HardenedFleetHandler`) before storing a `fleet_arr_simulation` run in `SQLiteProjectStore` and returning a `receipt_sha256`. Companion endpoints `GET /api/fleet/catalog` and `GET /api/fleet/ops-audit` return the active service list and deployment readiness verdict.
 
-## 3. Peer-reviewed evidence from North American Neuromodulation Society (NANS), Nature Biomedical Engineering defines the exact technical bar to clear
+- **Request body and JSON strictness:** Payloads larger than `1,048,576 bytes` (`1 MB`) fail immediately with HTTP `413` (`payload_too_large`). Non-object JSON payloads, negative content lengths, and non-finite JSON tokens (`NaN`, `Infinity`, `-Infinity`) fail closed with HTTP `400` (`non_finite_json_number`, `invalid_json`, or `json_body_must_be_object`).
+- **Paying account bounds:** `pro_customers_per_product` (default `8`) and `ent_customers_per_product` (default `2`) must be finite non-negative integers between `0` and `100,000` (`MAX_ACCOUNTS_PER_PRODUCT`). Booleans, blanks, decimals, and negative values are rejected with HTTP `400`.
+- **Gross margin and valuation multiple bounds:** `gross_margin_pct` (default `84.0`) must be a finite number between `0.0` and `100.0`. `arr_multiple` (default `10.0`) must be a finite number between `0.1` and `100.0`.
+- **Deterministic revenue equations:** For each service in `FLEET_CATALOG`, monthly recurring revenue is `mrr = pro_customers_per_product × pro_usd + ent_customers_per_product × ent_usd`. Portfolio totals compute `arr_total_usd = round(mrr_total × 12.0, 2)`, `gross_profit_arr_usd = round(arr_total_usd × (gross_margin_pct / 100.0), 2)`, and `implied_valuation_usd = round(arr_total_usd × arr_multiple, 2)`.
+- **Portfolio readiness pass/hold gate (`fleet_ready`):** The simulation returns `fleet_ready = true` only when all three conditions hold simultaneously: active catalog count `len(items) >= 40` (`MIN_FLEET_READY_COUNT`), `arr_total_usd > 0.0`, and `gross_profit_arr_usd > 0.0`.
+- **Burn-coverage floor in the command interface:** The interactive burn-coverage simulator models blended gross profit across 45 services against shared monthly burn and flags any coverage ratio below `1.0x` as a `BURN DEFICIT` rather than `SELF-SUSTAINING`.
 
-- **2026 (North American Neuromodulation Society (NANS)) — NANS Annual Meeting — Biomarkers, Closed-Loop & Neural Engineering Clinical Tracks:** Translates closed-loop neural sensing—such as evoked compound action potentials (ECAPs) and local field potentials—into billable hospital pain, epilepsy, and DBS therapies. Challenge: Even accurate closed-loop devices stall in clinics if surgical workflow time increases or if hospital value committees cannot justify reimbursement.
-- **2025 (Nature Biomedical Engineering) — Holographic transcranial ultrasound neuromodulation enhances stimulation efficacy by cooperatively recruiting distributed brain circuits:** Shapes transcranial ultrasound waves across multiple deep brain nodes at once so non-invasive stimulation hits distributed networks cleanly. Challenge: Human skull bone scatters and bends sound waves differently in every person, making single-spot targeting imprecise without phase-aberration modeling.
-- **2020 (The Lancet Neurology) — Subthalamic nucleus deep brain stimulation with a multiple independent constant current-controlled device in Parkinson's disease (INTREPID): a multicentre, double-blind, randomised, sham-controlled study:** Improves Parkinson's motor-on time without dyskinesia by giving each DBS contact an independent constant-current source to shape the electric field. Challenge: Brain tissue impedance varies around the lead, so older single-source voltage stimulators leak current into nearby fiber tracts and cause speech or tingling.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by SetPoint Medical Corporation, Ceribell, Inc. show the endpoints reviewers require
-
-- **NCT04539964 (SetPoint Medical Corporation — Pivotal RCT (FDA PMA Approved)):** Compares 3-month ACR20 joint-inflammation improvement between active miniature vagus-nerve stimulation and sham control.
-- **NCT03534258 (Ceribell, Inc. — Clinical Utility Trial (510(k) Commercial)):** Measures how much faster doctors rule in or rule out silent seizures using a 5-minute nurse-applied headband versus waiting hours for standard EEG.
-
-## 5. Adjacent peer companies including Nudge, Ceribell show where hardware crowds and software stays open
-
-- **Nudge (Non-Invasive Phased-Array tFUS — Investigational Clinical Feasibility / IRB Studies (Targeting FDA IDE → De Novo/PMA)):** Raised $100M Series A (Thrive Capital / Greenoaks); built Nudge Zero human clinical research ultrasound system for deep-brain imaging and modulation.
-- **Ceribell (Point-of-Care Rapid ICU EEG System — Multiple FDA 510(k) Clearances + ClarityPro Breakthrough Designation & CMS NTAP):** Commercial acute-care EEG leader; FDA 510(k)-cleared Clarity/ClarityPro seizure detection across pre-term neonates, pediatrics, and adults plus qEEG trends.
-- **ONWARD Medical (Brain-Spine & Spinal Cord Stimulation — FDA De Novo Authorized (ARC-EX Non-Invasive); Investigational IDE/Feasibility (ARC-IM & ARC-BCI)):** Commercial-stage public neurotech company; received FDA De Novo authorization for ARC-EX hand-function therapy (Up-LIFT trial) while advancing implantable ARC-IM and ARC-BCI.
+Holding-company operators and venture studios commonly present unverified top-down revenue spreadsheets alongside separate engineering status slides, masking unshipped services and overstated margins. Enterprise procurement teams, institutional investors, and quality auditors require proof that every listed software service is actually deployed, isolated per tenant, and backed by immutable audit logs. Fleet Hub's simulator produces deterministic financial sensitivity projections only—not signed customer revenue or audited financial statements. Before commercial reliance, operators must connect live billing credentials, verify multi-tenant database isolation, and obtain independent financial and regulatory sign-off.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **DBS:** Deep brain stimulation — a thin wire placed inside a deep brain region that sends timed electrical pulses to calm abnormal firing.
-- **tFUS:** Transcranial focused ultrasound — sound waves aimed from outside the head through the skull to reach one small spot inside the brain without surgery.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **SAR:** Specific absorption rate — the amount of radio-wave energy absorbed per kilogram of body tissue, measured in watts per kilogram.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.
-- **CMS:** Centers for Medicare & Medicaid Services — the U.S. agency that sets hospital payment codes and rules for what public insurance pays.
+
+- **Annual Recurring Revenue (ARR):** The annualized value of predictable subscription revenue, calculated by multiplying monthly recurring revenue by 12.
+- **ARR multiple:** A valuation ratio that multiplies a company's annual recurring revenue by a fixed factor to estimate implied company value.
+- **Burn coverage:** The ratio of monthly gross profit to monthly operating cash spend; a ratio of `1.0x` or higher means the portfolio covers its own monthly burn.
+- **Fail-closed validation:** A software rule that rejects any missing, malformed, or out-of-range input with an error rather than guessing or continuing.
+- **Gross margin:** The percentage of revenue remaining after subtracting direct delivery and hosting costs.
+- **Gross profit ARR:** Total annual recurring revenue multiplied by the gross margin percentage.
+- **HTTP 400 / 413:** Standard web server error codes indicating a malformed client request (`400`) or a request body that exceeds the allowed size limit (`413`).
+- **JSON (JavaScript Object Notation):** A structured text format used by web applications and APIs to send key-value data.
+- **Monthly Recurring Revenue (MRR):** The total predictable subscription revenue earned in one calendar month across all paying accounts.
+- **Non-finite number:** A special mathematical placeholder (`NaN` for not-a-number, or `Infinity`) that breaks financial calculations if not rejected.
+- **SHA-256:** A cryptographic hash function that converts a data record into a fixed 64-character fingerprint so any later alteration can be detected.
+- **Software-as-a-Service (SaaS):** Software hosted on remote servers and licensed to organizations on a recurring subscription basis.
+- **SQLiteProjectStore:** The embedded database layer that records each simulation run, tenant identifier, and cryptographic receipt.
+- **Tenant isolation:** Security separation ensuring that one customer organization's data and runs cannot be read or altered by another organization.

@@ -1,45 +1,58 @@
-# NeuroSonic limit check (neurosonic-noninvasive) — First-Principles Technical & Commercial Writeup
+# NeuroSonic Non-Invasive Frontier Suite
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Three devices that work from outside the head: sound through the skull, a sensor helmet and deep-sleep sound cues. Two numbers each. Drag a number to see where it sits.
-> **Primary API Endpoint:** `POST /api/noninvasive/verify` | **Live Path:** `/p/neurosonic-noninvasive/`
+> **Summary:** Pre-clinical design gate checking six adjustable numbers and nine fixed physical bounds across transcranial focused ultrasound, wearable optically pumped magnetometers, and closed-loop slow-wave sleep sound cues.
+> **Primary API Endpoint:** `POST /api/noninvasive/verify`
+> **Live Path:** `/p/neurosonic-noninvasive/`
 
-## 1. Deep five-whys analysis explains why NeuroSonic limit check catches failures before teams lose months of rework
+## 1. Deep five-whys: non-invasive brain tools fail silently when skull physics, room fields, and sleep timing drift
 
-- **Why 1 — What exact failure happens without NeuroSonic limit check?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroSonic limit check eliminate silent pass bugs?** Every input sent to `POST /api/noninvasive/verify` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1:** Teams building non-surgical brain devices often finish hardware prototypes only to discover during water-tank or human pilot testing that ultrasound beams miss deep targets, magnetic sensors saturate when a person turns their head, or sleep tones wake the sleeper instead of strengthening memory.
+- **Why 2:** Each of those three non-invasive methods is governed by a steep physical cliff. Skull bone absorbs and bends sound waves unevenly, Earth's magnetic field is millions of times stronger than brain fields, and a sound played during the wrong phase of a slow brain wave disrupts sleep rather than consolidating it.
+- **Why 3:** Acoustic, magnetic, and sleep-neuroscience engineers usually track their limits in separate lab notebooks and spreadsheets, checking one parameter at a time while treating thermal rise, magnetic field nulling, and dream-sleep preservation as afterthoughts.
+- **Why 4:** Regulatory guidance for non-invasive brain stimulation is uneven—for example, no standalone FDA acoustic limit exists for brain neuromodulation with ultrasound, so teams fall back on diagnostic imaging ultrasound ceilings and risk overlooking intracranial standing waves or inner-skull heating.
+- **Why 5:** Putting all three non-invasive subsystems behind one fail-closed gate forces engineers to verify acoustic pressure, sensor noise, head-motion tolerance, and sleep-stage preservation together before spending months on water-tank phantom mapping or institutional review board trials.
 
-## 2. Focused Ultrasound & BBB Opening holds 74/100 open patent white space around NeuroSonic limit check
+## 2. Exact limits and pass/hold rules verified by NeuroSonic Non-Invasive Frontier Suite
 
-- **Focused Ultrasound & BBB Opening** (Crowded: 58/100 | Open White Space: 74/100): Closed-loop EEG or TD-fNIRS triggered low-intensity focused ultrasound (LIFU) enforcing real-time Mechanical Index (MI) and Thermal Index (TI) hard-blocks; CT-free optical and acoustic hybrid skull-thickness estimation.
-- **Wireless Power & SAR Safety** (Crowded: 68/100 | Open White Space: 64/100): Closed-loop tissue-heating throttling that ties on-die bioheat models (ISO 14708-3 2.0 C delta-T cap) directly to transmitter power cutback; Distance- and link-quality-gated wireless command authentication paired with.
+Submitting a JSON payload to `POST /api/noninvasive/verify` rejects non-finite numbers (`NaN` or `Infinity`), payloads over 1 MiB, or out-of-range entries, then evaluates three subsystems. The overall `noninvasive_ready` gate passes only when all three pass, and every run stores a SHA-256 receipt.
 
-## 3. Peer-reviewed evidence from Nature Biomedical Engineering, Science defines the exact technical bar to clear
+- **Transcranial focused ultrasound (`verify_phased_tfus_aberration`):**
+  - Mechanical index `<= 1.9` (user input range `0.0` to `5.0`; default `0.95`) and derated spatial-peak time-average intensity `I_SPTA <= 720.0 mW/cm²` (user input range `0.0` to `5000.0`; default `420.0`). Both mirror diagnostic imaging ultrasound ceilings.
+  - Four fixed prototype bounds also checked on every run: residual skull phase error `<= 0.15` wavelengths (fixed at `0.08`), deep-brain focal targeting error `<= 1.5 mm` (fixed at `0.85 mm`), intracranial standing-wave pressure ratio `<= 0.35` (fixed at `0.18`), and inner-skull temperature rise `<= 2.0 °C` (fixed at `1.15 °C`).
+- **Wearable optically pumped magnetometer helmet (`verify_opm_spintronic_meg`):**
+  - Magnetic sensor noise floor `<= 15.0 fT/√Hz` (user input range `0.0` to `200.0`; default `9.5`) and free head-rotation tolerance `>= 30.0°` (user input range `0.0` to `180.0`; default `42.0°`).
+  - Three fixed prototype bounds also checked: active-coil residual background magnetic field `<= 2.0 nT` (fixed at `0.85 nT`), cortical source signal-to-noise ratio `>= 12.0 dB` (fixed at `16.4 dB`), and helmet mass `<= 1.20 kg` (fixed at `0.78 kg`).
+- **Closed-loop slow-wave sleep sound cues (`verify_sws_memory_bci`):**
+  - Up-state phase-locking accuracy `>= 80.0%` within `±30°` of the `0.5–1.5 Hz` slow-wave peak (user input range `0.0` to `100.0`; default `86.5%`) and rapid eye movement (REM) sleep preservation `>= 92.0%` of baseline (user input range `0.0` to `100.0`; default `96.0%`).
+  - Two fixed prototype bounds also checked: sleep spindle power boost `>= 12.0%` (fixed at `18.0%`) and induced micro-arousals `<= 3.0` per hour (fixed at `1.4/hr`).
 
-- **2025 (Nature Biomedical Engineering) — Holographic transcranial ultrasound neuromodulation enhances stimulation efficacy by cooperatively recruiting distributed brain circuits:** Shapes transcranial ultrasound waves across multiple deep brain nodes at once so non-invasive stimulation hits distributed networks cleanly. Challenge: Human skull bone scatters and bends sound waves differently in every person, making single-spot targeting imprecise without phase-aberration modeling.
-- **2019 (Science) — Ultrasound imaging of gene expression in mammalian cells:** Lets ultrasound see specific genetically engineered cells deep inside living tissue by expressing tiny air-filled protein gas vesicles. Challenge: Light scatters within a few millimeters of tissue, while standard microbial gas-vesicle genes fail to fold properly inside mammalian cells without protein.
-- **2018 (Journal of Neural Engineering) — EEGNet: a compact convolutional neural network for EEG-based brain–computer interfaces:** Decodes multiple EEG tasks accurately using a tiny depthwise-separable convolutional network with only a few thousand parameters. Challenge: Scalp EEG datasets are small and noisy across people, so large deep networks quickly overfit to individual head geometry or muscle artifacts.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Synchron Inc., West Virginia University / Insightec show the endpoints reviewers require
+Early non-invasive device teams routinely report best-case bench numbers—such as ultrasound intensity measured in open water rather than derated through skull bone, or magnetometer noise recorded on a stationary table rather than during a 30-degree head turn. When those unadjusted figures reach an institutional review board or the FDA, reviewers halt the study and demand physical measurements that match human anatomy and movement.
 
-- **NCT05035823 (Synchron Inc. — US IDE Early Feasibility):** Tracks device-related serious adverse events through 12 months after threading the stent-electrode into a brain vein without open skull surgery.
-- **NCT04197921 (West Virginia University / Insightec — First-in-Human Neuromodulation):** Tests whether non-destructive low-intensity ultrasound aimed at the deep nucleus accumbens safely lowers drug craving without cutting tissue.
-
-## 5. Adjacent peer companies including Nudge, Inbrain Neuroelectronics show where hardware crowds and software stays open
-
-- **Nudge (Non-Invasive Phased-Array tFUS — Investigational Clinical Feasibility / IRB Studies (Targeting FDA IDE → De Novo/PMA)):** Raised $100M Series A (Thrive Capital / Greenoaks); built Nudge Zero human clinical research ultrasound system for deep-brain imaging and modulation.
-- **Inbrain Neuroelectronics (Nanoporous Graphene Cortical & Subcortical Interface — FDA Breakthrough Device Designation (Parkinson's); First-in-Human Clinical Brain Mapping Trial):** Completed world's first human graphene BCI brain-mapping procedure in neuro-oncology; holds FDA Breakthrough Device designation for Parkinson's network modulation.
-- **Forest Neurotech (Implantable Acoustic-Window Functional Ultrasound — UK Exploratory Clinical Study (HRA / ARIA-funded Forest-1); Pre-commercial Research):** Operating under the name Arbor Neuroscience (Convergent Research FRO); conducting Forest-1 UK exploratory clinical study imaging brain states through a craniectomy window.
+This software check is a pre-lab screening gate, not a cleared medical tool or a substitute for bench measurements. Before human trials, reviewers require hydrophone water-tank mapping through ex-vivo human skulls for ultrasound, magnetically shielded room phantom tests under active head rotation for wearable MEG helmets, and overnight polysomnography studies confirming that acoustic cues do not fragment sleep or suppress REM stages.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **tFUS:** Transcranial focused ultrasound — sound waves aimed from outside the head through the skull to reach one small spot inside the brain without surgery.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **SAR:** Specific absorption rate — the amount of radio-wave energy absorbed per kilogram of body tissue, measured in watts per kilogram.
-- **BBB:** Blood-brain barrier — the tight layer of cells lining brain blood vessels that keeps most drugs and large molecules out of brain tissue.
+
+- **Cortical source SNR:** Signal-to-noise ratio of brain activity traced back to the outer layer of the brain, measured in decibels (dB).
+- **Derated intensity:** Ultrasound strength adjusted downward to account for sound energy absorbed by skin, skull, and brain tissue.
+- **Fail-closed:** A rule where any missing, invalid, or out-of-range value blocks approval rather than letting the check pass by default.
+- **FDA:** United States Food and Drug Administration, the federal agency that reviews medical devices for safety and effectiveness.
+- **fT/√Hz:** Femtotesla per square root hertz, a unit measuring the background magnetic noise floor of an ultra-sensitive brain sensor.
+- **Hydrophone:** A small underwater microphone used in a water tank to measure ultrasound pressure and beam focus.
+- **I_SPTA:** Spatial-peak, time-average intensity, the highest time-averaged ultrasound power delivered at the focal spot, measured in milliwatts per square centimeter (mW/cm²).
+- **Institutional review board (IRB):** An independent ethics committee that approves and monitors studies involving human volunteers.
+- **Mechanical index (MI):** A unitless number estimating the likelihood that an ultrasound pulse will create microscopic gas bubbles in tissue.
+- **Micro-arousal:** A brief, partial wake-up during sleep that breaks rest even if the sleeper does not remember waking.
+- **nT:** Nanotesla, a unit of magnetic field strength used to measure leftover background magnetism inside a shielded room.
+- **OPM-MEG:** Optically pumped magnetometer magnetoencephalography, a wearable helmet of room-temperature magnetic sensors that records brain activity without liquid helium cooling.
+- **Phase aberration:** Distortion of an ultrasound wave caused by uneven skull thickness and density, which shifts or smears the focus.
+- **Phase-locking:** Timing a sound cue so it arrives at the exact rising peak (up-state) of a slow brain wave during deep sleep.
+- **Polysomnography (PSG):** An overnight clinical sleep study that records brain waves, eye movements, breathing, and muscle tone.
+- **REM sleep:** Rapid eye movement sleep, the sleep stage associated with dreaming and emotional memory processing.
+- **SHA-256 receipt:** A unique 64-character digital fingerprint computed from a check's inputs and outputs so later edits can be detected.
+- **Sleep spindle:** A short burst of fast brain waves during deep sleep linked to transferring new memories into long-term storage.
+- **Standing wave:** A stationary pattern of high and low sound pressure created when ultrasound waves bounce off the inside of the skull, risking unintended hot spots.
+- **SWS:** Slow-wave sleep, the deepest stage of non-dreaming sleep marked by slow `0.5–1.5 Hz` brain waves.
+- **tFUS:** Transcranial focused ultrasound, a method that aims sound waves through the intact skull to modulate a small region of the brain.

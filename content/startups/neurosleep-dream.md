@@ -1,45 +1,46 @@
-# NeuroSleep · Stimulator check (neurosleep-dream) — First-Principles Technical & Commercial Writeup
+# NeuroSleep
 
 > **Category:** Clinical & Operations Software
-> **Summary:** For engineers at sleep device companies. Type your before and after numbers. The number with the stimulator on must pass under two bars: half the before number, and 20 an hour.
-> **Primary API Endpoint:** `POST /api/sleep/verify` | **Live Path:** `/p/neurosleep-dream/`
+> **Summary:** Evaluates hypoglossal nerve sleep-apnea stimulation results against clinical AHI reduction thresholds and checks REM-sleep staging accuracy alongside sleep-architecture and thermal guardrails.
+> **Primary API Endpoint:** `POST /api/sleep/verify`
+> **Live Path:** /p/neurosleep-dream/
 
-## 1. Deep five-whys analysis explains why NeuroSleep · Stimulator check catches failures before teams lose months of rework
+## 1. Deep five-whys behind dual apnea-efficacy and REM-staging checks for sleep neurostimulators
 
-- **Why 1 — What exact failure happens without NeuroSleep · Stimulator check?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroSleep · Stimulator check eliminate silent pass bugs?** Every input sent to `POST /api/sleep/verify` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do many patients with obstructive sleep apnea stop using standard mask therapy?** Continuous positive airway pressure masks blow pressurized air all night to keep the throat open, but mask leaks, noise, and claustrophobia lead a large share of patients to abandon treatment. Implanted hypoglossal nerve stimulators offer an internal alternative by gently moving the tongue forward during each breath.
+- **Why 2 — Why must a hypoglossal stimulator pass both a 50% AHI reduction and an under-20 residual ceiling?** Cutting severe sleep apnea in half from `60` breathing stops per hour down to `30` still leaves a patient with severe overnight oxygen drops, whereas dropping from `22` to `18` barely improves baseline sleep. The clinical Sher criteria used in pivotal apnea trials require both at least a `50%` drop and a treated score strictly below `20` events per hour.
+- **Why 3 — Why does poor breath-trigger timing or high overnight duty cycle wake patients up?** If the electrical pulse to cranial nerve XII arrives more than `120` milliseconds after inspiration begins, the airway has already narrowed or collapsed. Conversely, stimulating the tongue muscles for more than `55%` of the night causes muscle fatigue, tongue soreness, and unwanted micro-arousals.
+- **Why 4 — Why must sleep neurostimulators accurately detect REM sleep without disrupting dream architecture?** During rapid eye movement sleep, throat muscles naturally relax the most, making airway collapse worse while vivid dreaming and memory consolidation occur. If an onboard sleep-staging classifier drops below an `F1` score of `0.80`, the device mis-times stimulation and fragments REM sleep below the `85%` preservation target.
+- **Why 5 — Why does checking apnea efficacy and REM staging together prevent incomplete bench evaluations?** Testing airway opening in isolation can hide fragmented dream sleep, submental heating, or heart-rate spikes. Combining both checks in one fail-closed pass/hold screen verifies that breathing improvement does not come at the expense of sleep quality or tissue safety.
 
-## 2. Low-Power CMOS AFE & Neural Decoders holds 72/100 open patent white space around NeuroSleep · Stimulator check
+## 2. Exact limits and pass/hold rules verified by NeuroSleep
 
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
-- **Hermetic Packaging & Feedthroughs** (Crowded: 76/100 | Open White Space: 54/100): Built-in continuous moisture, impedance, and seal-integrity self-diagnostics integrated directly into regulatory design-history-file (DHF) audit records; Wafer-level silicon-carbide or atomic-layer-deposited thin-film.
+NeuroSleep exposes `POST /api/sleep/verify`, which strictly validates `device_name` (`1` to `60` characters), `baseline_ahi` (`1.0` to `150.0` events/hr, default `34.0`), `treated_ahi` (`0.0` to `150.0` events/hr, default `9.5`), and `rem_classifier_f1` (`0.0` to `1.0`, default `0.88`), sets `sleep_ready` to true only when both gates pass, and logs a `receipt_sha256` digest in SQLite:
 
-## 3. Peer-reviewed evidence from Science Translational Medicine, Nature Biomedical Engineering defines the exact technical bar to clear
+- **Hypoglossal nerve apnea check (`verify_hypoglossal_apnea_stim`):** Computes `ahi_reduction_pct = 100 * (baseline_ahi - treated_ahi) / baseline_ahi`. Passes only when `ahi_reduction_pct >= 50.0%` AND `treated_ahi < 20.0` events per hour (strict inequality; a treated AHI of exactly `20.0` fails).
+- **REM sleep staging check (`verify_rem_sleep_bci_protocol`):** Passes only when `rem_classifier_f1 >= 0.80` (balancing missed REM epochs and false REM detections on a `0` to `1` scale).
+- **Six fixed-sample physiology and safety rows reported alongside user inputs:** Inspiratory breath-trigger latency `<= 120` ms, tongue-nerve stimulation duty cycle `<= 55%` of the night (sample `38%`), submental tissue warming `<= 2.0 °C`, REM sleep architecture preserved `>= 85%` relative to an unstimulated night, plus tachycardia and parasomnia abort interlocks.
 
-- **2021 (Science Translational Medicine) — Long-term brain network reorganization predicts responsive neurostimulation outcomes for focal epilepsy:** Uses long-term implanted recordings from responsive neurostimulators to predict which epilepsy patients will achieve major seizure reductions. Challenge: Responsive neurostimulation takes months to reshape seizure networks, so doctors lacked an early biomarker to tell responders from non-responders.
-- **2025 (Nature Biomedical Engineering) — Holographic transcranial ultrasound neuromodulation enhances stimulation efficacy by cooperatively recruiting distributed brain circuits:** Shapes transcranial ultrasound waves across multiple deep brain nodes at once so non-invasive stimulation hits distributed networks cleanly. Challenge: Human skull bone scatters and bends sound waves differently in every person, making single-spot targeting imprecise without phase-aberration modeling.
-- **2025 (Journal of Neural Engineering) — Motor activity in gamma and high gamma bands recorded with a Stentrode from the human motor cortex in two people with ALS:** Confirms that an endovascular stent-electrode inside the superior sagittal sinus captures high-gamma motor signals in human ALS patients without opening the skull. Challenge: Blood vessel walls, cerebrospinal fluid, and the falx sit between the stent and motor cortex, threatening to filter out fast high-frequency neural rhythms.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Synchron Inc., Carthera SAS / Academic Oncology Sites show the endpoints reviewers require
-
-- **NCT05035823 (Synchron Inc. — US IDE Early Feasibility):** Tracks device-related serious adverse events through 12 months after threading the stent-electrode into a brain vein without open skull surgery.
-- **NCT04614493 (Carthera SAS / Academic Oncology Sites — Phase 1/2 Feasibility):** Verifies safe repeated 4-minute clinic BBB openings paired with first-line oral chemotherapy.
-
-## 5. Adjacent peer companies including NeuroPace, Inbrain Neuroelectronics show where hardware crowds and software stays open
-
-- **NeuroPace (Closed-Loop Responsive Neurostimulator (RNS) — FDA PMA P100026 Approved (Adult Refractory Focal Epilepsy)):** Commercial public medical device company; RNS System holds FDA PMA P100026 and reported 82% median seizure reduction at 3 years in post-approval study (2025 AAN).
-- **Inbrain Neuroelectronics (Nanoporous Graphene Cortical & Subcortical Interface — FDA Breakthrough Device Designation (Parkinson's); First-in-Human Clinical Brain Mapping Trial):** Completed world's first human graphene BCI brain-mapping procedure in neuro-oncology; holds FDA Breakthrough Device designation for Parkinson's network modulation.
-- **Forest Neurotech (Implantable Acoustic-Window Functional Ultrasound — UK Exploratory Clinical Study (HRA / ARIA-funded Forest-1); Pre-commercial Research):** Operating under the name Arbor Neuroscience (Convergent Research FRO); conducting Forest-1 UK exploratory clinical study imaging brain states through a craniectomy window.
+Sleep-device engineering teams often report average AHI reductions across a pilot cohort without verifying whether individual patients clear both halves of the Sher criteria or keep intact REM architecture. NeuroSleep is an early desk prototype, not a diagnostic tool: only two of its eight reported rows reflect user-typed numbers while the other six read fixed passing sample values, and it does not process real overnight sleep recordings or patient data. Regulatory approval for an implanted sleep apnea neurostimulator requires overnight in-laboratory polysomnography scored by registered sleep technologists, drug-induced sleep endoscopy screening to exclude complete concentric palatal collapse, multi-month follow-up safety data, and FDA Premarket Approval.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **RNS:** Responsive neurostimulation — an implanted device that listens for early seizure patterns and sends a short pulse only when a seizure starts.
+
+- **AHI (Apnea-Hypopnea Index):** The average number of complete breathing pauses (apneas) and shallow-breathing episodes (hypopneas) per hour of sleep.
+- **Complete Concentric Palatal Collapse:** A circular closing of the soft palate during sleep that typically prevents hypoglossal nerve stimulation from opening the airway effectively.
+- **Cranial Nerve XII (Hypoglossal Nerve):** The motor nerve controlling tongue muscles; stimulating it gently moves the tongue forward to keep the upper airway open during sleep.
+- **DISE (Drug-Induced Sleep Endoscopy):** A brief sedated camera exam of the throat used to verify how a patient's airway collapses before implanting a sleep apnea stimulator.
+- **Duty Cycle (%):** The share of total sleep time during which electrical stimulation pulses are actively turned on.
+- **F1 Score:** A `0` to `1` accuracy score combining how many real REM sleep periods a detector catches with how rarely it raises false alarms.
+- **Inspiratory Trigger Latency:** The delay in milliseconds between the start of a patient's inhale and the start of the nerve-stimulation pulse.
+- **Parasomnia:** Abnormal physical behaviors during sleep, such as sleepwalking or acting out dreams, that require an automatic stimulation abort.
+- **PMA (Premarket Approval):** The FDA's highest-level review pathway required before commercializing a Class III implantable medical device.
+- **Polysomnography:** A full overnight sleep study recording brain waves, eye movement, airflow, oxygen levels, heart rate, and muscle tone.
+- **REM (Rapid Eye Movement) Sleep:** The stage of sleep associated with vivid dreaming, rapid eye movements, and natural relaxation of throat and body muscles.
+- **SHA-256:** A cryptographic hash function that generates a 64-character fingerprint of a run record so later edits can be detected.
+- **Sher Criteria:** The clinical success benchmark for sleep-apnea surgery and implants requiring at least a `50%` reduction in AHI and a final treated AHI below `20` events per hour.
+- **SQLite:** A local single-file database used by the server to store verification runs and receipts.
+- **Submental:** The anatomical area directly under the chin where hypoglossal stimulation leads and sensors are positioned.
+- **Tachycardia:** An abnormally fast heart rate that triggers a safety abort in closed-loop sleep neurostimulators.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.
-- **BBB:** Blood-brain barrier — the tight layer of cells lining brain blood vessels that keeps most drugs and large molecules out of brain tissue.

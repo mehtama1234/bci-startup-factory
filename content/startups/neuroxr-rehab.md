@@ -1,45 +1,50 @@
-# NeuroXR Rehab (neuroxr-rehab) — First-Principles Technical & Commercial Writeup
+# NeuroXR Rehab
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Prototype tool. Check an AR speech board.
-> **Primary API Endpoint:** `POST /api/xr/verify` | **Live Path:** `/p/neuroxr-rehab/`
+> **Summary:** Checks augmented-reality brain-controlled speech boards for seizure-safe blink rates, typing speed, and Medicare margin alongside virtual-reality clinic latency and staffing ratios.
+> **Primary API Endpoint:** `POST /api/xr/verify`
+> **Live Path:** `/p/neuroxr-rehab/`
 
-## 1. Deep five-whys analysis explains why NeuroXR Rehab catches failures before teams lose months of rework
+## 1. Deep five-whys behind joint safety and clinic-economics checks for XR neurorehabilitation
 
-- **Why 1 — What exact failure happens without NeuroXR Rehab?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroXR Rehab eliminate silent pass bugs?** Every input sent to `POST /api/xr/verify` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do augmented-reality speech boards and virtual-reality stroke rehab headsets fail to move from research demos into hospital clinics?** Because engineering teams tune visual flicker and headset graphics for decoding accuracy without checking patient seizure safety, motion sickness limits, or whether clinic billing covers therapist time.
+- **Why 2 — Why can a visual brain-interface keyboard harm a patient?** Because steady-state visual evoked potential (SSVEP) speech boards blink on-screen letters at fixed frequencies to evoke a matching brain signal, and high-contrast flashing between 14 and 26 blinks per second sits directly in the peak danger band for photosensitive epileptic seizures.
+- **Why 3 — Why do virtual-reality rehabilitation sessions lose patient adherence and corrupt brain recordings?** Because head-tracking lag above 20 milliseconds triggers nausea and dizziness (cybersickness), while functional electrical stimulation (FES) pulses applied to paralyzed limbs flood nearby scalp EEG electrodes with large electrical artifacts unless strongly blanked.
+- **Why 4 — Why do hospitals reject clinically effective XR rehab systems during purchasing review?** Because one-on-one therapist supervision rarely pays for itself under standard outpatient session rates, and speech-generating devices must clear Medicare durable medical equipment reimbursement margins to stay financially viable.
+- **Why 5 — Why does NeuroXR Rehab evaluate AR speech-board safety, VR motion delay, FES noise rejection, and clinic staffing in one pass/hold call?** Because a system must clear patient safety, signal cleanliness, and clinic unit economics at the same time before a hospital or manufacturer invests in clinical trials or supplier enrollment.
 
-## 2. Focused Ultrasound & BBB Opening holds 74/100 open patent white space around NeuroXR Rehab
+## 2. Exact limits and pass/hold rules verified by NeuroXR Rehab
 
-- **Focused Ultrasound & BBB Opening** (Crowded: 58/100 | Open White Space: 74/100): Closed-loop EEG or TD-fNIRS triggered low-intensity focused ultrasound (LIFU) enforcing real-time Mechanical Index (MI) and Thermal Index (TI) hard-blocks; CT-free optical and acoustic hybrid skull-thickness estimation.
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
+`POST /api/xr/verify` validates a JSON object (maximum 1 MB, rejecting non-finite numbers and control characters) and sets `xr_ready = true` only when both `verify_xr_aac_bci_system` and `verify_vr_fes_clinic_fleet` pass:
 
-## 3. Peer-reviewed evidence from Nature Neuroscience, New England Journal of Medicine (NEJM) defines the exact technical bar to clear
+- **AR spatial speech board (`verify_xr_aac_bci_system`):**
+  - Photosensitive seizure hazard rule: fails with `IEEE_1789_PHOTOSENSITIVE_RISK` if `14.0 Hz <= ssvep_flicker_hz <= 26.0 Hz` AND `flicker_modulation_pct > 30.0%` (defaults `34.0 Hz`, `22.0%`; valid ranges `1.0–100.0 Hz`, `0.0–100.0%`).
+  - Multimodal eye-gaze plus EEG fusion latency `<= 120.0 ms` (default `85.0 ms`, valid range `1.0–2000.0 ms`).
+  - Spelling throughput `>= 12.0 WPM` (words per minute; default `24.0 WPM`, valid range `0.0–60.0 WPM`).
+  - Medicare DMEPOS HCPCS E2510 speech-generating device gross margin: `((medicare_e2510_reimbursement_usd - unit_cogs_usd) / medicare_e2510_reimbursement_usd) * 100 >= 60.0%` (defaults `$8,400.00` reimbursement and `$1,950.00` unit COGS, yielding `76.8%`).
+- **VR and FES rehab clinic fleet (`verify_vr_fes_clinic_fleet`):**
+  - VR motion-to-photon latency `<= 20.0 ms` (default `14.5 ms`, valid range `1.0–100.0 ms`).
+  - FES-to-EEG stimulation artifact rejection `>= 18.0 dB` (default `26.0 dB`, valid range `0.0–120.0 dB`).
+  - Concurrent patients supervised per therapist `>= 2` whole patients (default `4`, valid range `1–20`).
+  - Clinic session margin reported from `((session_reimbursement_usd - clinic_cost_per_session_usd) / session_reimbursement_usd) * 100` (fixed defaults `$185.00` and `$72.00`, yielding `61.1%`).
 
-- **2025 (Nature Neuroscience) — A streaming brain-to-voice neuroprosthesis to restore naturalistic communication:** Turns brain surface signals into audible synthesized voice in real time as a person silently attempts to speak, without waiting for a full sentence to finish. Challenge: Sentence-level decoders introduce awkward multi-second pauses that break natural conversation, while streaming audio synthesis must stay intelligible on noisy.
-- **2024 (New England Journal of Medicine (NEJM)) — An Accurate and Rapidly Calibrating Speech Neuroprosthesis:** Achieves 97.5% word accuracy in a person with ALS on day one after only 30 minutes of calibration, sustaining conversational speech over 8 months. Challenge: Earlier speech BCIs needed days of training data before reaching usable accuracy and often degraded rapidly across weeks of recording.
-- **2023 (Nature) — A high-performance speech neuroprosthesis:** Restores fluent sentence communication at over 60 words per minute for people who lost speech from paralysis or ALS. Challenge: Mouth and vocal-tract muscles move at millisecond speed and share overlapping patches of cortex, so decoding full vocabularies requires crisp single-neuron.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Paradromics Inc., Massachusetts General Hospital / BrainGate Consortium show the endpoints reviewers require
-
-- **NCT07357428 (Paradromics Inc. — US IDE Early Feasibility):** Evaluates 12-month implant safety and whether high-bandwidth microwire recording restores real-time speech synthesis.
-- **NCT00912041 (Massachusetts General Hospital / BrainGate Consortium — Multi-Center Academic IDE):** Tracks multi-year safety of implanted Utah silicon needle arrays and tests typing, tablet control, and speech decoding.
-
-## 5. Adjacent peer companies including Paradromics, OpenBCI show where hardware crowds and software stays open
-
-- **Paradromics (High-Data-Rate Intracortical Microwire BCI — Class III IDE (Connect-One EFS); FDA Breakthrough Device Designation; Not FDA Approved):** Completed first-in-human Connexus BCI implantation and real-time speech demonstration; FDA approved recruitment expansion across three U.S. academic centers.
-- **OpenBCI (Open-Source Biosensing & XR EEG/EMG Platform — Research & Developer Hardware (Non-Medical Open-Source Electronics)):** Commercial research/developer hardware company shipping Cyton/Ganglion biosensing boards, Ultracortex headsets, and Galea XR biosensing rigs.
-- **Cortical Labs (Biological Wetware Computing (Living Neuron MEA) — Non-Clinical Research & Biological Computing Hardware (Not a Human Medical Implant)):** Shipping CL1 code-deployable biological computers and Cortical Cloud; deployed a 20-unit CL1 prototype at NUS Medicine (Aug 2026) alongside Melbourne deployments.
+Hardware groups frequently test blink rates and headset latency on healthy engineers rather than stroke or ALS patients, and they treat Medicare coding as an afterthought. Notice one key limit of this prototype: when flicker modulation is kept at its default 22%, any blink rate passes the backend rule even inside the 14–26 Hz warning band, so the check does not prove seizure safety on its own. Real deployment requires optical flicker measurement against IEEE 1789 on physical headsets, clinical usability and safety trials with speech-impaired and post-stroke patients, FDA medical-device clearance, and formal Medicare DMEPOS supplier accreditation.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
+
+- **AR (Augmented Reality):** See-through glasses that overlay digital letters or controls onto the real room.
+- **VR (Virtual Reality):** A closed headset that replaces the user's view with a simulated environment for guided motor therapy.
+- **AAC (Augmentative and Alternative Communication):** Devices and software that help people who cannot speak communicate through text or synthesized speech.
+- **SSVEP (Steady-State Visual Evoked Potential):** A brain-wave rhythm produced in the visual cortex that matches the exact blink rate of a light the user is staring at.
+- **Flicker Modulation Depth:** How strongly a blinking target dims and brightens on each cycle, expressed as a percentage.
+- **IEEE 1789:** An engineering recommended practice that defines safe LED and display flicker limits to reduce eyestrain and photosensitive seizure risk.
+- **Motion-to-Photon Latency:** The time in milliseconds from a user turning their head to the updated image reaching their eyes on the headset display.
+- **FES (Functional Electrical Stimulation):** Controlled electrical pulses delivered through skin pads to contract weakened or paralyzed muscles during rehabilitation.
+- **Artifact Rejection (dB):** How strongly a recording system blocks unwanted electrical noise (measured in decibels; higher numbers mean cleaner brain signals).
+- **Medicare DMEPOS / HCPCS E2510:** The U.S. Medicare Durable Medical Equipment program and the specific billing code (`E2510`) covering speech-generating devices.
+- **Unit COGS (Cost of Goods Sold):** The direct manufacturing cost to build one hardware unit.
+- **ALS (Amyotrophic Lateral Sclerosis):** A progressive nerve disease that causes loss of voluntary muscle control, including speech.
 - **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.
-- **BBB:** Blood-brain barrier — the tight layer of cells lining brain blood vessels that keeps most drugs and large molecules out of brain tissue.

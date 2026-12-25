@@ -1,43 +1,54 @@
-# NeuroWear Lab Check · Prototype desk check for wristbands, light probes and organoid chips (neurowear-wetware) — First-Principles Technical & Commercial Writeup
+# NeuroWear Lab Cloud
 
 > **Category:** Clinical & Operations Software
-> **Summary:** For teams building muscle-signal wristbands, implanted light probes, or brain organoid chips. Type your bench numbers and watch each one against its line.
-> **Primary API Endpoint:** `POST /api/frontier/verify` | **Live Path:** `/p/neurowear-wetware/`
+> **Summary:** Runs a unified desk check across three emerging neural-interface hardware tracks: wrist muscle-signal bands, silicon-nitride light probes, and living brain organoid chips.
+> **Primary API Endpoint:** `POST /api/frontier/verify`
+> **Live Path:** `/p/neurowear-wetware/`
 
-## 1. Deep five-whys analysis explains why NeuroWear Lab Check · Prototype desk check for wristbands, light probes and organoid chips catches failures before teams lose months of rework
+## 1. Deep five-whys behind cross-modality bench verification for frontier neural labs
 
-- **Why 1 — What exact failure happens without NeuroWear Lab Check · Prototype desk check for wristbands, light probes and organoid chips?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroWear Lab Check · Prototype desk check for wristbands, light probes and organoid chips eliminate silent pass bugs?** Every input sent to `POST /api/frontier/verify` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do teams building wristbands, light probes, and brain organoid chips stall before animal or human studies?** Because early bench numbers often look promising on one metric while quietly breaking a hard physical or biological limit on another, such as a wrist band that hits high accuracy in a dry lab but lags past human perception, or a light probe that illuminates neurons while heating brain tissue past safe bounds.
+- **Why 2 — Why do these cross-domain failures stay hidden until late prototypes?** Because electrical engineers, photonics specialists, and stem-cell biologists track their numbers in separate notebooks and review each subsystem in isolation rather than testing whether every operating limit passes at the same time.
+- **Why 3 — Why does a single missed boundary derail an entire research program?** Because each platform sits on a tight physical cliff: muscle-signal latency above 30 milliseconds breaks hand-eye control, waveguide light loss forces higher drive power that cooks surrounding cortex, and low oxygen in an organoid feed kills the inner core before a 30-day plasticity experiment can finish.
+- **Why 4 — Why can teams not rely on informal estimates before ordering custom chips or starting cell cultures?** Because custom silicon-nitride fabrication runs cost tens of thousands of dollars and human stem-cell organoids take months to mature, so discovering a thermal, optical, or perfusion flaw after fabrication wastes an entire grant cycle.
+- **Why 5 — Why does NeuroWear Lab Cloud combine all three checks into one strict pass/hold gate?** Because holding six core bench numbers against explicit pass lines in one server call—and recording a tamper-evident SHA-256 receipt for every run—forces teams to spot weak margins on day one before committing capital or applying for ethics approval.
 
-## 2. Low-Power CMOS AFE & Neural Decoders holds 72/100 open patent white space around NeuroWear Lab Check · Prototype desk check for wristbands, light probes and organoid chips
+## 2. Exact limits and pass/hold rules verified by NeuroWear Lab Cloud
 
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
-- **Closed-Loop Stimulation** (Crowded: 78/100 | Open White Space: 52/100): Three-link hardware-enforced safety: coupling ML decoder uncertainty and Shannon charge-density limits (k <= 1.80, <= 30 uC/cm2) to an independently powered hardware cutoff; Deterministic pre-validated fallback.
+`POST /api/frontier/verify` validates a JSON object (maximum 1 MB, rejecting non-finite numbers) and sets `frontier_ready = true` only when all three hardware evaluators pass with zero violations:
 
-## 3. Peer-reviewed evidence from BCI Society Meeting, Nature Biomedical Engineering defines the exact technical bar to clear
+- **Wristband (sEMG) via `verify_semg_wrist_bci`:**
+  - Micro-gesture decoding accuracy `>= 94.0%` (valid input `0.0–100.0%`, default `96.4%`).
+  - Wrist-to-operating-system actuation latency `<= 30.0 ms` (valid input `0.0–1000.0 ms`, default `18.0 ms`).
+  - Fixed baseline rules checked on every run: accuracy drop under sweat impedance shift `<= 4.0%` (default `2.1%`), continuous battery runtime `>= 16.0 hours` (default `20.0 h`), and dry-electrode skin safety pass under ISO 10993-10 and ISO 10993-23.
+- **Light probe (SiN optrode) via `verify_optrode_photonics`:**
+  - Silicon-nitride waveguide propagation loss `<= 3.5 dB/cm` (valid input `0.0–50.0 dB/cm`, default `1.8 dB/cm`).
+  - Peak cortical tissue temperature rise `<= 1.5 °C` (valid input `0.0–10.0 °C`, default `0.82 °C`).
+  - Fixed baseline rules checked on every run: micro-LED wall-plug efficiency `>= 12.0%` (default `18.5%`) and adjacent-shank optical crosstalk `<= -20.0 dB` (default `-26.5 dB`).
+- **Organoid chip (MEA) via `audit_organoid_wetware_mea`:**
+  - Microfluidic perfusion oxygenation `pO2 >= 40.0 mmHg` (valid input `0.0–200.0 mmHg`, default `54.0 mmHg`).
+  - Continuous viable firing duration `>= 30 days` (whole integer `0–3650 days`, default `60 days`).
+  - Fixed baseline rules checked on every run: necrotic core fraction `<= 10.0%` (default `4.2%`), closed-loop stimulus-feedback latency `<= 50.0 ms` (default `22.0 ms`), and documented ISSCR ethics oversight with donor iPSC informed consent.
 
-- **2025 (BCI Society Meeting) — 11th International BCI Meeting 2025, Abstract Book: Building Momentum: Fostering Collaboration in BCI:** Aligns global invasive and wearable BCI teams around shared clinical outcome metrics, caregiver usability, and open public datasets. Challenge: Labs historically reported custom bit-rate or accuracy numbers on tiny cohorts, making honest side-by-side comparison across implants nearly impossible.
-- **2025 (Nature Biomedical Engineering) — Holographic transcranial ultrasound neuromodulation enhances stimulation efficacy by cooperatively recruiting distributed brain circuits:** Shapes transcranial ultrasound waves across multiple deep brain nodes at once so non-invasive stimulation hits distributed networks cleanly. Challenge: Human skull bone scatters and bends sound waves differently in every person, making single-spot targeting imprecise without phase-aberration modeling.
-- **2025 (Nature Biomedical Engineering) — Long-term unsupervised recalibration of cursor-based intracortical brain–computer interfaces using a hidden Markov model:** Keeps an implanted BCI cursor accurate over months without forcing the patient through tedious daily recalibration drills. Challenge: Micro-motion and scar tissue shift which neurons an electrode hears from day to day, causing decoders to drift unless software adapts safely on its own.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Neuralink Corp., Synchron Australia Pty Ltd show the endpoints reviewers require
-
-- **NCT06429735 (Neuralink Corp. — US IDE Early Feasibility):** Counts device-related serious adverse events and checks whether the wireless implant safely lets paralyzed users control a computer cursor.
-- **NCT03834857 (Synchron Australia Pty Ltd — First-in-Human Feasibility):** Checks whether a brain-vein stent implant stays open and safe for 12 months while patients text, email, and bank online at home.
-
-## 5. Adjacent peer companies including Cortical Labs, CorTec show where hardware crowds and software stays open
-
-- **Cortical Labs (Biological Wetware Computing (Living Neuron MEA) — Non-Clinical Research & Biological Computing Hardware (Not a Human Medical Implant)):** Shipping CL1 code-deployable biological computers and Cortical Cloud; deployed a 20-unit CL1 prototype at NUS Medicine (Aug 2026) alongside Melbourne deployments.
-- **CorTec (Bidirectional Implantable Cortical BCI (Brain Interchange) — FDA IDE Approved (UW/UCLA Stroke Rehab Trial), FDA Breakthrough Designation & TAP Program):** Freiburg/US neurotech company conducting first-in-human FDA IDE clinical study of its fully implantable bidirectional Brain Interchange system for chronic stroke recovery.
-- **Neuralink (Intracortical Thread BCI — Class III IDE (US Telepathy/PRIME + UK GB-PRIME); FDA Speech Breakthrough Designation; Not FDA Approved):** Clinical trials ongoing across US, Canada, and UK (21 Telepathy participants reported; transdural insertion milestone announced; $650M Series E in 2025).
+Today, early hardware teams either test one metric at a time or present best-case lab snapshots that omit sweat drift, optical crosstalk, or necrotic core growth. Even when all six editable numbers pass in NeuroWear Lab Cloud, the server's fixed rules are stand-in defaults rather than live lab measurements. Before moving beyond bench design, reviewers require multi-user wear trials and ISO 10993 dermal sensitization testing for wristbands, optical bench loss measurements and in-vivo thermal probes for optrodes, and wet-lab bioreactor oxygen assays plus institutional ESCRO and IRB approval for brain organoids.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.
+
+- **sEMG (Surface Electromyography):** Reading tiny electrical signals produced by skeletal muscles through sensors resting on the skin.
+- **Latency:** The time delay between an action (such as a wrist movement or neural spike) and the system's response, measured in milliseconds (ms).
+- **Impedance:** The electrical resistance at the contact point between a sensor and skin, which shifts when a person sweats.
+- **ISO 10993-10 / 10993-23:** International medical-device standards that test whether materials touching skin cause irritation or allergic reactions.
+- **Optrode:** An implanted thin probe that delivers light into brain tissue and records neural activity.
+- **Silicon Nitride (SiN) Waveguide:** A microscopic transparent ceramic channel etched onto a chip that guides light along a probe with minimal loss.
+- **Decibels per Centimeter (dB/cm):** A unit measuring how much light intensity fades for every centimeter it travels down a waveguide.
+- **Micro-LED Wall-Plug Efficiency:** The share of electrical input power converted into usable light rather than waste heat.
+- **Optical Crosstalk:** Unwanted light leaking from one probe shank into a neighboring channel, measured in negative decibels (lower is better isolation).
+- **Organoid:** A millimeter-scale cluster of human brain cells grown in a lab from stem cells.
+- **MEA (Microelectrode Array):** A flat grid of tiny electrical contacts that records and stimulates living cells sitting on top of it.
+- **Microfluidic Perfusion (pO2 in mmHg):** Pumping oxygen-rich nutrient fluid through tiny channels to keep living cells alive, with oxygen pressure measured in millimeters of mercury.
+- **Necrotic Core:** Dead cells at the center of an organoid that starve when oxygen cannot diffuse deep enough.
+- **ISSCR / ESCRO / IRB:** Oversight frameworks and review boards that govern stem-cell research, donor consent, and human-tissue ethics.
+- **iPSC (Induced Pluripotent Stem Cell):** An adult human cell reprogrammed in a lab so it can grow into brain cells.
+- **SHA-256 Receipt:** A unique 64-character digital fingerprint computed from a run's inputs and results that changes if any value is altered.

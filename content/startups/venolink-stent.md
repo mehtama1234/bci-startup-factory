@@ -1,44 +1,55 @@
-# VenoLink Stent-16 · Our untested brain vein implant idea (venolink-stent) — First-Principles Technical & Commercial Writeup
+# VenoLink Stent-16
 
 > **Category:** Hardware Engineering Studio
-> **Summary:** VenoLink Stent-16 is our untested idea for a brain implant placed through a vein, with no skull opening planned for the stent. Nothing is built or tested.
-> **Primary API Endpoint:** `POST /api/physics/evaluate` | **Live Path:** `/apps/venolink-stent`
+> **Summary:** Endovascular stent-electrode hemodynamic, thrombosis-window, radial-force, and fluoroscopy safety gate for brain-computer interfaces placed through a neck vein.
+> **Primary API Endpoint:** `POST /api/physics/evaluate` (paired with `POST /api/signals/qc`, `POST /api/decoders/pccp`, `GET /api/regulatory/dhf`, and `GET /api/dataroom.zip`)
+> **Live Path:** /apps/venolink-stent
 
-## 1. Deep five-whys analysis explains why VenoLink Stent-16 · Our untested brain vein implant idea catches failures before teams lose months of rework
+## 1. Deep five-whys behind blood-vessel brain implants that avoid open skull surgery
 
-- **Why 1 — What exact failure happens without VenoLink Stent-16 · Our untested brain vein implant idea?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does VenoLink Stent-16 · Our untested brain vein implant idea eliminate silent pass bugs?** Every input sent to `POST /api/physics/evaluate` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do most people with severe paralysis or ALS decline open-skull brain implants?** Traditional intracortical implants require a neurosurgeon to cut open the skull and peel back the protective brain membrane to insert probes directly into cortex. That craniotomy carries surgical risks of bleeding, infection, and hospital recovery that only a small number of specialized neurosurgical centers can perform at scale.
+- **Why 2 — Why can a stent-electrode reach motor cortex without opening the skull?** The superior sagittal sinus is a large drainage vein running directly along the midline above the motor cortex. Interventional neuroradiologists already guide catheters from a neck vein into cerebral blood vessels every day during stroke procedures, allowing a mesh stent carrying recording contacts to be deployed against the vein wall under live X-ray guidance.
+- **Why 3 — Why does placing metal struts inside a major brain drainage vein create life-threatening vascular hazards?** If the stent struts block too much of the vein cross-section, blood backs up and raises pressure inside the skull. Before endothelial cells grow over the metal mesh to wall it off from circulating blood, platelets can clump on the struts and trigger a venous sinus thrombosis, which can cause a severe stroke.
+- **Why 4 — Why do catheter deployment mechanics and X-ray guidance require strict quantitative caps alongside blood thinners?** A stent that pushes outward too weakly can migrate downstream, while one with an inadequate radial-force safety margin can tear the thin venous wall. Meanwhile, prolonged catheter positioning under live fluoroscopy can expose the patient's scalp to deterministic radiation skin injury if cumulative dose is not tracked.
+- **Why 5 — Why does VenoLink Stent-16 gate vessel size, lumen stenosis, blood-thinner duration, radial force, and radiation dose before any prototype is tested?** Endovascular brain-computer interfaces trade open-brain surgical risk for vascular and interventional risk. Encoding all five hemodynamic and catheter-lab bounds into a fail-closed verifier forces every design iteration to prove venous patency and procedural safety before entering bench flow-loop or large-animal testing.
 
-## 2. Wireless Power & SAR Safety holds 64/100 open patent white space around VenoLink Stent-16 · Our untested brain vein implant idea
+## 2. Exact physical and regulatory limits verified by VenoLink Stent-16
 
-- **Hermetic Packaging & Feedthroughs** (Crowded: 76/100 | Open White Space: 54/100): Built-in continuous moisture, impedance, and seal-integrity self-diagnostics integrated directly into regulatory design-history-file (DHF) audit records; Wafer-level silicon-carbide or atomic-layer-deposited thin-film.
-- **Wireless Power & SAR Safety** (Crowded: 68/100 | Open White Space: 64/100): Closed-loop tissue-heating throttling that ties on-die bioheat models (ISO 14708-3 2.0 C delta-T cap) directly to transmitter power cutback; Distance- and link-quality-gated wireless command authentication paired with.
+Every call to `POST /api/physics/evaluate` merges caller inputs with the default superior sagittal sinus baseline (`vessel_diameter_mm = 4.2`, `stent_strut_obstruction_pct = 11.5`, `dapt_protocol_days = 180`, `radial_force_safety_factor = 2.8`, `fluoroscopy_skin_dose_gy = 0.85`). Non-finite inputs return HTTP `400`, and negative obstruction or negative radiation doses fail closed immediately.
 
-## 3. Peer-reviewed evidence from Journal of Neural Engineering, CNS (Congress of Neurological Surgeons / Cognitive Neuroscience Society) defines the exact technical bar to clear
+`verify_endovascular_bci` evaluates five mandatory pass/hold thresholds:
 
-- **2025 (Journal of Neural Engineering) — Motor activity in gamma and high gamma bands recorded with a Stentrode from the human motor cortex in two people with ALS:** Confirms that an endovascular stent-electrode inside the superior sagittal sinus captures high-gamma motor signals in human ALS patients without opening the skull. Challenge: Blood vessel walls, cerebrospinal fluid, and the falx sit between the stent and motor cortex, threatening to filter out fast high-frequency neural rhythms.
-- **2025 (CNS (Congress of Neurological Surgeons / Cognitive Neuroscience Society)) — Section on Stereotactic and Functional Neurosurgery: Advances in Brain-Machine Interfaces and Emerging Translational Technologies:** Trains practicing neurosurgeons on safe surgical workflows for directional DBS leads, thin-film ECoG grids, and catheter-placed BCI stents. Challenge: A device that adds operating-room risk, bleeding, or complex cable routing will be rejected by surgeons regardless of how good its decoder looks in papers.
-- **2023 (Journal of Neural Engineering) — Vagus nerve stimulation using an endovascular electrode array:** Tests stimulating the vagus nerve from inside the adjacent internal jugular vein so patients might avoid open neck dissection surgery. Challenge: Stimulating across a vein wall requires higher current and risks activating nearby neck muscles or off-target nerve fibers unless electrode geometry is.
+- **Minimum cortical vein diameter:** `vessel_diameter_mm` must be at least `2.2 mm` (`VESSEL_DIAMETER_TOO_SMALL` below 2.2 mm) to ensure safe stent expansion without collapsing the lumen.
+- **Venous lumen obstruction cap:** `stent_strut_obstruction_pct` must stay at or below `25.0%` (`VENOUS_STENOSIS_RISK` above 25.0%) to preserve unobstructed cerebral venous outflow.
+- **Dual antiplatelet therapy (DAPT) window:** `dapt_protocol_days` must be at least `90 days` (`DAPT_THROMBOSIS_WINDOW_SHORT` below 90 days; the default studio protocol plans `180 days`) so endothelial cells can cover the stent struts safely.
+- **Venous wall-rupture safety factor:** `radial_force_safety_factor` must be at least `2.0x` (`VENOUS_WALL_PERFORATION_RISK` below 2.0x).
+- **Cath-lab fluoroscopy radiation cap:** `fluoroscopy_skin_dose_gy` must stay at or below `2.0 Gy` (`FLUOROSCOPY_DOSE_EXCEEDED` above 2.0 Gy deterministic skin injury threshold).
 
-## 4. Active clinical trials led by Synchron Inc., Synchron Australia Pty Ltd show the endpoints reviewers require
+Passing all five checks returns `PASS_ENDOVASCULAR_SAFE` with a deterministic `endovascular_sha256` hash. Any failure returns `BLOCKED_VASCULAR_HAZARD`, fires `bci-physics-fail-closed`, appends a SHA-256 ledger entry, and queues a high-severity human review item. Regulatory tracking targets Class III `FDA 21 CFR 812 (IDE / PMA)`, `ISO 14708-3`, `ISO 10993-4` (hemocompatibility), `IEC 62304 Class C`, and `CBraMod` under a Predetermined Change Control Plan.
 
-- **NCT05035823 (Synchron Inc. — US IDE Early Feasibility):** Tracks device-related serious adverse events through 12 months after threading the stent-electrode into a brain vein without open skull surgery.
-- **NCT03834857 (Synchron Australia Pty Ltd — First-in-Human Feasibility):** Checks whether a brain-vein stent implant stays open and safe for 12 months while patients text, email, and bank online at home.
+## 3. Where current research stands and what still blocks clinical adoption
 
-## 5. Adjacent peer companies including Forest Neurotech, Inbrain Neuroelectronics show where hardware crowds and software stays open
+Clinical feasibility studies of commercial endovascular stent-electrodes have demonstrated multi-year safety and basic digital click control in people with severe paralysis without open-brain surgery. VenoLink Stent-16 is an untested design concept and software verifier: no stent mesh, electrode array, chest transmitter, or catheter delivery system has been built, and no bench flow-loop, animal, or human tests have occurred.
 
-- **Forest Neurotech (Implantable Acoustic-Window Functional Ultrasound — UK Exploratory Clinical Study (HRA / ARIA-funded Forest-1); Pre-commercial Research):** Operating under the name Arbor Neuroscience (Convergent Research FRO); conducting Forest-1 UK exploratory clinical study imaging brain states through a craniectomy window.
-- **Inbrain Neuroelectronics (Nanoporous Graphene Cortical & Subcortical Interface — FDA Breakthrough Device Designation (Parkinson's); First-in-Human Clinical Brain Mapping Trial):** Completed world's first human graphene BCI brain-mapping procedure in neuro-oncology; holds FDA Breakthrough Device designation for Parkinson's network modulation.
-- **Synchron (Endovascular Stent-Electrode BCI — Class III IDE (US COMMAND & Australia SWITCH); Investigational, Not FDA Approved):** Completed 4-patient and 6-patient Australian trial cohorts plus US IDE enrollment; backed by AUD $305M Series D round context including AUD $54M NRFC investment.
+Three fundamental limits still constrain endovascular brain-computer interfaces across the field: lower signal bandwidth than intracortical probes because the vein wall filters high-frequency single-neuron spikes, anatomical variation in human cortical veins that excludes some patients from safe catheter navigation, and the permanent nature of an endothelialized stent, which cannot be removed once tissue grows over the metal frame.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **ECoG:** Electrocorticography — a thin, flexible sheet of contacts placed on the surface of the brain under the skull, without piercing into brain tissue.
-- **DBS:** Deep brain stimulation — a thin wire placed inside a deep brain region that sends timed electrical pulses to calm abnormal firing.
+
+- **ALS (Amyotrophic lateral sclerosis):** A progressive neurological disease that destroys motor neurons and removes voluntary muscle movement.
+- **Catheter lab (Cath lab):** A hospital procedure room equipped with live X-ray imaging where specialists thread thin tubes through blood vessels.
+- **Craniotomy:** Open brain surgery in which a section of skull bone is cut and temporarily removed to access the brain directly.
+- **Dual antiplatelet therapy (DAPT):** A combination of two blood-thinning medications taken together to keep platelets from forming clots on newly implanted vascular stents.
+- **Endothelialization:** The biological healing process in which smooth inner blood-vessel lining cells grow over metal stent struts, sealing them off from blood flow.
+- **Endovascular:** Delivered and positioned from inside the body's blood vessels using thin flexible catheters rather than open surgery.
+- **Fluoroscopy:** Continuous low-dose X-ray video used by doctors to watch catheters and stents move inside blood vessels in real time.
+- **Gray (Gy):** The standard unit measuring absorbed ionizing radiation dose in tissue.
+- **Hemocompatibility (ISO 10993-4):** The international standard for testing whether a blood-contacting medical device triggers clots, red blood cell damage, or immune reactions.
+- **Interventional neuroradiologist:** A medical specialist trained to treat brain blood-vessel conditions through catheters rather than open skull surgery.
+- **Lumen:** The hollow interior channel of a blood vessel through which blood flows.
+- **Radial force safety factor:** The ratio between the pressure a vein wall can withstand before tearing and the outward force applied by the expanding stent.
+- **Stenosis:** Narrowing or partial blockage of a blood vessel lumen that restricts normal blood flow.
+- **Superior sagittal sinus:** The large venous channel running along the top midline of the brain that drains blood back toward the neck veins.
+- **Venous sinus thrombosis:** A dangerous blood clot inside a brain drainage vein that blocks blood outflow and can trigger swelling or stroke.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
 - **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
 - **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **SAR:** Specific absorption rate — the amount of radio-wave energy absorbed per kilogram of body tissue, measured in watts per kilogram.

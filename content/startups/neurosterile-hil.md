@@ -1,43 +1,56 @@
-# NeuroSterile Bench· Shelf months and battery years for an implant (neurosterile-hil) — First-Principles Technical & Commercial Writeup
+# NeuroSterile Verification Bench
 
 > **Category:** Clinical & Operations Software
-> **Summary:** For quality teams building brain and nerve implants. A quick on-screen estimate (a desk check) of packaging shelf life and battery wear over 1 to 15 years, before you book lab tests.
-> **Primary API Endpoint:** `POST /api/sterile/verify` | **Live Path:** `/p/neurosterile-hil/`
+> **Summary:** Pre-clinical sterilization, packaging shelf-life, and rechargeable battery aging desk check pairing hospital inventory timelines with 1-to-15-year in-body battery fade, charging heat, and canister swelling rules.
+> **Primary API Endpoint:** `POST /api/sterile/verify`
+> **Live Path:** `/p/neurosterile-hil/`
 
-## 1. Deep five-whys analysis explains why NeuroSterile Bench· Shelf months and battery years for an implant catches failures before teams lose months of rework
+## 1. Deep five-whys: active implants fail pre-clinical qualification when sterilization chemistry and battery aging are checked in isolation
 
-- **Why 1 — What exact failure happens without NeuroSterile Bench· Shelf months and battery years for an implant?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroSterile Bench· Shelf months and battery years for an implant eliminate silent pass bugs?** Every input sent to `POST /api/sterile/verify` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1:** Active brain and nerve implants regularly lose six to twelve months before human trials when a sterilization cycle damages onboard electronics, leaves toxic gas residue on polymers, or pairs with a battery that cannot survive a decade in the body.
+- **Why 2:** Two separate clocks govern every implantable device: a shelf clock from the day the pouch is sealed until surgery, and a body clock from implantation through thousands of inductive recharges at `37 °C` body temperature.
+- **Why 3:** Gamma radiation sterilizes sealed packages quickly without gas residue, but doses above `15 kGy` can corrupt active CMOS circuits and degrade lithium-ion cells, pushing most active implants toward ethylene oxide (EtO) gas—which in turn demands strict aeration to remove toxic EtO and ethylene chlorohydrin (ECH) residues.
+- **Why 4:** Inside the body, frequent inductive charging warms nearby tissue and accelerates capacity loss and gas buildup inside the battery cell; if the cell swells past the headspace of its welded metal canister, internal pressure can crack hermetic feedthrough seals.
+- **Why 5:** Evaluating both clocks in one fail-closed check forces quality engineers to test whether their chosen sterilization method, shelf-life claim, battery chemistry, and weekly recharge schedule stay inside physical and regulatory bounds before booking accredited wet-lab aging chambers.
 
-## 2. Low-Power CMOS AFE & Neural Decoders holds 72/100 open patent white space around NeuroSterile Bench· Shelf months and battery years for an implant
+## 2. Exact limits and pass/hold rules verified by NeuroSterile Verification Bench
 
-- **Hermetic Packaging & Feedthroughs** (Crowded: 76/100 | Open White Space: 54/100): Built-in continuous moisture, impedance, and seal-integrity self-diagnostics integrated directly into regulatory design-history-file (DHF) audit records; Wafer-level silicon-carbide or atomic-layer-deposited thin-film.
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
+Calling `POST /api/sterile/verify` rejects non-finite numbers, payloads over 1 MiB, unknown methods or chemistries, and out-of-range inputs (`astm_f1980_shelf_life_months` must be `1.0` to `120.0`; `target_years` integer `1` to `15`; `recharges_per_week` `0.5` to `14.0`). The `preclin_ready` verdict passes only if every sterilization and battery gate holds, and every run receives a SHA-256 receipt.
 
-## 3. Peer-reviewed evidence from BCI Society Meeting, The Lancet Neurology defines the exact technical bar to clear
+- **Shelf clock: sterilization and sterile-barrier packaging (`verify_sterilization_and_packaging`):**
+  - Sterility Assurance Level (SAL) must reach `10^-6` or lower (`sal_exponent <= -6`; fixed at `-6` in the prototype).
+  - For `EtO_ISO11135`, chemical residuals must stay within ISO 10993-7 permanent-implant caps: ethylene oxide `<= 4.0 mg` per device (fixed example `1.2 mg`) and ethylene chlorohydrin `<= 9.0 mg` per device (fixed example `2.5 mg`).
+  - For `Gamma_ISO11137` on devices with active CMOS or batteries, radiation dose must stay `<= 15.0 kGy` (fixed at `0.0 kGy` in the prototype, meaning real gamma dose compatibility is not yet modeled from user input).
+  - Packaging shelf life under ASTM F1980 must be `>= 12.0` months (default `24.0` months), and the sterile Tyvek/foil pouch must pass the ASTM F2096 bubble-leak test (fixed `True` in the prototype).
+- **Body clock: rechargeable implant battery aging (`model_implant_battery_aging`):**
+  - Total recharge cycles = `round(target_years * 52.14 * recharges_per_week)`. Chemistry multiplier `chem_factor` is `1.0` for `medical_li_ion_lco` and `0.65` for `solid_state`.
+  - Yearly State-of-Health (SoH) equation at year `y`: `calendar_fade = 0.9 * y * chem_factor`; `cycle_fade = 0.0028 * cycles * (1.0 + 0.35 * max(0.0, charge_c_rate - 0.5)) * chem_factor`; `SoH = max(40.0, 100.0 - calendar_fade - cycle_fade)`. End-of-life SoH must stay `>= 78.0%`.
+  - Inductive charge temperature rise = `0.45 + 1.15 * (charge_c_rate ** 1.4)` °C (with fixed `charge_c_rate = 0.5`, giving `0.89 °C`), capped at `<= 2.0 °C` per ISO 14708-3.
+  - Cell swelling = `(100.0 - end_soh) * 0.28` for lithium-ion or `* 0.12` for solid-state, capped at `<= 8.0%` with canister headspace verified.
 
-- **2025 (BCI Society Meeting) — 11th International BCI Meeting 2025, Abstract Book: Building Momentum: Fostering Collaboration in BCI:** Aligns global invasive and wearable BCI teams around shared clinical outcome metrics, caregiver usability, and open public datasets. Challenge: Labs historically reported custom bit-rate or accuracy numbers on tiny cohorts, making honest side-by-side comparison across implants nearly impossible.
-- **2019 (The Lancet Neurology) — An exoskeleton controlled by an epidural wireless brain–machine interface in a tetraplegic patient: a proof-of-concept demonstration:** Lets a tetraplegic patient walk and move both arms in a robotic exoskeleton for over two years using two wireless 64-channel epidural implants. Challenge: Epidural sensors sit outside the dura mater, giving weaker signals than intracortical needles while still demanding full skull-flush wireless power and data.
-- **2025 (Nature Biomedical Engineering) — Long-term unsupervised recalibration of cursor-based intracortical brain–computer interfaces using a hidden Markov model:** Keeps an implanted BCI cursor accurate over months without forcing the patient through tedious daily recalibration drills. Challenge: Micro-motion and scar tissue shift which neurons an electrode hears from day to day, causing decoders to drift unless software adapts safely on its own.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Synchron Australia Pty Ltd, Carthera SAS show the endpoints reviewers require
+Early implant startups often pick a 24-month shelf life and a 10-year battery target in pitch decks without checking whether daily recharging pushes a lithium-ion cell below 78% capacity or past 8% swelling by year eight. Others select gamma sterilization late in manufacturing only to discover radiation-induced threshold voltage shifts in their custom analog front-end chip.
 
-- **NCT03834857 (Synchron Australia Pty Ltd — First-in-Human Feasibility):** Checks whether a brain-vein stent implant stays open and safe for 12 months while patients text, email, and bank online at home.
-- **NCT05902169 (Carthera SAS — Pivotal Phase 3 RCT):** Compares 24-month Overall Survival (OS) when an implanted skull ultrasound grid opens the blood-brain barrier before carboplatin versus standard chemo.
-
-## 5. Adjacent peer companies including Blackrock Neurotech, ONWARD Medical show where hardware crowds and software stays open
-
-- **Blackrock Neurotech (Utah Array Intracortical BCI — FDA 510(k) Cleared NeuroPort Research/Monitoring (K110010, K202174); MoveAgain FDA Breakthrough Designation):** Decades of human-year Utah Array clinical research data; sells 510(k)-cleared NeuroPort data systems to labs while advancing MoveAgain home-use BCI.
-- **ONWARD Medical (Brain-Spine & Spinal Cord Stimulation — FDA De Novo Authorized (ARC-EX Non-Invasive); Investigational IDE/Feasibility (ARC-IM & ARC-BCI)):** Commercial-stage public neurotech company; received FDA De Novo authorization for ARC-EX hand-function therapy (Up-LIFT trial) while advancing implantable ARC-IM and ARC-BCI.
-- **CorTec (Bidirectional Implantable Cortical BCI (Brain Interchange) — FDA IDE Approved (UW/UCLA Stroke Rehab Trial), FDA Breakthrough Designation & TAP Program):** Freiburg/US neurotech company conducting first-in-human FDA IDE clinical study of its fully implantable bidirectional Brain Interchange system for chronic stroke recovery.
+This bench is an early desk model with fixed defaults for gas residuals, leak tests, charge rate, and radiation dose. Before FDA Investigational Device Exemption (IDE) approval, reviewers require accredited ISO 11135 or ISO 11137 sterilization validation reports, ISO 10993-7 gas-chromatography residual measurements, ASTM F1980 real-time and accelerated shelf-life aging with ASTM F2096 pouch-integrity data, and multi-year physical cell cycle-life and calorimetry tests at `37 °C`.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
+
+- **ASTM F1980:** An industry standard for accelerated aging of sterile medical device packaging to estimate how long a sealed pouch stays intact on a hospital shelf.
+- **ASTM F2096:** A bubble-leak test that submerges a pressurized sterile pouch in water to detect microscopic pinholes.
+- **Charge C-rate:** How fast a battery is charged relative to its full capacity; `0.5 C` means a full charge takes about two hours.
+- **CMOS:** Complementary metal-oxide-semiconductor, the standard transistor technology used to build microchips inside implants.
+- **ECH (Ethylene chlorohydrin):** A toxic chemical by-product formed when ethylene oxide gas reacts with trace chlorine on device materials.
+- **EtO (Ethylene oxide):** A sterilizing gas used at low temperatures to kill microbes on heat-sensitive or radiation-sensitive medical implants.
+- **Hermetic feedthrough:** An airtight, welded electrical pass-through that carries signals out of a sealed metal implant case without letting body fluids in.
+- **IDE (Investigational Device Exemption):** FDA authorization allowing a non-approved medical device to be tested in a human clinical study.
+- **Inductive charging:** Transferring power wirelessly across intact skin using magnetic coils to recharge an implanted battery.
+- **ISO 10993-7:** The international standard setting maximum safe limits on ethylene oxide and ethylene chlorohydrin residues left on sterilized medical devices.
+- **ISO 11135 / ISO 11137:** International standards governing validation and routine control of ethylene oxide (`11135`) and radiation (`11137`) sterilization.
+- **ISO 14708-3:** The international safety standard for active implantable neurostimulators, capping tissue temperature rise during operation or charging at `2.0 °C`.
+- **kGy (Kilogray):** A unit of absorbed radiation dose (`1,000` grays) used to measure gamma or electron-beam sterilization exposure.
+- **SAL (Sterility Assurance Level):** The probability that a single live microbe survives sterilization; implants require `10^-6`, or at most one in a million.
+- **SHA-256 receipt:** A 64-character digital fingerprint computed from a run's inputs and outputs to verify record integrity.
+- **SoH (State of Health):** The percentage of a battery's original energy capacity that remains usable after calendar aging and recharge cycles.
+- **Swelling percentage:** The fractional expansion of a battery cell caused by internal gas and electrode growth during aging.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.

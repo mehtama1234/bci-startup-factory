@@ -1,44 +1,50 @@
-# SignalQC Cloud· Find the flat or overloaded channel in an EEG recording (signalqc-cloud) — First-Principles Technical & Commercial Writeup
+# SignalQC Cloud
 
 > **Category:** Clinical & Operations Software
-> **Summary:** For research labs that record EEG (electrical brain activity) and want a quick quality check before analysis. Upload a file and see which channels look flat or overloaded (and, for EDF files, mains hum).
-> **Primary API Endpoint:** `POST /api/qc/analyze` | **Live Path:** `/p/signalqc-cloud/`
+> **Summary:** Inspects uploaded EEG CSV and EDF recordings channel by channel for flatlines, amplifier overload, and 50/60 Hz powerline hum, and exports fingerprinted PDF and ZIP reports.
+> **Primary API Endpoint:** `POST /api/qc/upload-recording`
+> **Live Path:** `/p/signalqc-cloud/`
 
-## 1. Deep five-whys analysis explains why SignalQC Cloud· Find the flat or overloaded channel in an EEG recording catches failures before teams lose months of rework
+## 1. Deep five-whys behind chair-side EEG quality control in multi-site studies
 
-- **Why 1 — What exact failure happens without SignalQC Cloud· Find the flat or overloaded channel in an EEG recording?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does SignalQC Cloud· Find the flat or overloaded channel in an EEG recording eliminate silent pass bugs?** Every input sent to `POST /api/qc/analyze` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do multi-site brain-recording clinical trials lose 15% to 30% of their collected EEG sessions during central analysis?** Because loose scalp sensors, dried conductive gel, clipped amplifiers, or ungrounded power cables corrupt individual channels during the visit, yet technicians do not catch the defects until weeks later when files reach a central core lab.
+- **Why 2 — Why do recording technicians miss bad channels while the patient is still in the chair?** Because visual scrolling through 16 to 64 live traces under clinic time pressure easily misses a single flat sensor, brief rail saturation, or strong 50/60 Hz mains hum hidden under raw drift.
+- **Why 3 — Why is catching bad channels weeks later so expensive for pharma trials and BCI labs?** Because re-booking a patient for a repeat clinical visit costs over a thousand dollars per session, breaks longitudinal baseline timing before drug dosing, and shrinks statistical power in Phase II and Phase III trials.
+- **Why 4 — Why do standard file exports alone fail to guarantee usable trial data?** Because European Data Format (EDF) files can be exported with truncated headers, non-standard versions, or uncalibrated channels, and multi-site studies also face cross-session signal drift and site-to-site headset variance.
+- **Why 5 — Why does SignalQC Cloud run automated channel amplitude and Goertzel powerline checks immediately on upload?** Because scoring every channel against fixed microvolt and mains-hum thresholds in seconds lets a technician re-seat specific sensors before the patient leaves the room, while archiving a SHA-256 fingerprinted report for audit review.
 
-## 2. Hermetic Packaging & Feedthroughs holds 54/100 open patent white space around SignalQC Cloud· Find the flat or overloaded channel in an EEG recording
+## 2. Exact limits and pass/hold rules verified by SignalQC Cloud
 
-- **Hermetic Packaging & Feedthroughs** (Crowded: 76/100 | Open White Space: 54/100): Built-in continuous moisture, impedance, and seal-integrity self-diagnostics integrated directly into regulatory design-history-file (DHF) audit records; Wafer-level silicon-carbide or atomic-layer-deposited thin-film.
-- **Closed-Loop Stimulation** (Crowded: 78/100 | Open White Space: 52/100): Three-link hardware-enforced safety: coupling ML decoder uncertainty and Shannon charge-density limits (k <= 1.80, <= 30 uC/cm2) to an independently powered hardware cutoff; Deterministic pre-validated fallback.
+SignalQC Cloud exposes two analysis routes plus binary exports (`GET /api/qc/export.pdf` and `GET /api/qc/export.zip`):
 
-## 3. Peer-reviewed evidence from CNS (Congress of Neurological Surgeons / Cognitive Neuroscience Society), IEEE NER / EMBC defines the exact technical bar to clear
+- **Real recording channel QC (`POST /api/qc/upload-recording`):**
+  - Accepts `csv_text` (multi-channel microvolt tables, skipping a leading time column) or `edf_base64` (binary EDF version `0` files, decoding up to 4 data records of 16-bit ADC samples scaled from digital min/max to physical min/max).
+  - **Flatline rule:** Channel root mean square (`rms_uv`) `< 0.05 µV`, or no readable numeric samples in the column.
+  - **Overload (saturation) rule:** Peak absolute amplitude `> 5000.0 µV`.
+  - **Mains hum rule (EDF files only):** Pure-Python Goertzel discrete Fourier transform power at `50.0 Hz` and `60.0 Hz` divided by channel variance exceeds `0.45` (checked when sampling rate exceeds `100 Hz` for 50 Hz or `120 Hz` for 60 Hz).
+  - **Recording pass rule:** Usable channels `>= 85.0%` of total channels (and `edf_version == "0"` for EDF uploads).
+- **Cross-session drift and pharma companion-diagnostic models (`POST /api/qc/analyze`, simulated with fixed defaults during upload):**
+  - **BIDS 1.9 / NWB 2.7 drift calibration (`simulate_bids_nwb_drift_calibration`):** Models unaligned accuracy loss from manifold rotation `(1 - cos(theta)) * 42.0`, impedance creep (`* 0.14`), and channel dropout (`* 0.55`), then applies Procrustes alignment recovery scaled by `min(1.0, recalibration_minutes / 1.5)`. Pass requires recalibrated accuracy `>= 85.0%`, recalibration time `<= 3.0 min`, channel dropout `<= 20.0%`, and impedance creep `<= 100.0%`.
+  - **Pharma biomarker audit (`audit_pharma_biomarker_cdx`):** Pass requires test-retest ICC `>= 0.80`, cross-site CV `<= 8.0%`, blinded central-reader usable epoch yield `>= 95.0%`, responder effect-size enrichment lift `>= 1.5x`, and 21 CFR Part 11 audit trail active.
 
-- **2025 (CNS (Congress of Neurological Surgeons / Cognitive Neuroscience Society)) — Symposium: Decoding Spontaneous Thought and Cognitive States from Neural Activity:** Tests how well non-invasive brain sensors (EEG, fMRI, optical imaging) decode natural human thought, attention shifts, and cognitive load outside rigid lab trials. Challenge: Spontaneous cognition changes every second across distributed cortical networks, so single-visit models fail unless calibrated for repeat-visit stability.
-- **2024 (IEEE NER / EMBC) — Early feasibility of an embedded bi-directional brain-computer interface for ambulation:** Packs bidirectional neural recording, decoding, and functional electrical stimulation into a compact embedded system to restore walking without desktop racks. Challenge: Low-noise analog front ends sit inches from stimulator outputs, risking amplifier saturation and thermal buildup on wearable or implantable boards.
-- **2021 (Science Translational Medicine) — Long-term brain network reorganization predicts responsive neurostimulation outcomes for focal epilepsy:** Uses long-term implanted recordings from responsive neurostimulators to predict which epilepsy patients will achieve major seizure reductions. Challenge: Responsive neurostimulation takes months to reshape seizure networks, so doctors lacked an early biomarker to tell responders from non-responders.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Paradromics Inc., Synchron Australia Pty Ltd show the endpoints reviewers require
-
-- **NCT07357428 (Paradromics Inc. — US IDE Early Feasibility):** Evaluates 12-month implant safety and whether high-bandwidth microwire recording restores real-time speech synthesis.
-- **NCT03834857 (Synchron Australia Pty Ltd — First-in-Human Feasibility):** Checks whether a brain-vein stent implant stays open and safe for 12 months while patients text, email, and bank online at home.
-
-## 5. Adjacent peer companies including Precision Neuroscience, Blackrock Neurotech show where hardware crowds and software stays open
-
-- **Precision Neuroscience (Thin-Film Subdural Micro-ECoG — FDA 510(k) K242618 Cleared (Layer 7-T Temporary <=30d); Chronic BCI Investigational):** Layer 7-T temporary cortical electrode holds FDA 510(k) clearance (K242618) for recording/stimulation; chronic BCI remains investigational; $250M Series D announced.
-- **Blackrock Neurotech (Utah Array Intracortical BCI — FDA 510(k) Cleared NeuroPort Research/Monitoring (K110010, K202174); MoveAgain FDA Breakthrough Designation):** Decades of human-year Utah Array clinical research data; sells 510(k)-cleared NeuroPort data systems to labs while advancing MoveAgain home-use BCI.
-- **Nudge (Non-Invasive Phased-Array tFUS — Investigational Clinical Feasibility / IRB Studies (Targeting FDA IDE → De Novo/PMA)):** Raised $100M Series A (Thrive Capital / Greenoaks); built Nudge Zero human clinical research ultrasound system for deep-brain imaging and modulation.
+Many labs rely on ad-hoc scripts that vary by site and leave no traceable record of why a session passed or failed. In this prototype, SignalQC Cloud checks only the first 4 data records of an EDF file, assumes physical units are stored in microvolts, and runs the drift and pharma biomarker checks on fixed stand-in values during file uploads rather than on the uploaded recording. Clinical trial sponsors and regulators still require full-recording artifact review by a trained neurophysiologist, validated 21 CFR Part 11 electronic audit trails, prospective multi-site harmonization studies, and FDA Biomarker Qualification Program review for companion-diagnostic claims.
 
 ## Plain Definitions for Every Term Used in This Writeup
+
+- **EEG (Electroencephalography):** Recording electrical brain activity through sensors placed on the scalp.
+- **CSV / TSV:** Plain-text table files where columns of numbers are separated by commas (CSV) or tabs (TSV).
+- **EDF (European Data Format):** A standard binary file format used by hospitals and research labs to store multi-channel brain and sleep recordings.
+- **ADC (Analog-to-Digital Converter):** Hardware that turns continuous voltage from scalp sensors into stored digital integers.
+- **RMS (Root Mean Square) in µV:** A measure of how much a signal fluctuates around its average level, expressed in microvolts (millionths of a volt).
+- **Mains Hum (50/60 Hz):** Electrical interference picked up from wall power lines, oscillating at 50 cycles per second in Europe/Asia or 60 cycles per second in North America.
+- **Goertzel Algorithm:** A fast mathematical method for measuring signal power at one specific frequency (here 50 Hz and 60 Hz).
+- **BIDS / NWB:** Standardized folder and file schemas (Brain Imaging Data Structure and Neurodata Without Borders) used to share neural datasets cleanly.
+- **Procrustes Alignment:** A geometric rotation method that realigns shifted neural signals across recording days back to a baseline coordinate map.
+- **ICC (Intraclass Correlation Coefficient):** A 0-to-1 reliability score measuring how consistently a biomarker repeats when measured twice in the same person.
+- **CV (Coefficient of Variation):** A percentage measuring how much readings scatter across different hospital sites or headsets.
+- **21 CFR Part 11:** U.S. FDA rules governing electronic records, audit trails, and electronic signatures in regulated clinical trials.
+- **SHA-256 Fingerprint:** A 64-character checksum bundled in the ZIP export that changes if any file in the report is modified.
 - **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **ECoG:** Electrocorticography — a thin, flexible sheet of contacts placed on the surface of the brain under the skull, without piercing into brain tissue.
-- **tFUS:** Transcranial focused ultrasound — sound waves aimed from outside the head through the skull to reach one small spot inside the brain without surgery.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.

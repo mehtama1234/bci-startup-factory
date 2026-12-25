@@ -1,43 +1,44 @@
-# NeuroASIC Forge · studio overview of an untested chip idea (neuroasic-forge) — First-Principles Technical & Commercial Writeup
+# NeuroASIC Forge
 
 > **Category:** Hardware Engineering Studio
-> **Summary:** NeuroASIC Forge is a working name for our untested idea: one brain-recording chip design, made once for many implant makers to license. No chip exists.
-> **Primary API Endpoint:** `POST /api/physics/evaluate` | **Live Path:** `/apps/neuroasic-forge`
+> **Summary:** Ultra-low-power 1,024+ channel implantable neural analog front-end ASIC sizer coupling weak-inversion CMOS thermal noise equations directly to Pennes bioheat limits.
+> **Primary API Endpoint:** `POST /api/physics/evaluate`
+> **Live Path:** `/apps/neuroasic-forge`
 
-## 1. Deep five-whys analysis explains why NeuroASIC Forge · studio overview of an untested chip idea catches failures before teams lose months of rework
+## 1. Deep five-whys on why implant makers repeat custom silicon work and why neural front-end chips hit a hard heat-noise wall
 
-- **Why 1 — What exact failure happens without NeuroASIC Forge · studio overview of an untested chip idea?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroASIC Forge · studio overview of an untested chip idea eliminate silent pass bugs?** Every input sent to `POST /api/physics/evaluate` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do implantable brain-computer interface companies spend years and millions of dollars designing custom front-end silicon chips?** Off-the-shelf electronics are too large, consume far too much power, and generate too much electrical noise to record neural action potentials measuring only a few tens of microvolts from hundreds or thousands of simultaneous brain channels inside a sealed cranial housing.
+- **Why 2 — Why can engineers not simply turn up amplifier bias current to lower electronic noise across 1,024 channels?** Increasing bias current reduces transistor thermal noise, but power dissipation rises linearly with channel count and current; inside the skull, every extra milliwatt turns directly into heat that cannot be vented with a fan.
+- **Why 3 — Why is a few degrees of chip warmth dangerous inside the brain?** Brain neurons are highly sensitive to sustained heating; international active implantable standards (`ISO 14708-3` and `ISO 14708-1` clause 17.1) cap outer implant surface temperature rise at `2.0 °C` above the `37.0 °C` core brain temperature to prevent thermal tissue damage and accelerated protein denaturation.
+- **Why 4 — Why does sizing the amplifier alone miss the real thermal budget of a wireless implant?** A complete implantable silicon subsystem burns power not only in the analog front-end amplifiers, analog-to-digital converters (ADCs), and multiplexers, but also in wireless radio-frequency (RF) power transfer and telemetry losses, all of which must dissipate safely through a small titanium or ceramic housing area.
+- **Why 5 — Why does NeuroASIC Forge couple weak-inversion CMOS noise physics directly to the Pennes bioheat equation in one licensing studio?** Evaluating input-referred noise, Noise Efficiency Factor (NEF), multiplexer overhead, RF wireless loss, and steady-state cortical heating together lets implant teams verify whether a 1,024-channel design stays below both the `5.0 uV_rms` neural spike floor and the `2.0 °C` brain heating ceiling before committing to a multi-million-dollar semiconductor tape-out.
 
-## 2. Low-Power CMOS AFE & Neural Decoders holds 72/100 open patent white space around NeuroASIC Forge · studio overview of an untested chip idea
+## 2. Exact physical and regulatory limits verified by NeuroASIC Forge
 
-- **Hermetic Packaging & Feedthroughs** (Crowded: 76/100 | Open White Space: 54/100): Built-in continuous moisture, impedance, and seal-integrity self-diagnostics integrated directly into regulatory design-history-file (DHF) audit records; Wafer-level silicon-carbide or atomic-layer-deposited thin-film.
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
+`POST /api/physics/evaluate` enforces strict finite positive validation on all sizing inputs (returning HTTP `400` on booleans, `NaN`, `Infinity`, or out-of-range values) and runs `evaluate_neural_afe` coupled with `evaluate_implant_bioheat`. Default parameters are `channels = 1024`, `bandwidth_hz = 7500.0`, `supply_v = 1.0`, `bias_current_ua = 1.8`, and `housing_surface_area_cm2 = 4.5`.
 
-## 3. Peer-reviewed evidence from The Lancet Neurology, IEEE NER / EMBC defines the exact technical bar to clear
+- **Weak-inversion transconductance and input-referred thermal noise:** At body temperature `T = 310.15 K` (`37.0 °C`) with slope factor `n = 1.3` and thermal voltage `U_t = 0.0267 V`, transconductance is `gm = I_bias / (1.3 * 0.0267)`. Input-referred thermal noise is `vn_rms = sqrt((8 * k_B * T * 0.8 / gm) * (pi / 2) * bandwidth_hz * 2.2)` and must stay at or below `5.0 uV_rms` (`max_noise_uv_rms`) to resolve neural spikes cleanly.
+- **Per-channel power, total AFE power, and Noise Efficiency Factor (NEF):** Per-channel power is `supply_v * bias_current_ua * 2.2` (including ADC and multiplexer overhead), scaling linearly across `channels` (`1` to `1,000,000`). Steyaert's `NEF` quantifies how close the amplifier sits to the theoretical bipolar thermal noise limit.
+- **Coupled Pennes spherical bioheat thermal gate:** Total implant heat adds `35%` RF wireless loss (`total_power_mw * 0.35`) to total AFE power and solves `delta_T = P / (4 * pi * k * r0 * (1 + beta * r0))` using cortical gray-matter constants (`k = 0.51 W/m/K`, blood density `1050.0 kg/m^3`, blood specific heat `3617.0 J/kg/K`, perfusion rate `0.0085 1/s`).
+- **Hard thermal and flux ceilings:** Steady-state cortical temperature rise must stay at or below `2.0 °C` (`ISO 14708-3`), and surface heat flux must stay at or below `40.0 mW/cm^2`. Any non-finite metric in the output forces `safe = False`, blocks the `bci-physics-fail-closed` gate, enqueues a `HitlQueue` review item, and logs to `AuditLedger`.
 
-- **2019 (The Lancet Neurology) — An exoskeleton controlled by an epidural wireless brain–machine interface in a tetraplegic patient: a proof-of-concept demonstration:** Lets a tetraplegic patient walk and move both arms in a robotic exoskeleton for over two years using two wireless 64-channel epidural implants. Challenge: Epidural sensors sit outside the dura mater, giving weaker signals than intracortical needles while still demanding full skull-flush wireless power and data.
-- **2024 (IEEE NER / EMBC) — Early feasibility of an embedded bi-directional brain-computer interface for ambulation:** Packs bidirectional neural recording, decoding, and functional electrical stimulation into a compact embedded system to restore walking without desktop racks. Challenge: Low-noise analog front ends sit inches from stimulator outputs, risking amplifier saturation and thermal buildup on wearable or implantable boards.
-- **2023 (Nature) — An analog-AI chip for energy-efficient speech recognition and transcription:** Runs sequence-to-sequence neural decoding directly in mixed-signal phase-change silicon at a fraction of digital GPU power. Challenge: Analog memory cells drift over time and temperature, so maintaining software-grade transcription accuracy without burning milliwatts of heat requires careful.
+## 3. Where current research stands and what still blocks clinical adoption
 
-## 4. Active clinical trials led by Paradromics Inc., Neuralink Corp. show the endpoints reviewers require
-
-- **NCT07357428 (Paradromics Inc. — US IDE Early Feasibility):** Evaluates 12-month implant safety and whether high-bandwidth microwire recording restores real-time speech synthesis.
-- **NCT06429735 (Neuralink Corp. — US IDE Early Feasibility):** Counts device-related serious adverse events and checks whether the wireless implant safely lets paralyzed users control a computer cursor.
-
-## 5. Adjacent peer companies including Forest Neurotech, Inbrain Neuroelectronics show where hardware crowds and software stays open
-
-- **Forest Neurotech (Implantable Acoustic-Window Functional Ultrasound — UK Exploratory Clinical Study (HRA / ARIA-funded Forest-1); Pre-commercial Research):** Operating under the name Arbor Neuroscience (Convergent Research FRO); conducting Forest-1 UK exploratory clinical study imaging brain states through a craniectomy window.
-- **Inbrain Neuroelectronics (Nanoporous Graphene Cortical & Subcortical Interface — FDA Breakthrough Device Designation (Parkinson's); First-in-Human Clinical Brain Mapping Trial):** Completed world's first human graphene BCI brain-mapping procedure in neuro-oncology; holds FDA Breakthrough Device designation for Parkinson's network modulation.
-- **Neuralink (Intracortical Thread BCI — Class III IDE (US Telepathy/PRIME + UK GB-PRIME); FDA Speech Breakthrough Designation; Not FDA Approved):** Clinical trials ongoing across US, Canada, and UK (21 Telepathy participants reported; transdural insertion milestone announced; $650M Series E in 2025).
+Specialized neural silicon vendors (such as Intan Technologies for research chips and MintNeuro for implantable neurotechnology ASICs) and vertically integrated BCI companies (such as Neuralink and Paradromics) have demonstrated low-noise, multi-hundred-to-thousand-channel neural front-end silicon. NeuroASIC Forge itself is currently an untested computer model with no fabricated wafer, no evaluation board, and no licensing customers. Turning this sizing model into a licensable clinical subsystem requires tape-out on a medical-grade foundry node, bench verification across process-voltage-temperature (PVT) corners, stimulation-artifact recovery testing when large pacing pulses fire next to microvolt recording inputs, and full `ISO 14708-3` hermeticity and electromagnetic coexistence qualification.
 
 ## Plain Definitions for Every Term Used in This Writeup
+
+- **Analog Front-End (AFE):** The sensitive first electronic circuit inside a brain implant that amplifies faint biological voltage signals before converting them into digital numbers.
+- **Analog-to-Digital Converter (ADC):** A circuit that turns continuous electrical brain waveforms into digital bits that software can process.
+- **Application-Specific Integrated Circuit (ASIC):** A custom-engineered silicon microchip built to perform one specialized job with minimal size and power.
+- **Bias current:** The small steady electrical current supplied to a transistor to set its operating point and control its noise level.
+- **CMOS (Complementary Metal-Oxide-Semiconductor):** The standard silicon chip manufacturing technology used to build low-power integrated circuits.
+- **Input-referred noise (`uV_rms`):** The internal electronic static of an amplifier expressed as if it were a fake signal at the input, measured in root-mean-square microvolts.
+- **Multiplexer:** An electronic switch that shares one converter or data wire across many recording channels in rapid sequence.
+- **Noise Efficiency Factor (NEF):** A standard figure of merit comparing how efficiently a neural amplifier trades electrical current for low noise; lower values are more efficient.
+- **Pennes bioheat equation:** A mathematical model that predicts how much living tissue warms up from a heat source while accounting for heat carried away by blood flow (perfusion).
+- **PVT corners:** Process, voltage, and temperature variations tested during chip design to ensure silicon works reliably despite manufacturing differences and battery drift.
+- **Tape-out:** The final milestone in chip design when verified blueprints are sent to a semiconductor factory to manufacture physical silicon wafers.
+- **Transconductance (`gm`):** A measure of how strongly a transistor converts a tiny change in input voltage into a change in output current.
+- **Weak inversion:** Operating a transistor at very low current just below its turn-on threshold to achieve maximum amplification efficiency per unit of battery power.
 - **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.

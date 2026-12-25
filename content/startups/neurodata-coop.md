@@ -1,45 +1,47 @@
-# NeuroData Co-Op · consent check (software prototype) (neurodata-coop) — First-Principles Technical & Commercial Writeup
+# NeuroData Co-Op
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Paste a consent log. If any row says fail, error, rejected or denied, the whole list goes on hold. A blank or unknown word, such as withdrawn, is marked &ldquo;check needed&rdquo;.
-> **Primary API Endpoint:** `POST /api/neurodata-coop/verify` | **Live Path:** `/p/neurodata-coop/`
+> **Summary:** Fail-closed consent-log verification gate that holds an entire neural recording dataset release whenever even one donor row is denied, withdrawn, blank, or ambiguous.
+> **Primary API Endpoint:** `POST /api/neurodata-coop/verify`
+> **Live Path:** `/p/neurodata-coop/`
 
-## 1. Deep five-whys analysis explains why NeuroData Co-Op · consent check (software prototype) catches failures before teams lose months of rework
+## 1. Deep five-whys behind whole-batch holds for neural recording consent logs
 
-- **Why 1 — What exact failure happens without NeuroData Co-Op · consent check (software prototype)?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroData Co-Op · consent check (software prototype) eliminate silent pass bugs?** Every input sent to `POST /api/neurodata-coop/verify` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why does a single bad consent row force a research biobank to halt the entire brain-recording release?**
+  Brain recordings such as electroencephalography (EEG) and implanted neural telemetry are shared in bundled datasets across hospitals and machine-learning labs. If even one donor withdrew consent or refused secondary sharing and their file slips into a published release, that person's neural data has been disclosed without legal or ethical authorization.
+- **Why 2 — Why do unauthorized rows slip through routine dataset exports?**
+  Standard export scripts typically filter only for explicit rejection words such as `fail` or `denied`. When a clinical coordinator types `withdrawn`, `pending`, `expired`, or leaves a cell blank, or when a comma inside a quoted text field shifts columns during comma-separated value (CSV) parsing, naive filters treat the row as non-blocking and let it pass into the outgoing archive.
+- **Why 3 — Why is an unauthorized neural recording harder to remediate than a standard database error?**
+  Once a neural dataset is downloaded by external researchers or used to train a foundation model, the originating hospital cannot recall downstream copies or erase weights already trained on that donor's recordings. Under the Health Insurance Portability and Accountability Act (HIPAA) and institutional review board (IRB) protocols, a single unconsented release triggers breach reporting, audit holds, and suspension of multi-site data-sharing agreements.
+- **Why 4 — Why do biobanks also need group-size checks alongside consent status?**
+  Even when direct names are stripped, rare combinations of age band, diagnosis, and clinical site can isolate a single donor. If the smallest equivalence group (`k`) drops below a safe floor, an outsider can re-identify a participant from metadata alone.
+- **Why 5 — Why does NeuroData Co-Op enforce a strict 100% clear-row gate with count reconciliation?**
+  The server requires every row in the submitted batch to be accounted for (`passed_rows + blocked_rows + unclear_rows == total_rows`) and releases a `passed = true` verdict only when `total_rows > 0`, `blocked_rows == 0`, `unclear_rows == 0`, and `pass_pct >= 100.0`. Any mismatch or non-clear row forces a whole-batch hold until the coordinator removes or corrects those rows against signed consent forms.
 
-## 2. Low-Power CMOS AFE & Neural Decoders holds 72/100 open patent white space around NeuroData Co-Op · consent check (software prototype)
+## 2. Exact limits and pass/hold rules verified by NeuroData Co-Op
 
-- **Low-Power CMOS AFE & Neural Decoders** (Crowded: 62/100 | Open White Space: 72/100): Bioheat-coupled dynamic bias and channel throttling that scales front-end power to hold cortical delta-T below 2.0 C across process-voltage-temperature corners; Predetermined Change Control Plan (PCCP) bounded neural.
-- **Closed-Loop Stimulation** (Crowded: 78/100 | Open White Space: 52/100): Three-link hardware-enforced safety: coupling ML decoder uncertainty and Shannon charge-density limits (k <= 1.80, <= 30 uC/cm2) to an independently powered hardware cutoff; Deterministic pre-validated fallback.
+The browser screen parses the `status` column of a CSV consent log and classifies every row before posting counts to `POST /api/neurodata-coop/verify`. The server enforces strict integer and invariant checks:
 
-## 3. Peer-reviewed evidence from Nature Biomedical Engineering, North American Neuromodulation Society (NANS) defines the exact technical bar to clear
+- **Maximum batch size (`MAX_ROWS`):** Each count (`total_rows`, `passed_rows`, `blocked_rows`, `unclear_rows`) must be a non-negative integer between `0` and `10,000,000`. Booleans, floats, and out-of-range values return HTTP 400.
+- **Exact row-count conservation:** `passed_rows + blocked_rows + unclear_rows` must equal `total_rows`, or the server rejects the request with `row_counts_mismatch`.
+- **Recognized status words (case-insensitive):** Only `pass`, `passed`, `ok`, and `done` count as clear. The words `fail`, `error`, `rejected`, and `denied` count as blocked. Every other value—including `withdrawn`, `pending`, blank cells, or rows with commas inside quotes—is classified as `unclear_rows` and never treated as clear.
+- **Release gate condition:** `passed` is `true` only when `total_rows > 0`, `blocked_rows == 0`, `unclear_rows == 0`, `passed_rows == total_rows`, and `pass_pct == 100.0%`.
+- **Client-side k-anonymity planning sketch:** Displays an example minimum donor group size floor of `k >= 10` and `0` revoked records; this sketch is not yet enforced server-side.
+- **Audit persistence:** Every valid check acquires a thread lock, stores the run in SQLite, and returns a `receipt_sha256` fingerprint.
 
-- **2025 (Nature Biomedical Engineering) — Holographic transcranial ultrasound neuromodulation enhances stimulation efficacy by cooperatively recruiting distributed brain circuits:** Shapes transcranial ultrasound waves across multiple deep brain nodes at once so non-invasive stimulation hits distributed networks cleanly. Challenge: Human skull bone scatters and bends sound waves differently in every person, making single-spot targeting imprecise without phase-aberration modeling.
-- **2026 (North American Neuromodulation Society (NANS)) — NANS Annual Meeting — Biomarkers, Closed-Loop & Neural Engineering Clinical Tracks:** Translates closed-loop neural sensing—such as evoked compound action potentials (ECAPs) and local field potentials—into billable hospital pain, epilepsy, and DBS therapies. Challenge: Even accurate closed-loop devices stall in clinics if surgical workflow time increases or if hospital value committees cannot justify reimbursement.
-- **2025 (Nature Neuroscience) — A streaming brain-to-voice neuroprosthesis to restore naturalistic communication:** Turns brain surface signals into audible synthesized voice in real time as a person silently attempts to speak, without waiting for a full sentence to finish. Challenge: Sentence-level decoders introduce awkward multi-second pauses that break natural conversation, while streaming audio synthesis must stay intelligible on noisy.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Synchron Inc., BrainGate Consortium / Academic Sites show the endpoints reviewers require
-
-- **NCT07543367 (Synchron Inc. — Expanded Early Feasibility):** Measures safety and everyday digital independence using next-iteration endovascular motor decoding.
-- **NCT06094205 (BrainGate Consortium / Academic Sites — Academic Speech IDE):** Measures word error rate, decoding speed, and daily home communication reliability from motor cortex spikes.
-
-## 5. Adjacent peer companies including Cortical Labs, NeuroPace show where hardware crowds and software stays open
-
-- **Cortical Labs (Biological Wetware Computing (Living Neuron MEA) — Non-Clinical Research & Biological Computing Hardware (Not a Human Medical Implant)):** Shipping CL1 code-deployable biological computers and Cortical Cloud; deployed a 20-unit CL1 prototype at NUS Medicine (Aug 2026) alongside Melbourne deployments.
-- **NeuroPace (Closed-Loop Responsive Neurostimulator (RNS) — FDA PMA P100026 Approved (Adult Refractory Focal Epilepsy)):** Commercial public medical device company; RNS System holds FDA PMA P100026 and reported 82% median seizure reduction at 3 years in post-approval study (2025 AAN).
-- **Inbrain Neuroelectronics (Nanoporous Graphene Cortical & Subcortical Interface — FDA Breakthrough Device Designation (Parkinson's); First-in-Human Clinical Brain Mapping Trial):** Completed world's first human graphene BCI brain-mapping procedure in neuro-oncology; holds FDA Breakthrough Device designation for Parkinson's network modulation.
+Hospital data managers often rely on manual spreadsheet filtering before uploading neural cohorts to external repositories, which fails silently when status labels vary across sites or when a donor revokes consent between export runs. Because this prototype inspects only status-word counts and does not open raw EEG files, verify wet signatures, or read consent expiration dates, it is not a standalone legal clearance. Hospital privacy officers, HIPAA compliance teams, and IRBs still require signed informed consent forms, executed Data Use Agreements (DUAs), automated de-identification verification on the underlying signal headers, and formal re-identification risk assessments before external release.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **DBS:** Deep brain stimulation — a thin wire placed inside a deep brain region that sends timed electrical pulses to calm abnormal firing.
-- **RNS:** Responsive neurostimulation — an implanted device that listens for early seizure patterns and sends a short pulse only when a seizure starts.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **PCCP:** Predetermined Change Control Plan — a pre-approved FDA rulebook stating how software may update itself safely after approval without a brand-new review.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **CMOS:** Complementary metal-oxide-semiconductor — the standard silicon chip manufacturing process used to build low-power microchips.
+
+- **CSV (Comma-Separated Values):** A plain-text table format in which each line is a record and commas separate the columns.
+- **DUA (Data Use Agreement):** A legally binding contract between a data-holding institution and a recipient specifying how a shared dataset may be used and protected.
+- **EEG (Electroencephalography):** Recording of electrical brain activity measured using sensors placed on the scalp.
+- **Fail-closed gate:** A verification rule that blocks release by default whenever data is missing, malformed, or ambiguous, rather than letting unverified items through.
+- **HIPAA (Health Insurance Portability and Accountability Act):** The United States federal law that sets privacy and security rules for protected health information.
+- **IRB (Institutional Review Board):** An ethics committee that oversees human-subjects research and approves how participant data may be collected and shared.
+- **k-Anonymity:** A privacy measure stating that every individual in a dataset shares the same identifying attributes with at least `k - 1` other people in the same group.
+- **Re-identification:** Matching an anonymized record back to a specific person using remaining demographic or clinical clues.
+- **SHA-256 receipt:** A 64-character cryptographic hash generated from the verified counts and verdict to detect later tampering with the stored record.
+- **SQLite:** A lightweight file-based relational database used by the server to store project runs and usage records.

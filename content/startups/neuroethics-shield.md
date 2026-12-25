@@ -1,43 +1,50 @@
-# Neuroethics Shield (neuroethics-shield) — First-Principles Technical & Commercial Writeup
+# NeuroEthics Shield
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Check your answers about a brain-implant company's patient data and patient-care policy against a short list of our own privacy and safety rules. It is for privacy and ethics leads.
-> **Primary API Endpoint:** `POST /api/ethics/audit` | **Live Path:** `/p/neuroethics-shield/`
+> **Summary:** Policy verification tool that checks a brain-implant company's neural-data non-sale promise, explicit opt-in consent, human kill-switch stop time, deletion deadline, and surgical explant escrow reserve.
+> **Primary API Endpoint:** `POST /api/ethics/upload-policy` (and `POST /api/ethics/audit`)
+> **Live Path:** `/p/neuroethics-shield/`
 
-## 1. Deep five-whys analysis explains why Neuroethics Shield catches failures before teams lose months of rework
+## 1. Deep five-whys behind neurorights privacy, kill-switch speed, and explant escrow funding
 
-- **Why 1 — What exact failure happens without Neuroethics Shield?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does Neuroethics Shield eliminate silent pass bugs?** Every input sent to `POST /api/ethics/audit` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do brain-implant patients face severe harm if a neurotechnology company goes bankrupt or sells raw neural recordings?**
+  Unlike a wearable fitness tracker that a customer can simply take off, an implanted brain-computer interface (BCI) sits inside the skull or on neural tissue. If the manufacturer shuts down without dedicated funds for surgical removal (explantation) or ongoing maintenance, patients are left with unsupported hardware inside their bodies. At the same time, raw neural recordings can reveal medical conditions, cognitive states, or biometric identity that cannot be changed once sold or leaked.
+- **Why 2 — Why do standard software privacy policies fail to protect implanted patients?**
+  Generic consumer privacy templates rely on opt-out clauses, broad third-party data-sharing language, and 30-to-90-day deletion windows. Those terms conflict with emerging neural-data privacy statutes such as Colorado HB24-1058 and California SB 1223, which treat neural data as sensitive biometric information requiring explicit opt-in consent.
+- **Why 3 — Why does a human-override kill switch require a millisecond stop ceiling?**
+  Under European Union Artificial Intelligence Act (EU AI Act) Annex III and Article 14 human-oversight principles for high-risk medical AI systems, a clinician or patient must be able to halt unintended stimulation or decoding immediately. A software stop command delayed by several hundred milliseconds allows unwanted pulses or erroneous robotic commands to complete before shutdown.
+- **Why 4 — Why must explant escrow funding scale directly with the number of implanted patients?**
+  Surgical removal of an intracranial implant, operating room time, anesthesia, and post-operative follow-up carry a substantial per-patient cost. A flat reserve that looks large during a 10-patient pilot becomes severely underfunded once 50 or 100 patients are implanted, leaving hospitals and families to absorb surgical removal expenses if the sponsor becomes insolvent.
+- **Why 5 — Why does NeuroEthics Shield enforce a strict five-point fail-closed policy gate and flag unchecked topics explicitly?**
+  `POST /api/ethics/upload-policy` and `POST /api/ethics/audit` reject missing numbers, quoted booleans, or oversized payloads (`> 200,000` bytes), enforce hard caps on stop time, deletion deadline, and per-patient escrow funding, and generate a PDF report and SHA-256 fingerprinted ZIP pack that explicitly list the four governance areas not yet verified by the form.
 
-## 2. Focused Ultrasound & BBB Opening holds 74/100 open patent white space around Neuroethics Shield
+## 2. Exact limits and pass/hold rules verified by NeuroEthics Shield
 
-- **Focused Ultrasound & BBB Opening** (Crowded: 58/100 | Open White Space: 74/100): Closed-loop EEG or TD-fNIRS triggered low-intensity focused ultrasound (LIFU) enforcing real-time Mechanical Index (MI) and Thermal Index (TI) hard-blocks; CT-free optical and acoustic hybrid skull-thickness estimation.
-- **Closed-Loop Stimulation** (Crowded: 78/100 | Open White Space: 52/100): Three-link hardware-enforced safety: coupling ML decoder uncertainty and Shannon charge-density limits (k <= 1.80, <= 30 uC/cm2) to an independently powered hardware cutoff; Deterministic pre-validated fallback.
+Both `POST /api/ethics/audit` and `POST /api/ethics/upload-policy` evaluate `evaluate_governance_gate` fail-closed. Every boolean must be a native JSON `true` or `false`, and every numeric field must be present, finite, and within range. The gate returns `governance_compliant = true` only when all five checks pass:
 
-## 3. Peer-reviewed evidence from Nature Biomedical Engineering, Science Translational Medicine defines the exact technical bar to clear
+- **Prohibition on selling raw neural data (`neural_data_sale_prohibited`):** Must be `true`.
+- **Explicit written opt-in biometric consent (`explicit_biometric_consent`):** Must be `true`.
+- **Human-override kill-switch stop time (`human_override_kill_switch_ms`):** Allowed input `0.0` to `60,000.0 ms`; must be `<= 100.0 ms` to pass.
+- **Patient data deletion deadline (`patient_data_deletion_sla_hours`):** Allowed whole-number input `0` to `8,760 hours`; must be `<= 72 hours` to pass.
+- **Surgical explant escrow reserve (`escrow_reserve_usd`):** Must be `>= implanted_patients * $48,000` (with `implanted_patients` a whole number from `0` to `1,000,000`). If `implanted_patients == 0`, required escrow is `$0`.
+- **Unchecked topics surfaced in every report:** On-device retention of raw brain signals, prohibition on unconsented mood or intention inference, EU AI Act technical documentation, and post-closure software key escrow and support duration are explicitly marked as not asked and not verified.
+- **Exports:** `GET /api/ethics/export.pdf` and `GET /api/ethics/export.zip` generate a Data Protection Officer (DPO) report and a SHA-256 fingerprinted dossier bundle.
 
-- **2025 (Nature Biomedical Engineering) — Long-term unsupervised recalibration of cursor-based intracortical brain–computer interfaces using a hidden Markov model:** Keeps an implanted BCI cursor accurate over months without forcing the patient through tedious daily recalibration drills. Challenge: Micro-motion and scar tissue shift which neurons an electrode hears from day to day, causing decoders to drift unless software adapts safely on its own.
-- **2021 (Science Translational Medicine) — Long-term brain network reorganization predicts responsive neurostimulation outcomes for focal epilepsy:** Uses long-term implanted recordings from responsive neurostimulators to predict which epilepsy patients will achieve major seizure reductions. Challenge: Responsive neurostimulation takes months to reshape seizure networks, so doctors lacked an early biomarker to tell responders from non-responders.
-- **2019 (The Lancet Neurology) — An exoskeleton controlled by an epidural wireless brain–machine interface in a tetraplegic patient: a proof-of-concept demonstration:** Lets a tetraplegic patient walk and move both arms in a robotic exoskeleton for over two years using two wireless 64-channel epidural implants. Challenge: Epidural sensors sit outside the dura mater, giving weaker signals than intracortical needles while still demanding full skull-flush wireless power and data.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Synchron Australia Pty Ltd, Paradromics Inc. show the endpoints reviewers require
-
-- **NCT03834857 (Synchron Australia Pty Ltd — First-in-Human Feasibility):** Checks whether a brain-vein stent implant stays open and safe for 12 months while patients text, email, and bank online at home.
-- **NCT07357428 (Paradromics Inc. — US IDE Early Feasibility):** Evaluates 12-month implant safety and whether high-bandwidth microwire recording restores real-time speech synthesis.
-
-## 5. Adjacent peer companies including ONWARD Medical, CorTec show where hardware crowds and software stays open
-
-- **ONWARD Medical (Brain-Spine & Spinal Cord Stimulation — FDA De Novo Authorized (ARC-EX Non-Invasive); Investigational IDE/Feasibility (ARC-IM & ARC-BCI)):** Commercial-stage public neurotech company; received FDA De Novo authorization for ARC-EX hand-function therapy (Up-LIFT trial) while advancing implantable ARC-IM and ARC-BCI.
-- **CorTec (Bidirectional Implantable Cortical BCI (Brain Interchange) — FDA IDE Approved (UW/UCLA Stroke Rehab Trial), FDA Breakthrough Designation & TAP Program):** Freiburg/US neurotech company conducting first-in-human FDA IDE clinical study of its fully implantable bidirectional Brain Interchange system for chronic stroke recovery.
-- **Synchron (Endovascular Stent-Electrode BCI — Class III IDE (US COMMAND & Australia SWITCH); Investigational, Not FDA Approved):** Completed 4-patient and 6-patient Australian trial cohorts plus US IDE enrollment; backed by AUD $305M Series D round context including AUD $54M NRFC investment.
+Early neurotechnology startups frequently defer explant funding, data-erasure workflows, and kill-switch latency verification until hospital contracting or ethics review, causing months of delay when an Institutional Review Board (IRB) asks how patients will be protected if the company fails. NeuroEthics Shield is a fixed-rule policy checklist using prototype limits rather than legal counsel. Before enrolling patients or launching commercially, healthcare attorneys, a company's DPO, and hospital IRBs require signed legal review against applicable state neural-privacy statutes and the EU AI Act, funded third-party escrow agreements held outside company operating accounts, hardware-in-the-loop kill-switch verification, and audited data-deletion logs.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **BBB:** Blood-brain barrier — the tight layer of cells lining brain blood vessels that keeps most drugs and large molecules out of brain tissue.
+
+- **BCI (Brain-Computer Interface):** A medical system that reads electrical brain activity and translates it into digital commands or therapeutic responses.
+- **Biometric consent (opt-in):** Clear, affirmative written permission given by a patient before biological or neural data is collected or processed.
+- **California SB 1223 / Colorado HB24-1058:** United States state privacy laws enacted in 2024 that classify neural data as sensitive personal information.
+- **DPO (Data Protection Officer):** A designated compliance leader responsible for overseeing an organization's data privacy practices and legal obligations.
+- **EU AI Act (Annex III / Article 14):** European Union legislation classifying certain medical and biometric AI systems as high-risk and requiring effective human oversight mechanisms.
+- **Explant escrow:** Dedicated money held in a separate protected account to pay for surgical removal and aftercare of implanted devices if the manufacturer ceases operations.
+- **Explantation:** The surgical procedure to remove an implanted medical device from a patient's body.
+- **IRB (Institutional Review Board):** An independent ethics board that reviews clinical trial protocols to protect patient rights, privacy, and welfare.
+- **Kill switch (`human_override_kill_switch_ms`):** A manual hardware or software emergency stop that immediately halts device stimulation or actuation within a defined number of milliseconds.
+- **Neurorights:** Ethical and legal principles aimed at protecting mental privacy, cognitive liberty, and personal ownership of neural data.
+- **SHA-256 fingerprint:** A 64-character cryptographic hash computed from a run's saved inputs and outputs so later edits to the file can be detected.
+- **SLA (Service-Level Agreement):** A binding time commitment—here, the maximum number of hours allowed to delete a patient's neural data after a request.

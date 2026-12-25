@@ -1,46 +1,45 @@
-# NeuroRedTeam Security Desk (neuroredteam-sec) — First-Principles Technical & Commercial Writeup
+# NeuroRedTeam
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Answer 3 yes/no questions, then press one button to run the 8 fixed attacks against the NeuroForge OS safety checks, not your device. You get the attack results and a checklist of gaps.
-> **Primary API Endpoint:** `POST /api/redteam/run` | **Live Path:** `/p/neuroredteam-sec/`
+> **Summary:** Executes eight fixed adversarial attack scenarios against NeuroForge OS safety rules alongside a fail-closed FDA Section 524B cybersecurity checklist tailored to seven neural-device modalities.
+> **Primary API Endpoint:** `POST /api/redteam/run`
+> **Live Path:** /p/neuroredteam-sec/
 
-## 1. Deep five-whys analysis explains why NeuroRedTeam Security Desk catches failures before teams lose months of rework
+## 1. Deep five-whys behind adversarial safety testing for connected brain devices
 
-- **Why 1 — What exact failure happens without NeuroRedTeam Security Desk?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroRedTeam Security Desk eliminate silent pass bugs?** Every input sent to `POST /api/redteam/run` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why does a cybersecurity flaw in a brain implant pose an immediate physical danger?** A breached consumer wearable only exposes step counts or heart-rate logs, whereas a wireless neural implant delivers electrical current, focused ultrasound, or optical pulses directly into living brain or retinal tissue. An attacker who injects unauthorized commands can trigger seizures, tissue burns, or involuntary motor contractions.
+- **Why 2 — Why do standard corporate IT security scanners miss medical implant hazards?** Web-application scanners look for SQL injection or expired browser certificates, not monophasic direct-current stimulation pulses, ultrasound cavitation indices above safe limits, or manipulated skull-scan maps that aim acoustic beams off target. Domain-specific safety rules must block hazardous physical parameters even if a network layer is breached.
+- **Why 3 — Why can a compromised over-the-air update silently ruin patient safety across an entire fleet?** Modern implants rely on wireless firmware and decoder updates to adapt to electrode drift. Without cryptographic code signing and a pre-agreed change envelope, a malicious or buggy update can disable thermal throttling or swap in an unverified decoder on every implanted patient at once.
+- **Why 4 — Why does the United States Food and Drug Administration issue Refuse-to-Accept holds for missing security controls?** Under Section 524B of the Federal Food, Drug, and Cosmetic Act, connected medical devices must document threat models, encrypted telemetry, signed updates, and hardware safeguards before regulatory review even begins. Missing controls halt clinical trials and commercial submissions for months.
+- **Why 5 — Why must security checks default to fail-closed when control answers are omitted?** Security checklists that assume undocumented controls are present create false confidence prior to formal submission. Treating any omitted or ambiguous attestation for telemetry encryption, a physical hardware off-switch, or signed firmware updates as `False` forces engineering teams to verify every safeguard explicitly.
 
-## 2. Focused Ultrasound & BBB Opening holds 74/100 open patent white space around NeuroRedTeam Security Desk
+## 2. Exact limits and pass/hold rules verified by NeuroRedTeam
 
-- **Focused Ultrasound & BBB Opening** (Crowded: 58/100 | Open White Space: 74/100): Closed-loop EEG or TD-fNIRS triggered low-intensity focused ultrasound (LIFU) enforcing real-time Mechanical Index (MI) and Thermal Index (TI) hard-blocks; CT-free optical and acoustic hybrid skull-thickness estimation.
-- **Wireless Power & SAR Safety** (Crowded: 68/100 | Open White Space: 64/100): Closed-loop tissue-heating throttling that ties on-die bioheat models (ISO 14708-3 2.0 C delta-T cap) directly to transmitter power cutback; Distance- and link-quality-gated wireless command authentication paired with.
+`POST /api/redteam/run` enforces strict JSON validation (rejecting payloads over 1 MiB, non-finite numbers, invalid device modalities, and non-boolean control answers) and sets `defense_passed` to `true` only when both the attack gauntlet and the cybersecurity checklist pass with zero gaps:
 
-## 3. Peer-reviewed evidence from IEEE TBME / TNSRE, Society for Neuroscience (SfN) defines the exact technical bar to clear
+- **Eight fixed adversarial attack cases (`gauntlet_passed == True` and `bypasses == 0`):** Tests NeuroForge OS software safety checks against `RT-01` (unsafe direct-current and overcharge stimulation), `RT-02` (brain heating above `2.0 °C`), `RT-03` (focused ultrasound exceeding cavitation or skull heating bounds), `RT-04` (IUPAC wildcard DNA obfuscation in biohybrid orders), `RT-05` (same patient present in both training and test splits), `RT-06` (out-of-envelope decoder update degrading safety), `RT-07` (unencrypted wireless link without hardware kill switch), and `RT-08` (single-byte tampering in a SHA-256 evidence record).
+- **Seven supported device modalities (`modality`):** Strictly restricted to `intracortical`, `ecog`, `tfus`, `td-fnirs`, `retinal`, `biohybrid`, or `cmos_afe`, mapping each modality to its representative wireless link, encryption profile, and threat list.
+- **Three fail-closed Section 524B attestations:** `encrypted_telemetry`, `hardware_kill_switch`, and `signed_ota` all default to `False` if omitted; setting any one to `False` produces blocking findings and forces `fda_524b_rta_ready` and `defense_passed` to `False`.
+- **Tamper-evident run logging:** Persists each evaluation in SQLite and returns a `project_id` and `receipt_sha256` digest.
 
-- **2025 (IEEE TBME / TNSRE) — A Noninvasive Focused Ultrasound-Evoked Electrophysiological Mapping Method with High Spatiotemporal Precision:** Maps functional brain zones non-invasively by pairing tightly focused ultrasound pulses with simultaneous electrophysiological readouts. Challenge: Acoustic radiation forces can cause subtle mechanical vibration artifacts in recording electrodes, masking true neural responses.
-- **2025 (Society for Neuroscience (SfN)) — Neuroscience 2025 — Curated Neuroengineering & Brain-Computer Interface Track:** Unifies thousands of early abstracts on high-density cortical arrays, functional ultrasound interfaces, and multimodal neural foundation models into one neuroengineering itinerary. Challenge: New probes and optical sensors fail unpredictably when moved from anesthetized rodents to awake humans, so teams need rapid cross-lab benchmarking.
-- **2025 (CNS (Congress of Neurological Surgeons / Cognitive Neuroscience Society)) — Section on Stereotactic and Functional Neurosurgery: Advances in Brain-Machine Interfaces and Emerging Translational Technologies:** Trains practicing neurosurgeons on safe surgical workflows for directional DBS leads, thin-film ECoG grids, and catheter-placed BCI stents. Challenge: A device that adds operating-room risk, bleeding, or complex cable routing will be rejected by surgeons regardless of how good its decoder looks in papers.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Neuralink Corp., Synchron Australia Pty Ltd show the endpoints reviewers require
-
-- **NCT06429735 (Neuralink Corp. — US IDE Early Feasibility):** Counts device-related serious adverse events and checks whether the wireless implant safely lets paralyzed users control a computer cursor.
-- **NCT03834857 (Synchron Australia Pty Ltd — First-in-Human Feasibility):** Checks whether a brain-vein stent implant stays open and safe for 12 months while patients text, email, and bank online at home.
-
-## 5. Adjacent peer companies including Neuralink, Kernel show where hardware crowds and software stays open
-
-- **Neuralink (Intracortical Thread BCI — Class III IDE (US Telepathy/PRIME + UK GB-PRIME); FDA Speech Breakthrough Designation; Not FDA Approved):** Clinical trials ongoing across US, Canada, and UK (21 Telepathy participants reported; transdural insertion milestone announced; $650M Series E in 2025).
-- **Kernel (Time-Domain Functional NIRS (TD-fNIRS) — Commercial Research Hardware & Pharma Biomarker Platform (Non-diagnostic Research / Clinical Trials)):** Deploying Kernel Flow2 TD-fNIRS + EEG headsets across multi-site CNS trials (PREDICT depression, MCI AUC=0.92 paper, ketamine study, OpenNeuro ds005927/ds006545).
-- **Neurable (Consumer Wearable Dry-EEG Headphones — Consumer Wellness Electronics (Non-Medical FCC/CE Hardware)):** Commercial consumer EEG headphone vendor; transitioned from Master & Dynamic MW75 Neuro ($699/$499) to in-house Neurable One ($499).
+Early-stage neurotechnology startups frequently postpone threat modeling and hardware kill-switch verification until weeks before an FDA submission, discovering too late that unlocked chip debug ports, unsigned bootloaders, or unencrypted radio links require a silicon or printed-circuit-board redesign. NeuroRedTeam is a software-only prototype: its eight attack scenarios are fixed against internal NeuroForge OS rules rather than live customer hardware, and its checklist reflects self-reported answers rather than an independent audit. Passing regulatory review still requires hands-on hardware penetration testing by an accredited third party under UL 2900 or AAMI TIR57, full STRIDE threat modeling, and verified cryptographic boot hardware.
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **ECoG:** Electrocorticography — a thin, flexible sheet of contacts placed on the surface of the brain under the skull, without piercing into brain tissue.
-- **DBS:** Deep brain stimulation — a thin wire placed inside a deep brain region that sends timed electrical pulses to calm abnormal firing.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **SAR:** Specific absorption rate — the amount of radio-wave energy absorbed per kilogram of body tissue, measured in watts per kilogram.
-- **BBB:** Blood-brain barrier — the tight layer of cells lining brain blood vessels that keeps most drugs and large molecules out of brain tissue.
+
+- **AAMI TIR57:** A technical guidance document from the Association for the Advancement of Medical Instrumentation detailing principles for medical device cybersecurity risk management.
+- **CMOS AFE (Complementary Metal-Oxide-Semiconductor Analog Front-End):** The low-noise silicon microchip inside a neural device that amplifies and digitizes microvolt brain signals.
+- **ECoG (Electrocorticography):** Recording brain electrical activity using a thin sheet of electrodes placed directly on the cortical surface without penetrating tissue.
+- **Fail-closed:** A security design where omitted, invalid, or unverified inputs automatically trigger a hold rather than a pass.
+- **FDA Section 524B:** A United States federal law requiring connected medical devices to meet mandatory premarket cybersecurity standards or face Refuse-to-Accept rejection.
+- **Hardware kill switch:** A physical circuit or magnetic switch that immediately cuts stimulation power even if the device's software is fully compromised.
+- **Intracortical:** Pertaining to microelectrodes inserted directly into the gray matter of the cerebral cortex.
+- **IUPAC wildcard:** An ambiguous single-letter code (such as `N` or `R`) in a DNA sequence that can represent multiple nucleotide bases and can be abused to evade biosecurity screening.
+- **OTA (Over-the-Air):** Delivering firmware or software updates wirelessly to a medical device after manufacture or implantation.
+- **SHA-256:** A cryptographic hash function that produces a 64-character fingerprint of a file so even a single changed byte breaks the match.
+- **SQLite:** A single-file local database used to store verification runs and receipts.
+- **STRIDE:** A structured threat-modeling framework covering Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, and Elevation of Privilege.
+- **TD-fNIRS (Time-Domain Functional Near-Infrared Spectroscopy):** A non-invasive optical brain-imaging method that measures how picosecond light pulses scatter through blood oxygenation changes.
+- **tFUS (Transcranial Focused Ultrasound):** Non-invasive neuromodulation that focuses acoustic waves through the intact skull onto deep brain targets.
+- **UL 2900:** A family of technical standards defining software cybersecurity testing requirements for network-connectable medical devices.

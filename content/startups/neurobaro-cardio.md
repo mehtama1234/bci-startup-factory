@@ -1,45 +1,50 @@
-# NeuroBaro Cardio (neurobaro-cardio) — First-Principles Technical & Commercial Writeup
+# NeuroBaro Cardio
 
 > **Category:** Clinical & Operations Software
-> **Summary:** For engineering teams building blood pressure and vagus nerve stimulators. Type the expected dips for your planned settings. This untested prototype checks them against simple built-in rules. It does not use patient data.
-> **Primary API Endpoint:** `POST /api/baro/verify` | **Live Path:** `/p/neurobaro-cardio/`
+> **Summary:** Pre-clinical settings checker for carotid baroreflex and vagus nerve stimulators that screens expected blood pressure drops and minimum heart rates against hemodynamic safety limits.
+> **Primary API Endpoint:** `POST /api/baro/verify`
+> **Live Path:** `/p/neurobaro-cardio/`
 
-## 1. Deep five-whys analysis explains why NeuroBaro Cardio catches failures before teams lose months of rework
+## 1. Deep five-whys on why autonomic cardiac stimulators require paired blood pressure and heart rate safety checks
 
-- **Why 1 — What exact failure happens without NeuroBaro Cardio?** Teams check safety, timing, clinical, or financial numbers by hand in scattered spreadsheets, allowing subtle limit violations to slip into frozen hardware or regulatory filings.
-- **Why 2 — Why do manual spreadsheets miss dangerous edge cases?** Spreadsheets silently accept missing cells, negative values, rounding traps, or unverified assumptions without halting the workflow or proving who checked what.
-- **Why 3 — Why is a late discovery so costly in brain-computer interfaces?** Once a design enters animal testing, clinical review, or hospital procurement, fixing one violated limit forces months of re-testing, new safety files, and delayed patient care.
-- **Why 4 — How does NeuroBaro Cardio eliminate silent pass bugs?** Every input sent to `POST /api/baro/verify` is checked fail-closed against explicit physical or regulatory bounds; non-finite, negative, boolean, or out-of-range values are rejected immediately with HTTP 400.
-- **Why 5 — How do outside reviewers trust the output?** Every completed run emits a tamper-evident SHA-256 receipt verified by an automated 6-part test suite (API contracts, fuzzing, 100% mutation kill score, 60-request concurrent load, and desktop/mobile usability).
+- **Why 1 — Why do patients with drug-resistant hypertension or heart failure receive implanted carotid baroreflex or vagus nerve stimulators?** When oral blood pressure and heart failure medications fail to control chronic sympathetic overactivity, electrical pulses delivered to neck pressure receptors (carotid baroreceptors) or the vagus nerve can directly lower vascular resistance and calm heart workload.
+- **Why 2 — Why can adjusting stimulation intensity to achieve stronger blood pressure reduction become immediately dangerous?** The same autonomic nerve pathways that lower blood pressure also slow the heart's natural pacemaker; pushing stimulation too hard can drop systolic blood pressure sharply enough to starve the brain of blood flow (orthostatic syncope) or slow the heart into severe bradycardia.
+- **Why 3 — Why is checking blood pressure drop in isolation insufficient when designing combined baroreflex and vagus nerve therapy?** Carotid baroreflex activation lowers arterial pressure while efferent vagus nerve fibers directly slow sinoatrial node firing; a setting that looks acceptable on systolic blood pressure drop alone can still drive the patient's heart rate below a safe perfusion floor, or trigger off-target pain fibers and nerve fatigue.
+- **Why 4 — Why do early bioelectronic engineering teams miss coupled autonomic limits during benchtop development?** Hardware engineers often test pulse generators, nerve cuffs, and closed-loop firmware in separate spreadsheets before animal studies, leaving breathing-phase timing errors, arrhythmia pause interlocks, and minimum heart-rate floors disconnected from the primary stimulation parameter sheet.
+- **Why 5 — Why does NeuroBaro Cardio enforce a combined dual-module pass/hold gate with strict fail-closed validation?** Running both `verify_baroreflex_cardiac_pacing` and `verify_vagus_bioelectronic_therapy` in one atomic API call (`POST /api/baro/verify`) blocks any settings profile that crosses either the systolic drop ceiling or the heart-rate floor, while recording a `SHA-256` receipt for engineering review.
 
-## 2. Focused Ultrasound & BBB Opening holds 74/100 open patent white space around NeuroBaro Cardio
+## 2. Exact limits and pass/hold rules verified by NeuroBaro Cardio
 
-- **Focused Ultrasound & BBB Opening** (Crowded: 58/100 | Open White Space: 74/100): Closed-loop EEG or TD-fNIRS triggered low-intensity focused ultrasound (LIFU) enforcing real-time Mechanical Index (MI) and Thermal Index (TI) hard-blocks; CT-free optical and acoustic hybrid skull-thickness estimation.
-- **Wireless Power & SAR Safety** (Crowded: 68/100 | Open White Space: 64/100): Closed-loop tissue-heating throttling that ties on-die bioheat models (ISO 14708-3 2.0 C delta-T cap) directly to transmitter power cutback; Distance- and link-quality-gated wireless command authentication paired with.
+Every request to `POST /api/baro/verify` runs `_hardened_dispatch` (rejecting bodies above `2,000,000 bytes`, non-object JSON, and non-finite JSON constants) and calls `evaluate_neurobaro_cardio`. Default parameters are `device_name = "BaroSync-CPG"`, `systolic_bp_drop_mmhg = 18.0`, and `min_heart_rate_bpm = 56.0`.
 
-## 3. Peer-reviewed evidence from BCI Society Meeting, Journal of Neural Engineering defines the exact technical bar to clear
+- **Input validation bounds:** `device_name` must be a non-empty string of `1` to `120` characters. `systolic_bp_drop_mmhg` must be a finite number between `0.0` and `300.0 mmHg` (`MAX_INPUT_BP_DROP_MMHG`). `min_heart_rate_bpm` must be a finite number between `0.0` and `300.0 bpm` (`MAX_INPUT_HR_BPM`). Booleans, nulls, blanks, and non-finite numbers fail with HTTP `400`.
+- **Systolic blood pressure drop ceiling:** Expected systolic pressure drop must stay at or below `35.0 mmHg` (`MAX_SYSTOLIC_BP_DROP_MMHG`). Exceeding `35.0 mmHg` fails the baroreflex check with `ORTHOSTATIC_SYNCOPE_RISK`.
+- **Minimum heart rate floor:** Lowest expected heart rate during stimulation must stay at or above `45.0 bpm` (`MIN_HEART_RATE_BPM_FLOOR`). Dropping below `45.0 bpm` fails the vagus check with `VAGAL_BRADYCARDIA_HALT`.
+- **Six fixed baseline rules evaluated alongside user inputs:** The paired verifier modules also check six fixed reference parameters in this prototype: minimum systolic blood pressure floor (`104 mmHg`, limit `>= 90 mmHg`, code `HYPOTENSION_FLOOR_BREACH`), respiratory sinus arrhythmia timing error (`28 ms`, limit `<= 80 ms`, code `RSA_PHASE_DESYNC`), dangerous heart rhythm pause interlock (must be on, code `ARRHYTHMIA_INTERLOCK_MISSING`), nerve cuff-to-nerve diameter ratio (`1.29x`, allowed `1.15` to `1.60`, code `CUFF_SIZING_HAZARD`), C-fiber pain spillover (`6.5%`, limit `<= 15%`, code `C_FIBER_PAIN_SPILLOVER`), and stimulation duty cycle (`10%`, limit `<= 35%`, code `NERVE_FATIGUE_DUTY`).
+- **Combined pass/hold rule (`cardio_safe`):** The response returns `cardio_safe = true` only when `baroreflex["passed"]` is true, `vagus["passed"]` is true, `systolic_bp_drop_mmhg <= 35.0`, and `min_heart_rate_bpm >= 45.0`. Every evaluated run is saved to `SQLiteProjectStore` with a `receipt_sha256`.
 
-- **2025 (BCI Society Meeting) — 11th International BCI Meeting 2025, Abstract Book: Building Momentum: Fostering Collaboration in BCI:** Aligns global invasive and wearable BCI teams around shared clinical outcome metrics, caregiver usability, and open public datasets. Challenge: Labs historically reported custom bit-rate or accuracy numbers on tiny cohorts, making honest side-by-side comparison across implants nearly impossible.
-- **2023 (Journal of Neural Engineering) — Vagus nerve stimulation using an endovascular electrode array:** Tests stimulating the vagus nerve from inside the adjacent internal jugular vein so patients might avoid open neck dissection surgery. Challenge: Stimulating across a vein wall requires higher current and risks activating nearby neck muscles or off-target nerve fibers unless electrode geometry is.
-- **2021 (Science Translational Medicine) — Long-term brain network reorganization predicts responsive neurostimulation outcomes for focal epilepsy:** Uses long-term implanted recordings from responsive neurostimulators to predict which epilepsy patients will achieve major seizure reductions. Challenge: Responsive neurostimulation takes months to reshape seizure networks, so doctors lacked an early biomarker to tell responders from non-responders.
+## 3. Where current practice fails and what evidence reviewers require
 
-## 4. Active clinical trials led by Synchron Australia Pty Ltd, Insightec Ltd. show the endpoints reviewers require
-
-- **NCT03834857 (Synchron Australia Pty Ltd — First-in-Human Feasibility):** Checks whether a brain-vein stent implant stays open and safe for 12 months while patients text, email, and bank online at home.
-- **NCT03671889 (Insightec Ltd. — Multi-Center Feasibility):** Verifies that MRI-guided focused ultrasound safely and reversibly opens the blood-brain barrier in memory regions without bleeding or swelling.
-
-## 5. Adjacent peer companies including Blackrock Neurotech, Cortical Labs show where hardware crowds and software stays open
-
-- **Blackrock Neurotech (Utah Array Intracortical BCI — FDA 510(k) Cleared NeuroPort Research/Monitoring (K110010, K202174); MoveAgain FDA Breakthrough Designation):** Decades of human-year Utah Array clinical research data; sells 510(k)-cleared NeuroPort data systems to labs while advancing MoveAgain home-use BCI.
-- **Cortical Labs (Biological Wetware Computing (Living Neuron MEA) — Non-Clinical Research & Biological Computing Hardware (Not a Human Medical Implant)):** Shipping CL1 code-deployable biological computers and Cortical Cloud; deployed a 20-unit CL1 prototype at NUS Medicine (Aug 2026) alongside Melbourne deployments.
-- **SetPoint Medical (Bioelectronic Vagus Nerve Neuroimmune Implant — FDA PMA P240039 Approved (Moderately to Severely Active Rheumatoid Arthritis)):** Achieved FDA PMA approval (P240039) for the SetPoint System after the randomized sham-controlled RESET-RA IDE trial (NCT04539964) met primary endpoints.
+Clinical trials of baroreflex activation therapy and vagus nerve stimulation for heart failure have shown that autonomic implants can fail late-stage endpoints or require surgical revision when stimulation parameters are poorly titrated or cuff sizing compresses nerve tissue. Current early-stage engineering checks often evaluate electrical output without tying predicted hemodynamic drops to regulatory safety floors. NeuroBaro Cardio is an untested software prototype that compares two user-typed predictions against fixed example limits while holding six other parameters constant (for example, a large typed blood pressure drop does not yet subtract from the fixed `104 mmHg` floor). Before any human study, FDA reviewers and cardiologists require benchtop waveform verification, large-animal hemodynamic and histopathology studies, and formal clinical protocol approval under an Investigational Device Exemption (IDE).
 
 ## Plain Definitions for Every Term Used in This Writeup
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
+
+- **Arrhythmia:** An abnormal, irregular, or dangerous heartbeat rhythm.
+- **Autonomic nervous system:** The part of the nervous system that automatically regulates involuntary body functions such as heart rate and blood pressure.
+- **Baroreflex:** The body's natural feedback loop using pressure sensors in neck arteries to keep blood pressure stable.
+- **Bradycardia:** An abnormally slow heart rate that can reduce blood flow to the brain and vital organs.
+- **C-fiber:** A small, unmyelinated nerve fiber that carries pain signals; unwanted electrical activation of these fibers causes discomfort during nerve stimulation.
+- **Duty cycle:** The percentage of total time that electrical stimulation pulses are actively turned on.
+- **Hemodynamic:** Relating to the physical flow and pressure of blood inside the heart and blood vessels.
+- **Histopathology:** Microscopic examination of tissue samples to check for nerve compression, scarring, or cell damage.
+- **Hypertension:** Chronically elevated arterial blood pressure.
+- **Investigational Device Exemption (IDE):** Formal FDA authorization allowing an unapproved medical device to be evaluated in a human clinical study.
+- **Millimeters of mercury (mmHg):** The standard clinical unit used to measure blood pressure.
+- **Orthostatic syncope:** Fainting caused by a sudden drop in blood pressure, especially when standing up.
+- **Perfusion:** The delivery of oxygen-rich blood through capillaries to biological tissue.
+- **Respiratory sinus arrhythmia (RSA):** The normal slight speeding and slowing of heart rate synchronized with breathing in and out.
+- **SHA-256:** A mathematical hash function that generates a unique 64-character fingerprint for a saved data record.
+- **Sinoatrial node:** The small cluster of cells in the upper heart that sets the natural heartbeat pace.
+- **Systolic blood pressure:** The top number in a blood pressure reading, measuring peak artery pressure when the heart contracts.
+- **Vagus nerve:** A major nerve running from the brainstem through the neck to the heart and internal organs that helps slow heart rate and calm inflammation.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **MRI:** Magnetic resonance imaging — a hospital scanner using strong magnets and radio waves that can dangerously heat metal implants if they are not tested.
-- **SAR:** Specific absorption rate — the amount of radio-wave energy absorbed per kilogram of body tissue, measured in watts per kilogram.
-- **BBB:** Blood-brain barrier — the tight layer of cells lining brain blood vessels that keeps most drugs and large molecules out of brain tissue.
