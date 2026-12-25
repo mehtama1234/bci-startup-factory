@@ -1,0 +1,27 @@
+# CortexFilm Studio — Lean Startup Guide: Problems, Solutions & Honest Q&A
+
+> **Core Bet:** An ultra-thin flexible brain-mapping sheet that is 12 microns thick can drape smoothly into curved brain folds during tumor and epilepsy surgery, capturing sharp speech borders without poking needles into living tissue.
+
+## 1. Thick hospital brain grids bridge over brain grooves and blur speech maps, while needles bruise healthy tissue
+
+- **Problem 1 — Standard silicone brain grids are too stiff to follow curved brain folds:** Thick hospital mapping grids bridge across ridges and grooves instead of lying flat, leaving pockets of clear brain fluid underneath that smear electrical signals sideways.
+  - **Solution 1:** Build the mapping sheet on flexible polyimide plastic at or below 25.0 microns thick (targeting 12 microns, about one-fifth a human hair), cutting bending stiffness sharply so the film drapes gently into folds without pressing on surface blood vessels.
+- **Problem 2 — Poking needles into the brain to get clearer maps causes bleeding and cell injury:** Surgeons cannot justify pushing tiny needles into healthy speech areas just for a temporary mapping check during tumor removal.
+  - **Solution 2:** Record exclusively from the brain's outer surface so the sheet maps speech and movement cleanly and lifts off intact before the skull is closed.
+- **Problem 3 — Shrinking metal contacts too far drowns faint brain waves in electronic static:** Making metal pads tiny raises electrical resistance, burying the fast brain signals surgeons need to see.
+  - **Solution 3:** Size each metal sensor pad near 50 microns wide so electrical resistance at 1,000 cycles per second stays around 23 kilo-ohms—well under the 150.0 kilo-ohm noise ceiling.
+- **Problem 4 — Wide contact spacing misses millimeter-wide speech borders:** Fast speech and movement signals (70 to 150 cycles per second) shift across just 1 to 2 millimeters of brain surface, so coarse grids skip right over the true boundary.
+  - **Solution 4:** Space contacts 400 microns (0.4 millimeters) apart center-to-center—well inside the 1.0-millimeter ceiling—so surgeons see crisp, millimeter-scale speech edges on screen.
+
+## 2. Proving surgeons can place and remove a 12-micron sheet without tearing it is the real test before any human trial
+
+- **Q1 — Who feels this pain badly enough to pay first, and what do they do today instead?** Brain tumor and epilepsy neurosurgeons at major teaching hospitals feel this pain during every awake speech-mapping operation. Today they use thick silicone strip grids with wide-spaced metal discs and repeatedly tap the brain with a handheld electrical stimulator wand to find where speech stops.
+- **Q2 — What is the single riskiest assumption that could break this business?** We are betting that operating-room surgeons can pick up, place, slide, and remove a wet 12-micron plastic film covered in blood and brain fluid without tearing it, folding it onto itself, or losing contact electrical quality. If the film is too fragile for gloved hands under time pressure, surgeons will go straight back to stiff silicone grids.
+- **Q3 — What is the smallest real-world test we can run with actual customer files or devices to prove or disprove it?** Fabricate non-electrical 12-micron and 20-micron polyimide dummy sheets with real surgical handling tabs, soak them in warm saline over soft gelatin brain models, and ask 5 practicing neurosurgeons wearing double surgical gloves to place, reposition, and remove each sheet under a microscope while timing tears, wrinkles, and placement speed.
+- **Q4 — What exact result tells us to stop, change direction, or keep going?** Keep going with the 12-micron film only if at least 4 of 5 surgeons place and remove it cleanly in under 2 minutes with zero tears; if more than 1 sheet tears or folds irreparably, change direction to a thicker 20-to-25 micron border frame or a rigid peel-away carrier tray before building active electronics.
+- **Q5 — Why would a hospital, lab, or device team switch from what they already use?** Hospitals would switch because a temporary single-surgery sheet follows a shorter FDA clearance path than a permanent implant, plugs into existing operating-room mapping routines, and helps surgeons remove more tumor tissue while sparing speech.
+- **Q6 — What could still go wrong, and how do we test the biggest technical, regulatory, money, and adoption risks early?**
+  - **Technical risk:** Metal contacts may drift in electrical resistance when bathed in blood and warm brain fluid; soak real patterned test sheets in warm saline and protein broth for 6 hours while logging resistance every minute.
+  - **Regulatory risk:** Claiming that passive brain-wave listening replaces direct electrical pulsing for speech mapping triggers heavier FDA clinical trial demands; start with an FDA clearance focused strictly on temporary intraoperative recording alongside standard mapping.
+  - **Money risk:** Hospitals resist buying another single-use surgical grid unless it fits existing surgery billing codes; interview 5 hospital operating-room purchasing managers on acceptable per-case pricing before locking factory costs.
+  - **Adoption risk:** Surgeons already have a rival temporary thin-film sheet (Precision Neuroscience's Layer 7) entering operating rooms; test whether faster handling trays or lower per-surgery disposable cost gives a clear reason to try a second vendor.

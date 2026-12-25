@@ -1,0 +1,27 @@
+# NeuroICU & Home Care Desk — Lean Startup Guide: Problems, Solutions & Honest Q&A
+
+> **Core Bet:** Hospital neuro-critical care directors and home-BCI makers will pay for a pre-pilot readiness checker that exposes slow bedside setup, nurse alarm fatigue, and family caregiver fitting failures before they buy or deploy rapid brain-wave headsets.
+
+## 1. Lab-accurate brain headsets still get muted in the ICU and abandoned at home when setup takes too long or alarms cry wolf
+
+- **Problem 1 — Comatose ICU patients wait an hour for glued scalp wires while silent seizures injure brain cells:** Between 10% and 30% of critically ill ICU patients suffer silent seizures without shaking, yet standard 21-wire EEG takes 45 to 120 minutes to apply during night or weekend shifts.
+  - **Solution 1:** Require any rapid bedside kit to move from opening the box to a readable brain-wave signal in 6.0 minutes or less in the hands of an ordinary bedside nurse.
+- **Problem 2 — High false-alarm rates make tired nurses mute the monitor:** Headsets tuned in quiet labs often lose contact on sweating, restless patients and flood the ICU with false alerts until staff turn them off.
+  - **Solution 2:** Hold rapid kits to at least 90.0% silent-seizure detection against neurologist review while capping false alarms at 0.5 per hour or fewer and signal drop at 10% across 4 hours of wear.
+- **Problem 3 — Heavy physical and mental workload kills adoption across a 12-hour shift:** If fitting a headband takes repeated retries or distracts nurses from life-support lines, staff stop using it within weeks.
+  - **Solution 3:** Measure nurse effort on a 0-to-100 task-load scale with a hard ceiling of 65 and require at least 90% first-time nurse fit success before a hospital commits to a full rollout.
+- **Problem 4 — Family caregivers abandon home brain headsets when morning setup breaks:** Without a hospital technician in the living room, headbands that slip or take too long to adjust end up sitting in a closet.
+  - **Solution 4:** Test home kits with untrained family caregivers against a 5.0-minute fitting cap, 95% first-time fit success, 8-millimeter slip tolerance, 97% 30-day uptime, and 15-minute remote support fixes.
+
+## 2. Hospitals already have rapid EEG vendors, so a planning desk only wins if real bedside nurses validate its numbers
+
+- **Q1 — Who feels this pain badly enough to pay first, and what do they do today instead?** Neuro-ICU nursing directors, hospital biomedical engineering buyers, and clinical-ops leads at home-BCI startups feel this pain most because buying or shipping a headset that gets abandoned wastes hundreds of thousands of dollars. Today hospital buyers rely on vendor sales brochures and short 2-week loaner trials with no standard checklist for false-alarm rate, nurse workload, or 4-hour contact drift.
+- **Q2 — What is the single riskiest assumption that could break this business?** That hospital buying committees or headset makers will pay for an independent readiness-and-usability scoring tool instead of running informal internal pilots for free.
+- **Q3 — What is the smallest real-world test we can run with actual customer files or devices to prove or disprove it?** Partner with one hospital ICU evaluation committee or one rapid-headset startup during an upcoming 20-patient bedside or caregiver usability pilot, log real nurse setup times, 4-hour signal drops, false alarms per hour, and task-load scores, and deliver a side-by-side pass/fail buying report.
+- **Q4 — What exact result tells us to stop, change direction, or keep going?** Keep going if the report uncovers at least one hidden failure mode (such as false alarms above 0.5/hour or nurse fit success below 90%) that changes the buyer's purchasing or hardware decision, and they agree to pay for the next site evaluation. Change direction into a human-factors testing service for FDA submissions if hospitals will not pay directly, or stop if buyers only care about vendor price and ignore usability metrics.
+- **Q5 — Why would a hospital, lab, or device team switch from what they already use?** Informal loaner trials miss why headsets fail at 3 a.m. on shift four or in a patient's bedroom during week three. A structured scorecard catches alarm fatigue and fitting friction before a hospital signs a multi-year supply contract or a startup freezes its headband mold.
+- **Q6 — What could still go wrong, and how do we test the biggest technical, regulatory, money, and adoption risks early?**
+  - **Technical risk:** Real ICU monitors and home headsets store impedance and alarm logs in incompatible vendor formats; test early by exporting raw alarm and contact-quality logs from two commercial rapid-EEG headbands.
+  - **Regulatory risk:** Working targets like 6.0-minute setup or 0.5 false alarms per hour are not official FDA pass lines; test early by mapping our caregiver and nurse usability checks directly to FDA human-factors guidance so device makers can reuse the evidence.
+  - **Money risk:** Hospitals rarely buy standalone evaluation software for a single equipment purchase; test early whether BCI and rapid-EEG device makers will pay recurring fees to run pre-launch usability trials across multiple sites.
+  - **Adoption risk:** Busy ICU nurses will not fill out long workload surveys during a 12-hour shift; test early by keeping the post-fit nurse check under 60 seconds right after headband placement.

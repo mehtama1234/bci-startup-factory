@@ -1,0 +1,27 @@
+# NeuroHD-tDCS FEM — Lean Startup Guide: Problems, Solutions & Honest Q&A
+
+> **Core Bet:** Brain-stimulation clinics and trial sponsors will pay for planning software that pairs MRI-based skull current checks with scalp skin-burn caps and operating-room time budgets before a patient ever sits in the chair.
+
+## 1. Skull thickness diverts scalp currents while operating rooms cost $125 a minute, so generic cap plans fail both biology and budgets
+
+- **Problem 1 — Copying generic electrode maps misses the brain target:** Human skulls vary widely in thickness and brain fluid diverts current sideways, leaving many patients below the 0.25 volts-per-meter threshold needed for nerve cells to respond or above the 2.0 volts-per-meter safety ceiling.
+  - **Solution 1:** Check each patient's stimulation plan against the 0.25 to 2.0 volts-per-meter target window using individualized MRI head layers rather than one-size-fits-all scalp charts.
+- **Problem 2 — Wide current spread hits neighboring speech or movement areas:** Even when the intended region gets enough current, stray fields can stimulate nearby brain areas almost just as strongly.
+  - **Solution 2:** Enforce a minimum 2.0x focus ratio so the electric field at the intended target stays at least twice as strong as stray current in neighboring tissue.
+- **Problem 3 — High direct current burns scalp skin under small contacts:** Pushing too much current through a small electrode gel spot shifts skin acidity and causes stinging pain or chemical burns.
+  - **Solution 3:** Cap every single scalp contact at 2.0 milliamperes or less and combined 8-electrode cap current at 4.0 milliamperes or less before a clinician can approve the plan.
+- **Problem 4 — Slow electrode setup blows up hospital room budgets:** Operating rooms cost about $125 per minute, and setups that add over 45 minutes to minimally invasive cases, take longer than 5 minutes to check contacts, cross the sterile zone, or need more than 6 cases to learn get rejected by hospital committees.
+  - **Solution 4:** Score setup time, contact-check speed, sterile-zone boundaries, and surgeon learning curve alongside electrical dosing so clinics reject impractical setups before buying hardware.
+
+## 2. Clinics will only pay once real patient MRI head models replace manually typed electric-field numbers
+
+- **Q1 — Who feels this pain badly enough to pay first, and what do they do today instead?** Principal investigators running clinical trials of non-invasive brain stimulation for depression, stroke recovery, or pain—and medical-device teams pairing stimulation with surgical procedures—feel this pain most because inconsistent dosing ruins trial statistics. Today they either place electrodes with a tape measure using published textbook positions or ask a PhD student to spend half a day running free academic head-modeling scripts by hand.
+- **Q2 — What is the single riskiest assumption that could break this business?** That busy clinicians and trial sites will pay for automated MRI-based dosing and setup-time checks instead of sticking with free academic modeling tools or fixed cap positions that require zero MRI scans.
+- **Q3 — What is the smallest real-world test we can run with actual customer files or devices to prove or disprove it?** Take 10 anonymized patient MRI scans from one academic stimulation clinic, compute real 3D head-layer electric fields and focus ratios on those scans, and compare our electrode settings and predicted setup times against the clinic's standard tape-measure cap placements.
+- **Q4 — What exact result tells us to stop, change direction, or keep going?** Keep going if individualized MRI plans raise target electric fields into the 0.25 to 2.0 volts-per-meter window on at least 3 more patients out of 10 than standard placement, and the clinic agrees to pay per-patient planning fees for its next trial. Change direction to research-trial consulting if clinics refuse to pay for software, or stop if MRI-adjusted plans take more than 15 minutes of extra staff work per patient.
+- **Q5 — Why would a hospital, lab, or device team switch from what they already use?** Free academic modeling tools require specialist coding skills, take hours per scan, and ignore scalp current caps and hospital room-time budgets. A clinic switches when a technician can load an MRI scan and get a safe, focused, fast-to-fit electrode plan in minutes.
+- **Q6 — What could still go wrong, and how do we test the biggest technical, regulatory, money, and adoption risks early?**
+  - **Technical risk:** Automated MRI segmentation of skull and brain-fluid layers can fail on scans with surgical hardware or unusual head shapes; test early on 20 messy clinical hospital MRI scans rather than clean research scans.
+  - **Regulatory risk:** Software that recommends specific clinical stimulation currents requires FDA clearance as a medical device; test early by starting with investigational trial planning under IRB oversight while preparing a pre-submission review.
+  - **Money risk:** Outpatient clinics rarely get insurance reimbursement for an extra MRI scan just to place a scalp cap; test early by targeting stroke, surgical, and depression patients who already have a recent MRI in their hospital chart.
+  - **Adoption risk:** Technicians skip gel-contact checks when schedules run late; test early by timing real technicians fitting an 8-electrode cap to confirm contact verification stays under 5.0 minutes.

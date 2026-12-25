@@ -662,6 +662,39 @@ footer{{max-width:960px;margin:0 auto;padding:0 18px 40px;font-family:system-ui,
     return n_sw
 
 
+def _parse_lean_md(lean_md_path: Path) -> Tuple[str, str, List[Tuple[str, str]], str, List[str]]:
+    txt = lean_md_path.read_text(encoding="utf-8")
+    m_bet = re.search(r"\*\*Core Bet:\*\*\s*(.+)$", txt, re.M)
+    core_bet = m_bet.group(1).strip() if m_bet else ""
+    h1 = _extract_h2_title(txt, "1. ", "Daily problems and concrete solutions")
+    h2 = _extract_h2_title(txt, "2. ", "Honest Lean Startup questions and real-world tests")
+
+    # Parse Problem 1..4 & Solution 1..4 pairs
+    pairs: List[Tuple[str, str]] = []
+    sec1_m = re.search(r"^##\s+1\..*$", txt, re.M)
+    sec2_m = re.search(r"^##\s+2\..*$", txt, re.M)
+    if sec1_m:
+        sec1 = txt[sec1_m.end(): sec2_m.start() if sec2_m else len(txt)]
+        cur_p = ""
+        for ln in sec1.splitlines():
+            s = ln.strip()
+            if s.startswith("- **Problem"):
+                cur_p = _md_inline(s[2:].strip())
+            elif s.startswith("- **Solution") and cur_p:
+                pairs.append((cur_p, _md_inline(s[2:].strip())))
+                cur_p = ""
+
+    # Parse Q1..Q6 bullets
+    qas: List[str] = []
+    if sec2_m:
+        sec2 = txt[sec2_m.end():]
+        for ln in sec2.splitlines():
+            s = ln.strip()
+            if s.startswith("- **Q"):
+                qas.append(_md_inline(s[2:].strip()))
+    return core_bet, h1, pairs, h2, qas
+
+
 def _sync_61_lean_briefs_from_md() -> int:
     n_lean = 0
     for mdf in sorted((CONTENT / "startups").glob("*.md")):
@@ -671,55 +704,63 @@ def _sync_61_lean_briefs_from_md() -> int:
             continue
         txt = mdf.read_text(encoding="utf-8")
         whys = _extract_bullets(txt, "1. ")
-        limits = _extract_section_text(txt, "2. ")
         defs = _extract_bullets(txt, "Plain Definitions")
         h1_aha = _extract_h2_title(txt, "1. ", "Why this medical and engineering problem stops teams today")
-        h2_aha = _extract_h2_title(txt, "2. ", "Exact physical and safety limits checked before anything is built")
         raw = lean_path.read_text(encoding="utf-8", errors="ignore")
-        # Replace robotic cliché Lean Brief headlines with real Aha insight headlines
-        raw = re.sub(
-            r"<h2>1\. [^<]*?replaces manual spreadsheet checks[^<]*?</h2>",
-            f"<h2>1. {_e(h1_aha)}</h2>",
-            raw,
-            count=1,
-        )
-        raw = re.sub(
-            r"<h2>2\. Fourteen-day buyer test validates demand with 10 real teams before writing extra features</h2>",
-            "<h2>2. How we test whether real teams will use this before building more software</h2>",
-            raw,
-            count=1,
-        )
-        raw = re.sub(
-            r"<h2>4\. Five concrete technical, regulatory, and adoption risks have fixed verification budgets to retire them</h2>",
-            "<h2>4. What could still go wrong and how each risk is tested early</h2>",
-            raw,
-            count=1,
-        )
-        if whys:
-            first_why_clean = re.sub(r"^<strong>Why\s*1[^<]*</strong>\s*", "", whys[0]).strip()
-            raw = re.sub(
-                r"(<h3>What breaks today</h3>\s*<p>)(?:6 to 12 months of manual bench re-work[^<]*|Manual chart review, custom one-off scripts[^<]*)(</p>)",
-                lambda m: m.group(1) + first_why_clean + m.group(2),
-                raw,
-                count=1,
+
+        lean_md = CONTENT / "lean" / f"{slug}.md"
+        if lean_md.is_file():
+            core_bet, lh1, pairs, lh2, qas = _parse_lean_md(lean_md)
+            pair_cards = "".join(
+                f'<div class="card"><p style="margin:0 0 8px">{p}</p><p style="margin:0;color:var(--mute)">{s}</p></div>'
+                for p, s in pairs
             )
-        if limits:
-            first_lim = limits[0]
+            qa_items = "".join(
+                f'<li style="background:var(--card);border:1px solid var(--line);border-left:4px solid var(--rust);border-radius:8px;padding:13px 15px">{q}</li>'
+                for q in qas
+            )
+            lean_sections = (
+                f'<!-- NF_LEAN_MD_CONTENT:START -->\n'
+                f'  <p style="background:var(--sand);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:16px"><strong>Core bet:</strong> {_md_inline(core_bet)}</p>\n'
+                f'  <h2>1. {_e(lh1)}</h2>\n'
+                f'  <div class="grid">{pair_cards}</div>\n'
+                f'  <h2>2. {_e(lh2)}</h2>\n'
+                f'  <ul style="list-style:none;padding:0;margin:0;display:grid;gap:10px">{qa_items}</ul>\n'
+                f'<!-- NF_LEAN_MD_CONTENT:END -->'
+            )
+            if "<!-- NF_LEAN_MD_CONTENT:START -->" in raw and "<!-- NF_LEAN_MD_CONTENT:END -->" in raw:
+                raw = re.sub(
+                    r"<!-- NF_LEAN_MD_CONTENT:START -->.*?<!-- NF_LEAN_MD_CONTENT:END -->",
+                    lean_sections,
+                    raw,
+                    flags=re.S,
+                )
+            else:
+                # Replace old generic Section 1 + Section 2 block cleanly right before <h2>3.
+                raw = re.sub(
+                    r"<h2>1\..*?(?=<h2>3\.)",
+                    lean_sections + "\n\n  ",
+                    raw,
+                    count=1,
+                    flags=re.S,
+                )
+            # Remove old generic 5-row risk table (Section 4) since Q6 covers real startup-specific risks
             raw = re.sub(
-                r"(<h3>What our tool does</h3>\s*<p>)Takes real numbers through the browser or.*?(</p>)",
-                lambda m: m.group(1) + first_lim + m.group(2),
+                r"<h2>4\.[^<]*</h2>\s*<div class=\"tbl-wrap\">.*?</div>\s*(?=<h2 id=\"pilot-intake\">)",
+                "",
                 raw,
                 count=1,
                 flags=re.S,
             )
+            raw = raw.replace('<h2 id="pilot-intake">5. ', '<h2 id="pilot-intake">4. ')
         lean_path.write_text(raw, encoding="utf-8")
         lean_block = (
-            '<section data-ssot="content/startups/' + _e(slug) + '.md" style="margin-top:28px" aria-label="Step-by-step cause and word list">\n'
-            f'  <h2>6. {_e(h2_aha)}</h2>\n'
+            '<section data-ssot="content/lean/' + _e(slug) + '.md" style="margin-top:28px" aria-label="Step-by-step cause and word list">\n'
+            f'  <h2>5. {_e(h1_aha)}</h2>\n'
             '  <ul style="list-style:none;padding:0;display:grid;gap:10px">'
             + "".join(f'<li style="background:#fbf8f2;border:1px solid #d8ccb9;border-left:4px solid #9b4019;border-radius:8px;padding:12px 14px">{w}</li>' for w in whys)
             + '</ul>\n'
-            '  <h2>7. What each technical and regulatory word means in this brief</h2>\n'
+            '  <h2>6. What each technical and regulatory word means in this brief</h2>\n'
             '  <ul style="font-family:system-ui,sans-serif;font-size:14px;display:grid;gap:6px">'
             + "".join(f"<li>{d}</li>" for d in defs)
             + '</ul>\n'
