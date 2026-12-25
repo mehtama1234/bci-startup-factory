@@ -104,7 +104,7 @@ def _check_dockerfile_present(root: Path) -> Dict[str, Any]:
             dockerfile_user_hits.append(f"{df.relative_to(root).as_posix()} (USER {m.group(1)})")
 
     # Also verify runtime non-root / least-privilege enforcement in Helm and Compose
-    helm_values = root / "deploy" / "helm" / "startup-factory" / "values.yaml"
+    helm_values = root / "deploy" / "helm" / "neuroforge" / "values.yaml"
     compose_prod = root / "deploy" / "docker-compose.prod.yml"
     helm_non_root = helm_values.is_file() and bool(_RUN_AS_NON_ROOT_RE.search(_read_text_safe(helm_values)))
     compose_no_privs = compose_prod.is_file() and bool(_NO_NEW_PRIVS_RE.search(_read_text_safe(compose_prod)))
@@ -366,8 +366,8 @@ def _build_deploy_targets(check_map: Dict[str, bool]) -> List[Dict[str, Any]]:
                 and check_map.get("dockerfile_present")
                 and check_map.get("prometheus_slo_alerts")
             ),
-            "entrypoint": "deploy/helm/startup-factory/Chart.yaml",
-            "command": "helm upgrade --install startup-factory deploy/helm/startup-factory -n sf-prod --create-namespace",
+            "entrypoint": "deploy/helm/neuroforge/Chart.yaml",
+            "command": "helm upgrade --install neuroforge deploy/helm/neuroforge -n sf-prod --create-namespace",
             "summary": "Multi-replica Kubernetes chart with non-root security context, PDB, and NetworkPolicy.",
         },
         {

@@ -35,7 +35,7 @@ from packages.kernel.commercial_billing import (  # noqa: E402
 )
 from packages.kernel.governance_hub import GovernanceHubService  # noqa: E402
 
-DATAROOM_PREFIX = "startup-factory-dataroom"
+DATAROOM_PREFIX = "neuroforge-dataroom"
 DEFAULT_DATAROOM_HMAC_SECRET = "startup-factory-dataroom-v1"
 DATAROOM_HMAC_ENV_VAR = "SF_DATAROOM_HMAC_SECRET"
 

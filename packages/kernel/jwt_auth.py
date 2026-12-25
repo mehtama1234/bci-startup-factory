@@ -346,7 +346,7 @@ class JWKSVerifier:
             raise ValueError("OIDC JWKS URL is not configured")
         req = urllib.request.Request(
             self.jwks_url,
-            headers={"Accept": "application/json", "User-Agent": "startup-factory-oidc/1.0"},
+            headers={"Accept": "application/json", "User-Agent": "neuroforge-oidc/1.0"},
             method="GET",
         )
         if urllib.request.urlopen is not _ORIG_URLOPEN:
