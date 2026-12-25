@@ -75,7 +75,7 @@ def _audit_html(path: Path, errors: List[str], check_standalone_h2: bool = True)
 
     h2_count = 0
     if check_standalone_h2:
-        for m in re.finditer(r"<h2[^>]*>(.*?)</h2>", txt, re.S | re.I):
+        for m in re.finditer(r"<h2[^>]*>(.*?)</h2>", no_comments, re.S | re.I):
             h2_count += 1
             h = _strip_tags(m.group(1))
             h_norm = re.sub(r"^\d+\.\s*", "", h).strip().lower()
@@ -90,17 +90,27 @@ def main() -> None:
     errors: List[str] = []
     h2_checked = 0
 
-    targets: List[Path] = [
-        DOCS / "decks" / "state-of-bci-2026-keynote.html",
-        DOCS / "papers" / "state-of-bci-2026-whitepaper.html",
-    ]
+    decks = sorted((DOCS / "decks").glob("*.html"))
+    papers = sorted((DOCS / "papers").glob("*.html"))
+    flagships = sorted(
+        list(DOCS.glob("*WHITEPAPER*.html"))
+        + list(DOCS.glob("*DECK*.html"))
+        + list(DOCS.glob("*ONE_PAGER*.html"))
+    )
     surveys = sorted(p for p in (DOCS / "research").glob("*.html") if p.name != "index.html")
     leans = sorted(p for p in (DOCS / "lean").glob("*.html") if p.name != "index.html")
     readmes = sorted(list((ROOT / "apps").glob("*/README.md")) + list((ROOT / "products").glob("*/README.md")))
 
     assert len(surveys) == 61 and len(leans) == 61 and len(readmes) == 61
 
-    for f in targets + surveys + leans:
+    seen = set()
+    html_targets: List[Path] = []
+    for f in decks + papers + flagships + surveys + leans:
+        if f not in seen:
+            seen.add(f)
+            html_targets.append(f)
+
+    for f in html_targets:
         h2_checked += _audit_html(f, errors, check_standalone_h2=True)
 
     for r in readmes:
@@ -111,7 +121,15 @@ def main() -> None:
 
     report = {
         "status": "PASS" if not errors else "FAIL",
-        "writeups_audited": len(targets) + len(surveys) + len(leans) + len(readmes),
+        "writeups_audited": len(html_targets) + len(readmes),
+        "breakdown": {
+            "decks": len(decks),
+            "papers": len(papers),
+            "flagship_docs": len(flagships),
+            "sota_surveys": len(surveys),
+            "lean_briefs": len(leans),
+            "readmes": len(readmes),
+        },
         "standalone_h2_headers_verified": h2_checked,
         "error_count": len(errors),
         "errors": errors[:25],
