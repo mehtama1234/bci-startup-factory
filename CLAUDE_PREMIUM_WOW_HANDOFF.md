@@ -1,13 +1,13 @@
 # Claude Handoff Brief: NeuroForge BCI — Premium Wow Design, Data Visualization, 2.5D Illustration & Product UX Pass
 
 > **Quick-Start Prompt to Paste into Claude:**
-> *"Read `CLAUDE_PREMIUM_WOW_HANDOFF.md` in `C:\Users\mehta\.gemini\antigravity\scratch\bci-startup-factory` completely before making any edits. Execute all 5 workstreams cleanly using the existing NeuroForge Coffee Espresso & Warm Cream design system, plain everyday zero-background English, and Signal Desk UI icons/components. After editing, run all 3 verification suites (`scripts/audit_platform_release.py`, `tests/verify_bci_atlas.py`, and `tests/verify_fullstack_production.py`) plus DPR-2 desktop (`1440x900`) and mobile (`390x844`) visual checks until everything passes with 0 errors, 0 broken links, 0 clichés, and 0px mobile overflow."*
+> *"Read `CLAUDE_PREMIUM_WOW_HANDOFF.md` in `the repository root` completely before making any edits. Execute all 5 workstreams cleanly using the existing NeuroForge Coffee Espresso & Warm Cream design system, plain everyday zero-background English, and Signal Desk UI icons/components. After editing, run all 3 verification suites (`scripts/audit_platform_release.py`, `tests/verify_bci_atlas.py`, and `tests/verify_fullstack_production.py`) plus DPR-2 desktop (`1440x900`) and mobile (`390x844`) visual checks until everything passes with 0 errors, 0 broken links, 0 clichés, and 0px mobile overflow."*
 
 ---
 
 ## 1. Repository Overview & Current Verified State
 
-- **Local Path:** `C:\Users\mehta\.gemini\antigravity\scratch\bci-startup-factory`
+- **Local Path:** `the repository root`
 - **Branch / Head:** `main` (synced with `origin/main` at commit `a653d74`)
 - **Stack:** Zero-dependency Python HTTP/FastAPI-compatible gateway (`gateway.py`, `run_neuroforge.py`), SQLite persistence (`packages/bci_platform_store.py`), static/hybrid HTML+CSS+Vanilla JS frontend (`docs/`), and Playwright + Python release verification (`tests/`, `scripts/`).
 - **Current Audited Footprint (`111` primary HTML pages, `0` broken links, `0` clichés):**
@@ -148,7 +148,7 @@ Upgrade **every single one of the 38 company Memos (`docs/memos/<id>.html`) and 
 
 ## 4. Mandatory Verification & Visual QA Checklist
 
-Before concluding, run **all 4 verification gates** from `C:\Users\mehta\.gemini\antigravity\scratch\bci-startup-factory` and fix any issues until all pass with exit code `0`:
+Before concluding, run **all 4 verification gates** from `the repository root` and fix any issues until all pass with exit code `0`:
 
 1. **111-Page Release Audit (Broken Links, Clichés, CSS, Zero-Bg Primer, 13 CLI Commands):**
    ```powershell

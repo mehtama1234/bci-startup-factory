@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-ART_DIR = Path(r"C:\Users\mehta\.gemini\antigravity\brain\73411254-2677-4f51-9c87-02722dc92738")
+ART_DIR = Path(os.environ.get("BCI_ARTIFACT_DIR", ROOT / "artifacts" / "screenshots"))
 
 
 def _free_port() -> int:

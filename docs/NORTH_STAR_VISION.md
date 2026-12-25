@@ -1,7 +1,7 @@
 # NeuroForge OS: The End-to-End BCI Startup Factory
 ### North Star Vision, 2026 State-of-the-Art Research & Unified Platform Architecture
 
-> **One-Sentence Thesis:** Brain-Computer Interface (BCI) startups spend 80% of their capital and 3–5 years reinventing the same biophysical safety checks, neural data plumbing, adaptive decoder governance, and FDA/ISO regulatory dossiers before proving their 20% modality breakthrough. **NeuroForge OS** composes **`startup-factory`**, **`ai-for-sciences` (SDL-OS)**, and **`neuro-foundation-platform` (NeuroFlow)** into a single vertical operating system that takes a BCI startup from scientific thesis and modality physics to a working clinical-grade workbench, FDA early FDA feedback meeting/human safety trial evidence package, and investor deck—with every safety gate enforced fail-closed and every artifact cryptographically signed.
+> **One-Sentence Thesis:** Brain-Computer Interface (BCI) startups spend 80% of their capital and 3–5 years reinventing the same biophysical safety checks, neural data plumbing, adaptive decoder governance, and FDA/ISO regulatory dossiers before proving their 20% modality breakthrough. **NeuroForge OS** composes **`platform-kernel`**, **`science-safety-gate` (SDL-OS)**, and **`neuro-foundation-platform` (NeuroFlow)** into a single vertical operating system that takes a BCI startup from scientific thesis and modality physics to a working clinical-grade workbench, FDA early FDA feedback meeting/human safety trial evidence package, and investor deck—with every safety gate enforced fail-closed and every artifact cryptographically signed.
 
 ---
 
@@ -53,8 +53,8 @@ NeuroForge OS must be **modality-agnostic at the kernel** and **physics-grounded
 ## 3. North Star Vision: Composing Your Existing Stack into NeuroForge OS
 
 Rather than building from zero, **NeuroForge OS** directly unifies and extends three battle-tested platforms already in your ecosystem:
-1. **`startup-factory`** — Layer 0 Platform Kernel, Enterprise Governance, AI Mesh, Signal Desk UI, Deck Kit, Single-Entry Gateway, and `from-vision` Startup Scaffolder.
-2. **`ai-for-sciences` (SDL-OS)** — Layer 1 Scientific Safety Gate, 100 MCP Tools, 40 Calibrated Science Calculators (low-power silicon circuits, DNA biosecurity, protein stability, PDEs, robotics sim-to-real), and Offline-Verifiable Tamper-Evident `.zip` Lab Receipts.
+1. **`platform-kernel`** — Layer 0 Platform Kernel, Enterprise Governance, AI Mesh, Signal Desk UI, Deck Kit, Single-Entry Gateway, and `from-vision` Startup Scaffolder.
+2. **`science-safety-gate` (SDL-OS)** — Layer 1 Scientific Safety Gate, 100 MCP Tools, 40 Calibrated Science Calculators (low-power silicon circuits, DNA biosecurity, protein stability, PDEs, robotics sim-to-real), and Offline-Verifiable Tamper-Evident `.zip` Lab Receipts.
 3. **`neuro-foundation-platform` (NeuroFlow v0.2)** — Layer 2 Neural Physics & Foundation Model Backbone (timed light brain-oxygen sensing DTOF diffusion solver, `.snirf` + OpenNeuro ingestion, MNI-152 canonicalizer, Criss-Cross + Sparse MoE `NeuroFlow-FM`, `ICC(2,1)` reliability suite, 3D WebGL Cortical Atlas).
 
 ```mermaid
@@ -84,14 +84,14 @@ flowchart TB
         NF3["NeuroFlow-FM v0.2 & ICC(2,1) Suite"]
     end
 
-    subgraph L1["Layer 1: SDL-OS Scientific Guardrails (ai-for-sciences-gh)"]
+    subgraph L1["Layer 1: SDL-OS Scientific Guardrails (science-safety-gate)"]
         SDL1["Fail-Closed Safety Gate & Signed .zip Receipts"]
         SDL2["DNA Biosecurity & Protein ddG (Biohybrid)"]
         SDL3["CMOS Analog Circuits & Robotics Sim2Real"]
         SDL4["100 MCP Tools & 21 CFR Part 11 Records"]
     end
 
-    subgraph L0["Layer 0: Startup Factory Kernel (startup-factory)"]
+    subgraph L0["Layer 0: Startup Factory Kernel (platform kernel)"]
         SF1["AuditLedger (SHA-256/HMAC) & PG17-RLS"]
         SF2["PolicyGate, HitlQueue (409 Halt), ShadowDiff"]
         SF3["ReleaseEvalGate, AI Mesh, Canonical Contracts"]
@@ -147,7 +147,7 @@ Eliminates 12–18 months of manual regulatory boilerplate by generating live, h
 - **Clinical Trial Protocol & SAP Generator**: Extends NeuroFlow's `CLINICAL_PROTOCOL_SAP.md` template into modality-aware Early Feasibility Study (early human safety study) protocols, power calculations, and hospital ethics review board-ready informed consent risk summaries.
 
 ### 4.5 `cli/bci_factory.py` — End-to-End Spec-to-BCI-Startup Scaffolder
-Extends `startup-factory/cli/sf.py from-vision <spec.json>` specifically for BCI startups:
+Extends `platform-kernel/cli/sf.py from-vision <spec.json>` specifically for BCI startups:
 - Given a `bci_vision.json` (modality, target indication, channel count, stimulation/recording parameters, regulatory class, target latency, business model), generates in <60 seconds:
   1. **Live Vertical Workbench (`server.py` + `app.html`)** wired to the relevant `bci_physics`, `bci_signals`, `bci_decoders`, and `HitlQueue` gates, plus a 3D MNI-152 cortical visualization pane.
   2. **Landing Page (`landing.html`)** with WCAG 2.1 AA Signal Desk styling and honest *Measured vs. Simulated* disclosures.
@@ -159,7 +159,7 @@ Extends `startup-factory/cli/sf.py from-vision <spec.json>` specifically for BCI
 
 ## 5. The 8 Flagship Reference BCI Startups to Build on NeuroForge OS
 
-Just as `startup-factory` proved its Layer 1 kernel by shipping 10 end-to-end startups, NeuroForge OS will ship **8 end-to-end BCI startups** covering every modality in the 2026 landscape plus the critical "picks-and-shovels" infrastructure layer:
+Just as `platform-kernel` proved its Layer 1 kernel by shipping 10 end-to-end startups, NeuroForge OS will ship **8 end-to-end BCI startups** covering every modality in the 2026 landscape plus the critical "picks-and-shovels" infrastructure layer:
 
 | # | Startup Name | Modality / Archetype | Inspired By (2026 Landscape) | 20% Custom Domain Moat |
 | :---: | :--- | :--- | :--- | :--- |
@@ -176,7 +176,7 @@ Just as `startup-factory` proved its Layer 1 kernel by shipping 10 end-to-end st
 
 ## 6. Five-Stage BCI Delivery Loop & `BCIFactoryBench`
 
-Adapting `startup-factory`'s self-improving loop to regulated neurotechnology:
+Adapting `platform-kernel`'s self-improving loop to regulated neurotechnology:
 
 1. **Physics & Safety Inner Loop:** Every parameter change (electrode geometry, pulse width, ultrasound frequency, DNA sequence, decoder weights) passes through fail-closed biophysical & biosafety calculators before touching a simulator or dataset.
 2. **Anti-Leakage & Shadow Parity PR Loop:** CI executes `BCIFactoryBench`—verifying zero subject/session data leakage, edge latency $p_{95}$, safe abstention under synthetic artifact injection, and zero safety regressions in `ShadowDiffEngine`.
@@ -189,7 +189,7 @@ Adapting `startup-factory`'s self-improving loop to regulated neurotechnology:
 ## 7. Phased Execution Roadmap
 
 ### Phase 1: Core Composition & BCI Domain Kernel (Weeks 1–2)
-- Create the unified repository (`C:\Users\mehta\.gemini\antigravity\scratch\bci-startup-factory`) importing/bridging `startup-factory` Layer 0 kernel, SDL-OS safety/receipt primitives, and `neuroflow` physics/QC modules.
+- Create the unified repository (`<local checkout>/bci-startup-factory`) importing/bridging `platform-kernel` Layer 0 kernel, SDL-OS safety/receipt primitives, and `neuroflow` physics/QC modules.
 - Implement `packages/bci_physics/` (safe electric-charge stim safety, Pennes bioheat, focused sound waves through skull bone MI/TI acoustics, DTOF bridge) and `packages/bci_signals/` (NWB/BIDS/SNIRF/LSL schema validators, QC gate, subject-disjoint splitter).
 - Implement `packages/bci_decoders/` (drift detector, safe abstention, `ShadowDiffEngine` pre-approved software update rules gate) and `packages/bci_regulatory/` (design safety record folder traceability graph + US human-trial safety rules / international implant heat-safety law (max +2 °C) / IEC 62304 / ISO 10993 generators + signed `.zip` receipt exporter).
 - Build `cli/bci_factory.py` (`list`, `new`, `from-vision`) and `BCIFactoryBench` automated verification suite.
@@ -212,6 +212,6 @@ Adapting `startup-factory`'s self-improving loop to regulated neurotechnology:
 
 Before we scaffold `bci-startup-factory` and write code, please confirm your preference on three strategic choices:
 
-1. **Repository Structure:** Should we create a new standalone repo at `C:\Users\mehta\.gemini\antigravity\scratch\bci-startup-factory` that cleanly vendors/imports the reusable kernels from `startup-factory`, `ai-for-sciences-gh`, and `neuro-foundation-platform` (recommended for clean independent deployment & Render blueprint), or add it directly as a workspace module inside `startup-factory`?
+1. **Repository Structure:** Should we create a new standalone repo at `<local checkout>/bci-startup-factory` that cleanly vendors/imports the reusable kernels from `platform-kernel`, `science-safety-gate`, and `neuro-foundation-platform` (recommended for clean independent deployment & Render blueprint), or add it directly as a workspace module inside `platform-kernel`?
 2. **First Build Milestone:** Do you want us to immediately build **Phase 1 (Core BCI Kernel + CLI Scaffolder + `BCIFactoryBench`) + Wave 1 (4 flagship BCI startups: OptiNeuro ICU, SpikeLink OS, SonoFocus OS, BioMerge Lab)**, or go straight to all **8 startups + `/bci-ops` Control Tower**?
 3. **Priority Modality Depth:** Are there any specific modalities or partner targets (e.g., **Merge Labs / sonogenetics**, **Nudge / focused sound waves through skull bone**, **Kernel / timed light brain-oxygen sensing**, or **Neuralink / Paradromics / Precision / Science**) where you want extra-deep real-dataset benchmarks or live interactive 3D visualizations first?

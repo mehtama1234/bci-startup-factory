@@ -32,9 +32,9 @@ fly deploy --config products/fly.toml
 ---
 
 ## Option C — Publish Standalone `signalforge-kit` to Its Own GitHub Repo
-The clean, zero-BCI-dependency package is already initialized at `C:\Users\mehta\.gemini\antigravity\scratch\signalforge-kit`:
+The clean, zero-BCI-dependency package is already initialized in a sibling `signalforge-kit` folder:
 ```bash
-cd C:\Users\mehta\.gemini\antigravity\scratch\signalforge-kit
+cd ../signalforge-kit
 git remote add origin https://github.com/<your-org>/signalforge-kit.git
 git push -u origin main
 ```
