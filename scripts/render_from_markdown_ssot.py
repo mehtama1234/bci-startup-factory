@@ -340,7 +340,7 @@ def _sync_whitepaper_and_61_surveys_from_md() -> Tuple[bool, int, int, int]:
             n_papers += 1
 
         d_block = (
-            '<section class="hk-slide" data-hk-scope data-speaker-note="Walk through the five why-questions from first principles so any listener without background follows why this problem happens and why our fail-closed check prevents late rework.">\n'
+            '<section class="hk-slide" data-hk-scope data-speaker-note="Walk through the five why-questions from first principles so every reader follows why this problem happens and why our fail-closed check prevents late rework.">\n'
             '<p class="hk-kicker">FIRST-PRINCIPLES FIVE WHYS &middot; SOURCE: content/startups/' + _e(slug) + '.md</p>\n'
             '<h2 class="hk-slide__head">Deep five-whys root-cause breakdown and plain definitions for every term</h2>\n'
             '<div class="hk-slide__body">\n'
@@ -360,18 +360,167 @@ def _sync_whitepaper_and_61_surveys_from_md() -> Tuple[bool, int, int, int]:
     return wp_ok, n_surveys, n_papers, n_decks
 
 
+def _sync_23_peer_decks_from_md() -> int:
+    n_peers = 0
+    for mdf in sorted((CONTENT / "peers").glob("*.md")):
+        slug = mdf.stem
+        deck_path = DOCS / "decks" / f"{slug}.html"
+        if not deck_path.is_file():
+            continue
+        txt = mdf.read_text(encoding="utf-8")
+        whys = _extract_bullets(txt, "1. Deep five-whys")
+        defs = _extract_bullets(txt, "Plain Definitions")
+        peer_block = (
+            '<section class="slide" data-ssot="content/peers/' + _e(slug) + '.md" aria-label="First-principles five whys from canonical Markdown">\n'
+            '  <div>\n'
+            '    <p class="slide-kicker">FIRST-PRINCIPLES FIVE WHYS &middot; SOURCE: content/peers/' + _e(slug) + '.md</p>\n'
+            '    <h2 class="slide-h">Deep five-whys breakdown and plain term definitions</h2>\n'
+            '    <div class="pub-grid-2">\n'
+            '      <div class="pub-box"><h3>Five why-questions</h3><ul>'
+            + "".join(f"<li>{w}</li>" for w in whys)
+            + '</ul></div>\n'
+            '      <div class="pub-box"><h3>Plain term definitions</h3><ul>'
+            + "".join(f"<li>{d}</li>" for d in defs[:6])
+            + '</ul></div>\n'
+            '    </div>\n'
+            '  </div>\n'
+            '  <div class="slide-foot"><span>Canonical Markdown source: content/peers/' + _e(slug) + '.md</span><span>Peer benchmark</span></div>\n'
+            '</section>'
+        )
+        if _inject_ssot_block(deck_path, "NF_MD_SSOT", peer_block):
+            n_peers += 1
+    return n_peers
+
+
+def _sync_15_hardware_landings_from_md() -> int:
+    n_landings = 0
+    for app_dir in sorted((ROOT / "apps").iterdir()):
+        landing_path = app_dir / "landing.html"
+        mdf = CONTENT / "startups" / f"{app_dir.name}.md"
+        if not landing_path.is_file() or not mdf.is_file():
+            continue
+        slug = app_dir.name
+        txt = mdf.read_text(encoding="utf-8")
+        whys = _extract_bullets(txt, "1. Deep five-whys")
+        defs = _extract_bullets(txt, "Plain Definitions")
+        block = (
+            '<section data-ssot="content/startups/' + _e(slug) + '.md" aria-label="First-principles engineering breakdown" '
+            'style="max-width:960px;margin:32px auto;padding:24px;background:#fbf8f2;border:1px solid #d8ccb9;border-radius:10px;color:#211a16">\n'
+            '  <p style="margin:0 0 6px;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9b4019">FIRST-PRINCIPLES BREAKDOWN &middot; SOURCE: content/startups/' + _e(slug) + '.md</p>\n'
+            '  <h2 style="margin:0 0 12px;font-size:22px;color:#2a1f19">Five why-questions explaining the physical bottleneck and safety checks</h2>\n'
+            '  <ul style="list-style:none;padding:0;margin:0 0 18px;display:grid;gap:10px">'
+            + "".join(f'<li style="background:#f4ede1;border:1px solid #d8ccb9;border-left:4px solid #9b4019;border-radius:8px;padding:12px 14px;font-size:15px">{w}</li>' for w in whys)
+            + '</ul>\n'
+            '  <h3 style="margin:0 0 8px;font-size:16px;color:#2a1f19;font-family:system-ui,sans-serif">Plain definitions for technical terms</h3>\n'
+            '  <ul style="padding-left:20px;margin:0 0 16px;font-family:system-ui,sans-serif;font-size:14px;display:grid;gap:6px">'
+            + "".join(f"<li>{d}</li>" for d in defs[:6])
+            + '</ul>\n'
+            '  <p style="margin:0;font-family:system-ui,sans-serif;font-size:14px;display:flex;flex-wrap:wrap;gap:14px">'
+            f'<a href="/docs/papers/{_e(slug)}.html" style="color:#9b4019;font-weight:700">White paper</a>'
+            f'<a href="/docs/decks/{_e(slug)}.html" style="color:#9b4019;font-weight:700">Slide deck</a>'
+            f'<a href="/docs/research/{_e(slug)}.html" style="color:#9b4019;font-weight:700">SOTA &amp; patents</a>'
+            f'<a href="/docs/lean/{_e(slug)}.html" style="color:#9b4019;font-weight:700">Lean canvas</a>'
+            '</p>\n'
+            '</section>'
+        )
+        raw = landing_path.read_text(encoding="utf-8", errors="ignore")
+        start_tag = "<!-- NF_MD_SSOT:START -->"
+        end_tag = "<!-- NF_MD_SSOT:END -->"
+        wrapped = f"{start_tag}\n{block}\n{end_tag}"
+        if start_tag in raw and end_tag in raw:
+            raw = re.sub(re.escape(start_tag) + r".*?" + re.escape(end_tag), wrapped, raw, flags=re.S)
+        elif "<!-- NF_PILOT_INTAKE_V1 -->" in raw:
+            raw = raw.replace("<!-- NF_PILOT_INTAKE_V1 -->", wrapped + "\n\n<!-- NF_PILOT_INTAKE_V1 -->", 1)
+        elif "</main>" in raw:
+            raw = raw.replace("</main>", wrapped + "\n</main>", 1)
+        else:
+            continue
+        landing_path.write_text(raw, encoding="utf-8")
+        n_landings += 1
+    return n_landings
+
+
+def _sync_61_lean_briefs_from_md() -> int:
+    n_lean = 0
+    for mdf in sorted((CONTENT / "startups").glob("*.md")):
+        slug = mdf.stem
+        lean_path = DOCS / "lean" / f"{slug}.html"
+        if not lean_path.is_file():
+            continue
+        txt = mdf.read_text(encoding="utf-8")
+        whys = _extract_bullets(txt, "1. Deep five-whys")
+        defs = _extract_bullets(txt, "Plain Definitions")
+        # Replace generic "What breaks today" copy with the startup's real Why 1 from canonical MD
+        raw = lean_path.read_text(encoding="utf-8", errors="ignore")
+        if whys:
+            first_why_clean = re.sub(r"^<strong>Why\s*1[^<]*</strong>\s*", "", whys[0]).strip()
+            raw = re.sub(
+                r"(<h3>What breaks today</h3>\s*<p>)(?:6 to 12 months of manual bench re-work[^<]*)(</p>)",
+                lambda m: m.group(1) + first_why_clean + m.group(2),
+                raw,
+                count=1,
+            )
+            lean_path.write_text(raw, encoding="utf-8")
+        lean_block = (
+            '<section data-ssot="content/startups/' + _e(slug) + '.md" style="margin-top:28px" aria-label="First-principles five whys from canonical Markdown">\n'
+            '  <h2>5. Deep five-whys root-cause breakdown pulled directly from canonical Markdown source</h2>\n'
+            '  <ul style="list-style:none;padding:0;display:grid;gap:10px">'
+            + "".join(f'<li style="background:#fbf8f2;border:1px solid #d8ccb9;border-left:4px solid #9b4019;border-radius:8px;padding:12px 14px">{w}</li>' for w in whys)
+            + '</ul>\n'
+            '  <h2>6. Plain definitions for every technical and regulatory term used in this brief</h2>\n'
+            '  <ul style="font-family:system-ui,sans-serif;font-size:14px;display:grid;gap:6px">'
+            + "".join(f"<li>{d}</li>" for d in defs)
+            + '</ul>\n'
+            '</section>'
+        )
+        if _inject_ssot_block(lean_path, "NF_MD_SSOT", lean_block):
+            n_lean += 1
+    return n_lean
+
+
+def _sync_keynote_from_md() -> bool:
+    mdf = CONTENT / "decks" / "state-of-bci-2026-keynote.md"
+    keynote_path = DOCS / "decks" / "state-of-bci-2026-keynote.html"
+    if not mdf.is_file() or not keynote_path.is_file():
+        return False
+    txt = mdf.read_text(encoding="utf-8")
+    defs = _extract_bullets(txt, "Plain Definitions")
+    k_block = (
+        '<section class="hk-slide" data-hk-scope data-ssot="content/decks/state-of-bci-2026-keynote.md" '
+        'data-speaker-note="Point listeners to the canonical Markdown script and plain-term definitions backing every slide in this keynote.">\n'
+        '  <p class="hk-kicker">CANONICAL MARKDOWN APPENDIX &middot; SOURCE: content/decks/state-of-bci-2026-keynote.md</p>\n'
+        '  <h2 class="hk-slide__head">Plain definitions for every technical and regulatory term used in this keynote</h2>\n'
+        '  <div class="hk-slide__body">\n'
+        '    <ul style="list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:12.5px">'
+        + "".join(f'<li style="background:#fbf8f2;border:1px solid #d8ccb9;border-radius:8px;padding:10px 12px">{d}</li>' for d in defs[:10])
+        + '</ul>\n'
+        '  </div>\n'
+        '  <p class="hk-slide__foot">Canonical Markdown script: <code>content/decks/state-of-bci-2026-keynote.md</code></p>\n'
+        '</section>'
+    )
+    return _inject_ssot_block(keynote_path, "NF_MD_SSOT", k_block)
+
+
 def main() -> None:
     n_lectures = _render_course_from_md()
     wp_ok, n_surveys, n_papers, n_decks = _sync_whitepaper_and_61_surveys_from_md()
+    n_peers = _sync_23_peer_decks_from_md()
+    n_landings = _sync_15_hardware_landings_from_md()
+    n_lean = _sync_61_lean_briefs_from_md()
+    keynote_ok = _sync_keynote_from_md()
     print(
         json.dumps(
             {
                 "status": "OK",
                 "course_lectures_rendered_from_md": n_lectures,
                 "executive_whitepaper_synced_from_md": wp_ok,
+                "keynote_deck_synced_from_md": keynote_ok,
                 "sota_surveys_synced_from_md": n_surveys,
                 "startup_papers_synced_from_md": n_papers,
                 "startup_decks_synced_from_md": n_decks,
+                "peer_decks_synced_from_md": n_peers,
+                "hardware_landings_synced_from_md": n_landings,
+                "lean_briefs_synced_from_md": n_lean,
             },
             indent=2,
         )
