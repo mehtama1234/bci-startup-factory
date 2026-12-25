@@ -1,55 +1,40 @@
 # NeuroTMS Clinic
 
-> **Category:** Clinical & Operations Software
-> **Summary:** Dual-setting stimulation plan checker verifying clinic accelerated TMS seizure, neuronavigation, and coil thermal bounds alongside home tDCS scalp current density, impedance, and overnight acoustic limits.
-> **Primary API Endpoint:** `POST /api/tms/verify`
-> **Live Path:** `/p/neurotms-clinic/`
+> **Summary:** Checks whether a clinic's rapid magnetic brain stimulation plan and a patient's take-home electrical headband stay within safe seizure, targeting, heat, skin-burn, and sleep-sound limits before treatment begins.
 
-## 1. Step-by-step questions: hybrid clinic-and-home brain stimulation fails when accelerated TMS protocols and unsupervised home tDCS lack unified safety gates
+## 1. Compressing weeks of magnetic brain pulses into five days works only when breaks, targeting, and home headbands stay inside tight safety bounds
 
-- **Why 1:** Interventional psychiatry clinics increasingly pair accelerated in-clinic transcranial magnetic stimulation (TMS)—such as ten daily sessions of intermittent theta-burst stimulation—with take-home transcranial direct current stimulation (tDCS) devices to extend remission, yet staff check each modality on disconnected paper forms.
-- **Why 2:** Accelerated TMS compresses weeks of pulses into five days; if stimulation strength exceeds resting motor threshold ceilings or sessions are packed too closely together, seizure risk rises sharply, while an overheated coil can burn the scalp.
-- **Why 3:** Targeting the dorsolateral prefrontal cortex based on functional MRI requires tight head-to-scan alignment; a registration drift larger than two millimeters shifts the magnetic field off the intended subgenual cingulate circuit and weakens clinical response.
-- **Why 4:** Once a patient goes home with a sponge-electrode tDCS headset, no technician is present to catch dry sponges, high skin impedance, or excessive current density that causes electrochemical skin burns, nor to verify that an overnight acoustic sleep device stays within safe loudness limits.
-- **Why 5:** Evaluating both the clinic room and the home room inside one hard-stop plan check with JSON export forces clinical operations teams to verify seizure spacing, targeting accuracy, coil heat, and dermal current density before a treatment schedule is finalized.
+- **Why 1 — Why do depression clinics now combine in-clinic magnetic pulses with take-home electrical headbands?** Clinics often run ten short magnetic sessions per day over five days to relieve severe depression quickly, then send patients home with a gentle electrical headband to help the relief last. Yet clinic staff usually check the clinic schedule and the home device on separate paper forms, leaving gaps between the two settings.
+- **Why 2 — Why can rushing rapid magnetic sessions trigger a seizure or burn the scalp?** Packing 18,000 magnetic pulses into a single day pushes brain cells much harder than standard once-a-day sessions. If the pulse strength climbs too high or the rest break between sessions gets cut short, seizure risk rises sharply, and a magnetic coil that runs too hot can burn the skin on the scalp.
+- **Why 3 — Why does a two-millimeter slip in coil placement weaken depression relief?** Modern clinics use a patient's brain scan to aim magnetic pulses at a specific mood-regulating spot behind the forehead. If the coil shifts more than 2 millimeters away from that mapped spot, the magnetic field misses the intended brain pathway and patients are far less likely to improve.
+- **Why 4 — Why can a gentle take-home electrical headband still burn a patient's skin?** At home, no nurse is watching to see if the saltwater sponges have dried out or lifted off the scalp. Dry or uneven sponges concentrate electrical current along a thin edge of skin, causing chemical burns, while an overnight sound-cue headband played too loud can harm hearing.
+- **Why 5 — Why must both the clinic room and the home bedroom pass one shared safety check?** Putting seizure spacing, targeting drift, coil heat, skin current density, and overnight loudness into a single pre-treatment gate forces clinic staff to catch every safety breach before handing a patient a schedule or a take-home kit.
 
-## 2. Exact limits and pass/hold rules verified by NeuroTMS Clinic
+## 2. Ten physical safety limits separate effective clinic-and-home brain stimulation from seizures and skin burns
 
-Calling `POST /api/tms/verify` (or `POST /api/tms/export` to download a sanitized JSON file) rejects non-finite numbers, payloads over 1 MiB, or out-of-range values, then evaluates both `verify_saint_tms_protocol` and `verify_home_tdcs_and_acoustic`. The combined `clinic_ready` gate passes only when both modules pass, and every verification run logs a SHA-256 receipt.
+Before clearing a hybrid treatment plan, NeuroTMS Clinic checks five clinic-room limits and five home-room limits against established medical safety ceilings:
 
-- **Clinic room: accelerated fMRI-guided TMS (`verify_saint_tms_protocol`):**
-  - Calculates `daily_pulses = pulses_per_session * sessions_per_day` (defaults: `1,800 * 10 = 18,000` pulses/day).
-  - Stimulation intensity (`intensity_pct_rmt`, range `1.0` to `300.0`, default `90.0%`) must stay `<= 120.0%` of resting motor threshold (Rossi/IFCN ceiling).
-  - Inter-session refractory gap (`inter_session_minutes`, default `50.0 min`) must be `>= 40.0 min` whenever `sessions_per_day >= 5`.
-  - Functional MRI neuronavigation registration error (`fmri_nav_error_mm`, range `0.0` to `100.0`, default `1.2 mm`) must be `<= 2.0 mm`.
-  - Coil surface temperature (`coil_surface_temp_c`, default `38.5 °C`) must stay `<= 41.0 °C` per IEC 60601-1 scalp-contact limits.
-- **Home room: unsupervised tDCS and overnight acoustic cues (`verify_home_tdcs_and_acoustic`):**
-  - Calculates scalp current density as `current_ma / max(sponge_area_cm2, 1.0)` (default `2.0 mA / 35.0 cm² = 0.0571 mA/cm²`), which must stay `<= 0.08 mA/cm²` to prevent dermal burns.
-  - Total unsupervised home current (`current_ma`, range `0.0` to `50.0`, default `2.0 mA`) must stay `<= 2.5 mA`.
-  - Electrode-to-skin contact impedance (`contact_impedance_kohm`, default `8.5 kΩ`) must stay `<= 20.0 kΩ`, automatic ramp-down on electrode lift-off (`auto_ramp_down_enabled`, default `True`) must be enabled, and overnight acoustic sound pressure level (`acoustic_spl_dba`, default `52.0 dB(A)`) must stay `<= 65.0 dB(A)`.
+- **Clinic magnetic stimulation limits:**
+  - **Daily pulse count:** Multiplies pulses per session by sessions per day (a typical rapid schedule delivers 1,800 pulses across 10 sessions, totaling 18,000 pulses per day).
+  - **Pulse strength ceiling:** Must stay at or below 120% of the patient's resting hand-twitch threshold (typical rapid schedules run at 90%).
+  - **Mandatory rest between sessions:** Whenever a patient receives 5 or more sessions in one day, the gap between sessions must be at least 40 minutes (typical schedules use 50 minutes) so brain cells can settle.
+  - **Brain-scan targeting accuracy:** Camera-tracked alignment between the magnetic coil and the patient's MRI scan must stay within 2.0 millimeters (typical clinic accuracy is 1.2 millimeters).
+  - **Coil surface heat limit:** The coil touching the head must stay at or below 41.0 degrees Celsius (typical running temperature is 38.5 degrees Celsius) to prevent scalp burns.
+- **Home electrical headband and sleep-sound limits:**
+  - **Skin current density ceiling:** Electrical current divided by sponge contact area must stay at or below 0.08 milliamps per square centimeter (a typical 2.0-milliamp setting on a 35-square-centimeter sponge delivers 0.057 milliamps per square centimeter).
+  - **Total home current ceiling:** Unsupervised current at home must stay at or below 2.5 milliamps (typical setting is 2.0 milliamps).
+  - **Sponge-to-skin electrical resistance:** Must stay at or below 20 kilo-ohms (typical wet-sponge reading is 8.5 kilo-ohms) so dry patches cannot concentrate current.
+  - **Automatic shutoff on slip:** The headband must smoothly ramp electrical current down to zero if a sponge lifts off the head, preventing sudden jolts or flashes of light.
+  - **Overnight sleep-sound ceiling:** Any overnight sound-cue device worn during sleep must stay at or below 65 decibels (typical setting is 52 decibels) to protect hearing.
 
-## 3. Where current practice fails and what evidence reviewers require
+## 3. Clinics already run rapid five-day depression protocols, yet tape-measure aiming and dry home sponges remain common gaps
 
-Many outpatient TMS clinics rely on manual tape-measure skull landmarks rather than MRI neuronavigation, or allow technicians to shorten inter-session breaks during busy clinic afternoons without checking cumulative daily pulse spacing. At home, patients using consumer tDCS kits frequently re-wet sponges unevenly, driving local contact impedance past `20 kΩ` and concentrating current at the sponge edges.
+Rapid five-day magnetic brain stimulation is already used in specialty psychiatric clinics with strong depression remission rates, and home electrical headbands are widely studied for maintaining gains. In everyday outpatient clinics, however, many teams still locate the treatment spot with a cloth tape measure instead of brain-scan camera tracking, or shorten breaks between sessions on busy afternoons without checking seizure spacing. At home, patients often re-wet sponges unevenly, pushing skin resistance past 20 kilo-ohms and concentrating current at the sponge edges.
 
-This software is a rule-checking prototype and is not cleared by the FDA or intended for live patient care; in the web form, only three clinic/home numbers are typed while the remaining session, thermal, sponge, and acoustic values use fixed defaults unless passed directly to the API. For clinical deployment, regulators and hospital risk committees require FDA-cleared TMS and home tDCS hardware, verified IEC 60601-1 thermal and electrical-isolation test reports, clinician-supervised motor threshold calibration, and documented telehealth prescription daily steps.
+NeuroTMS Clinic is a planning prototype and is not cleared by the FDA for live patient care. In its basic web form, a user enters only three numbers while the other heat, sponge, and sound settings use fixed example values. Before any hospital uses a hybrid clinic-and-home program with patients, regulators and safety boards require FDA-cleared stimulation hardware, independent heat and electrical safety test reports, in-person hand-twitch calibration by a trained clinician, and documented remote prescription oversight.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **Auto-ramp-down:** A safety circuit that smoothly reduces electrical current to zero if a scalp electrode slips off, preventing sudden shock or visual flashes (phosphenes).
-- **Contact impedance:** Electrical resistance between a saline sponge electrode and the scalp, measured in kilo-ohms (kΩ); dry sponges raise resistance and increase burn risk.
-- **Current density:** Electrical current divided by the contact area of the sponge electrode, measured in milliamps per square centimeter (mA/cm²).
-- **dB(A):** A-weighted decibels, a loudness scale adjusted to match human hearing sensitivity, used to cap overnight sound levels.
-- **DLPFC-sgACC circuit:** The brain pathway linking the dorsolateral prefrontal cortex to the subgenual anterior cingulate cortex, commonly targeted in depression treatment.
-- **fMRI (Functional Magnetic Resonance Imaging):** A brain scan that maps blood-flow patterns to locate individualized functional targets before TMS sessions.
-- **IEC 60601-1:** The international safety standard for medical electrical equipment, including the `41.0 °C` continuous skin-contact temperature ceiling.
-- **IFCN:** International Federation of Clinical Neurophysiology, the clinical society that publishes widely used TMS seizure-safety guidelines.
-- **iTBS (Intermittent Theta-Burst Stimulation):** A rapid pattern of magnetic pulses delivered in short bursts that shortens each TMS session to a few minutes.
-- **mA (Milliamp):** One thousandth of an ampere, the unit used to measure weak direct electrical current in tDCS.
-- **Neuronavigation:** Optical camera tracking that aligns a TMS coil in real time with a patient's MRI brain scan.
-- **Resting motor threshold (RMT):** The lowest magnetic pulse strength over the motor cortex that reliably causes a small twitch in a relaxed hand muscle.
-- **SHA-256 receipt:** A 64-character digital fingerprint computed from a plan check's inputs and outputs to confirm record integrity.
-- **tDCS (Transcranial Direct Current Stimulation):** A wearable headband that sends a weak, steady electrical current between saline sponges on the scalp.
-- **TMS (Transcranial Magnetic Stimulation):** A non-invasive treatment that uses brief magnetic pulses from a coil held over the head to activate targeted brain regions.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **MRI:** Magnetic resonance imaging — a hospital scanner using strong magnets and radio waves that can dangerously heat metal implants if they are not tested.
+- **FDA:** U.S. Food and Drug Administration, the federal agency that reviews safety and clinical proof before a medical device can be sold in the United States.
+- **MRI:** Magnetic resonance imaging, a hospital scanner that uses strong magnets and radio waves to map the inside of the brain in fine detail.
+- **TMS:** Transcranial magnetic stimulation, a treatment that holds a magnetic coil against the outside of the head to send brief magnetic pulses into targeted brain areas without surgery.

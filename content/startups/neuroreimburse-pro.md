@@ -1,44 +1,34 @@
 # NeuroReimburse & Payer OS
 
-> **Category:** Clinical & Operations Software
-> **Summary:** Audits uploaded insurance claims CSV batches for denial rate and net payment realization, models Medicare hospital margin against implant selling price, and exports fingerprinted PDF and ZIP reports.
-> **Primary API Endpoint:** `POST /api/reimburse/upload-claims`
-> **Live Path:** /p/neuroreimburse-pro/
+> **Summary:** Checks insurance claim denial rates and Medicare hospital payment math against a brain implant's selling price so teams spot money-losing reimbursement gaps before launching sales.
 
-## 1. Step-by-step questions behind automated claims audits and hospital margin modeling
+## 1. FDA approval lets a company sell a brain implant, yet hospitals refuse to buy it if Medicare leaves them losing money on every surgery
 
-- **Why 1 — Why do cleared brain implants stall commercially after FDA approval?** Regulatory clearance allows a company to sell an implant, but it does not force Medicare or private insurers to pay for the surgery. Without predictable insurance payment, hospitals refuse to stock the hardware even when physicians want to prescribe it.
-- **Why 2 — Why do hospital Value Analysis Committees block new neurotechnology implants?** Under Medicare's inpatient payment system, a hospital receives a fixed Diagnosis-Related Group base payment for the entire surgical stay. If the implant's selling price consumes almost all of that fixed payment, the hospital loses money on every patient once operating room time, nursing, and recovery beds are counted.
-- **Why 3 — Why do high prior-authorization denial rates halt clinical adoption?** Commercial insurers frequently require written prior authorization before covering high-cost neural implants, denying claims as investigational when permanent billing codes or coverage policies are missing. When more than a quarter of submitted claims are denied, clinic billing teams spend weeks writing appeals and surgeons stop scheduling cases.
-- **Why 4 — Why does lacking a permanent Category I CPT code create a reimbursement gap?** Temporary tracking codes rarely carry fixed national payment rates, forcing each regional Medicare contractor and private insurer to evaluate medical necessity case by case. Unless a device qualifies for Medicare fast-track coverage or a New Technology Add-on Payment, manufacturers face years of unpaid or underpaid procedures.
-- **Why 5 — Why does combining claims-batch auditing with hospital margin math surface market-access risk early?** Measuring actual denial rates and paid-to-billed ratios alongside hospital headroom against a `$5,000` margin floor shows commercial teams whether to lower device pricing, apply for add-on payments, or strengthen payer appeal dossiers before scaling sales.
+- **Why 1 — Why do FDA-cleared brain implants stall commercially after launch?** FDA clearance proves an implant is safe enough to sell, but it does not require Medicare or private insurers to pay for the procedure. When payment is uncertain, hospitals refuse to stock the hardware even when neurosurgeons want to use it.
+- **Why 2 — Why do hospital purchasing committees reject expensive new implants?** Under Medicare's inpatient payment rules, a hospital receives one fixed lump sum for the entire surgical stay. If the implant's purchase price eats up nearly all of that lump sum, the hospital loses money on every patient once operating room time, anesthesia, nursing, and recovery beds are paid.
+- **Why 3 — Why do high insurance denial rates freeze clinic schedules?** Private insurers often demand written pre-approval before covering costly brain implants, rejecting requests as experimental when permanent billing codes or coverage rules do not exist yet. Once more than one in four claims is denied, clinic billing staff spend weeks writing appeals and surgeons stop booking cases.
+- **Why 4 — Why does missing a permanent billing code create years of unpaid surgeries?** Temporary tracking codes rarely come with fixed national payment rates, so every regional Medicare office and private insurer judges each patient case by case. Unless an implant earns Medicare fast-track coverage or a temporary extra device payment, companies face years of underpaid procedures.
+- **Why 5 — Why does pairing real claims audits with hospital margin math catch launch trouble early?** Comparing actual denial rates and paid-to-billed totals against a $5,000 hospital margin floor shows a company whether to lower its device price, apply for Medicare add-on funding, or build stronger insurer evidence before hiring a sales force.
 
-## 2. Exact limits and pass/hold rules verified by NeuroReimburse & Payer OS
+## 2. Three hospital math and insurance-denial limits decide whether a cleared brain implant ever reaches patients
 
-NeuroReimburse & Payer OS exposes two verification endpoints (`POST /api/reimburse/upload-claims` and `POST /api/reimburse/model`) and two binary exports (`GET /api/reimburse/export.pdf` and `GET /api/reimburse/export.zip`), recording a `receipt_sha256` digest in SQLite:
+NeuroReimburse & Payer OS checks uploaded billing spreadsheets alongside Medicare hospital payment rules and flags a launch as risky whenever any of these real-world limits fails:
 
-- **Claims CSV batch audit (`POST /api/reimburse/upload-claims`):** Accepts a CSV string up to `5 MB` containing `billed_usd`, `paid_usd`, `status`, and optional `cpt_code` (defaults to `61867`) and `payer` (defaults to `Medicare_MAC`). Calculates `denial_rate_pct = 100 * denied_claims / total_claims` and `net_realization_pct = 100 * total_paid / max(1, total_billed)`. Passes only when `denial_rate_pct <= 25.0%` and `total_paid > 0.0` (rows with status containing `den` or `reject` count as denied; blank or pending statuses count as approved).
-- **Hospital payment and coding model (`POST /api/reimburse/model` and chained after upload):** Evaluates `device_asp_usd` (default `$34,000`, allowed `> 0` to `$10,000,000`), `ms_drg_base_payment_usd` (default `$42,000`, allowed `0` to `$10,000,000`), `prior_auth_denial_rate_pct` (default `18.0%`, `0` to `100%`), `fda_breakthrough_designated` (default `true`), `existing_cpt_category_i` (default `true`), and `regions_included` (default `4`, integer `1` to `50`).
-- **Pass/hold economic flags:** Triggers `UNDERWATER_DRG` if hospital headroom (`total_hospital_reimb_usd - device_asp_usd`, combining MS-DRG base payment and CMS NTAP add-on) drops below `$5,000` per case; triggers `PRIOR_AUTH_BOTTLENECK` if denial rate exceeds `35.0%`; triggers `REIMBURSEMENT_VALLEY_OF_DEATH` when a device lacks both a permanent Category I CPT code and Medicare fast-track coverage.
-- **Report exports:** `GET /api/reimburse/export.pdf` generates a one-page summary and `GET /api/reimburse/export.zip` bundles the PDF, aggregated totals JSON, and SHA-256 checksum for the latest run.
+- **Insurance claims batch check:** Reads up to 5 megabytes of billed-versus-paid claim rows and requires the denial rate to stay at or below 25% with positive total payments collected. It also tracks net payment realization—the share of billed dollars insurers actually pay—across Medicare and private payers.
+- **Hospital profit headroom:** Combines the fixed Medicare inpatient stay payment (example baseline $42,000) with any temporary CMS new-technology add-on payment, then subtracts the implant's selling price (example $34,000). If the hospital is left with less than $5,000 per surgery to cover the operating room and ward stay, the model flags the procedure as underwater.
+- **Pre-approval and billing-code gates:** Flags a major commercial roadblock whenever pre-approval denials climb above 35%, or whenever an implant lacks both a permanent Category I CPT billing code and Medicare fast-track coverage through FDA Breakthrough status.
 
-## 3. Where current practice fails and what evidence reviewers require
+## 3. Most implant makers plan around list prices, yet unverified billing codes and missing hospital cost studies stall real sales
 
-Early neurotechnology teams routinely estimate reimbursement from optimistic list prices while ignoring regional payer denials and hospital supply budgets. NeuroReimburse & Payer OS is a prototype, not certified coding advice: the CSV upload route assumes FDA Breakthrough status and an existing Category I CPT code without verifying either, omits non-device inpatient stay costs such as operating room and anesthesia overhead, and runs on a test server not configured for HIPAA patient privacy. Real reimbursement readiness requires review by certified medical coders, binding hospital payer-contract fee schedules, formal CMS NTAP or Transitional Coverage for Emerging Technologies filings, and regional Local Coverage Determination evidence packages.
+Early neurotechnology companies often project revenue from optimistic catalog prices while overlooking regional claim denials and tight hospital supply budgets. NeuroReimburse & Payer OS is an early planning tool, not certified medical-billing advice: its batch upload assumes FDA Breakthrough status and a permanent billing code without verifying either, leaves out operating room and anesthesia expenses, and is not built to handle private patient health records under HIPAA.
+
+Real commercial readiness requires review by certified medical coders, signed hospital payer-contract fee schedules, formal CMS add-on or transitional coverage applications, and regional Medicare coverage evidence packages showing clear clinical benefit.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **ASP (Average Selling Price):** The net price a hospital pays a manufacturer to purchase one medical device.
 - **CMS (Centers for Medicare & Medicaid Services):** The United States federal agency that runs Medicare and sets national hospital payment rules.
-- **CPT Category I Code (Current Procedural Terminology):** A permanent five-digit United States billing code describing a standard medical procedure with established payment rates.
-- **CSV (Comma-Separated Values):** A plain-text table format where each line is one row and commas separate columns.
-- **FDA Breakthrough Device Designation:** A United States Food and Drug Administration status granting priority review to devices treating life-threatening or irreversibly debilitating conditions.
-- **HIPAA (Health Insurance Portability and Accountability Act):** The United States federal law setting privacy and security rules for identifiable patient health records.
-- **LCD (Local Coverage Determination):** A regional policy written by a Medicare contractor explaining when a procedure is considered medically necessary and payable.
-- **MS-DRG (Medicare Severity Diagnosis-Related Group):** A fixed lump-sum payment Medicare pays a hospital for an entire inpatient stay based on the diagnosis and procedure.
-- **NTAP (New Technology Add-on Payment):** A temporary extra Medicare payment helping hospitals cover the cost of newly approved, high-cost medical devices.
-- **Prior Authorization:** Written approval required from an insurer before a hospital performs an expensive procedure to confirm the insurer will pay.
-- **SHA-256:** A tamper-proof hash function that generates a 64-character fingerprint of a report so later edits can be detected.
-- **SQLite:** A local single-file database used by the server to store audit runs and receipts.
-- **TCET (Transitional Coverage for Emerging Technologies):** A Medicare pathway providing faster national coverage review for eligible FDA Breakthrough devices.
-- **VAC (Value Analysis Committee):** A hospital board of clinicians and finance leaders that approves or rejects new medical devices based on clinical benefit and financial impact.
+- **CPT (Current Procedural Terminology) Category I code:** A permanent five-digit United States billing code for an established medical procedure with set payment rates.
+- **FDA (Food and Drug Administration):** The United States government agency that reviews safety and patient evidence before a medical device can be sold.
+- **FDA Breakthrough Device Designation:** A priority FDA review status given to devices that treat life-threatening or permanently disabling conditions more effectively than existing options.
+- **HIPAA (Health Insurance Portability and Accountability Act):** The United States federal law that sets privacy and security rules for identifiable patient medical records.
+- **OS (Operating System):** Software that coordinates and manages how a collection of tools or financial checks run together.

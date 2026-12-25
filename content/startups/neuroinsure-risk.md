@@ -1,43 +1,29 @@
 # NeuroInsure Risk Desk
 
-> **Category:** Clinical & Operations Software
-> **Summary:** Counts pass, fail, and unclear rows in a brain implant's pre-clinical bench-test log against a strict 90% pass line and blocks underwriting sign-off when any row is blank or ambiguous.
-> **Primary API Endpoint:** `POST /api/neuroinsure-risk/verify`
-> **Live Path:** /p/neuroinsure-risk/
+> **Summary:** Counts pass, fail, and unclear rows in a brain implant's pre-trial laboratory test log against a strict 90% pass line and holds underwriting sign-off whenever any row is blank or ambiguous.
 
-## 1. Step-by-step questions behind pre-trial bench-test auditing for implant insurers
+## 1. One failed brain implant can cost half a million dollars to remove, so insurers refuse to trust summary slides
 
-- **Why 1 — Why do clinical trial insurers struggle to underwrite first-in-human brain implant studies?** A single surgical explant or revision operation after an implant failure can cost $150,000 to $500,000 in neurosurgical fees, intensive care stays, and liability claims. Underwriters must judge whether hardware will survive inside the skull before any human patient is enrolled.
-- **Why 2 — Why can insurers not rely on a startup's summary slide deck?** Early-stage implant companies often report headline bench-test pass rates while leaving failed fatigue runs, skipped moisture soaks, or pending magnetic-resonance heating tests buried inside raw engineering spreadsheets. Summary percentages hide incomplete verification.
-- **Why 3 — Why do ambiguous status words create hidden financial exposure?** Engineering logs routinely contain entries written as `pending`, `skipped`, `failed`, or blank cells. Naive spreadsheet counters that only search for the exact word `fail` accidentally count blank or misspelled rows as passes, inflating the apparent readiness of an unverified implant.
-- **Why 4 — Why does a single unverified bench test matter so much for permanent neural hardware?** Unlike external software that can be patched overnight, a sealed cranial implant cannot be opened after surgery. One missed failure in helium leak testing, thermal soak, or charge-balance endurance can cause moisture ingress, electrode corrosion, or tissue injury across an entire trial cohort.
-- **Why 5 — Why must an underwriting pre-screen enforce exact row conservation and zero unclear rows?** Requiring every row in the log to resolve cleanly into a counted pass or explicit failure—and blocking a pass whenever any row is unclear—forces device makers to clean up ambiguous test records before an actuary or biomedical engineer spends billable hours reviewing the underlying lab protocols.
+- **Why 1 — Why do clinical trial insurers struggle to cover first-in-human brain implant studies?** A single surgical operation to remove or replace a failed brain implant can cost $150,000 to $500,000 in neurosurgical fees, intensive care stays, and liability claims. Insurers must judge whether the hardware will survive inside the skull before the first patient is ever enrolled.
+- **Why 2 — Why cannot insurers rely on a startup's summary slide deck?** Early-stage implant companies often present overall pass percentages while failed fatigue runs, skipped moisture soaks, or unfinished MRI heating tests sit buried inside raw engineering spreadsheets. Summary averages hide incomplete safety work.
+- **Why 3 — Why do vague status words create hidden financial risk?** Lab logs frequently include cells written as pending, skipped, or left completely blank. Simple spreadsheet formulas that only count the exact word fail accidentally treat blank or misspelled rows as passes, making an unverified implant look safer than it is.
+- **Why 4 — Why does one unverified bench test matter so much for a permanent cranial implant?** Unlike phone software that can be patched overnight, a sealed skull implant cannot be opened after surgery. One missed failure in an airtight leak test, heated soak test, or electrical endurance test can cause body fluids to seep in, corrode electrodes, or injure brain tissue across an entire trial group.
+- **Why 5 — Why must an insurer's pre-screen enforce exact row accounting and zero unclear rows?** Requiring every single row in a test log to resolve cleanly into an explicit pass or fail—and holding approval whenever even one row is unclear—forces device makers to clean up messy lab records before an actuary or biomedical engineer spends hours auditing the full test files.
 
-## 2. Exact limits and pass/hold rules verified by NeuroInsure Risk Desk
+## 2. Three strict log-counting rules stop skipped or blank safety tests from slipping past trial insurers
 
-`POST /api/neuroinsure-risk/verify` accepts four non-negative integer counts (`total_rows`, `passed_rows`, `blocked_rows`, and `unclear_rows`) and evaluates a hard-stop gate:
+- **Exact row accounting:** Every logged test row must fall cleanly into pass, fail, or unclear so the three counts add up exactly to the total number of rows, and empty logs never pass.
+- **90.0% explicit pass floor:** At least 90.0% of all logged bench tests must carry an explicit pass result, checked with exact math so rounding can never push a borderline log over the line.
+- **Zero unclear rows allowed:** Even if explicit passes exceed 90.0%, a single blank cell, pending note, or unrecognized status word automatically places the underwriting review on hold until the manufacturer clarifies the test.
 
-- **Strict row conservation:** `passed_rows + blocked_rows + unclear_rows` must exactly equal `total_rows`, with `0 <= count <= 1,000,000` (the browser CSV parser caps pasted logs at `5,000` data rows). Any mismatch, boolean, or non-integer value returns HTTP `400` (`row_counts_mismatch_total`).
-- **Minimum row requirement:** `total_rows` must be `> 0`; empty logs never pass.
-- **Fixed 90.0% pass threshold:** Evaluated using exact cross-multiplication (`passed_rows * 100.0 >= total_rows * 90.0`) so rounding cannot push a log over the line.
-- **Zero-unclear-rows rule:** `unclear_rows` must equal `0` for `passed` to be `true`. Even if explicit passes alone exceed 90.0%, any blank, `pending`, or unrecognized status word holds the run on the server and marks it hatched in the browser stress ruler.
-- **Audit persistence:** Every valid check is recorded under a thread-locked SQLite transaction and returns a `project_id` and `receipt_sha256` digest.
+## 3. Automated row checks catch messy spreadsheets fast, yet binding trial insurance still requires accredited lab reports
 
-## 3. Where current practice fails and what evidence reviewers require
-
-Specialty medical-malpractice and clinical-trial insurers still review pre-clinical test spreadsheets manually by email, where inconsistent status labels and unweighted row counts obscure whether critical safety tests actually passed. This tool is a prototype row counter, not an actuarial pricing engine: it does not weigh a catastrophic hermetic-seal failure more heavily than a minor cosmetic check, it does not verify that the uploaded CSV is authentic, and its 90% threshold is a fixed internal assumption rather than an industry underwriting standard. Binding trial insurance still requires licensed actuarial review, accredited ISO 17025 laboratory test reports, full failure-mode analysis, and 21 CFR Part 11 compliant electronic record controls.
+Specialty medical-liability and clinical-trial insurers still review pre-clinical spreadsheets manually over email, where inconsistent labels and unweighted counts obscure whether critical safety tests truly passed. NeuroInsure Risk Desk is a prototype row counter rather than an insurance pricing engine: it does not weigh a catastrophic airtight-seal failure more heavily than a minor cosmetic check, it does not prove that an uploaded spreadsheet is authentic, and its 90% pass line is a working planning assumption rather than an industry rule. Issuing real trial coverage still requires licensed actuarial review, test reports from ISO 17025 accredited laboratories, full failure-mode analysis, and legally validated electronic records under FDA rules.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **21 CFR Part 11:** The United States Food and Drug Administration regulation defining rules for trustworthy, tamper-evident electronic records and electronic signatures.
-- **Actuary:** A licensed financial specialist who calculates risk probabilities and insurance premiums using statistical and historical loss data.
-- **Bench test:** Laboratory testing performed on physical hardware components before the device is implanted in animals or humans.
-- **CSV (Comma-Separated Values):** A plain-text table format where each line is one data row and columns are separated by commas.
-- **Explant:** A surgical procedure to remove an implanted medical device from a patient's body.
-- **Hard-stop:** A verification rule that defaults to holding or rejecting a submission whenever data is missing, malformed, or ambiguous.
-- **Hermetic seal:** An airtight enclosure that prevents body fluids from leaking into implant electronics and stops internal materials from leaking out.
-- **HTTP 400:** A web server status code indicating that the client sent an invalid or malformed request.
-- **ISO 17025:** The international standard certifying that a testing laboratory is technically competent and produces valid calibration and test data.
-- **SHA-256:** A tamper-proof hash function that generates a 64-character fingerprint of a data record to detect later tampering.
-- **SQLite:** A local relational database engine stored in a single file, used here to store verification runs and receipts.
-- **Underwriting:** The process by which an insurer evaluates technical and clinical risk to decide whether to cover a trial and at what price.
+- **Actuary:** A licensed financial specialist who calculates risk probabilities and insurance prices using statistical and loss data.
+- **Bench test:** Laboratory testing performed on physical hardware parts before a device is implanted in animals or humans.
+- **FDA:** The United States Food and Drug Administration, the federal agency that sets safety and electronic-record rules for medical-device trials.
+- **ISO 17025:** The international standard certifying that a testing laboratory is technically competent and produces trustworthy, calibrated measurements.
+- **MRI (Magnetic Resonance Imaging):** A hospital scanner using strong magnets and radio waves that can dangerously heat metal implants if they are not tested beforehand.

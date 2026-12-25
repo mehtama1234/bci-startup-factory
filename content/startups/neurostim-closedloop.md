@@ -1,54 +1,36 @@
 # NeuroStim Closed-Loop
 
-> **Category:** Clinical & Operations Software
-> **Summary:** Pre-clinical closed-loop neuromodulation design gate checking biomarker accuracy, daily charge caps, pain-reduction floors, and pediatric skull-growth margins across mood DBS, chronic pain, and child epilepsy RNS.
-> **Primary API Endpoint:** `POST /api/stim/audit`
-> **Live Path:** `/p/neurostim-closedloop/`
+> **Summary:** Checks symptom-detector accuracy, daily electrical charge caps, pain-relief floors, and child skull-thickness margins across adaptive deep brain stimulation for mood, chronic pain, and pediatric epilepsy.
 
-## 1. Step-by-step questions: adaptive brain stimulators fail clinical translation when biomarker drift, overstimulation, and child anatomy are checked too late
+## 1. Continuous brain pulses waste battery and cause side effects, yet adaptive implants fail if their symptom detector guesses wrong
 
-- **Why 1:** Open-loop brain stimulators deliver constant electrical pulses regardless of a patient's symptoms, which drains implant batteries quickly, causes side effects during calm periods, and loses effectiveness as brain circuits adapt.
-- **Why 2:** Switching to closed-loop stimulation solves continuous pulsing only if the onboard biomarker detector is accurate; a noisy mood detector fires false pulses that can trigger insomnia or hypomania, while an insensitive pain detector misses breakthrough pain episodes.
-- **Why 3:** Psychiatric, chronic pain, and pediatric epilepsy teams face completely different failure modes: mood implants require daily charge limits and nighttime sleep lockouts, pain implants must reduce opioid reliance without uncomfortable tingling, and child epilepsy implants must fit thin developing skulls without tethering leads as the child grows.
-- **Why 4:** Hardware engineers designing a single adaptive pulse generator often test one indication's electrical limits while leaving safety interlocks—such as circadian lockouts, hypomania watchdogs, or pediatric consent boards—to late-stage clinical protocol drafts.
-- **Why 5:** Putting all three closed-loop therapy profiles behind one hard-stop audit forces design teams to check biomarker reliability, charge delivery, symptom responder floors, and anatomical margins before entering animal studies or FDA pre-submission meetings.
+- **Why 1 — Why are constant-pulse brain stimulators giving way to adaptive implants?** Older brain stimulators fire steady electrical pulses around the clock regardless of how a patient feels, which drains sealed batteries quickly, triggers side effects during calm hours, and loses punch as the brain adapts.
+- **Why 2 — Why does adaptive stimulation only work when the onboard symptom detector is highly accurate?** Switching to on-demand pulsing fails if the brain-signal detector makes frequent mistakes. A noisy mood detector fires false pulses that can trigger sleeplessness or agitated high mood, while a sluggish pain detector misses sudden pain flares.
+- **Why 3 — Why do mood, chronic pain, and child epilepsy implants face completely different safety traps?** Mood implants need strict daily charge limits and automatic nighttime sleep pauses; chronic pain implants must cut opioid use without causing annoying tingling; and child epilepsy implants must fit safely into thin, growing skulls without pulling wires tight as the child grows.
+- **Why 4 — Why do hardware teams often overlook critical clinical safety lockouts until late in development?** Engineers building one shared pulse generator often test basic electrical output for a single condition while leaving nighttime sleep lockouts, clinician agitation alerts, and child-ethics oversight boards to late clinical drafts.
+- **Why 5 — Why does auditing all three adaptive therapies together catch design gaps early?** Checking symptom-detector reliability, daily charge caps, pain-relief minimums, and child skull thickness together exposes missing safeguards before animal studies or FDA pre-submission reviews.
 
-## 2. Exact limits and pass/hold rules verified by NeuroStim Closed-Loop
+## 2. Distinct electrical, pain-relief, and child-skull limits govern whether adaptive mood, pain, and epilepsy implants stay safe
 
-Calling `POST /api/stim/audit` validates all numeric inputs hard-stop (rejecting non-finite values, strings, or out-of-range numbers) and evaluates three therapy modules. The combined `therapy_safe` gate passes only when all three pass, and each run stores a SHA-256 receipt. In the web interface, a user edits one therapy at a time while the other two run on server defaults.
+NeuroStim Closed-Loop checks three adaptive brain-stimulation profiles and approves a design only when every limit holds:
 
-- **Psychiatric adaptive deep brain stimulation (`verify_psych_biomarker_dbs`):**
-  - User-editable limits: personalized mood biomarker area under the curve (`biomarker_auc`, range `0.0` to `1.0`, default `0.87`) must be `>= 0.80`; cumulative daily electrical charge (`daily_charge_budget_mc`, range `0.0` to `100.0`, default `8.4`) must be `<= 15.0 mC/day`.
-  - Fixed prototype guardrails: false-positive stimulation rate `<= 1.0` per hour (fixed at `0.35/hr`), circadian nighttime sleep lockout enabled (`True`), and independent hypomania/agitation clinician-alert watchdog active (`True`).
-- **Chronic neuropathic pain closed-loop stimulator (`verify_pain_biomarker_bci`):**
-  - User-editable limits: neural pain biomarker `pain_biomarker_auc` (range `0.0` to `1.0`, default `0.88`) must be `>= 0.82`; expected Numeric Rating Scale pain reduction (`nrs_pain_reduction_pct`, range `0.0` to `100.0`, default `46.0%`) must be `>= 30.0%`.
-  - Fixed prototype guardrails: missed breakthrough pain rate `<= 10.0%` (fixed at `5.5%`), morphine milligram equivalent opioid reduction `>= 25.0%` (fixed at `38.0%`), and paresthesia-free sub-perception waveform verified (`True`).
-- **Pediatric refractory epilepsy responsive neurostimulation (`verify_pediatric_rns_growth`):**
-  - User-editable inputs: `patient_age_years` (integer `1` to `17`, default `9`, logged for context without a hard threshold) and `skull_thickness_mm` (range `0.5` to `15.0`, default `5.2 mm`), which must be `>= 4.0 mm` to seat a cranial ferrule safely.
-  - Fixed prototype guardrails: lead strain-relief growth slack `>= 15.0 mm` (fixed at `22.0 mm`), seizure-onset detection latency `<= 1.5 s` (fixed at `0.85 s`), median seizure reduction `>= 50.0%` (fixed at `64.0%`), and FDA 21 CFR 50 Subpart D pediatric assent plus pediatric data safety monitoring board oversight active (`True`).
+- **Adaptive mood deep brain stimulation (DBS):** Personalized mood-signal detector accuracy must reach at least 0.80 on the 0-to-1 AUC scale (example 0.87), and total daily electrical charge must stay at or below 15.0 millicoulombs per day (example 8.4). Supporting safety checks require false pulses at or below 1.0 per hour (example 0.35), an active nighttime sleep lockout, and an independent clinician alert for signs of agitated high mood.
+- **Adaptive chronic nerve-pain stimulation:** Pain-signal detector accuracy must reach at least 0.82 AUC (example 0.88), and expected reduction on the standard 0-to-10 pain rating scale must be at least 30% (example 46%). Supporting checks cap missed sudden pain flares at 10% (example 5.5%), require at least a 25% drop in daily opioid medication dose (example 38%), and confirm that stimulation relieves pain below the level where patients feel buzzing or tingling.
+- **Child drug-resistant epilepsy implant (RNS):** Records patient age (1 to 17 years, example 9) and requires skull bone thickness of at least 4.0 millimeters (example 5.2) so a flush-mounted skull tray can sit safely. Supporting checks require at least 15 millimeters of extra wire slack for skull growth (example 22), seizure detection within 1.5 seconds (example 0.85), median seizure reduction of at least 50% (example 64%), and active child-assent rules plus an independent child Data Safety Monitoring Board (DSMB).
 
-## 3. Where current practice fails and what evidence reviewers require
+## 3. Short clinic recordings overstate detector accuracy, and thin growing skulls still block adult hardware from helping children
 
-Stimulator startups routinely report offline classifier scores from short clinic recordings without proving that the biomarker stays above `0.80` AUC during everyday activities or that false triggers stay under one per hour. Pediatric programs also face delays when adult cranial hardware is proposed for children whose skull bone is thinner than `4.0 mm` without a chest-mounted alternative or documented lead growth slack.
+Stimulator startups routinely report strong detector accuracy from short, quiet clinic recordings without proving that the same signal stays above 0.80 AUC during busy daily life or keeps false pulses under one per hour. Pediatric programs also stall when teams propose adult skull-mounted hardware for young children whose skull bone is thinner than 4.0 millimeters without offering a chest-mounted unit or documented wire growth slack.
 
-This software prototype compares typed numbers against draft engineering limits and fixed sample values; it is not cleared by the FDA and never guides patient care. Before human trials, reviewers require institutional review board approval, prospective psychiatric or pain clinical trial protocols with independent safety monitoring boards, FDA Investigational Device Exemption (IDE) or Humanitarian Device Exemption (HDE) review, and documented Subpart D pediatric assent procedures for any study enrolling minors.
+This software prototype checks typed numbers against working engineering limits and fixed example values; it is not cleared by the FDA and never guides patient care. Before human trials, reviewers require ethics board (IRB) approval, formal psychiatric or pain trial protocols with independent safety boards, FDA Investigational Device Exemption (IDE) or Humanitarian Device Exemption (HDE) review, and documented child-assent protections for any study enrolling minors.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **AUC (Area Under the Curve):** A `0` to `1` score measuring how reliably a detector separates true symptom states from normal background brain activity; `0.5` equals random guessing and `1.0` is perfect separation.
-- **Biomarker:** A measurable electrical brain signal pattern that rises or falls reliably with a specific symptom, such as severe low mood, pain, or seizure onset.
-- **Circadian sleep lockout:** A programmed nighttime schedule that pauses automatic stimulation during sleep hours to prevent insomnia or mood elevation.
-- **Closed-loop stimulation:** A brain implant that continuously reads neural signals and delivers electrical pulses only when a symptom pattern is detected.
-- **Cranial ferrule:** A recessed metal tray fitted into a cutout in the skull bone to hold a flush-mounted brain implant.
-- **DBS (Deep Brain Stimulation):** Electrical pulses delivered through thin insulated leads placed into deep brain structures.
-- **DSMB (Data Safety Monitoring Board):** An independent group of physicians and statisticians that reviews safety data during a clinical trial and can pause the study if harm appears.
-- **FDA 21 CFR 50 Subpart D:** Federal regulations governing additional ethical protections, parental permission, and child assent required when clinical studies enroll children.
-- **HDE (Humanitarian Device Exemption):** An FDA approval pathway for medical devices targeting rare conditions affecting small patient populations.
-- **Hypomania:** A state of abnormally elevated mood, agitation, or reduced need for sleep that can be triggered by excessive psychiatric brain stimulation.
-- **IDE (Investigational Device Exemption):** FDA permission to test an unapproved medical device in a supervised human clinical trial.
-- **mC (Millicoulomb):** A unit of total electrical charge delivered to brain tissue over a full day of pulses.
-- **Morphine milligram equivalent (MME):** A standardized unit used to compare daily doses across different opioid pain medications.
-- **NRS (Numeric Rating Scale):** A standard `0` to `10` clinical pain rating scale used to track symptom reduction.
-- **Paresthesia-free sub-perception mode:** A stimulation setting that relieves pain below the level where the patient feels tingling or buzzing.
-- **RNS (Responsive Neurostimulation):** A skull-mounted closed-loop implant that detects abnormal seizure activity and delivers brief pulses to stop it.
-- **SHA-256 receipt:** A 64-character digital fingerprint computed from a check's inputs and results to confirm the record has not been altered.
+- **AUC (Area Under the Curve):** A 0-to-1 score showing how cleanly a detector separates real symptom episodes from normal brain activity, where 0.5 is random guessing and 1.0 is perfect.
+- **DBS (Deep Brain Stimulation):** Gentle electrical pulses sent through thin insulated wires placed into deep regions of the brain.
+- **DSMB (Data Safety Monitoring Board):** An independent panel of doctors and statisticians that watches trial safety data and can pause a study if harm appears.
+- **FDA (Food and Drug Administration):** The United States government agency that reviews safety and patient evidence before a medical device can be sold.
+- **HDE (Humanitarian Device Exemption):** An FDA approval route for medical devices built for rare conditions affecting small numbers of patients.
+- **IDE (Investigational Device Exemption):** Official FDA permission to test an unapproved medical device in a supervised human clinical trial.
+- **IRB (Institutional Review Board):** An independent ethics committee that approves and monitors research involving human volunteers.
+- **RNS (Responsive Neurostimulation):** A skull-mounted implant that watches brain waves continuously and sends a brief counter-pulse only when seizure activity begins.

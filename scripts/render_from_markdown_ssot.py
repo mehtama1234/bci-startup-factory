@@ -434,11 +434,12 @@ def _sync_23_peer_decks_from_md() -> int:
         txt = mdf.read_text(encoding="utf-8")
         whys = _extract_bullets(txt, "1. ")
         defs = _extract_bullets(txt, "Plain Definitions")
+        peer_aha = _extract_h2_title(txt, "1. ", "Why this approach is hard and what each technical word means")
         peer_block = (
             '<section class="slide" data-ssot="content/peers/' + _e(slug) + '.md" aria-label="Step-by-step cause and word list">\n'
             '  <div>\n'
-            '    <p class="slide-kicker">STEP-BY-STEP CAUSE &middot; PEER PROFILE</p>\n'
-            '    <h2 class="slide-h">Why this approach is hard and what each technical word means</h2>\n'
+            '    <p class="slide-kicker">WHY THIS APPROACH IS HARD &middot; PEER PROFILE</p>\n'
+            f'    <h2 class="slide-h">{_e(peer_aha)}</h2>\n'
             '    <div class="pub-grid-2">\n'
             '      <div class="pub-box"><h3>Five why-questions</h3><ul>'
             + "".join(f"<li>{w}</li>" for w in whys)

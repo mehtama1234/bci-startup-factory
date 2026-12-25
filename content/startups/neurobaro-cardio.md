@@ -1,50 +1,34 @@
 # NeuroBaro Cardio
 
-> **Category:** Clinical & Operations Software
-> **Summary:** Pre-clinical settings checker for carotid baroreflex and vagus nerve stimulators that screens expected blood pressure drops and minimum heart rates against hemodynamic safety limits.
-> **Primary API Endpoint:** `POST /api/baro/verify`
-> **Live Path:** `/p/neurobaro-cardio/`
+> **Summary:** A safety checker for neck nerve stimulators that verifies blood pressure drops and lowest heart rates stay inside safe limits before animal or human testing.
 
-## 1. Step-by-step questions on why autonomic cardiac stimulators require paired blood pressure and heart rate safety checks
+## 1. The same neck nerves that lower high blood pressure also slow the heart, so pushing stimulation too hard can cause fainting
 
-- **Why 1 — Why do patients with drug-resistant hypertension or heart failure receive implanted carotid baroreflex or vagus nerve stimulators?** When oral blood pressure and heart failure medications fail to control chronic sympathetic overactivity, electrical pulses delivered to neck pressure receptors (carotid baroreceptors) or the vagus nerve can directly lower vascular resistance and calm heart workload.
-- **Why 2 — Why can adjusting stimulation intensity to achieve stronger blood pressure reduction become immediately dangerous?** The same autonomic nerve pathways that lower blood pressure also slow the heart's natural pacemaker; pushing stimulation too hard can drop systolic blood pressure sharply enough to starve the brain of blood flow (orthostatic syncope) or slow the heart into severe bradycardia.
-- **Why 3 — Why is checking blood pressure drop in isolation insufficient when designing combined baroreflex and vagus nerve therapy?** Carotid baroreflex activation lowers arterial pressure while efferent vagus nerve fibers directly slow sinoatrial node firing; a setting that looks acceptable on systolic blood pressure drop alone can still drive the patient's heart rate below a safe perfusion floor, or trigger off-target pain fibers and nerve fatigue.
-- **Why 4 — Why do early bioelectronic engineering teams miss coupled autonomic limits during benchtop development?** Hardware engineers often test pulse generators, nerve cuffs, and closed-loop firmware in separate spreadsheets before animal studies, leaving breathing-phase timing errors, arrhythmia pause interlocks, and minimum heart-rate floors disconnected from the primary stimulation parameter sheet.
-- **Why 5 — Why does NeuroBaro Cardio enforce a combined dual-module pass/hold gate with strict hard-stop validation?** Running both `verify_baroreflex_cardiac_pacing` and `verify_vagus_bioelectronic_therapy` in one atomic API call (`POST /api/baro/verify`) blocks any settings profile that crosses either the systolic drop ceiling or the heart-rate floor, while recording a `SHA-256` receipt for engineering review.
+- **Why 1 — Why do some patients with hard-to-treat high blood pressure or heart failure receive neck nerve stimulators?** When daily pills no longer calm overactive stress nerves, gentle electrical pulses delivered to pressure sensors in the neck arteries or to the vagus nerve can relax blood vessels and reduce strain on the heart.
+- **Why 2 — Why can turning up stimulation for a bigger blood pressure drop become dangerous right away?** The same nerve pathways that lower blood pressure also slow the heart's natural pacemaker. Pushing the pulse too hard can drop upper blood pressure fast enough to starve the brain of blood and cause fainting, or slow the heartbeat to a dangerous crawl.
+- **Why 3 — Why is checking blood pressure drop alone not enough to judge whether a setting is safe?** Stimulating neck pressure sensors lowers artery pressure while stimulating the vagus nerve slows the heartbeat directly. A setting that looks reasonable for blood pressure alone can still push heart rate too low, trigger nearby pain fibers, or tire out the nerve.
+- **Why 4 — Why do early device teams miss these linked heart and nerve limits during bench testing?** Engineers often test pulse boxes, nerve cuffs, and software timing in separate spreadsheets before animal studies. As a result, breathing-to-heartbeat timing errors, dangerous-rhythm shutoff switches, and minimum heart-rate floors stay disconnected from the main pulse settings.
+- **Why 5 — Why does NeuroBaro Cardio check blood pressure drop, heart rate floor, and nerve-fit rules in one pass?** Evaluating both neck pressure-sensor rules and vagus nerve rules together blocks any setting that crosses either the blood pressure drop ceiling or the minimum heart rate floor before the team moves into physical testing.
 
-## 2. Exact limits and pass/hold rules verified by NeuroBaro Cardio
+## 2. Eight blood pressure, heart rate, and nerve-fit limits decide whether a cardiac stimulator stays safe
 
-Every request to `POST /api/baro/verify` runs `_hardened_dispatch` (rejecting bodies above `2,000,000 bytes`, non-object JSON, and non-finite JSON constants) and calls `evaluate_neurobaro_cardio`. Default parameters are `device_name = "BaroSync-CPG"`, `systolic_bp_drop_mmhg = 18.0`, and `min_heart_rate_bpm = 56.0`.
+- **Maximum upper blood pressure drop:** Expected drop in upper (systolic) blood pressure must stay at or below 35 mmHg (default example 18 mmHg). Drops larger than 35 mmHg fail due to fainting risk when standing up.
+- **Minimum heart rate floor:** The lowest expected heart rate during stimulation must stay at or above 45 bpm (default example 56 bpm). Dropping below 45 bpm fails because the heart is beating too slowly to supply the body safely.
+- **Minimum blood pressure floor:** Overall upper blood pressure must stay at or above 90 mmHg (fixed baseline example 104 mmHg) so organs keep receiving steady blood flow.
+- **Breathing-to-heartbeat timing error:** Pulses timed to the patient's breathing cycle must stay within 80 ms of the target phase (fixed baseline example 28 ms).
+- **Dangerous heart rhythm pause switch:** The stimulator must include an automatic shutoff that pauses pulses immediately if an irregular, dangerous heartbeat is detected.
+- **Nerve cuff fit ratio:** The soft cuff wrapped around the neck nerve must measure between 1.15 and 1.60 times the nerve's width (fixed baseline example 1.29 times) so it stays secure without pinching blood flow.
+- **Pain-fiber spillover and active pulse time:** Unintended activation of nearby pain fibers must stay at or below 15% (fixed baseline example 6.5%), and active stimulation time must stay at or below 35% of each cycle (fixed baseline example 10%) to avoid nerve fatigue.
 
-- **Input validation bounds:** `device_name` must be a non-empty string of `1` to `120` characters. `systolic_bp_drop_mmhg` must be a finite number between `0.0` and `300.0 mmHg` (`MAX_INPUT_BP_DROP_MMHG`). `min_heart_rate_bpm` must be a finite number between `0.0` and `300.0 bpm` (`MAX_INPUT_HR_BPM`). Booleans, nulls, blanks, and non-finite numbers fail with HTTP `400`.
-- **Systolic blood pressure drop ceiling:** Expected systolic pressure drop must stay at or below `35.0 mmHg` (`MAX_SYSTOLIC_BP_DROP_MMHG`). Exceeding `35.0 mmHg` fails the baroreflex check with `ORTHOSTATIC_SYNCOPE_RISK`.
-- **Minimum heart rate floor:** Lowest expected heart rate during stimulation must stay at or above `45.0 bpm` (`MIN_HEART_RATE_BPM_FLOOR`). Dropping below `45.0 bpm` fails the vagus check with `VAGAL_BRADYCARDIA_HALT`.
-- **Six fixed baseline rules evaluated alongside user inputs:** The paired verifier modules also check six fixed reference parameters in this prototype: minimum systolic blood pressure floor (`104 mmHg`, limit `>= 90 mmHg`, code `HYPOTENSION_FLOOR_BREACH`), respiratory sinus arrhythmia timing error (`28 ms`, limit `<= 80 ms`, code `RSA_PHASE_DESYNC`), dangerous heart rhythm pause interlock (must be on, code `ARRHYTHMIA_INTERLOCK_MISSING`), nerve cuff-to-nerve diameter ratio (`1.29x`, allowed `1.15` to `1.60`, code `CUFF_SIZING_HAZARD`), C-fiber pain spillover (`6.5%`, limit `<= 15%`, code `C_FIBER_PAIN_SPILLOVER`), and stimulation duty cycle (`10%`, limit `<= 35%`, code `NERVE_FATIGUE_DUTY`).
-- **Combined pass/hold rule (`cardio_safe`):** The response returns `cardio_safe = true` only when `baroreflex["passed"]` is true, `vagus["passed"]` is true, `systolic_bp_drop_mmhg <= 35.0`, and `min_heart_rate_bpm >= 45.0`. Every evaluated run is saved to `SQLiteProjectStore` with a `receipt_sha256`.
+## 3. Neck nerve stimulators help some patients today, yet poorly tuned pulses and tight cuffs still trigger clinical trial failures
 
-## 3. Where current practice fails and what evidence reviewers require
-
-Clinical trials of baroreflex activation therapy and vagus nerve stimulation for heart failure have shown that autonomic implants can fail late-stage endpoints or require surgical revision when stimulation parameters are poorly titrated or cuff sizing compresses nerve tissue. Current early-stage engineering checks often evaluate electrical output without tying predicted hemodynamic drops to regulatory safety floors. NeuroBaro Cardio is an untested software prototype that compares two user-typed predictions against fixed example limits while holding six other parameters constant (for example, a large typed blood pressure drop does not yet subtract from the fixed `104 mmHg` floor). Before any human study, FDA reviewers and cardiologists require benchtop waveform verification, large-animal hemodynamic and histopathology studies, and formal clinical protocol approval under an Investigational Device Exemption (IDE).
+Implanted neck nerve stimulators have already been tested in people with severe heart failure and stubborn high blood pressure, and some devices have reached hospital use. Still, major clinical trials have missed their goals or required repeat surgery when stimulation levels were poorly tuned or when tight cuffs irritated the nerve. NeuroBaro Cardio is an early software checker that compares two typed predictions against fixed safety lines while holding six other parameters constant, so a large typed blood pressure drop does not yet subtract from the fixed 104 mmHg baseline. Before any human study begins, cardiologists and FDA reviewers require benchtop electrical testing, large-animal blood-flow and tissue studies, and formal FDA IDE approval.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **Arrhythmia:** An abnormal, irregular, or dangerous heartbeat rhythm.
-- **Autonomic nervous system:** The part of the nervous system that automatically regulates involuntary body functions such as heart rate and blood pressure.
-- **Baroreflex:** The body's natural feedback loop using pressure sensors in neck arteries to keep blood pressure stable.
-- **Bradycardia:** An abnormally slow heart rate that can reduce blood flow to the brain and vital organs.
-- **C-fiber:** A small, unmyelinated nerve fiber that carries pain signals; unwanted electrical activation of these fibers causes discomfort during nerve stimulation.
-- **Duty cycle:** The percentage of total time that electrical stimulation pulses are actively turned on.
-- **Hemodynamic:** Relating to the physical flow and pressure of blood inside the heart and blood vessels.
-- **Histopathology:** Microscopic examination of tissue samples to check for nerve compression, scarring, or cell damage.
-- **Hypertension:** Chronically elevated arterial blood pressure.
-- **Investigational Device Exemption (IDE):** Formal FDA authorization allowing an unapproved medical device to be evaluated in a human clinical study.
-- **Millimeters of mercury (mmHg):** The standard clinical unit used to measure blood pressure.
-- **Orthostatic syncope:** Fainting caused by a sudden drop in blood pressure, especially when standing up.
-- **Perfusion:** The delivery of oxygen-rich blood through capillaries to biological tissue.
-- **Respiratory sinus arrhythmia (RSA):** The normal slight speeding and slowing of heart rate synchronized with breathing in and out.
-- **SHA-256:** A mathematical hash function that generates a unique 64-character fingerprint for a saved data record.
-- **Sinoatrial node:** The small cluster of cells in the upper heart that sets the natural heartbeat pace.
-- **Systolic blood pressure:** The top number in a blood pressure reading, measuring peak artery pressure when the heart contracts.
-- **Vagus nerve:** A major nerve running from the brainstem through the neck to the heart and internal organs that helps slow heart rate and calm inflammation.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
+- **bpm (beats per minute):** The number of times the heart contracts in one minute.
+- **FDA (Food and Drug Administration):** The United States government agency that reviews safety and patient evidence before a medical device can be tested widely or sold.
+- **IDE (Investigational Device Exemption):** Formal FDA permission allowing an unapproved medical device to be tested in a clinical study with human patients.
+- **mmHg (millimeters of mercury):** The standard medical unit used to measure blood pressure.
+- **ms (milliseconds):** Thousandths of a second, used to measure fast heartbeat and breathing timing.
+- **Vagus nerve:** A major nerve running from the brainstem down through the neck to the heart and internal organs that helps slow heart rate and calm stress signals.

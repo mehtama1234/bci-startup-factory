@@ -1,44 +1,29 @@
 # NeuroMicro
 
-> **Category:** Clinical & Operations Software
-> **Summary:** Runs a dual-lane safety limit check for magnetic brain micro-robot navigation and directional deep brain stimulation lead steering, holding any configuration that exceeds speed, tracking, coverage, or nerve-spillover bounds.
-> **Primary API Endpoint:** `POST /api/micro/verify`
-> **Live Path:** /p/neuromicro-robot/
+> **Summary:** Checks travel speed, scanner tracking accuracy, target coverage, and nerve-spillover limits for magnetic brain micro-robots and directional deep-brain stimulation leads.
 
-## 1. Step-by-step questions behind dual safety gates for brain micro-robots and directional DBS
+## 1. Deep inside the brain, missing a target by less than one millimeter can pull muscles or slur speech
 
-- **Why 1 — Why do deep-brain interventions cause severe side effects even when the surgical plan looks close to the target?** Deep brain nuclei such as the subthalamic nucleus measure only a few millimeters across and sit directly beside dense white-matter tracts. A positioning error of less than one millimeter can push mechanical force or electrical current into adjacent motor or speech pathways.
-- **Why 2 — Why does moving a tethered or untethered micro-robot too fast injure brain tissue?** Brain parenchyma is soft viscoelastic tissue with a low shear-failure threshold. Driving a magnetic micro-robot faster than a few millimeters per second raises hydrodynamic drag and local shear stress, tearing capillaries and triggering microhemorrhages along the path.
-- **Why 3 — Why does poor real-time scanner localization compound micro-robot risk?** Magnetic actuation steers the robot based on where imaging says the robot currently sits. If tracking error between the true physical position and the scanner estimate exceeds half a millimeter, closed-loop steering commands can drive the robot into an adjacent vessel or off the planned corridor.
-- **Why 4 — Why do conventional cylindrical deep brain stimulation electrodes force clinicians to trade symptom relief against side effects?** A ring electrode spreads electrical current symmetrically in every direction. Increasing current enough to activate the therapeutic target often spills electric field into the neighboring internal capsule, causing involuntary muscle contractions, slurred speech, or visual pulling.
-- **Why 5 — Why must one verification gate enforce both navigation limits and directional stimulation bounds together?** Directional segmented leads and micro-robotic delivery systems both depend on strict spatial confinement inside deep brain structures. Checking travel speed, tracking error, target coverage, and internal-capsule spillover in one hard-stop gate ensures engineers catch unsafe parameter combinations before bench or animal testing.
+- **Why 1 — Why do deep-brain procedures cause severe side effects even when the surgical plan looks very close to the target?** Deep-brain control centers measure only a few millimeters across and sit directly beside dense nerve-fiber highways. A placement error of less than one millimeter can push mechanical force or electrical current into neighboring movement or speech pathways.
+- **Why 2 — Why does driving a magnetic micro-robot too fast injure brain tissue?** Brain tissue is extremely soft and tears easily under sideways sliding force. Moving a micro-robot faster than a few millimeters per second raises drag and local tearing stress, rupturing tiny blood vessels and causing small bleeds along the path.
+- **Why 3 — Why does slightly blurry live scanner tracking make micro-robot steering dangerous?** Magnetic steering adjusts the robot's push based on where the scanner says the robot sits right now. If the gap between the robot's true location and the scanner estimate exceeds half a millimeter, automatic steering can push the robot into a nearby blood vessel or off its safe corridor.
+- **Why 4 — Why do standard ring-shaped deep-brain stimulation wires force doctors to trade symptom relief against side effects?** A plain metal ring spreads electrical current evenly in every direction. Turning up the current enough to calm tremors often spills electricity into the neighboring internal capsule nerve bundle, causing involuntary muscle contractions, slurred speech, or eye pulling.
+- **Why 5 — Why must navigation speed, scanner accuracy, target coverage, and nerve spillover be checked together?** Both micro-robotic tools and segmented directional leads depend on keeping force and electricity tightly confined inside deep brain structures. Checking all four limits at once catches unsafe combinations before bench or animal testing begins.
 
-## 2. Exact limits and pass/hold rules verified by NeuroMicro
+## 2. Four speed, tracking, and electric-spillover limits decide whether deep-brain steering stays safe
 
-`POST /api/micro/verify` enforces strict JSON validation (rejecting payloads over 1 MiB, non-finite numbers, booleans, and control characters in `robot_name`) and sets `precision_safe` to `true` only when both Lane A (micro-robot) and Lane B (directional lead) pass every bound:
+- **Micro-robot travel speed:** Forward motion through soft brain tissue must stay at 2.0 millimeters per second or slower, keeping sideways tissue tearing stress below a 400-pascal safety ceiling and confirming the robot can be safely retrieved.
+- **Live scanner tracking error:** The distance between the robot's true physical position and its live scanner readout must stay at 0.5 millimeters or less.
+- **Directional target coverage:** For segmented Deep Brain Stimulation (DBS) leads, at least 70.0% of the intended brain target must sit inside the electrically activated tissue region.
+- **Neighboring nerve-bundle spillover:** No more than 10.0% of the activated electric field may spill into the adjacent internal capsule nerve highway, while preserving at least 1.5 milliamperes of safe current-adjustment room and charge-balanced pulses.
 
-- **Travel speed (`propulsion_speed_mm_s`):** Must be `<= 2.0` mm/s through brain tissue (accepted input range `0.0` to `10.0` mm/s).
-- **Tracking error (`tracking_error_mm`):** Must be `<= 0.5` mm between true robot position and imaging localization (accepted input range `0.0` to `10.0` mm).
-- **Target coverage (`target_vta_overlap_pct`):** Must be `>= 70.0%` overlap between the volume of tissue activated and the anatomical target (accepted input range `0.0` to `100.0%`).
-- **Internal capsule spillover (`internal_capsule_spillover_pct`):** Must be `<= 10.0%` of the activated electric field leaking into the adjacent internal capsule nerve bundle (accepted input range `0.0` to `100.0%`).
-- **Fixed background checks and receipt:** The underlying verification modules also include fixed placeholder checks for tissue shear stress (`180 Pa` against a `400 Pa` ceiling), robot retrieval status, current adjustment range (`2.4 mA` against a `1.5 mA` floor), and charge balance, then persist the run in SQLite with a `project_id` and `receipt_sha256` digest.
+## 3. Rule checks catch unsafe steering settings on paper, yet real use still requires 3D tissue physics and animal safety studies
 
-## 3. Where current practice fails and what evidence reviewers require
-
-Early-stage micro-robotics teams and neuromodulation programmers frequently tune speed, imaging frame rates, and segmented-contact current ratios in disconnected spreadsheets without enforcing simultaneous tissue-damage and spillover ceilings. NeuroMicro is a software-only limit checker with rule-of-thumb planning bounds; it does not run finite-element electric-field physics, model blood-vessel anatomy, or steer hardware. Before clinical investigation or FDA approval, device teams must supply validated finite-element tissue-activation models, phantom and large-animal histological safety studies measuring hemorrhage and shear damage, real-time imaging registration accuracy tests, and bench verification of charge-balanced stimulation waveforms.
+Early micro-robotics teams and stimulation programmers often tune travel speed, scanner frame rates, and segmented-electrode current ratios in separate spreadsheets without enforcing tissue-tearing and nerve-spillover limits together. NeuroMicro is a software-only limit checker built on practical planning bounds; it does not simulate 3D electric fields, map real blood vessels, or steer physical hardware. Before human trials or FDA approval, device teams must produce validated 3D computer models of activated brain tissue, gel-model and large-animal tissue studies measuring bleeding and tearing damage, live imaging alignment tests, and bench proof of charge-balanced stimulation pulses.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **DBS (Deep Brain Stimulation):** A neurosurgical therapy that implants thin electrodes deep in the brain to deliver controlled electrical pulses that regulate abnormal neural circuits.
-- **Directional lead:** A brain stimulation wire whose metal contacts are split into segments around its circumference so clinicians can steer electrical current toward one side and away from sensitive tissue.
-- **Hard-stop:** A safety rule where invalid, out-of-range, or failing parameters automatically result in a hold rather than a pass.
-- **FDA (Food and Drug Administration):** The United States federal agency responsible for reviewing the safety and effectiveness of medical devices before human trials or sale.
-- **Finite-element model:** A computer simulation that divides tissue into thousands of tiny geometric cells to calculate how electrical current or mechanical force spreads through it.
-- **Internal capsule:** A dense white-matter bundle deep in the brain carrying motor and sensory nerve fibers; unintended electrical spillover into it causes muscle pulling or slurred speech.
-- **Microhemorrhage:** A tiny bleed caused by tearing small blood vessels inside brain tissue.
-- **Parenchyma:** The functional nerve-cell and support-cell tissue of the brain itself, distinct from blood vessels and outer membranes.
-- **Pa (Pascal):** The standard metric unit of pressure or mechanical stress equal to one newton of force per square meter.
-- **SHA-256:** A tamper-proof hash function that outputs a unique 64-character fingerprint of a saved run record.
-- **Shear stress:** A parallel sliding mechanical force exerted on tissue as an object moves through it.
-- **SQLite:** A single-file relational database used by the server to store verification runs and receipts.
-- **VTA (Volume of Tissue Activated):** The three-dimensional region of brain tissue around a stimulation electrode where the electric field is strong enough to trigger nerve firing.
+- **DBS (Deep Brain Stimulation):** A neurosurgical therapy that places thin electrodes deep inside the brain to deliver gentle electrical pulses that calm abnormal nerve circuits.
+- **Directional lead:** A brain-stimulation wire whose metal contacts are split into segments around its sides so doctors can steer electricity toward the target and away from sensitive nerves.
+- **FDA:** The United States Food and Drug Administration, the federal agency that reviews safety and patient evidence before medical devices can be tested in humans or sold.
+- **Internal capsule:** A dense bundle of movement and sensory nerve fibers deep in the brain; accidental electrical spillover into it causes muscle pulling or slurred speech.

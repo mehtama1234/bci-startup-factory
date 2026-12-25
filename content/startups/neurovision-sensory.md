@@ -1,47 +1,45 @@
 # NeuroVision & Sensory Restoration Suite
 
-> **Category:** Clinical & Operations Software
-> **Summary:** Verifies 14 hard-stop stimulation safety, latency, thermal, and functional-benefit limits across V1 cortical vision, S1 tactile ICMS, and auditory-tinnitus brain implants in one unified API check.
-> **Primary API Endpoint:** `POST /api/sensory/verify`
-> **Live Path:** `/p/neurovision-sensory/`
+> **Summary:** Checks 14 physical safety, timing, heating, and perception limits across brain-vision, robotic-touch, and hearing-restoration implants before any stimulation settings are cleared.
 
-## 1. Step-by-step questions analysis of why sensory brain implants trigger seizures, tissue injury, or unusable perception
+## 1. Sensory brain implants fail when too many contacts fire together, touch pulses lag past 35 milliseconds, or stray current hits the facial nerve
 
-- **Why 1 — Why do visual cortex (V1) implants risk focal seizures even when single-electrode currents look safe?** Pulsing too many V1 contacts simultaneously creates synchronous electrical depolarization across neighboring cortical columns, triggering after-discharges that can spread into a generalized seizure unless synchronous channel count is capped and an automatic after-discharge interlock cuts power.
-- **Why 2 — Why do patients with V1 visual implants struggle to navigate if phosphene count or refresh rate drops?** Functional obstacle avoidance requires at least 60 distinct, discriminable spots of light (phosphenes) refreshed fast enough to fuse into a stable scene without distracting flicker, while keeping cortical heating from total stimulation power at or below 1.5 °C.
-- **Why 3 — Why do bidirectional prosthetic hands lose grasp stability when touch stimulation is poorly timed or over-charged?** Pushing more than 40 nanocoulombs per pulse phase into primary somatosensory cortex (S1) risks neuronal damage, delays above 35 milliseconds break closed-loop grip reflexes, and long stimulation-artifact blanking pauses erase primary motor cortex (M1) movement spikes needed to keep steering the hand.
-- **Why 4 — Why do auditory and brainstem implants fail speech comprehension or cause involuntary face twitching?** Binaural sound localization and speech-in-noise clarity break down when acoustic-to-pulse latency exceeds 8 milliseconds, delicate auditory nerve fibers tolerate much lower charge density than cortex, and stray current spreading to the adjacent facial nerve causes painful facial muscle spasms.
-- **Why 5 — How does NeuroVision & Sensory Restoration Suite catch these cross-sensory limit violations early?** It validates all six tunable stimulation and latency inputs hard-stop against 14 explicit physical and clinical thresholds across V1, S1, and auditory subsystems simultaneously, returning exact violation codes and a SHA-256 receipt.
+- **Why 1 — Why can a visual-cortex implant trigger a seizure even when each single wire uses a safe current?** Firing too many closely packed contacts in the visual cortex at the exact same instant forces neighboring brain regions to discharge in lockstep. Those synchronized surges can set off runaway bursts of brain firing that spread into a full seizure unless simultaneous channels are capped and an automatic shutoff cuts power immediately.
+- **Why 2 — Why do blind users struggle to walk around obstacles if a vision implant produces too few light spots or flickers slowly?** Navigating a room requires at least 60 distinct, separable spots of light refreshed fast enough to blend into a steady image without distracting flicker. At the same time, total stimulation power must stay low enough to keep the brain from warming more than 1.5 degrees Celsius.
+- **Why 3 — Why does a robotic hand drop objects when touch pulses into the brain are too strong, too slow, or blind the movement center?** Pushing more than 40 nanocoulombs of electric charge per pulse half into the brain's touch center risks harming nerve cells. Delays longer than 35 milliseconds break natural grip reflexes, and pausing brain recording too long during each touch pulse erases the movement signals needed to keep steering the fingers.
+- **Why 4 — Why do hearing and brainstem implants blur speech in noisy rooms or cause painful face twitching?** Judging where sounds come from and separating voices from background noise breaks down when sound-to-pulse delay exceeds 8 milliseconds. Delicate hearing nerve fibers also tolerate far less electric charge than brain cortex, and stray current leaking onto the nearby facial nerve causes involuntary facial muscle spasms.
+- **Why 5 — Why does checking vision, touch, and hearing limits together catch dangerous settings earlier?** Evaluating all 14 safety, timing, heating, and perception thresholds in one place ensures a firmware tweak that improves clarity never quietly crosses a seizure, tissue-damage, or nerve-spasm limit.
 
-## 2. Exact limits and pass/hold rules verified by NeuroVision & Sensory Restoration Suite
+## 2. Fourteen physical limits guard vision, touch, and hearing brain implants from seizures, tissue injury, and unusable lag
 
-- **Hardened request parsing (`POST /api/sensory/verify`):** Rejects payloads over 1 MiB (`1,048,576` bytes, HTTP 413), non-JSON objects, non-finite JSON constants (`NaN`, `Infinity`), booleans passed as numbers, and device names containing control characters or exceeding 120 characters. Enforces strict input bounds: `discriminable_phosphenes` (0 to 10,000), `simultaneous_stim_channels` (1 to 1,024), `charge_per_phase_nc` (0 to 1,000 nC), `contact_to_s1_latency_ms` (0 to 5,000 ms), `phase_lock_latency_ms` (0 to 1,000 ms), and `speech_in_noise_gain_db` (−100 to 100 dB).
-- **V1 cortical vision gate (`verify_v1_cortical_vision`):** Passes only when `discriminable_phosphenes >= 60`, `simultaneous_stim_channels <= 16`, `phosphene_refresh_hz >= 20.0 Hz` (default 25.0 Hz), `cortical_delta_t_c <= 1.50 °C` (default 1.05 °C), and `afterdischarge_seizure_interlock == True`. Any breach returns `V1_VISION_SAFETY_HOLD`.
-- **S1 tactile ICMS gate (`verify_s1_tactile_icms`):** Passes only when `charge_per_phase_nc <= 40.0 nC`, `multi_channel_charge_density_uc_cm2 <= 120.0 µC/cm²` (default 68.0 µC/cm²), `contact_to_s1_latency_ms <= 35.0 ms`, `m1_artifact_blanking_ms <= 2.50 ms` (default 1.4 ms), and `biomimetic_transient_encoding == True` to prevent rapid sensory adaptation. Any breach returns `S1_ICMS_SAFETY_HOLD`.
-- **Auditory and tinnitus BCI gate (`verify_auditory_tinnitus_bci`):** Passes only when `phase_lock_latency_ms <= 8.0 ms`, either `speech_in_noise_gain_db >= 4.0 dB` or `thi_tinnitus_reduction_pts >= 15.0` points (default 22.0 points), `charge_density_uc_cm2 <= 30.0 µC/cm²` (default 18.5 µC/cm²), and `facial_nerve_coactivation_pct == 0.0%`. Any breach returns `AUDITORY_SAFETY_EFFICACY_HOLD`.
-- **Unified verdict:** `sensory_safe` is `true` only when all three sensory subsystems pass with zero violations, logging `project_id` and a 64-character `receipt_sha256` to SQLite.
+NeuroVision & Sensory Restoration Suite clears a sensory system only when every single limit across all three sensory tracks passes with zero violations:
 
-## 3. Where current practice fails and what evidence reviewers require
+- **Visual-cortex sight implant limits:**
+  - At least 60 distinct, separable spots of light for basic navigation.
+  - At most 16 contacts stimulated at the exact same instant to limit seizure risk.
+  - Refresh rate at or above 20.0 times per second (example: 25.0) to prevent distracting flicker.
+  - Brain tissue warming at or below 1.50 degrees Celsius (example: 1.05 degrees Celsius).
+  - Automatic shutoff switched on to cut power if runaway bursts of brain firing follow a pulse.
+- **Touch-cortex robotic-hand implant limits:**
+  - Electric charge per pulse half at or below 40.0 nanocoulombs.
+  - Multi-contact charge concentration at or below 120.0 microcoulombs per square centimeter (example: 68.0).
+  - Delay from fingertip contact to brain pulse at or below 35.0 milliseconds to preserve grip reflexes.
+  - Recording pause during stimulation pulses at or below 2.50 milliseconds (example: 1.4 milliseconds) so movement decoding stays live.
+  - Natural touch-pulse shaping switched on (stronger bursts at first touch and release) so sensation does not fade away.
+- **Hearing and ringing-in-the-ears implant limits:**
+  - Sound-to-pulse timing delay at or below 8.0 milliseconds.
+  - Either at least a 4.0-decibel improvement in understanding speech in background noise, or at least a 15-point drop on a standard ringing-in-the-ears severity survey (example: 22 points).
+  - Charge concentration at or below 30.0 microcoulombs per square centimeter (example: 18.5).
+  - Zero unintended activation of the nearby facial nerve (0.0%).
 
-- **Decoupled stimulation and recording checks:** Firmware teams often tune stimulation amplitude, pulse frequency, and artifact-blanking windows in isolation from clinical safety caps, discovering only during animal experiments or early human titration that simultaneous multi-channel pulsing triggers cortical after-discharges or blinds motor decoding.
-- **Required real-world evidence beyond this prototype:** NeuroVision & Sensory Restoration Suite compares entered numbers against 14 fixed prototype thresholds (nine of which use fixed default values on the server) and does not simulate tissue fields or measure live electrodes. Regulatory approval still requires chronic non-human primate (NHP) visual psychophysics, large-animal S1 histology confirming zero tissue necrosis, audiology-booth speech-in-noise clinical trials, and formal FDA IDE and Premarket Approval (PMA) review.
+## 3. Lab engineers still tune stimulation and recording separately until animal tests expose seizures or blind spots
+
+Engineering teams often adjust pulse strength, refresh rates, and recording pauses independently from clinical safety caps. As a result, they sometimes discover only during animal experiments or early human sessions that firing multiple channels together sets off runaway brain bursts or briefly blinds movement decoding.
+
+NeuroVision & Sensory Restoration Suite is a desk-check prototype that compares entered values against 14 fixed limits (nine of which use preset example defaults) and does not simulate electrical fields inside living tissue or measure real electrodes. Before human trials or commercial approval, the FDA requires long-term animal vision testing, microscopic tissue studies confirming zero nerve damage, sound-booth clinical speech trials, and full safety review.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **After-Discharge:** Unwanted self-sustaining bursts of brain-cell firing that continue after an electrical stimulation pulse stops and can escalate into a seizure.
-- **Artifact Blanking:** Briefly pausing neural signal recording for a few milliseconds while a nearby stimulation pulse fires so the pulse does not saturate the amplifier.
-- **Biomimetic Transient Encoding:** Shaping electrical touch pulses to spike strongly at initial object contact and release, matching how natural skin nerves fire so sensation does not fade.
-- **Charge Density (µC/cm²):** The amount of electric charge delivered per square centimeter of electrode surface area; high charge density can damage tissue or corrode metal contacts.
-- **Charge per Phase (nC):** The electric charge delivered in one half of a balanced stimulation pulse, measured in nanocoulombs.
-- **Facial Nerve Co-Activation:** Unintended electrical stimulation spreading from a hearing implant to the nearby seventh cranial nerve, causing involuntary facial twitching.
-- **FDA IDE / PMA:** Investigational Device Exemption (permission to run a human clinical trial) and Premarket Approval (full FDA marketing approval for high-risk Class III devices).
-- **ICMS:** Intracortical Microstimulation — delivering tiny, controlled electrical pulses directly into the brain's outer layer through microscopic electrodes.
-- **M1:** Primary Motor Cortex — the brain region that generates electrical commands to move muscles and prosthetic limbs.
-- **NHP:** Non-Human Primate — laboratory monkey models used in preclinical testing of visual and motor brain implants before human trials.
-- **Phosphene:** A small spot or flash of light perceived by a blind person when electrical current stimulates cells in the visual cortex.
-- **S1:** Primary Somatosensory Cortex — the brain region that processes touch, pressure, and limb position signals.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a verification result to detect any later alteration.
-- **Speech-in-Noise Gain (dB):** The improvement, measured in decibels, in a listener's ability to understand spoken words against background noise.
-- **THI:** Tinnitus Handicap Inventory — a standardized clinical questionnaire scoring how severely ringing in the ears disrupts daily life.
-- **V1:** Primary Visual Cortex — the region at the back of the brain that receives and maps visual information from the eyes.
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
+- **Charge concentration (microcoulombs per square centimeter):** The amount of electric charge packed onto each square centimeter of metal contact; high concentration damages living tissue and corrodes electrodes.
+- **FDA:** U.S. Food and Drug Administration, the federal agency that reviews safety and human clinical evidence before a medical device can be tested or sold in the United States.
+- **Nanocoulomb:** One billionth of a coulomb, a tiny unit used to measure the electric charge delivered during one half of a brain-stimulation pulse.

@@ -1,50 +1,37 @@
 # SignalQC Cloud
 
-> **Category:** Clinical & Operations Software
-> **Summary:** Inspects uploaded EEG CSV and EDF recordings channel by channel for flatlines, amplifier overload, and 50/60 Hz powerline hum, and exports fingerprinted PDF and ZIP reports.
-> **Primary API Endpoint:** `POST /api/qc/upload-recording`
-> **Live Path:** `/p/signalqc-cloud/`
+> **Summary:** Inspects uploaded scalp brain-wave recordings channel by channel for flat sensors, overloaded amplifiers, and wall-power hum so technicians can fix bad contacts before the patient leaves the chair.
 
-## 1. Step-by-step questions behind chair-side EEG quality control in multi-site studies
+## 1. Multi-hospital brain studies lose up to 30% of recordings because loose sensors and wall-power hum go unnoticed until weeks later
 
-- **Why 1 — Why do multi-site brain-recording clinical trials lose 15% to 30% of their collected EEG sessions during central analysis?** Because loose scalp sensors, dried conductive gel, clipped amplifiers, or ungrounded power cables corrupt individual channels during the visit, yet technicians do not catch the defects until weeks later when files reach a central core lab.
-- **Why 2 — Why do recording technicians miss bad channels while the patient is still in the chair?** Because visual scrolling through 16 to 64 live traces under clinic time pressure easily misses a single flat sensor, brief rail saturation, or strong 50/60 Hz mains hum hidden under raw drift.
-- **Why 3 — Why is catching bad channels weeks later so expensive for pharma trials and BCI labs?** Because re-booking a patient for a repeat clinical visit costs over a thousand dollars per session, breaks longitudinal baseline timing before drug dosing, and shrinks statistical power in Phase II and Phase III trials.
-- **Why 4 — Why do standard file exports alone fail to guarantee usable trial data?** Because European Data Format (EDF) files can be exported with truncated headers, non-standard versions, or uncalibrated channels, and multi-site studies also face cross-session signal drift and site-to-site headset variance.
-- **Why 5 — Why does SignalQC Cloud run automated channel amplitude and Goertzel powerline checks immediately on upload?** Because scoring every channel against fixed microvolt and mains-hum thresholds in seconds lets a technician re-seat specific sensors before the patient leaves the room, while archiving a SHA-256 fingerprinted report for audit review.
+- **Why 1 — Why do multi-hospital EEG studies throw out 15% to 30% of collected brain recordings during central review?** Loose scalp contacts, dried gel, clipped amplifiers, or ungrounded power cables quietly ruin individual channels during the clinic visit. Because files are not audited until weeks later at a central lab, the damage is discovered long after the patient has gone home.
+- **Why 2 — Why do clinic technicians miss bad channels while the patient is still sitting in the chair?** Scrolling through 16 to 64 live brain-wave lines under tight clinic schedules makes it easy to miss a single flat sensor, brief amplifier overload, or strong wall-power hum hidden underneath normal slow drift.
+- **Why 3 — Why is catching bad recordings weeks later so costly for drug trials and brain-interface studies?** Calling a patient back for a repeat clinic visit costs over $1,000 per session, breaks pre-drug baseline timing, and shrinks the statistical reliability of mid- and late-stage clinical trials.
+- **Why 4 — Why do standard hospital recording exports alone fail to guarantee usable study data?** Standard brain-recording files can be saved with cut-off headers or uncalibrated channels, and multi-hospital studies also struggle with day-to-day signal drift and hardware differences across clinics.
+- **Why 5 — Why does scoring every channel within seconds at the clinic chair save entire trial visits?** Checking signal flatness, amplifier overload, and wall-power hum immediately upon upload tells the technician exactly which scalp sensors to re-seat before the patient walks out the door.
 
-## 2. Exact limits and pass/hold rules verified by SignalQC Cloud
+## 2. Four chair-side signal limits and two study-level quality bars separate clean brain recordings from unusable visits
 
-SignalQC Cloud exposes two analysis routes plus binary exports (`GET /api/qc/export.pdf` and `GET /api/qc/export.zip`):
+SignalQC Cloud checks uploaded brain-wave tables and standard hospital recording files against concrete electrical limits, alongside simulated cross-day drift and drug-trial consistency checks:
 
-- **Real recording channel QC (`POST /api/qc/upload-recording`):**
-  - Accepts `csv_text` (multi-channel microvolt tables, skipping a leading time column) or `edf_base64` (binary EDF version `0` files, decoding up to 4 data records of 16-bit ADC samples scaled from digital min/max to physical min/max).
-  - **Flatline rule:** Channel root mean square (`rms_uv`) `< 0.05 µV`, or no readable numeric samples in the column.
-  - **Overload (saturation) rule:** Peak absolute amplitude `> 5000.0 µV`.
-  - **Mains hum rule (EDF files only):** Pure-Python Goertzel discrete Fourier transform power at `50.0 Hz` and `60.0 Hz` divided by channel variance exceeds `0.45` (checked when sampling rate exceeds `100 Hz` for 50 Hz or `120 Hz` for 60 Hz).
-  - **Recording pass rule:** Usable channels `>= 85.0%` of total channels (and `edf_version == "0"` for EDF uploads).
-- **Cross-session drift and pharma companion-diagnostic models (`POST /api/qc/analyze`, simulated with fixed defaults during upload):**
-  - **BIDS 1.9 / NWB 2.7 drift calibration (`simulate_bids_nwb_drift_calibration`):** Models unaligned accuracy loss from manifold rotation `(1 - cos(theta)) * 42.0`, impedance creep (`* 0.14`), and channel dropout (`* 0.55`), then applies Procrustes alignment recovery scaled by `min(1.0, recalibration_minutes / 1.5)`. Pass requires recalibrated accuracy `>= 85.0%`, recalibration time `<= 3.0 min`, channel dropout `<= 20.0%`, and impedance creep `<= 100.0%`.
-  - **Pharma biomarker audit (`audit_pharma_biomarker_cdx`):** Pass requires test-retest ICC `>= 0.80`, cross-site CV `<= 8.0%`, blinded central-reader usable epoch yield `>= 95.0%`, responder effect-size enrichment lift `>= 1.5x`, and 21 CFR Part 11 audit trail active.
+- **Chair-side channel quality limits:**
+  - **Flatline sensor rule:** Any channel whose average electrical fluctuation drops below 0.05 microvolts—or contains no readable numbers—is flagged as flat.
+  - **Amplifier overload rule:** Any channel whose peak swing climbs above 5,000 microvolts is flagged as overloaded.
+  - **Wall-power hum rule:** In standard hospital recording files, 50-hertz (Europe and Asia) or 60-hertz (North America) wall-power interference exceeding 45% of a channel's total signal variance fails the channel (checked whenever sampling speed exceeds 100 samples per second for 50-hertz power or 120 samples per second for 60-hertz power).
+  - **Session pass floor:** At least 85.0% of all channels must pass for the recording to clear.
+- **Cross-day drift and drug-trial consistency limits (modeled with fixed defaults during upload):**
+  - **Daily signal retuning:** After geometric alignment, accuracy must stay at or above 85.0%, daily retuning time at or below 3.0 minutes, dropped channels at or below 20.0%, and contact-resistance creep at or below 100.0%.
+  - **Drug-trial biomarker readiness:** Repeat-test reliability must reach at least 0.80, hospital-to-hospital scatter must stay at or below 8.0%, blinded central-reader usable recording yield must reach at least 95.0%, patient-selection effect lift must reach at least 1.5 times, and federal electronic-record audit trails must be active.
 
-## 3. Where current practice fails and what evidence reviewers require
+## 3. Site-by-site lab scripts still leave gaps that only full-recording specialist review can close
 
-Many labs rely on ad-hoc scripts that vary by site and leave no traceable record of why a session passed or failed. In this prototype, SignalQC Cloud checks only the first 4 data records of an EDF file, assumes physical units are stored in microvolts, and runs the drift and pharma biomarker checks on fixed stand-in values during file uploads rather than on the uploaded recording. Clinical trial sponsors and regulators still require full-recording artifact review by a trained neurophysiologist, validated 21 CFR Part 11 electronic audit trails, prospective multi-site harmonization studies, and FDA Biomarker Qualification Program review for companion-diagnostic claims.
+Many research clinics rely on informal local scripts that vary from hospital to hospital and leave no clear record of why a session passed or failed. In this prototype, SignalQC Cloud inspects only the first 4 data blocks of a standard hospital recording file, assumes stored units are in microvolts, and evaluates the cross-day drift and drug-trial biomarker panels using fixed stand-in numbers rather than the uploaded recording itself.
+
+Before relying on brain-wave markers in regulated drug trials, sponsors and the FDA still require full-recording artifact review by a trained brain-signal specialist, validated federal electronic-record audit trails, prospective multi-hospital calibration studies, and formal FDA biomarker qualification.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **EEG (Electroencephalography):** Recording electrical brain activity through sensors placed on the scalp.
-- **CSV / TSV:** Plain-text table files where columns of numbers are separated by commas (CSV) or tabs (TSV).
-- **EDF (European Data Format):** A standard binary file format used by hospitals and research labs to store multi-channel brain and sleep recordings.
-- **ADC (Analog-to-Digital Converter):** Hardware that turns continuous voltage from scalp sensors into stored digital integers.
-- **RMS (Root Mean Square) in µV:** A measure of how much a signal fluctuates around its average level, expressed in microvolts (millionths of a volt).
-- **Mains Hum (50/60 Hz):** Electrical interference picked up from wall power lines, oscillating at 50 cycles per second in Europe/Asia or 60 cycles per second in North America.
-- **Goertzel Algorithm:** A fast mathematical method for measuring signal power at one specific frequency (here 50 Hz and 60 Hz).
-- **BIDS / NWB:** Standardized folder and file schemas (Brain Imaging Data Structure and Neurodata Without Borders) used to share neural datasets cleanly.
-- **Procrustes Alignment:** A geometric rotation method that realigns shifted neural signals across recording days back to a baseline coordinate map.
-- **ICC (Intraclass Correlation Coefficient):** A 0-to-1 reliability score measuring how consistently a biomarker repeats when measured twice in the same person.
-- **CV (Coefficient of Variation):** A percentage measuring how much readings scatter across different hospital sites or headsets.
-- **21 CFR Part 11:** U.S. FDA rules governing electronic records, audit trails, and electronic signatures in regulated clinical trials.
-- **SHA-256 Fingerprint:** A 64-character checksum bundled in the ZIP export that changes if any file in the report is modified.
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
+- **EEG:** Electroencephalography, recording faint electrical brain waves through sensors placed on the outside of the scalp.
+- **FDA:** U.S. Food and Drug Administration, the federal agency that reviews safety, electronic trial records, and clinical biomarkers in the United States.
+- **Microvolt:** One millionth of a volt, the tiny electrical unit used to measure brain waves on the scalp.
+- **QC:** Quality control, checking recordings for broken sensors, amplifier overload, or wall-power noise before using them in a study.

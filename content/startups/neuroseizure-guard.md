@@ -1,51 +1,41 @@
 # NeuroSeizure Guard
 
-> **Category:** Clinical & Operations Software
-> **Summary:** Verifies closed-loop epilepsy seizure-detection latency and battery longevity alongside paired vagus nerve stimulation timing and hand-brace force limits for stroke rehabilitation.
-> **Primary API Endpoint:** `POST /api/seizure/verify`
-> **Live Path:** /p/neuroseizure-guard/
+> **Summary:** Checks millisecond detection speed and battery life for epilepsy brain implants alongside neck-nerve timing and hand-brace force caps for stroke recovery.
 
-## 1. Step-by-step questions behind millisecond closed-loop timing checks for epilepsy and stroke
+## 1. A seizure spreads across the brain in fractions of a second, so an implant that waits too long misses its only chance to stop it
 
-- **Why 1 — Why do closed-loop epilepsy implants miss the chance to stop a seizure early?** Focal epileptic seizures begin as localized abnormal electrical bursts and spread rapidly across surrounding brain networks within fractions of a second. If an implanted detector takes too long to recognize the onset pattern, the responsive stimulation pulse arrives after seizure activity has already generalized.
-- **Why 2 — Why must responsive neurostimulation balance fast detection against daily false triggers and battery life?** Lowering a seizure detector's threshold speeds up detection but causes unnecessary stimulation bursts during normal brain activity. Excessive false stimulation drains the sealed primary battery prematurely, forcing patients into avoidable skull-implant replacement surgeries before the 8-year service target.
-- **Why 3 — Why does paired vagus nerve stimulation for stroke recovery depend on a 500-millisecond window?** Brief electrical pulses to the neck's vagus nerve trigger neuromodulator release in the brain that strengthens active motor circuits. To reinforce arm recovery during therapy, the nerve pulse must arrive within `500` milliseconds of the patient's arm movement; later pulses fail to drive targeted synaptic strengthening.
-- **Why 4 — Why must a powered rehabilitation hand brace enforce strict grip-force and emergency-release caps?** Stroke survivors often experience muscle spasticity and fragile finger joints. A motorized brace that applies excessive grip force or fails to release within `300` milliseconds during a spasm or fault can injure the hand and halt outpatient therapy.
-- **Why 5 — Why does checking both timing windows and physical safety bounds together catch system-level failures?** Implant firmware teams often tune detection filters and wireless triggers independently of mechanical braces and battery budgets. Enforcing all nine numeric limits in a single hard-stop check exposes latency drift, battery shortfalls, and actuator hazards before clinical verification.
+- **Why 1 — Why do responsive epilepsy implants sometimes fail to halt a seizure?** Focal seizures start as a sudden burst of abnormal electrical activity in one spot and race across nearby brain networks in fractions of a second. If an implanted detector takes too long to recognize the pattern, its counter-pulse arrives after the seizure has already spread.
+- **Why 2 — Why must seizure implants balance fast detection against false alarms and battery life?** Making a detector extra sensitive speeds up reaction time, but it also triggers unneeded pulses during normal brain activity. Too many false pulses drain the sealed battery early, forcing patients into avoidable skull surgeries to replace the unit before its 8-year target lifespan.
+- **Why 3 — Why does neck-nerve stimulation for stroke recovery depend on a 500-millisecond window?** Brief electrical pulses to the vagus nerve in the neck trigger brain chemicals that help strengthen active movement circuits. To boost arm recovery during physical therapy, each nerve pulse must arrive within 500 milliseconds of the patient moving their arm; later pulses fail to reinforce the movement.
+- **Why 4 — Why must a powered stroke hand brace enforce strict grip-force and emergency-release caps?** Stroke survivors often deal with stiff muscles and fragile finger joints. A motorized hand brace that squeezes too hard or takes longer than 300 milliseconds to let go during a muscle spasm can injure the hand and halt outpatient rehab.
+- **Why 5 — Why does checking timing windows, battery drain, and brace force together catch hidden hazards?** Implant software teams often tune seizure filters separately from battery budgets and motorized hand braces. Checking all nine physical limits together catches slow reaction times, early battery drain, and unsafe grip forces before human testing begins.
 
-## 2. Exact limits and pass/hold rules verified by NeuroSeizure Guard
+## 2. Nine strict timing, battery, and grip-force limits govern whether epilepsy and stroke implants stay safe for years
 
-NeuroSeizure Guard exposes `POST /api/seizure/verify`, which validates `device_name` and eleven numeric parameters, requires both sub-suites to pass with zero violations to set `seizure_ready` to true, and logs a `receipt_sha256` digest in SQLite:
+NeuroSeizure Guard checks two linked therapy suites and approves a design only when all nine real-world limits pass with zero violations:
 
-- **Closed-loop epilepsy RNS check (`verify_closed_loop_seizure_rns`):**
-  - `detection_latency_ms <= 100.0` ms (`DETECTION_LIMIT_MS`, default `62.0` ms, allowed `> 0` to `60,000` ms; fail code `DETECTION_TOO_SLOW`).
-  - `seizure_sensitivity_pct >= 92.0%` (default `95.4%`, allowed `0` to `100%`).
-  - `false_stim_per_day <= 2.0` unnecessary pulses per day (default `0.8`, allowed `0` to `1,000`).
-  - Battery longevity `>= 8.0` years derived from `battery_capacity_mah` (default `1,200.0` mAh), `quiescent_current_ua` (default `9.5` uA), and `stim_avg_current_ua` (default `4.2` uA).
-- **Paired-VNS stroke plasticity check (`verify_paired_stroke_plasticity`):**
-  - `vns_movement_pairing_ms <= 500.0` ms (`PAIRING_LIMIT_MS`, default `240.0` ms, allowed `> 0` to `60,000` ms; fail code `PLASTICITY_WINDOW_MISS`).
-  - `exoskeleton_max_force_n <= 25.0` N maximum hand-brace grip force (default `16.0` N, allowed `0` to `500` N).
-  - `rehab_repetitions_per_session >= 150` movements per session (default `320`, integer `0` to `10,000`).
-  - `projected_fma_ue_gain_pts >= 5.0` points on the Fugl-Meyer arm score (default `6.4`, allowed `-66` to `66`).
-  - `emergency_release_ms <= 300.0` ms emergency brace release time (default `150.0` ms, allowed `> 0` to `60,000` ms).
+- **Epilepsy responsive brain implant (RNS):**
+  - Seizure detection delay must stay at or below 100 milliseconds (example baseline 62 milliseconds).
+  - Real seizure detection sensitivity must reach at least 92% (example 95.4%).
+  - False stimulation pulses must stay at or below 2.0 per day (example 0.8 per day).
+  - Battery life must last at least 8.0 years based on stored battery charge (example 1,200 milliampere-hours), continuous listening current (example 9.5 microamperes), and average pulsing current (example 4.2 microamperes).
+- **Paired neck-nerve stimulation (VNS) and stroke hand brace:**
+  - Delay between an arm movement and the vagus nerve pulse must stay at or below 500 milliseconds (example 240 milliseconds).
+  - Maximum hand-brace grip force must stay at or below 25 newtons (roughly the weight of a 2.5-kilogram object; example 16 newtons).
+  - Therapy sessions must deliver at least 150 assisted movements per session (example 320).
+  - Projected arm recovery must gain at least 5.0 points on the 66-point Fugl-Meyer arm movement scale (example 6.4 points).
+  - Emergency brace release must open within 300 milliseconds during a spasm or fault (example 150 milliseconds).
 
-## 3. Where current practice fails and what evidence reviewers require
+## 3. Offline seizure scores hide real-time delays, and human trials are still required before any implant enters a clinic
 
-Device teams frequently report offline seizure-detection accuracy without measuring real-time embedded latency, or test vagus nerve timing without logging powered-brace release speed. NeuroSeizure Guard is an engineering prototype, not a clinical test: its web interface only lets users edit the two timing sliders (`detection_latency_ms` and `vns_movement_pairing_ms`) while filling the other seven limits with fixed example values, and all thresholds are prototype targets rather than clinical standards. Formal FDA Premarket Approval requires prospective randomized human clinical trials, long-term intracranial electroencephalography validation, battery-depletion bench testing, and physician-supervised safety monitoring.
+Device teams often report high seizure-detection accuracy on saved hospital recordings without measuring real-time delay on the actual implant chip, or test neck-nerve timing without checking emergency hand-brace release speed. NeuroSeizure Guard is an early engineering prototype, not a clinical test: its interactive screen only lets a user adjust the two timing delays while filling the other seven checks with fixed example values, and its limits are working design targets rather than approved medical rules.
+
+Formal FDA Premarket Approval (PMA) requires randomized human clinical trials, long-term brain-wave monitoring inside the skull, physical battery-drain bench tests, and doctor-supervised safety tracking.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **Exoskeleton / Hand Brace:** A wearable motorized frame placed over the hand and fingers to assist movement during stroke rehabilitation.
-- **FMA-UE (Fugl-Meyer Assessment for Upper Extremity):** A standard 66-point clinical rating scale used to measure arm and hand motor recovery after stroke.
-- **Intracranial Electroencephalography:** Recording electrical brain waves directly from electrodes placed inside the skull to detect seizure onset.
-- **mAh (Milliampere-Hour):** A unit measuring how much total electrical charge a battery stores.
-- **ms (Millisecond):** One thousandth of a second (`1,000` ms equals `1` second).
-- **N (Newton):** The standard metric unit of physical force; `25` newtons is roughly the downward force of a `2.5`-kilogram weight.
-- **Neuromodulator:** A chemical messenger released in the brain (such as acetylcholine or norepinephrine) that helps strengthen active nerve connections during learning.
-- **PMA (Premarket Approval):** The FDA's strictest review pathway required for high-risk Class III implantable medical devices before commercial sale.
-- **Quiescent Current (uA):** The tiny continuous electrical current, measured in microamperes (millionths of an ampere), that an implant draws while listening for seizures between pulses.
-- **RNS (Responsive Neurostimulation):** An implanted brain device that monitors electrical brain activity continuously and delivers a brief counter-pulse only when abnormal seizure patterns begin.
-- **SHA-256:** A tamper-proof hash function that generates a 64-character digital fingerprint of a run record so later edits can be detected.
-- **SQLite:** A local single-file database used by the server to store verification runs and receipts.
-- **VNS (Vagus Nerve Stimulation):** Mild electrical pulses delivered to the vagus nerve in the neck to support epilepsy control or paired stroke rehabilitation.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
+- **FDA (Food and Drug Administration):** The United States government agency that reviews safety and patient evidence before a medical device can be sold.
+- **Fugl-Meyer arm movement scale:** A standard 66-point clinical exam used to measure arm, wrist, and hand recovery after a stroke.
+- **PMA (Premarket Approval):** The FDA's strictest review process, required before selling high-risk implanted medical devices.
+- **RNS (Responsive Neurostimulation):** An implanted brain device that watches brain waves continuously and delivers a brief electrical pulse only when a seizure starts.
+- **VNS (Vagus Nerve Stimulation):** Mild electrical pulses sent to the vagus nerve in the neck to help control epilepsy or strengthen stroke arm therapy.

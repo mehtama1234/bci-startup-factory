@@ -1,48 +1,33 @@
 # NeuroBio Autonomic
 
-> **Category:** Clinical & Operations Software
-> **Summary:** Dual-gate design checker for bioelectronic nerve implants that evaluates nerve duty cycle and cuff pressure alongside electromagnetic static and radio immunity limits in one pass.
-> **Primary API Endpoint:** `POST /api/autonomic/verify`
-> **Live Path:** `/p/neurobio-autonomic/`
+> **Summary:** A two-part safety checker for implanted nerve stimulators that screens nerve-cuff pressure and pulse timing alongside protection from static shocks and radio waves.
 
-## 1. Step-by-step questions on why bioelectronic nerve implants fail when biological dosing and electromagnetic immunity are checked separately
+## 1. An implanted nerve stimulator must survive two opposing dangers at once: squeezing fragile nerve tissue and taking everyday static shocks
 
-- **Why 1 — Why do bioelectronic medicine implants targeting autonomic nerves fail late in pre-clinical development?** An implantable nerve stimulator must operate safely inside two hostile environments at once: fragile peripheral nerve tissue that scars or loses blood flow under mechanical pressure, and everyday hospital or home environments filled with electrostatic sparks and radio-frequency fields.
-- **Why 2 — Why can high stimulation duty cycles and tight nerve cuffs permanently damage the vagus or splenic nerve?** Driving electrical pulses for too high a fraction of each minute fatigues axons and alters local tissue chemistry, while wrapping a cuff too tightly around a peripheral nerve compresses the tiny blood vessels supplying the nerve (epineurial ischemia), causing chronic scarring and loss of signal conduction.
-- **Why 3 — Why does electromagnetic interference pose an equally severe hazard to an autonomic nerve stimulator?** If an electrostatic discharge (ESD) spark or strong radio-frequency (RF) field couples into the implant's leads or pulse generator, the circuit can reset, lock up, or inject unintended stimulation bursts directly onto the vagus nerve, risking sudden bradycardia or airway spasm.
-- **Why 4 — Why do early hardware teams discover conflicts between biological safety and electromagnetic immunity too late?** Biological dosing and cuff mechanics are typically reviewed by neuroscientists and surgeons, while `IEC 60601-1-2` electromagnetic compatibility (EMC) testing is outsourced months later to an external compliance lab; adding shielding or changing lead geometry to pass EMC often stiffens the cuff or alters stimulation behavior.
-- **Why 5 — Why does NeuroBio Autonomic combine both nerve parameters and EMC test levels into a single hard-stop gate?** Evaluating duty cycle, cuff pressure, air-discharge static immunity, and radiated radio immunity together on `POST /api/autonomic/verify` prevents a design from advancing if either the biological side or the electromagnetic side misses its starting threshold.
+- **Why 1 — Why do implanted nerve stimulators often fail late in pre-clinical testing?** A nerve implant has to work safely in two harsh environments at the same time: fragile nerve tissue that scars when squeezed, and everyday homes or hospitals full of static sparks and strong radio signals.
+- **Why 2 — Why can long pulse cycles and tight cuffs permanently injure a nerve?** Sending electrical pulses for too much of every minute tires out nerve fibers and irritates surrounding tissue. Wrapping a cuff too tightly around a nerve pinches shut the tiny blood vessels feeding it, causing lasting scar tissue and deadening the nerve's ability to carry signals.
+- **Why 3 — Why are static sparks and radio waves just as dangerous to a nerve stimulator?** If a static shock from a carpet or a strong radio signal from hospital equipment couples into the implant's wires, the circuit can reset or fire unintended electrical bursts straight onto the vagus nerve, risking a sudden drop in heart rate or throat spasms.
+- **Why 4 — Why do hardware teams often spot conflicts between nerve safety and electrical shielding too late?** Neuroscientists and surgeons usually review cuff softness and pulse settings first, while electrical shielding tests are sent to an outside lab months later. Adding heavy metal shielding or stiffer wires to pass radio-wave tests often makes the cuff press harder on the nerve.
+- **Why 5 — Why does NeuroBio Autonomic check nerve load and electrical shielding together in one gate?** Testing pulse active time, cuff pressure, air static-shock protection, and radio-wave immunity side by side stops a design from moving forward if either the biological side or the electrical side falls short.
 
-## 2. Exact limits and pass/hold rules verified by NeuroBio Autonomic
+## 2. Four nerve-load and electrical-shielding limits decide whether a bioelectronic implant can move past early design
 
-Every call to `POST /api/autonomic/verify` executes `evaluate_autonomic_design`, which runs strict input parsing (`_parse_finite_nonneg_float`), calls `verify_autonomic_organ_bci` and `verify_iec60601_emc_esd`, and enforces a hard-stop dual-gate invariant before saving a run receipt to `SQLiteProjectStore`. Default values are `system_name = "VagoLoop-Bioelectronic"`, `stim_duty_cycle_pct = 12.0`, `nerve_cuff_pressure_mmhg = 8.5`, `air_esd_kv = 15.0`, and `rf_immunity_v_per_m = 10.0`.
+- **Maximum active pulse time (duty cycle):** Electrical pulses must stay active for 25% or less of each cycle (default example 12%). Running pulses longer than 25% of the time fails the nerve fatigue check.
+- **Maximum nerve cuff pressure:** Mechanical pressure from the cuff pressing against the nerve must stay at or below 15 mmHg (default example 8.5 mmHg). Higher pressure risks squeezing off blood flow to the nerve.
+- **Minimum air static-shock protection:** The implant must withstand at least 15 kV of static electricity jumping through the air, matching home-healthcare safety rules under IEC 60601-1-2.
+- **Minimum radio-wave immunity:** The implant must keep working cleanly in surrounding radio fields of at least 10 V/m, matching home-healthcare immunity requirements.
+- **Six fixed baseline assumptions checked alongside typed values:** The prototype also assumes heart rate drops stay at or below 10 bpm (baseline 4.5 bpm), voice or cough side effects stay at or below 5% (baseline 2%), automatic dose adjustment is turned on, direct-touch static protection reaches at least 8 kV, protection against defibrillators and surgical cutting tools is built in, and the device's own radio noise stays at least 3 dB below legal limits (baseline 4.5 dB).
 
-- **Input validation bounds:** `system_name` must be a non-empty string of `1` to `120` characters. `stim_duty_cycle_pct` must be a finite number from `0.0` to `100.0`. `nerve_cuff_pressure_mmhg`, `air_esd_kv`, and `rf_immunity_v_per_m` must be finite non-negative numbers up to `1,000,000`. Non-object JSON, booleans, nulls, blanks, negative values, `NaN`, and `Infinity` fail with HTTP `400`.
-- **Nerve stimulation duty cycle ceiling:** `stim_duty_cycle_pct` must be at or below `25.0%`. Values above `25.0%` fail the nerve gate.
-- **Nerve cuff mechanical pressure ceiling:** `nerve_cuff_pressure_mmhg` must be at or below `15.0 mmHg` to stay below chronic nerve-compression injury thresholds. Values above `15.0 mmHg` fail the nerve gate.
-- **Air electrostatic discharge (ESD) immunity floor:** `air_esd_kv` must be at or above `15.0 kV`, reflecting the `IEC 60601-1-2` air-discharge immunity level for home healthcare environments. Values below `15.0 kV` fail the interference gate.
-- **Radiated radio-frequency (RF) immunity floor:** `rf_immunity_v_per_m` must be at or above `10.0 V/m`, reflecting the `IEC 60601-1-2` home-use radiated field immunity level. Values below `10.0 V/m` fail the interference gate.
-- **Six fixed baseline assumptions:** The underlying check packages also hold six fixed passing values not yet editable on screen: heart-rate drop (`4.5 bpm`, limit `<= 10 bpm`), voice or cough side effects (`2%`, limit `<= 5%`), closed-loop dosing enabled, contact ESD immunity (`8 kV`, limit `>= 8 kV`), defibrillator and surgical cautery protection assumed present, and radio emissions margin (`4.5 dB`, limit `>= 3 dB`).
-- **Hard-stop dual-gate rule (`bioelec_safe`):** The API returns `bioelec_safe = true` only when `autonomic_bci["passed"] is True`, `emc_iec60601["passed"] is True`, `stim_duty_cycle_pct <= 25.0`, `nerve_cuff_pressure_mmhg <= 15.0`, `air_esd_kv >= 15.0`, and `rf_immunity_v_per_m >= 10.0`.
+## 3. Benchtop nerve tests often look promising, yet failing hospital radio-shielding rules forces costly hardware redesigns
 
-## 3. Where current practice fails and what evidence reviewers require
-
-Bioelectronic startups frequently clear benchtop animal feasibility only to fail accredited EMC lab testing on radiated immunity or electrostatic discharge, forcing expensive printed circuit board and lead redesigns that invalidate earlier animal safety data. NeuroBio Autonomic is an early software prototype that checks four user-entered numbers plus six fixed assumptions; it is not an accredited `IEC 60601-1-2` test, does not verify actual hardware shielding, and has not been validated on real implants or patients. Before regulatory submission, reviewers require full accredited EMC laboratory test reports (including contact ESD, radiated emissions, and defibrillator protection), chronic large-animal nerve histopathology confirming absence of cuff-induced ischemia, and human clinical safety data.
+Many bioelectronic teams show encouraging nerve responses in early animal studies, only to fail accredited radio-wave or static-shock lab testing later. Fixing those electrical failures often requires redesigning the circuit board and leads, which forces the team to repeat expensive animal safety tests. NeuroBio Autonomic is an early software checker built around four editable numbers and six fixed assumptions; it is not an accredited lab test and cannot measure real hardware shielding. Before FDA review, teams still need full accredited IEC 60601-1-2 electrical test reports, long-term large-animal tissue studies proving the cuff does not choke nerve blood flow, and human clinical safety trials.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **Air discharge ESD (kV):** An electrostatic spark that jumps through the air to a device, measured in kilovolts (thousands of volts).
-- **Autonomic nerve:** A nerve that controls involuntary organ functions such as heart rate, digestion, or immune signaling.
-- **Axon:** The long conductive fiber of a nerve cell that carries electrical impulses.
-- **Bioelectronic medicine:** Medical therapy that uses implanted electrical stimulation of nerves rather than drugs to treat disease.
-- **Bradycardia:** An abnormally slow heart rate.
-- **Closed-loop dosing:** Automatic adjustment of electrical stimulation based on live measurements taken from the body, such as heart rate.
-- **Decibel (dB):** A logarithmic unit used here to measure how far a device's own radio noise stays below the legal emissions ceiling.
-- **Duty cycle:** The percentage of time that electrical stimulation pulses are actively delivered.
-- **Electromagnetic compatibility (EMC):** A medical device's ability to keep working safely in the presence of static electricity and radio signals without emitting interfering radio noise itself.
-- **Epineurial ischemia:** Loss of blood flow in the outer blood vessels of a nerve caused by excessive mechanical squeezing from a cuff.
-- **IEC 60601-1-2:** The international standard published by the International Electrotechnical Commission governing electromagnetic safety for medical electrical equipment.
-- **Millimeters of mercury (mmHg):** A unit of mechanical pressure used here to measure how tightly a cuff presses against a nerve.
-- **Radiated RF immunity (V/m):** The strength of surrounding radio waves, measured in volts per meter, that an electronic device must withstand without malfunctioning.
-- **SHA-256:** A tamper-proof hash function that turns a run record into a 64-character fingerprint to identify that exact check.
-- **Surgical cautery:** High-frequency electrical tools used in operating rooms to cut tissue or stop bleeding, which emit strong electromagnetic interference.
+- **bpm (beats per minute):** The number of times the heart beats in one minute.
+- **dB (decibel):** A standard unit used here to measure how far a device's own radio noise stays below the legal ceiling.
+- **FDA (Food and Drug Administration):** The United States agency that reviews safety and patient evidence before a medical device can be sold.
+- **IEC 60601-1-2:** The international safety standard that sets static-shock and radio-wave immunity rules for medical electrical devices.
+- **kV (kilovolt):** One thousand volts, used to measure the strength of an everyday static-electricity spark.
+- **mmHg (millimeters of mercury):** A unit of pressure used here to measure how tightly a cuff presses against a nerve.
+- **V/m (volts per meter):** A unit measuring the strength of surrounding radio waves that a medical device must shrug off without glitching.

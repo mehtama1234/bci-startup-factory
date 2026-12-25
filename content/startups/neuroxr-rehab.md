@@ -1,50 +1,40 @@
 # NeuroXR Rehab
 
-> **Category:** Clinical & Operations Software
-> **Summary:** Checks augmented-reality brain-controlled speech boards for seizure-safe blink rates, typing speed, and Medicare margin alongside virtual-reality clinic latency and staffing ratios.
-> **Primary API Endpoint:** `POST /api/xr/verify`
-> **Live Path:** `/p/neuroxr-rehab/`
+> **Summary:** Checks augmented-reality brain-controlled speech boards for seizure-safe blink rates, typing speed, and Medicare profit margins alongside virtual-reality clinic lag and therapist staffing ratios.
 
-## 1. Step-by-step questions behind joint safety and clinic-economics checks for XR neurorehabilitation
+## 1. Flashing brain keyboards can trigger seizures and lagging headsets cause nausea unless safety and clinic staffing pass together
 
-- **Why 1 — Why do augmented-reality speech boards and virtual-reality stroke rehab headsets fail to move from research demos into hospital clinics?** Because engineering teams tune visual flicker and headset graphics for decoding accuracy without checking patient seizure safety, motion sickness limits, or whether clinic billing covers therapist time.
-- **Why 2 — Why can a visual brain-interface keyboard harm a patient?** Because steady-state visual evoked potential (SSVEP) speech boards blink on-screen letters at fixed frequencies to evoke a matching brain signal, and high-contrast flashing between 14 and 26 blinks per second sits directly in the peak danger band for photosensitive epileptic seizures.
-- **Why 3 — Why do virtual-reality rehabilitation sessions lose patient adherence and corrupt brain recordings?** Because head-tracking lag above 20 milliseconds triggers nausea and dizziness (cybersickness), while functional electrical stimulation (FES) pulses applied to paralyzed limbs flood nearby scalp EEG electrodes with large electrical artifacts unless strongly blanked.
-- **Why 4 — Why do hospitals reject clinically effective XR rehab systems during purchasing review?** Because one-on-one therapist supervision rarely pays for itself under standard outpatient session rates, and speech-generating devices must clear Medicare durable medical equipment reimbursement margins to stay financially viable.
-- **Why 5 — Why does NeuroXR Rehab evaluate AR speech-board safety, VR motion delay, FES noise rejection, and clinic staffing in one pass/hold call?** Because a system must clear patient safety, signal cleanliness, and clinic unit economics at the same time before a hospital or manufacturer invests in clinical trials or supplier enrollment.
+- **Why 1 — Why do augmented-reality speech boards and virtual-reality stroke headsets stall between lab demos and real hospitals?** Engineering teams often tune blinking letters and headset graphics for fast decoding while overlooking seizure risk, motion sickness, or whether outpatient clinic billing can pay for therapist supervision.
+- **Why 2 — Why can a visual brain-controlled keyboard harm a patient?** Many hands-free speech boards blink on-screen letters at steady rates so the brain's vision center echoes the same rhythm. High-contrast flashing between 14 and 26 blinks per second sits directly in the peak danger zone for light-triggered epileptic seizures.
+- **Why 3 — Why do virtual-reality stroke sessions make patients dizzy and drown out brain signals?** When headset visuals lag more than 20 milliseconds behind head turns, patients quickly feel nauseous and dizzy. At the same time, electrical muscle-stimulation pads used to move paralyzed arms flood nearby scalp EEG sensors with loud interference unless strongly filtered out.
+- **Why 4 — Why do hospitals reject effective rehab headsets during purchasing review?** Standard outpatient session rates rarely cover one-on-one therapist supervision for a single patient, and speech-generating devices must leave healthy margins under Medicare's durable medical equipment payment schedule to remain financially viable.
+- **Why 5 — Why does checking seizure safety, headset lag, electrical-noise blocking, and clinic staffing in one pass prevent dead-end pilots?** A rehabilitation system reaches patients only when it clears patient safety, signal clarity, and clinic economics at the exact same time.
 
-## 2. Exact limits and pass/hold rules verified by NeuroXR Rehab
+## 2. Eight physical safety, speed, and clinic-margin limits decide whether an XR rehabilitation system is ready for patients
 
-`POST /api/xr/verify` validates a JSON object (maximum 1 MB, rejecting non-finite numbers and control characters) and sets `xr_ready = true` only when both `verify_xr_aac_bci_system` and `verify_vr_fes_clinic_fleet` pass:
+NeuroXR Rehab clears an augmented-reality speech board and virtual-reality clinic fleet only when both subsystems pass every rule:
 
-- **AR spatial speech board (`verify_xr_aac_bci_system`):**
-  - Photosensitive seizure hazard rule: fails with `IEEE_1789_PHOTOSENSITIVE_RISK` if `14.0 Hz <= ssvep_flicker_hz <= 26.0 Hz` AND `flicker_modulation_pct > 30.0%` (defaults `34.0 Hz`, `22.0%`; valid ranges `1.0–100.0 Hz`, `0.0–100.0%`).
-  - Multimodal eye-gaze plus EEG fusion latency `<= 120.0 ms` (default `85.0 ms`, valid range `1.0–2000.0 ms`).
-  - Spelling throughput `>= 12.0 WPM` (words per minute; default `24.0 WPM`, valid range `0.0–60.0 WPM`).
-  - Medicare DMEPOS HCPCS E2510 speech-generating device gross margin: `((medicare_e2510_reimbursement_usd - unit_cogs_usd) / medicare_e2510_reimbursement_usd) * 100 >= 60.0%` (defaults `$8,400.00` reimbursement and `$1,950.00` unit COGS, yielding `76.8%`).
-- **VR and FES rehab clinic fleet (`verify_vr_fes_clinic_fleet`):**
-  - VR motion-to-photon latency `<= 20.0 ms` (default `14.5 ms`, valid range `1.0–100.0 ms`).
-  - FES-to-EEG stimulation artifact rejection `>= 18.0 dB` (default `26.0 dB`, valid range `0.0–120.0 dB`).
-  - Concurrent patients supervised per therapist `>= 2` whole patients (default `4`, valid range `1–20`).
-  - Clinic session margin reported from `((session_reimbursement_usd - clinic_cost_per_session_usd) / session_reimbursement_usd) * 100` (fixed defaults `$185.00` and `$72.00`, yielding `61.1%`).
+- **Augmented-reality brain speech board limits:**
+  - **Seizure-safe blinking rule:** Fails whenever a blinking target flashes between 14.0 and 26.0 times per second AND its brightness contrast depth exceeds 30.0% (typical safe settings use 34.0 blinks per second and 22.0% contrast depth).
+  - **Eye-gaze plus brain-wave delay:** Combined selection delay must stay at or below 120.0 milliseconds (example: 85.0 milliseconds).
+  - **Spelling speed:** Must reach at least 12.0 words per minute (example: 24.0 words per minute).
+  - **Medicare speech-device margin:** Gross margin under Medicare's speech-generating device payment must stay at or above 60.0% (example: $8,400 Medicare payment minus $1,950 factory build cost yields 76.8%).
+- **Virtual-reality and muscle-stimulation clinic fleet limits:**
+  - **Head-turn-to-display delay:** Must stay at or below 20.0 milliseconds (example: 14.5 milliseconds) to prevent motion sickness.
+  - **Muscle-stimulation noise blocking:** Scalp brain-wave sensors must block at least 18.0 decibels of electrical interference from muscle-stimulation pads (example: 26.0 decibels).
+  - **Patients per therapist:** Each therapist must be able to supervise at least 2 patients at the same time (example: 4 patients), supporting sustainable clinic margins (example: $185 session payment minus $72 clinic cost yields 61.1%).
 
-## 3. Where current practice fails and what evidence reviewers require
+## 3. Healthy-engineer demos still hide patient seizure risk and Medicare billing gaps until real hospital tests run
 
-Hardware groups frequently test blink rates and headset latency on healthy engineers rather than stroke or ALS patients, and they treat Medicare coding as an afterthought. Notice one key limit of this prototype: when flicker modulation is kept at its default 22%, any blink rate passes the backend rule even inside the 14–26 Hz warning band, so the check does not prove seizure safety on its own. Real deployment requires optical flicker measurement against IEEE 1789 on physical headsets, clinical usability and safety trials with speech-impaired and post-stroke patients, FDA medical-device clearance, and formal Medicare DMEPOS supplier accreditation.
+Hardware teams frequently test blink rates and headset lag on healthy engineers rather than stroke or ALS patients, and they treat Medicare billing rules as an afterthought. One important limit in this prototype: when flicker contrast depth stays at its default 22%, any blink rate passes the automated rule even inside the 14 to 26 blinks-per-second danger zone, so this check alone does not guarantee seizure safety.
+
+Before real hospital use, teams still require physical light-flicker measurements on real headsets, usability and safety trials with speech-impaired and post-stroke patients, FDA medical-device clearance, and formal Medicare durable medical equipment supplier accreditation.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **AR (Augmented Reality):** See-through glasses that overlay digital letters or controls onto the real room.
-- **VR (Virtual Reality):** A closed headset that replaces the user's view with a simulated environment for guided motor therapy.
-- **AAC (Augmentative and Alternative Communication):** Devices and software that help people who cannot speak communicate through text or synthesized speech.
-- **SSVEP (Steady-State Visual Evoked Potential):** A brain-wave rhythm produced in the visual cortex that matches the exact blink rate of a light the user is staring at.
-- **Flicker Modulation Depth:** How strongly a blinking target dims and brightens on each cycle, expressed as a percentage.
-- **IEEE 1789:** An engineering recommended practice that defines safe LED and display flicker limits to reduce eyestrain and photosensitive seizure risk.
-- **Motion-to-Photon Latency:** The time in milliseconds from a user turning their head to the updated image reaching their eyes on the headset display.
-- **FES (Functional Electrical Stimulation):** Controlled electrical pulses delivered through skin pads to contract weakened or paralyzed muscles during rehabilitation.
-- **Artifact Rejection (dB):** How strongly a recording system blocks unwanted electrical noise (measured in decibels; higher numbers mean cleaner brain signals).
-- **Medicare DMEPOS / HCPCS E2510:** The U.S. Medicare Durable Medical Equipment program and the specific billing code (`E2510`) covering speech-generating devices.
-- **Unit COGS (Cost of Goods Sold):** The direct manufacturing cost to build one hardware unit.
-- **ALS (Amyotrophic Lateral Sclerosis):** A progressive nerve disease that causes loss of voluntary muscle control, including speech.
-- **EEG:** Electroencephalography — sensors resting on the outside of the scalp that pick up faint electrical waves from large groups of brain cells.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
+- **ALS:** Amyotrophic lateral sclerosis, a progressive nerve disease that gradually removes voluntary muscle control, including speech.
+- **AR:** Augmented reality, see-through glasses that place digital letters or controls over the real room around the user.
+- **EEG:** Electroencephalography, scalp sensors that pick up faint electrical waves from large groups of brain cells.
+- **FDA:** U.S. Food and Drug Administration, the federal agency that reviews safety and clinical evidence before a medical device can be sold in the United States.
+- **VR:** Virtual reality, a closed headset that replaces a user's view with a computer-generated training room for guided therapy.
+- **XR:** Extended reality, an umbrella term covering both augmented-reality glasses and virtual-reality headsets.

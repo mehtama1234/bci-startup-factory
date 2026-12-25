@@ -1,52 +1,36 @@
 # NeuroDecoder Cloud
 
-> **Category:** Clinical & Operations Software
-> **Summary:** Decoder verification platform that evaluates brain-computer interface trial logs at the 95th-percentile latency tail alongside cursor, continual-learning, speech, and zero-shot transfer checks.
-> **Primary API Endpoint:** `POST /api/decoder/upload-eval` (and `POST /api/decoder/benchmark`)
-> **Live Path:** `/p/neurodecoder-cloud/`
+> **Summary:** A brain-decoder verification tool that tests worst-case response delays at the 95th percentile alongside cursor accuracy, speech word errors, overnight learning stability, and new-user setup.
 
-## 1. Step-by-step questions behind tail-latency and drift gating for neural decoders
+## 1. A brain decoder with a fast 18-millisecond average still feels broken to paralyzed users whenever the slowest 5% of delays cross 40 milliseconds
 
-- **Why 1 — Why do brain-computer interface (BCI) decoders that score well on average still feel unusable to paralyzed patients?**
-  A motor or speech decoder converts live neural firing into cursor velocity or synthesized words. Even if the average response delay is 18 milliseconds (ms), occasional slow spikes above 40 ms break the user's closed-loop visual and auditory feedback, causing cursor overshoot, missed targets, and broken speech cadence.
-- **Why 2 — Why do average metrics hide this failure during offline algorithm testing?**
-  Mean latency averages out the slowest 5% of trials, and single-day offline benchmarks do not expose cross-day signal drift caused by micromotion of implanted electrodes or scar-tissue encapsulation around the recording contacts.
-- **Why 3 — Why does overnight recalibration create a second failure mode called catastrophic forgetting?**
-  When teams update neural network weights nightly to track signal drift, unconstrained retraining can improve today's accuracy while silently degrading performance on earlier movement or phoneme tasks that were not practiced that day.
-- **Why 4 — Why do regulators block field updates to adaptive BCI software?**
-  Under Food and Drug Administration (FDA) guidance on Predetermined Change Control Plans (PCCPs), a manufacturer cannot push updated decoder weights to implanted patients without proving in advance that every update stays inside pre-specified bounds on latency, accuracy, prior-task retention, and weight divergence.
-- **Why 5 — Why does NeuroDecoder Cloud gate release on p95 tail latency plus four coupled simulation checks?**
-  `POST /api/decoder/upload-eval` sorts every trial's `latency_ms` to read the 95th percentile (`p95`), enforces hard floors on target hit rate and word error rate (WER), feeds those measurements into closed-loop cursor, continual-learning, speech-phoneme, and neural foundation model (NFM) transfer checks, and exports a SHA-256 fingerprinted PDF report and ZIP bundle.
+- **Why 1 — Why do brain decoders with impressive average speeds still feel clunky and frustrating to paralyzed patients?** A movement or speech decoder turns live brain signals into cursor motion or spoken words. Even if the average response delay is 18 ms, occasional slow hiccups past 40 ms break the user's real-time hand-eye or speech feedback, causing the cursor to overshoot targets and spoken rhythms to stumble.
+- **Why 2 — Why do average test scores hide this problem during offline lab work?** Taking a simple average washes out the slowest 5% of trials. Single-day offline tests also miss gradual day-to-day signal shifts caused by microscopic wire movement or scar tissue forming around implanted contacts.
+- **Why 3 — Why can overnight software retraining accidentally ruin skills the patient already mastered?** When engineers retrain a decoder overnight to follow signal drift, unrestricted updates can boost today's score while quietly erasing accuracy on older cursor motions or speech sounds that the patient did not practice that day.
+- **Why 4 — Why do FDA regulators block automatic software updates on implanted brain decoders?** Under FDA guidance for pre-approved software update plans (PCCPs), a company cannot push new decoder weights to patients unless it proves ahead of time that every update stays inside strict limits on delay, accuracy, memory of older skills, and how far model weights can shift.
+- **Why 5 — Why does NeuroDecoder Cloud gate releases on slowest-5% delay plus cursor, speech, overnight-learning, and new-user checks?** Sorting every trial to measure the 95th-percentile delay—while pairing it with target hit rate, word error rate, and overnight stability rules—catches rare slowdowns and hidden skill loss before an update reaches patients.
 
-## 2. Exact limits and pass/hold rules verified by NeuroDecoder Cloud
+## 2. Four delay, accuracy, and overnight-update limits decide whether a brain decoder is safe to release to patients
 
-When a team uploads a trial log CSV to `POST /api/decoder/upload-eval`, empty cells are omitted from averages, negative or non-finite numbers return HTTP 400, and a missing `target_hit` column fails closed to `0.0%` hit rate. Missing `latency_ms`, `bitrate_bps`, or `wer_pct` columns fall back to stand-in defaults (`20.0 ms`, `4.5 bps`, `12.0%`), which the interface explicitly warns are not measured data. Overall release (`decoder_ready = true`) requires every gate to pass:
+- **Slowest-5% response delay ceiling:** The 95th-percentile delay across all logged trials must stay at or below 40.0 ms so real-time control never stutters.
+- **Cursor target hit rate floor:** At least 85.0% of logged movement trials must hit the intended target, and missing hit records automatically fail rather than guessing a passing score.
+- **Word error rate ceilings:** Uploaded trial logs must average 20.0% word error rate or lower, while the companion speech-sound gate requires 15.0% word error rate or lower alongside a 72-words-per-minute speaking pace and 110.0 ms streaming audio delay.
+- **Overnight update and new-user transfer benchmarks:** Companion benchmark checks track neural signal clarity (default 14.5 dB), day-to-day signal drift (12.0%), fast on-device delay (18.0 ms), safe abstention when uncertain, accuracy before and after overnight adaptation (91.5% to 93.2%), retention of earlier skills (90.4%), how far updated weights shift from the prior version (0.08), day-zero new-user accuracy (78.4%), and 5-minute calibration accuracy (91.6%).
 
-- **95th-percentile trial delay (`p95_latency_ms`):** Must be `<= 40.0 ms`, computed from the sorted `latency_ms` values at index `int(0.95 * (n - 1))`.
-- **Target hit rate (`target_hit_rate_pct`):** Must be `>= 85.0%` across rows with a recognized hit value (`1`, `true`, `yes`, `y`, `hit`).
-- **Trial-log mean word error rate (`mean_wer_pct`):** Must be `<= 20.0%` for the CSV gate.
-- **Speech-phoneme decoder gate (`speech`):** Evaluates the uploaded `mean_wer_pct` against a stricter `<= 15.0%` word error rate limit, alongside phoneme error rate, `72.0` words per minute speaking rate, and `110.0 ms` streaming audio latency.
-- **Closed-loop cursor, continual-learning, and NFM transfer gates:** On `POST /api/decoder/benchmark`, teams can also supply `neural_snr_db` (default `14.5 dB`), `cross_day_drift_pct` (`12.0%`), `edge_latency_ms` (`18.0 ms`), `pccp_abstention_enabled` (`true`), `baseline_accuracy_pct` (`91.5%`), `adapted_accuracy_pct` (`93.2%`), `prior_task_retention_pct` (`90.4%`), `weight_kl_divergence` (`0.08`), `zero_shot_day0_acc_pct` (`78.4%`), and `few_shot_5min_acc_pct` (`91.6%`).
-- **Artifacts and history:** `GET /api/decoder/history`, `GET /api/decoder/export-card`, `GET /api/decoder/export.pdf`, and `GET /api/decoder/export.zip` produce SHA-256 fingerprinted model cards and dossier bundles.
+## 3. Speech and cursor decoders work in research clinics today, yet FDA rules still block unverified overnight software updates
 
-## 3. Where current practice fails and what evidence reviewers require
-
-Academic and early startup BCI labs routinely evaluate decoders on cherry-picked offline sessions using mean accuracy, without logging worst-case tail latency or verifying that overnight adaptation preserves earlier skills. Because NeuroDecoder Cloud's upload route combines real CSV trial metrics with fixed simulator inputs for continual learning and new-user transfer, a passing report is an engineering pre-check rather than clinical proof. FDA reviewers evaluating a BCI under an Investigational Device Exemption (IDE) or PCCP require locked clinical study protocols, prospective multi-day closed-loop human trials, software verification under IEC 62304, and independent validation of every adaptive update boundary.
+Paralyzed volunteers in research clinics already type messages and speak through brain decoders at conversational speeds, yet many lab teams still judge algorithms on cherry-picked offline sessions using average accuracy alone. NeuroDecoder Cloud's upload check mixes real uploaded trial logs with fixed simulator baselines for overnight learning and new-user transfer, and warns explicitly if any optional columns are missing; a passing report is an engineering pre-check rather than clinical proof. Before approving adaptive updates under an FDA IDE or PCCP, regulators require locked clinical study plans, multi-day live human trials, medical software verification under IEC 62304, and independent proof that every automatic update stays inside safe bounds.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **BCI (Brain-Computer Interface):** A system that records brain signals and translates them into commands for external devices such as cursors or speech synthesizers.
-- **Bitrate (bps):** Bits per second, a measure of how much usable information a user transmits through a decoder each second.
-- **Catastrophic forgetting:** A drop in accuracy on previously learned tasks after a neural network is updated on new data.
-- **Closed-loop control:** Real-time operation where the user sees or hears the decoder's output immediately and adjusts their brain signals in response.
-- **Cross-day drift:** Gradual shift in recorded neural signal patterns from one day to the next due to microscopic probe movement or tissue response.
-- **FDA (Food and Drug Administration):** The United States federal agency responsible for regulating medical devices and clinical trials.
-- **IDE (Investigational Device Exemption):** FDA authorization allowing an unapproved medical device to be tested in a clinical study with human participants.
-- **IEC 62304:** The international standard defining lifecycle and verification requirements for medical device software.
-- **KL divergence (`weight_kl_divergence`):** A mathematical measure of how far an updated model's probability distribution has moved from its previous version.
-- **NFM (Neural Foundation Model):** A large neural network pre-trained across many recording sessions to transfer rapidly to a new user.
-- **p95 latency:** The 95th-percentile delay, meaning 95 out of 100 trials finish faster than this value and 5 out of 100 are slower.
-- **PCCP (Predetermined Change Control Plan):** An FDA regulatory framework specifying in advance how an AI-enabled medical device may safely update itself after authorization.
-- **Phoneme:** The smallest distinct unit of sound in spoken language.
-- **SHA-256 fingerprint:** A 64-character tamper-proof hash computed from a report or bundle so any later alteration can be detected.
-- **WER (Word Error Rate):** The percentage of decoded words that are substituted, deleted, or inserted incorrectly compared to the intended sentence.
+- **AI (Artificial Intelligence):** Software models that learn to translate patterns in brain signals into cursor motion or spoken words.
+- **BCI (Brain-Computer Interface):** A medical system that reads brain signals and turns them into commands for computers or speech synthesizers.
+- **bps (bits per second):** A measure of how much usable information a patient sends through a brain decoder every second.
+- **CSV (Comma-Separated Values):** A simple plain-text table format used to store trial-by-trial timing and accuracy logs.
+- **dB (decibel):** A standard unit measuring how clearly brain signals stand out above background electrical noise.
+- **FDA (Food and Drug Administration):** The United States agency that reviews safety and patient evidence for medical devices and adaptive medical software.
+- **IDE (Investigational Device Exemption):** Formal FDA permission allowing an unapproved medical device to be tested in a clinical study with human patients.
+- **IEC 62304:** The international quality and testing standard for medical device software.
+- **ms (millisecond):** One thousandth of a second, used to measure how fast a brain decoder responds.
+- **PCCP (Predetermined Change Control Plan):** An FDA framework spelling out in advance how an AI medical device is allowed to update itself safely after approval.
+- **WER (Word Error Rate):** The percentage of decoded words that are wrong, missing, or extra compared to what the person tried to say.

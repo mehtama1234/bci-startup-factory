@@ -1,50 +1,32 @@
-# Precision Neuroscience (precision-neuroscience) — Ground-Up Peer Profile & Benchmark
+# Precision Neuroscience
 
-> **Category:** Implant
-> **Modality:** Thin-Film Subdural Micro-ECoG
-> **Regulatory Pathway:** FDA 510(k) K242618 Cleared (Layer 7-T Temporary ≤30 Days); Chronic BCI Investigational
-> **Current Stage:** Layer 7-T temporary cortical electrode holds FDA 510(k) clearance (K242618) for recording and stimulation; chronic BCI remains investigational; $250M Series D announced.
-> **Peer Briefing Deck:** `docs/decks/precision-neuroscience.html`
+> **Summary:** Precision Neuroscience slides an ultra-thin film carrying 1,024 tiny sensors through a narrow slit in the skull onto the brain's surface, earning FDA 510(k) clearance for temporary hospital mapping up to 30 days while testing a permanent wireless implant.
 
-## 1. Step-by-step questions breakdown of why Precision Neuroscience pairs a cranial micro-slit film with a 510(k) hospital wedge
+## 1. Sliding a 1,024-sensor film through a narrow skull slit avoids puncturing brain tissue, yet thin plastic insulation must survive years of warm salty fluid
 
-- **Why 1 — What clinical problem is Precision Neuroscience solving today and long term?** During epilepsy and brain-tumor operations, standard silicone surface grids are thick and space their metal contacts centimeters apart, leaving coarse maps of speech and motor borders. For paralyzed patients seeking a permanent BCI, penetrating needle arrays injure cortical tissue and blood vessels, creating surgical hesitation among both patients and neurosurgeons.
-- **Why 2 — Why place 1,024 microelectrodes on a subdural thin film instead of penetrating brain tissue or recording from the scalp?** Scalp EEG signals weaken and blur as they pass through skull bone and skin, erasing fine speech and finger-movement patterns. Penetrating needles reach single neurons but pierce cortical blood vessels and trigger local scarring. A subdural micro-ECoG film rests directly on the pial surface beneath the dura mater, capturing localized high-gamma electrical waves linked to speech and limb intent without puncturing brain tissue.
-- **Why 3 — Why build an ultra-thin polymer film designed to slide through a sub-millimeter cranial slit?** Removing a large section of skull bone in a full craniotomy extends operating time, surgical trauma, and recovery. A thin flexible polymer strip engineered to slip through a sub-millimeter skull slit reduces bone removal, conforms directly to curved brain folds, and can be slid back out cleanly if removal is needed. Achieving this requires exact microfabrication so the film does not crease, tear, or lose contact across its 1,024 electrodes during insertion.
-- **Why 4 — Why secure FDA 510(k) clearance for temporary 30-day use before completing a permanent BCI trial?** A temporary surgical mapping electrode qualifies as a Class II device under FDA 510(k) by demonstrating substantial equivalence to existing cleared cortical grids. Winning `K242618` clearance lets Precision Neuroscience deploy Layer 7-T inside academic neurosurgery operating rooms today, generating human cortical recording datasets and clinical familiarity while funding the longer Class III IDE and PMA path required for a permanent home-use implant.
-- **Why 5 — Why does temporary 30-day clearance not automatically resolve the barriers to a chronic home-use BCI?** A wired hospital array used for up to 30 days does not face multi-year water ingress through thin polymer insulation, permanent wireless power and data transmission across intact skin, or Medicare coverage rules for lifelong home-use paralysis implants. Proving multi-year durability and securing commercial payer reimbursement remain separate, multi-year hurdles.
+- **Why 1 — What two clinical problems is Precision Neuroscience addressing today and long term?** During epilepsy and brain-tumor surgeries today, standard silicone grids are thick and space their metal contacts centimeters apart, leaving rough maps of speech and movement borders. Meanwhile, paralyzed patients who want a permanent brain implant often hesitate over needle arrays that puncture brain tissue and tiny blood vessels.
+- **Why 2 — Why put 1,024 microscopic contacts on a brain-surface film instead of using scalp caps or penetrating needles?** Scalp EEG signals weaken and smear as they cross skull bone and skin, erasing fine speech and finger-movement patterns. Penetrating needles reach single nerve cells but pierce brain blood vessels and trigger local scarring. A thin `ECoG` film resting directly on the brain's outer surface beneath its tough protective covering captures fast, localized brain waves tied to speech and hand intent without puncturing brain tissue.
+- **Why 3 — Why design an ultra-thin plastic strip that slides through a sub-millimeter slit in the skull?** Cutting out a large window of skull bone lengthens surgery, surgical trauma, and recovery time. A flexible strip thin enough to slide through a tiny skull slit reduces bone removal, hugs the curved folds of the brain, and can be slid back out cleanly if removal is needed — provided the film is manufactured precisely enough that it never creases, tears, or loses contact across its 1,024 sensors during placement.
+- **Why 4 — Why win FDA 510(k) clearance for 30-day temporary use before finishing a permanent brain-implant trial?** A temporary surgical mapping sheet qualifies as a moderate-risk device under FDA `510(k)` by proving it matches the safety and performance of existing cleared surgical grids. Winning `K242618` clearance lets Precision Neuroscience place its Layer 7-T film in academic operating rooms today, collecting real human brain-mapping data and surgeon familiarity while funding the longer high-risk `IDE` and `PMA` path for a permanent home implant.
+- **Why 5 — Why does 30-day hospital clearance not automatically solve the barriers to a lifelong home implant?** A wired hospital sheet used for up to 30 days does not have to survive years of warm, salty brain fluid soaking into thin plastic insulation, transmit 1,024 channels wirelessly through closed skin, or win Medicare payment for lifelong home paralysis care. Turning a temporary surgical tool into a permanent wireless implant remains a separate multi-year engineering and regulatory test.
 
-## 2. Clinical evidence, regulatory track, and open engineering questions for Precision Neuroscience
+## 2. FDA 510(k) clearance lets Layer 7-T map brains in operating rooms for 30 days today, while a permanent wireless home implant remains investigational
 
-- **Verified clinical evidence:** Precision Neuroscience holds FDA 510(k) clearance (`K242618`) for its Layer 7-T cortical electrode for temporary recording, monitoring, and stimulation up to 30 days. The company conducts intraoperative cortical mapping collaborations with academic neurosurgical partner hospitals and announced a $250M Series D financing round to advance both its hospital mapping business and its chronic implant program.
-- **Regulatory and commercial status:** Layer 7-T is legally cleared for temporary hospital intraoperative and monitoring use under `K242618`. The permanent, wireless chronic BCI system remains strictly investigational, is not FDA approved for home use, and has no published commercial pricing.
+- **Verified clinical and regulatory milestones:** Precision Neuroscience holds FDA `510(k)` clearance (`K242618`) for its Layer 7-T brain-surface electrode for temporary recording, monitoring, and stimulation up to 30 days. The company partners with academic neurosurgery centers for operating-room brain mapping and announced a $250 million Series D funding round to grow both its hospital mapping business and its permanent implant program.
+- **Regulatory and commercial status:** Layer 7-T is legally cleared for temporary hospital use up to 30 days under `K242618`. The permanent wireless `BCI` version remains strictly experimental, is not FDA approved for home use, and has no published commercial pricing.
 - **Open engineering and clinical questions:**
-  - **Multi-year polymer moisture barrier:** Whether an ultra-thin polymer film can resist delamination, moisture permeation, and electrical current leakage for five or more years inside warm, salty cerebrospinal fluid.
-  - **High-channel cranial wireless live readings:** How a permanent version will digitize and transmit 1,024 channels of micro-ECoG data wirelessly while keeping local skull and cortical heating below the 2.0 degrees C safety ceiling.
-  - **Surface versus penetrating speech accuracy:** Whether subdural high-gamma signals alone match penetrating single-neuron arrays for fast, open-vocabulary conversational speech in severely paralyzed users.
-  - **Micro-slit placement repeatability:** Whether the sub-millimeter cranial slit daily steps remains safe and accurate across varied patient brain anatomy outside top academic neurosurgery centers.
+  - **Keeping fluid out of thin plastic over years:** Whether an ultra-thin plastic film can resist layers peeling apart, moisture seeping in, and electrical leakage for five or more years inside warm salty brain fluid.
+  - **Streaming 1,024 channels within heat limits:** How a permanent wireless version will digitize and send 1,024 channels of brain-surface data through intact skin while staying safely below the 2.0 degrees Celsius heating limit.
+  - **Surface waves versus single-cell speech detail:** Whether fast surface brain waves alone can match penetrating single-cell wires for rapid, open-ended everyday speech in severely paralyzed adults.
+  - **Repeatable slit placement outside top centers:** Whether sliding the film through a narrow skull slit stays safe and accurate across varied patient brain shapes outside elite academic neurosurgery hospitals.
 
 ## Plain Definitions for Every Term Used in This Peer Profile
 
-- **510(k):** An FDA regulatory clearance pathway for moderate-risk (Class II) medical devices that prove they are substantially equivalent in safety and performance to an already cleared device.
-- **BCI:** Brain-computer interface — a device and software system that reads electrical signals from the brain or delivers controlled stimulation to restore lost function.
-- **Cerebrospinal fluid:** The clear, salty liquid that surrounds and cushions the brain and spinal cord inside the skull.
-- **Class II:** The moderate-risk FDA medical device category, typically cleared through the 510(k) pathway when a similar cleared device already exists.
-- **Class III:** The highest-risk FDA medical device category, covering permanent high-risk implants that require human clinical trials and Premarket Approval before commercial sale.
-- **Cortex:** The folded outer layer of the brain responsible for movement, speech, vision, and conscious thought.
-- **Craniotomy:** A surgical operation in which a section of skull bone is temporarily removed to expose the brain.
-- **Delamination:** Separation of thin bonded material layers, which can allow body fluid to reach live electrical traces inside an implant.
-- **Dura mater:** The tough, fibrous protective membrane located directly inside the skull bone and above the brain surface.
-- **ECoG:** Electrocorticography — recording electrical brain activity directly from the surface of the cortex beneath the skull.
-- **EEG:** Electroencephalography — recording electrical brain activity from sensors placed outside the skull on the scalp.
-- **FDA:** U.S. Food and Drug Administration — the federal agency that regulates medical device testing, clearance, and approval in the United States.
-- **High-gamma waves:** Fast electrical brain rhythms roughly between 70 and 200 cycles per second that track local speech and muscle-movement commands.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before an unapproved high-risk device can be tested in human clinical trials.
-- **Intraoperative:** Occurring during an active surgical procedure inside the operating room.
-- **K242618:** The official FDA 510(k) clearance number granted for Precision Neuroscience's Layer 7-T temporary cortical electrode.
-- **Micro-ECoG:** High-density electrocorticography using tightly spaced microscopic contacts on a thin film to map fine cortical regions.
-- **Pial surface:** The delicate innermost membrane resting directly against the outer surface of brain tissue.
-- **PMA:** Premarket Approval — the strictest FDA scientific review required before a Class III permanent medical implant can be sold commercially.
-- **Polymer film:** A flexible, engineered plastic sheet used to carry microscopic metal electrodes and electrical traces.
-- **Subdural:** Positioned beneath the dura mater directly on top of the brain surface.
-- **Live readings:** Wireless transmission of recorded measurements or status data from an internal implant to an external receiver.
+- **510(k):** An FDA review path for moderate-risk medical devices that prove they are just as safe and effective as an already cleared device.
+- **BCI:** Brain-Computer Interface, a device and software system that reads electrical signals from the brain or delivers controlled pulses to restore lost function.
+- **ECoG:** Electrocorticography, recording electrical brain activity directly from the surface of the brain beneath the skull.
+- **EEG:** Electroencephalography, recording electrical brain activity from sensors placed outside the skull on the scalp.
+- **FDA:** The United States Food and Drug Administration, the federal agency that regulates medical device testing, clearance, and approval.
+- **IDE:** Investigational Device Exemption, formal FDA permission required before an unapproved high-risk device can be tested in human clinical trials.
+- **K242618:** The official FDA `510(k)` clearance number granted for Precision Neuroscience's Layer 7-T temporary brain-surface electrode.
+- **PMA:** Pre-Market Approval, the strictest FDA review required before a permanent high-risk medical implant can be sold commercially.

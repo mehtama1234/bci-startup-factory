@@ -1,44 +1,29 @@
 # NeuroOS Universal Interop Hub
 
-> **Category:** Clinical & Operations Software
-> **Summary:** Checks brain-computer interface software bridges against fixed timing ceilings for clock jitter and human-interface input delay, alongside zero-trust raw-stream sandboxing and offline fallback controls.
-> **Primary API Endpoint:** `POST /api/interop/certify`
-> **Live Path:** /p/neuroos-interop/
+> **Summary:** Checks brain-computer interface software bridges against strict limits for cross-device clock sync, cursor input lag, raw brain-wave privacy sandboxing, and offline fallback.
 
-## 1. Step-by-step questions behind cross-platform BCI timing, sandboxing, and offline fallback
+## 1. Just fifteen milliseconds of extra cursor lag makes a brain-controlled pointer overshoot targets and exhaust patients
 
-- **Why 1 — Why can a paralyzed patient not use one brain implant smoothly across a phone, laptop, and tablet?** Every brain-computer interface startup builds its own proprietary protocol to send decoded cursor clicks or keystrokes. When a patient switches from a Windows desktop to an iOS tablet or virtual-reality headset, the bridge breaks or requires custom accessibility workarounds.
-- **Why 2 — Why does a small timing delay ruin cursor control and typing speed?** Human motor feedback loops rely on tight visual confirmation of intended movement. When end-to-end input delay from decoded neural intent to cursor motion exceeds 15 milliseconds on top of neural decoding windows, users overshoot targets, make repeated corrections, and experience rapid mental fatigue.
-- **Why 3 — Why does clock jitter corrupt multi-device neural decoding?** Synchronizing brain recordings with eye trackers, display refreshes, or robotic limbs requires every sensor stream to share a single timebase. If Lab Streaming Layer clock jitter drifts past one millisecond, event-locked brain potentials smear across time bins and decoder accuracy drops sharply.
-- **Why 4 — Why is exposing raw brain waveforms to third-party applications a severe privacy hazard?** Raw neural streams carry involuntary emotional, attention, and clinical biomarkers unrelated to the button a user meant to click. If ordinary consumer apps can subscribe directly to raw voltage streams instead of receiving only the final decoded intent token, any third-party app can harvest private cognitive data.
-- **Why 5 — Why must basic assistive cursor and speech control work completely offline?** Patients who rely on a brain interface to call a caregiver, type emergency messages, or operate a wheelchair cannot lose communication when hospital Wi-Fi drops or a cloud server goes down. Enforcing local offline fallback alongside tight timing and sandboxing keeps daily assistive control reliable.
+- **Why 1 — Why cannot a paralyzed patient use one brain implant smoothly across a phone, laptop, and tablet?** Every brain-computer interface startup builds its own private connection method to turn decoded thoughts into clicks or keystrokes. When a patient moves from a desktop computer to a tablet or headset, the bridge breaks or demands fragile custom workarounds.
+- **Why 2 — Why does a tiny timing delay ruin cursor control and typing speed?** Human hand-eye control relies on rapid visual feedback confirming that a pointer moved where intended. When extra software lag from decoded brain intent to on-screen cursor motion exceeds 15 milliseconds on top of brain decoding time, users overshoot buttons, make constant corrections, and suffer fast mental fatigue.
+- **Why 3 — Why does uneven clock timing corrupt multi-device brain decoding?** Combining brain recordings with eye trackers, screen refreshes, or robotic arms requires every sensor to share one steady clock. If clock timing wobble drifts past 1.0 millisecond, event-linked brain signals smear across time windows and decoding accuracy drops sharply.
+- **Why 4 — Why is letting ordinary apps read raw brain waves a serious privacy danger?** Raw brain voltage streams carry involuntary attention, emotional, and medical signals unrelated to the button a user meant to press. If third-party apps can read raw brain recordings instead of receiving only the final decoded command, any ordinary app could harvest private mental data.
+- **Why 5 — Why must basic cursor and speech control keep working with zero internet connection?** Patients who depend on a brain interface to call a caregiver, type an urgent message, or steer a wheelchair cannot lose their voice when hospital Wi-Fi drops or a cloud server fails. Checking offline operation alongside timing and privacy keeps daily assistive control dependable.
 
-## 2. Exact limits and pass/hold rules verified by NeuroOS Universal Interop Hub
+## 2. Four timing, privacy, and offline limits decide whether a brain interface works reliably across everyday devices
 
-`POST /api/interop/certify` validates incoming JSON hard-stop (rejecting payloads over 1 MiB, non-finite numbers, invalid types, and control characters in `os_bridge_name`) and sets `interop_certified` to `true` only when zero violations occur:
+- **Cross-device clock wobble:** Timing drift across synchronized sensors and computers must stay at 1.0 millisecond or less.
+- **Native input lag:** End-to-end delay from a decoded brain command to a standard operating-system mouse click, cursor move, or keystroke must stay at 15.0 milliseconds or less.
+- **Raw brain-wave privacy sandbox:** Third-party apps must be blocked from reading raw brain voltage streams and receive only the final decoded intent command, while exporting records in a shared brain-interface data format.
+- **Offline local backup:** Basic cursor and speech control must run completely locally without relying on a live internet or cloud connection across all supported operating systems.
 
-- **Lab Streaming Layer clock jitter (`lsl_clock_jitter_ms`):** Must be `<= 1.0` ms across synchronized devices (accepted numeric input `0.0` to `10,000.0` ms).
-- **Human Interface Device input latency (`hid_bridge_latency_ms`):** Must be `<= 15.0` ms from decoded neural intent to native operating-system cursor or switch action (accepted numeric input `0.0` to `100,000.0` ms).
-- **Standardized metadata compliance (`ieee_p2731_compliant`):** Boolean check requiring IEEE P2731 unified brain-computer interface metadata export.
-- **Zero-trust raw-stream sandbox (`raw_stream_sandbox_blocked`):** Boolean check confirming third-party apps receive only intent tokens and cannot read raw neural waveforms.
-- **Offline local-inference fallback (`offline_fallback_verified`):** Boolean check confirming basic cursor and speech control function without live cloud connectivity.
-- **Target OS count and receipt:** Records `supported_os_targets` (integer `1` to `20`, default `4`) and logs each run in SQLite with a `project_id` and `receipt_sha256` digest. Note that the browser screen currently asks only for the two timing measurements and marks the safety and IEEE P2731 booleans as untested.
+## 3. Bench-number checks flag slow bridges early, yet real home use still requires hardware timing tests and security audits
 
-## 3. Where current practice fails and what evidence reviewers require
-
-Most brain-interface software teams measure latency informally on a single developer laptop and grant full raw-stream permissions to every companion app during early pilots, leaving clock drift, privacy leaks, and cloud-outage failures undetected until clinical home deployment. NeuroOS Universal Interop Hub is a software-only bench-number checker whose 1.0 ms and 15.0 ms ceilings are internal working assumptions rather than ratified regulatory standards; it does not connect to hardware or inspect packet captures. Commercial release still requires hardware oscilloscope latency measurements, Bluetooth Special Interest Group qualification for wireless Human Interface Device profiles, operating-system platform certification such as Apple MFi where applicable, and independent penetration testing of the application sandbox.
+Most brain-interface software teams check lag informally on a single developer laptop and hand full raw-stream access to companion apps during early pilots, leaving clock drift, privacy leaks, and cloud-outage failures hidden until patients go home. NeuroOS Universal Interop Hub is a software-only planning checker whose 1.0-millisecond and 15.0-millisecond ceilings are practical working targets rather than formal legal rules; it does not connect to physical implants or inspect live network traffic, and its current browser form only checks the two timing numbers while leaving the privacy and offline checks untested. Commercial release still requires physical oscilloscope lag measurements, wireless Bluetooth qualification for standard mouse-and-keyboard profiles, platform accessory certification for phones and tablets, and independent security testing of the app sandbox.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **BCI (Brain-Computer Interface):** A hardware and software system that translates brain signals into digital control commands such as cursor movement or text entry.
-- **Bluetooth SIG (Special Interest Group):** The industry standards body that qualifies wireless Bluetooth products for compatibility and trademark use.
-- **Clock jitter:** Short-term variation in the timing alignment between two or more digital devices sharing a clock.
-- **Hard-stop:** A software rule where missing, malformed, or out-of-range inputs trigger an error or hold instead of passing.
-- **HID (Human Interface Device):** A standard operating-system input class—used by mice, keyboards, and assistive switches—that computers recognize without custom drivers.
-- **IEEE P2731:** A working standard from the Institute of Electrical and Electronics Engineers defining shared data formats and metadata terms for brain-computer interfaces.
-- **Intent token:** A discrete decoded user command, such as "left click" or "select letter A," stripped of the underlying raw brain-wave recording.
-- **LSL (Lab Streaming Layer):** An open-source networking protocol used in neuroscience labs to synchronize time-stamped data streams across multiple sensors and computers.
-- **MFi (Made for iPhone):** Apple's hardware licensing and certification program for external accessories that connect to iOS devices.
-- **SHA-256:** A tamper-proof hash function that produces a 64-character fingerprint of a record to detect later tampering.
-- **SQLite:** A local single-file relational database used here to record audit runs and receipts.
-- **Zero-trust sandbox:** A security boundary that denies every third-party application access to sensitive raw data by default and exposes only explicitly permitted outputs.
+- **BCI (Brain-Computer Interface):** Hardware and software that translates brain signals into digital actions such as moving a cursor or typing text.
+- **Clock wobble:** Tiny short-term timing shifts between two or more electronic devices trying to share the same clock.
+- **OS (Operating System):** The core software that runs a computer, phone, or tablet—such as Windows, macOS, iOS, or Android—and handles mouse, keyboard, and app permissions.
+- **Privacy sandbox:** A strict software barrier that blocks third-party apps from seeing raw brain waves and exposes only approved commands such as a click or letter choice.

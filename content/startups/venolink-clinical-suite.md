@@ -1,50 +1,41 @@
 # VenoLink Clinical Suite
 
-> **Category:** Clinical & Operations Software
-> **Summary:** Screens brain-vein measurements segment by segment against planned endovascular stent limits alongside 10-year wire fatigue and 3-tesla MRI heating threshold checks.
-> **Primary API Endpoint:** `POST /api/venolink/upload-vessels`
-> **Live Path:** `/p/venolink-clinical-suite/`
+> **Summary:** Screens brain-vein measurements segment by segment against planned blood-vessel implant size limits alongside 10-year wire bending endurance and 3-tesla MRI heating checks.
 
-## 1. Step-by-step questions behind pre-implant vein sizing and chronic mechanical screening
+## 1. A brain vein implant avoids cutting open the skull, yet one narrow bend or weak wire can still block surgery or cause injury
 
-- **Why 1 — Why do endovascular brain-computer interface trials screen out a large share of candidate patients before catheter placement?** Because a sensor-carrying stent placed inside the superior sagittal sinus must match the patient's vein width, narrowing, and bend angles closely; a vein that is too narrow risks blocking blood outflow, while a vein that is too wide prevents electrodes from pressing against the vessel wall.
-- **Why 2 — Why can a single tight bend or narrowed segment along the vein stop an implantation plan?** Because advancing a stent-electrode array around a sharp curve or through a narrowed lumen increases mechanical strain on the vessel wall and can prevent the stent from opening cleanly over the motor cortex.
-- **Why 3 — Why must vessel geometry be evaluated alongside 10-year wire fatigue?** Because every heartbeat and breath flexes the brain and neck slightly, subjecting implanted lead wires to roughly 350 million bending cycles over a 10-year service life; if cyclic strain approaches the metal's endurance limit, wires fracture and the implant stops recording.
-- **Why 4 — Why is 3-tesla MRI radiofrequency heating a critical screening gate for implanted leads?** Because long conductive wires inside a hospital MRI scanner absorb radiofrequency energy and concentrate it as heat at the electrode tips, and warming tissue more than 2.0 °C can injure the surrounding brain or vessel wall.
-- **Why 5 — Why does VenoLink Clinical Suite enforce hard segment-by-segment vessel bounds and hard-stop mechanical/MRI checks before exporting study notes?** Because catching an out-of-window vein segment, an unsafe wire strain margin, or an excessive tip-heating figure on a computer screen prevents unsafe surgical planning and creates a SHA-256 fingerprinted screening record for engineering and hospital teams.
+- **Why 1 — Why do blood-vessel brain-implant trials screen out many volunteers before catheter placement?** A sensor-carrying mesh tube placed inside the brain's main top drainage vein must fit the patient's vein closely. A vein that is too narrow risks blocking blood outflow from the brain, while a vein that is too wide prevents the sensors from pressing firmly against the vessel wall to pick up clear signals.
+- **Why 2 — Why can a single sharp curve or narrowed spot stop an implantation plan?** Guiding a mesh tube around a tight bend or through a narrowed stretch puts mechanical strain on the vein wall and can keep the mesh from opening smoothly right next to the brain's movement center.
+- **Why 3 — Why must vein sizing be reviewed alongside 10-year wire bending endurance?** Every heartbeat and breath flexes the brain and neck slightly, bending implanted lead wires roughly 35 million times per year—350 million cycles over a 10-year service life. If daily bending pushes the metal too close to its cracking limit, wires snap and the implant stops working.
+- **Why 4 — Why is 3-tesla MRI scanner heating a make-or-break safety check for implanted leads?** Long metal wires inside a hospital MRI scanner act as antennas that absorb radio waves and concentrate heat at the electrode tips. Warming surrounding brain tissue or the vein wall by more than 2.0 degrees Celsius can cause permanent tissue injury.
+- **Why 5 — Why does checking every vein segment, wire bending margin, and MRI heating number together protect patients?** Catching an out-of-range vein segment, a thin wire-fatigue cushion, or an unsafe MRI tip temperature on a screen before surgery prevents unsafe placement plans.
 
-## 2. Exact limits and pass/hold rules verified by VenoLink Clinical Suite
+## 2. Three sets of physical limits decide whether a brain vein, lead wire, and MRI profile are safe for implantation
 
-VenoLink Clinical Suite runs vessel sizing on `POST /api/venolink/upload-vessels`, standalone wear and MRI checks on `POST /api/venolink/verify`, and exports via `GET /api/venolink/export.pdf` and `GET /api/venolink/export.zip`:
+VenoLink Clinical Suite evaluates vein measurements alongside 10-year mechanical wear and 3-tesla MRI safety bounds:
 
-- **Venogram vessel sizing (`_parse_vessels_csv`):**
-  - Accepts CSV tables up to `1 MB` and `5,000 rows` with required numeric columns `lumen_diameter_mm` (valid `(0, 100]`), `stenosis_pct` (`[0, 100]`), and `tortuosity_deg` (`[0, 180]`). Rejects blank, non-numeric, or out-of-range cells.
-  - Pass rule across all segments: `min_lumen_diameter_mm >= 2.4 mm`, `max_lumen_diameter_mm <= 6.0 mm`, `max_stenosis_pct <= 35.0%`, and `max_tortuosity_deg <= 65.0°`.
-- **10-year lead mechanical fatigue (`verify_lead_mech_fatigue`):**
-  - Models `35,000,000 * target_service_years` pulsatility cycles (`350,000,000` cycles for 10 years) on `MP35N_COIL` wire with an endurance strain limit of `0.65%`.
-  - Computes `fatigue_safety_factor = effective_endurance / peak_cyclic_strain_pct` (default strain `0.22%` yields `2.95x`; any strain above `0.325%` drops below `2.0x` and triggers `FATIGUE_SF_LOW`).
-  - Pass rules: `fatigue_safety_factor >= 2.0x`, feedthrough helium leak rate `<= 1.0e-8 atm*cm³/s` (MIL-STD-883 Method 1014), bend radius ratio `>= 1.5x`, and anchor pull retention `>= 2.0 N` (ISO 14708-3).
-- **3-tesla MRI RF heating and force screen (`verify_mri_rf_conditional`):**
-  - Compares user-entered `rf_tip_delta_t_c` (default `1.15 °C`) against the `<= 2.0 °C` ceiling (`ASTM_F2182_RF_HEATING_FAIL` above `2.0 °C`). Note: this tool compares the supplied number against the limit and does not calculate electromagnetic heating.
-  - Fixed baseline rules: magnetic displacement force ratio `< 1.0` (ASTM F2052), torque ratio `< 1.0` (ASTM F2213), gradient-induced voltage `< 0.25 V` (ISO/TS 10974), and passive MRI-Safe mode switch verified.
+- **Brain-vein segment sizing limits (checked across every measured segment of a vein scan):**
+  - Minimum inside vein width at least 2.4 millimeters.
+  - Maximum inside vein width at most 6.0 millimeters.
+  - Maximum narrowing inside the vein at most 35.0%.
+  - Maximum sharp bend angle at most 65.0 degrees.
+- **Ten-year lead wire endurance limits:**
+  - Models 350 million heartbeat-and-breathing flex cycles over 10 years on medical-grade cobalt-nickel alloy wire with a 0.65% bending endurance limit.
+  - Safety margin must stay at or above 2.0 times (example peak cyclic stretch of 0.22% gives a 2.95x safety margin; stretch above 0.325% drops below 2.0x and fails).
+  - Sealed implant housing leak rate must stay at or below one hundred-millionth of an atmosphere-cubic-centimeter per second, bend-radius ratio at least 1.5 times, and anchor pull strength at least 2.0 newtons.
+- **Three-tesla MRI scanner heating and force limits:**
+  - Radio-wave warming at the electrode tip must stay at or below 2.0 degrees Celsius (example: 1.15 degrees Celsius). This tool checks an entered test number against the 2.0-degree limit rather than simulating electromagnetic heating itself.
+  - Magnetic pull force ratio below 1.0, magnetic twist ratio below 1.0, scanner-induced stray voltage below 0.25 volts, and passive MRI-safe mode switch verified.
 
-## 3. Where current practice fails and what evidence reviewers require
+## 3. Plain clinic spreadsheets still miss narrow vein bends while real implant safety demands physical bench and MRI tank testing
 
-Hospital teams often review venogram measurements in unvalidated spreadsheets where a single mistyped cell or one narrow segment can be overlooked, while engineers track fatigue and MRI numbers in separate files. VenoLink Clinical Suite is a computer-only screening prototype: its vessel limits are internal design targets, its upload route uses fixed defaults for fatigue and MRI checks, and its study-planning readiness checklist is marked as an unassessed placeholder. Before any human implantation, teams require independent neuroradiologist review of the raw CT or MR venogram, accredited benchtop flex-fatigue testing (ISO 14708-3), physical RF phantom calorimetry (ASTM F2182 and ISO/TS 10974), Institutional Review Board (IRB) approval, and an FDA Investigational Device Exemption (IDE).
+Hospital teams often review vein measurements in unvalidated spreadsheets where a single mistyped cell or narrow bend can be overlooked, while engineers track wire bending endurance and MRI heating in separate files. VenoLink Clinical Suite is a computer-only screening prototype: its vein cutoffs are internal design targets, its vein-upload screen uses fixed defaults for wire endurance and MRI heating, and its study-planning checklist is an unassessed placeholder.
+
+Before implanting any human volunteer, teams still require an independent brain-imaging specialist to read the raw vein scan, accredited physical 350-million-cycle wire bending tests, real MRI radio-wave heat-tank measurements, hospital ethics board approval, and formal FDA permission to begin a human trial.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **Endovascular Stent-Electrode:** A flexible mesh tube carrying recording sensors that is guided through blood vessels to sit next to the brain without opening the skull.
-- **Superior Sagittal Sinus (SSS):** The large vein running front to back along the top midline of the brain, directly adjacent to the motor cortex.
-- **Venogram:** A CT or MRI scan using contrast dye to map the exact size and shape of veins.
-- **Lumen Diameter:** The clear inside width of a blood vessel, measured in millimeters (mm).
-- **Stenosis:** Narrowing of a blood vessel's inside opening, expressed as a percentage.
-- **Tortuosity:** How sharply a blood vessel curves or bends, measured in degrees (°).
-- **MP35N:** A corrosion-resistant nickel-cobalt-chromium-molybdenum alloy widely used for chronic implantable medical leads.
-- **Cyclic Strain and Endurance Limit:** The percentage a wire stretches on each heartbeat or movement cycle, compared with the maximum strain the metal can survive for hundreds of millions of cycles without breaking.
-- **Helium Leak Rate (MIL-STD-883 Method 1014):** A bench test measuring whether microscopic gaps exist in a sealed implant housing, expressed in atmosphere-cubic-centimeters per second (`atm*cm³/s`).
-- **3-Tesla (3T) MRI:** A standard high-field hospital magnetic resonance imaging scanner.
-- **ISO/TS 10974 and ASTM F2182 / F2052 / F2213:** International test standards governing radiofrequency heating, magnetic pull force, torque, and induced voltage on active medical implants inside MRI scanners.
-- **ISO 14708-3:** The international safety standard for active implantable neurostimulators and recording devices.
-- **IRB (Institutional Review Board) and FDA IDE (Investigational Device Exemption):** The hospital ethics board approval and U.S. FDA permission required before testing an unapproved implantable device in human volunteers.
-- **SHA-256 Fingerprint:** A 64-character tamper-check code included in exported ZIP packs that changes if any value in the record is altered.
+- **Endovascular stent-electrode:** A tiny flexible mesh tube carrying brain sensors that is threaded through blood vessels to sit next to the brain's movement center without cutting open the skull.
+- **FDA:** U.S. Food and Drug Administration, the federal agency that reviews safety, bench tests, and human trial requests before an implantable device can be tested in people or sold in the United States.
+- **MRI:** Magnetic resonance imaging, a strong hospital magnet and radio-wave scanner (commonly 3 tesla) that can dangerously heat implanted metal wires if they are not tested and cleared.
+- **Venogram:** A specialized hospital scan using safe contrast dye to map the exact width, narrowing, and bend angles of brain veins.
