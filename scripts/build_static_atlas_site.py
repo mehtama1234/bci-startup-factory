@@ -114,7 +114,8 @@ def build_memos_index(startups: list, links_ours: list, links_peers: list) -> st
   </script>
   <link rel="stylesheet" href="../sd-kit/bci-sense-board.css" />
   <link rel="stylesheet" href="../sd-kit/house-kit/fonts.css" />
-  <link rel="stylesheet" href="../sd-kit/house-kit/tokens.css" />
+  <link rel="stylesheet" href="../kit/tokens.css" />
+  <link rel="stylesheet" href="../sd-kit/kit-bridge-house.css" />
   <link rel="stylesheet" href="../sd-kit/house-kit/components.css" />
   <link rel="stylesheet" href="../sd-kit/house-kit/premium.css" />
   <link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css" />

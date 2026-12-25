@@ -52,6 +52,8 @@ def render_peer_deck(s: dict) -> str:
   <meta name="description" content="Plain-English 8-slide briefing deck on {esc(name)} ({esc(modality)}) covering patient problem, engineering difficulty, unique edge, hospital economics, and verified evidence." />
   <title>{esc(name)} — 8-Slide Plain-English Peer Briefing Deck</title>
   <link rel="stylesheet" href="../sd-kit/tokens.css" />
+  <link rel="stylesheet" href="../kit/tokens.css" />
+  <link rel="stylesheet" href="../sd-kit/kit-bridge-sd.css" />
   <link rel="stylesheet" href="../sd-kit/fonts.css" />
   <link rel="stylesheet" href="../sd-kit/signal-desk-ui.css" />
   <link rel="stylesheet" href="../sd-kit/bci-sense-board.css" />

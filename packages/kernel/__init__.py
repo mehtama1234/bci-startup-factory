@@ -1,6 +1,5 @@
 """Unified Factory Kernel — Layer 1 shared primitives extracted from
-startups-landscape/foundry, finance-technology-platform, mystuff,
-agentic-enterprise-platform, and ai-platform-mesh.
+earlier internal projects and the public ai-platform-mesh project.
 Zero external dependencies (Python 3 stdlib only, with optional psycopg support).
 """
 from .ledger import AuditLedger, LedgerEntry

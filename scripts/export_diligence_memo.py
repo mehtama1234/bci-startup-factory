@@ -160,6 +160,8 @@ def render_memo_html(startup_id: str) -> Optional[str]:
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>6-Layer Diligence Memo · {e(s['name'])} · NeuroForge OS</title>
   <link rel="stylesheet" href="/sd-kit/tokens.css" />
+  <link rel="stylesheet" href="/kit/tokens.css" />
+  <link rel="stylesheet" href="/sd-kit/kit-bridge-sd.css" />
   <link rel="stylesheet" href="/sd-kit/fonts.css" />
   <link rel="stylesheet" href="/sd-kit/signal-desk-ui.css" />
   <link rel="stylesheet" href="/sd-kit/bci-sense-board.css" />

@@ -1,11 +1,12 @@
 import http.server
+import os
 import socketserver
 import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(r"C:\Users\mehta\.gemini\antigravity\scratch\bci-startup-factory\docs")
-OUT_DIR = Path(r"C:\Users\mehta\.gemini\antigravity\brain\73411254-2677-4f51-9c87-02722dc92738")
+ROOT = Path(__file__).resolve().parents[1] / "docs"
+OUT_DIR = Path(os.environ.get("BCI_ARTIFACT_DIR", Path(__file__).resolve().parents[1] / "artifacts" / "screenshots"))
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
