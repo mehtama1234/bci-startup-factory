@@ -12,4 +12,4 @@ Once pushed to `main`:
 
 ## 2. Launch the Live Interactive Gateway on Render
 1. Connect the GitHub repo in Render and select **Blueprint (`render.yaml`)**.
-2. Render builds and boots `python gateway.py` (0 PyPI runtime dependencies, instant cold start), exposing `/`, `/bci-ops/interactive-lab`, `/signal-desk`, `/whitepaper`, `/deck`, `/docs`, `/api/openapi.json`, and all 8 reference BCI startups.
+2. Render builds and boots `python gateway.py` (0 PyPI runtime dependencies, instant cold start), exposing `/`, `/bci-ops/interactive-lab`, `/house-desk`, `/whitepaper`, `/deck`, `/docs`, `/api/openapi.json`, and all 8 reference BCI startups.

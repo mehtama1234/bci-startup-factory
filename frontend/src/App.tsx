@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Dialog, Footer, ProvenanceLine } from "@mehtama1234/signal-desk-ui";
+import { Dialog, Footer, ProvenanceLine } from "house-ui";
 import type { RouteKey } from "./data/bciData";
 import { TopBar } from "./components/TopBar";
 import { OverviewView } from "./components/OverviewView";
@@ -101,7 +101,7 @@ export const App: React.FC = () => {
       </main>
 
       <Footer
-        name="Signal Desk · BCI Startup Factory"
+        name="House Desk · BCI Startup Factory"
         homeHref="/"
         description="Plain-English hardware safety checks, layered cranial cutaways, and printable engineering dossiers for 15 brain-interface startups."
         statusNote="In-silico checks only — not FDA clearance"
@@ -128,7 +128,7 @@ export const App: React.FC = () => {
         provenance={
           <ProvenanceLine
             repo="bci-startup-factory"
-            commit="signal-desk-v0.5"
+            commit="house-ui-v0.5"
             date="2026-12-17"
             onDark
           />

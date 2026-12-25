@@ -7,9 +7,9 @@ import {
   StatusTag,
   Button,
   Card,
-} from "@mehtama1234/signal-desk-ui";
-import { SankeyFlow } from "@mehtama1234/signal-desk-ui/charts";
-import { RevealPair } from "@mehtama1234/signal-desk-ui/story";
+} from "house-ui";
+import { SankeyFlow } from "house-ui/charts";
+import { RevealPair } from "house-ui/story";
 import type { RouteKey } from "../data/bciData";
 
 export interface OverviewViewProps {
@@ -191,7 +191,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ techMode, onNavigate
             beforeTag="illustrative"
             afterTag="reading"
             beforeTagText="Old jargon"
-            afterTagText="Signal Desk wording"
+            afterTagText="House Desk wording"
             what={["old jargon", "plain wording"]}
             left={["ALL GREEN", "100% READY", "SF 1.69x"]}
             arrived={["Computer checks passed", "69% above minimum safety limit", "Waiting on 4 licensed specialists"]}

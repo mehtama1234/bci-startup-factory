@@ -197,7 +197,7 @@
     wrap.innerHTML =
       '<div class="sd-gw-modal" role="dialog" aria-label="Visual legend">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
-      '<span class="sd-gw-kicker" style="margin:0;">Signal Desk · Visual State Key</span>' +
+      '<span class="sd-gw-kicker" style="margin:0;">House Desk · Visual State Key</span>' +
       '<button type="button" class="sd-gw-action" data-sd-close-modal>Keep reading (Esc)</button>' +
       "</div>" +
       '<div style="display:flex;flex-direction:column;gap:8px;">' +

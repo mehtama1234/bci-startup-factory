@@ -1,4 +1,4 @@
-/* Signal Desk UI Workbench Runtime (zero-CDN, pure DOM APIs, WCAG 2.1 AA)
+/* House Desk UI Workbench Runtime (zero-CDN, pure DOM APIs, WCAG 2.1 AA)
    Provides:
    1. Slide-over Evidence Drawer: sfOpenDrawer(opts) / sfCloseDrawer()
    2. Command Palette (Ctrl+K / Cmd+K): quick navigation to /, /app, /deck, /whitepaper, /security, /pilot
@@ -662,7 +662,7 @@
   window.sfCloseDrawer = sfCloseDrawer;
   window.sfOpenCommandPalette = openCommandPalette;
   window.sfRenderBarChart = sfRenderBarChart;
-  window.SignalDeskWorkbench = {
+  window.HouseDeskWorkbench = {
     openDrawer: sfOpenDrawer,
     closeDrawer: sfCloseDrawer,
     openCommandPalette,

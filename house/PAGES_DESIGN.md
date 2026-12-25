@@ -7,7 +7,7 @@ its first button ("Start here: a four-step tour") and two of its app-bar links (
 | Page | How it looked before this pass |
 |---|---|
 | `docs/BCI_PLATFORM_SOLUTION.html` (the four-step tour) | Espresso slab hero, Title Case, about 12 rust marks (buttons, step boxes, chart bars, a rust left-border card), 12.5px bar links, light only. |
-| `docs/memos/index.html` (Companies) | Old Signal Desk frame: espresso band with a rust top edge, 38 links in rust, 11px bar links, light only, no figure. |
+| `docs/memos/index.html` (Companies) | Old House Desk frame: espresso band with a rust top edge, 38 links in rust, 11px bar links, light only, no figure. |
 | `docs/BCI_INTELLIGENCE_ATLAS.html` (Where devices sit) | A long data page (38 company cards, trials, patents). About 900 rust or rust-dark marks, 3,381 text runs under 14px, about 600 targets under 44px, light only. |
 
 Evidence labels: the project's own three (`house/bci-labels.txt`): Public record, Our calculation, Teaching picture.

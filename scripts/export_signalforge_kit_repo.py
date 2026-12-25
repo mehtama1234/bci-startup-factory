@@ -31,7 +31,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "signalforge-kit"
 version = "2.1.0"
-description = "Zero-dependency modular regulated SaaS framework: PBKDF2/JWT/X-API-Key auth, SQLite WAL / Postgres RLS, PDF 1.4 & SHA-256 ZIP dossiers, Auto-MCP, Signal Desk UI Kit, Python & ESM JS/TS SDKs, and CLI."
+description = "Zero-dependency modular regulated SaaS framework: PBKDF2/JWT/X-API-Key auth, SQLite WAL / Postgres RLS, PDF 1.4 & SHA-256 ZIP dossiers, Auto-MCP, House Desk UI Kit, Python & ESM JS/TS SDKs, and CLI."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
@@ -45,18 +45,18 @@ include = ["signalforge*"]
         encoding="utf-8",
     )
 
-    # 3. Standalone package.json (npm-ready for ESM JS/TS SDK + Signal Desk UI assets)
+    # 3. Standalone package.json (npm-ready for ESM JS/TS SDK + House Desk UI assets)
     pkg_json = {
         "name": "@signalforge/kit",
         "version": "2.1.0",
-        "description": "Zero-dependency ESM JS/TS SDK and Signal Desk UI Kit for SignalForge SaaS apps.",
+        "description": "Zero-dependency ESM JS/TS SDK and House Desk UI Kit for SignalForge SaaS apps.",
         "type": "module",
         "main": "./signalforge/sdk.mjs",
         "types": "./signalforge/sdk.d.ts",
         "exports": {
             ".": {"import": "./signalforge/sdk.mjs", "types": "./signalforge/sdk.d.ts"},
-            "./ui/signal-desk.css": "./signalforge/ui/signal-desk.css",
-            "./ui/signal-desk.js": "./signalforge/ui/signal-desk.js",
+            "./ui/house-ui.css": "./signalforge/ui/house-ui.css",
+            "./ui/house-ui.js": "./signalforge/ui/house-ui.js",
         },
         "files": ["signalforge/sdk.mjs", "signalforge/sdk.d.ts", "signalforge/ui/"],
         "license": "MIT",
@@ -365,7 +365,7 @@ if __name__ == "__main__":
     (target_dir / "README.md").write_text(
         """# SignalForge Kit
 
-Zero-dependency, modular, plug-and-play regulated SaaS framework with **Signal Desk UI**, **PBKDF2/JWT/X-API-Key Auth**, **21 CFR Part 11 SHA-256 Audit Ledger**, **PDF 1.4 & Signed ZIP Dossiers**, **Auto-MCP (`POST /mcp` + stdio)**, **Visual App Studio (`/studio`)**, **Enterprise Developer Console (`/portal`)**, **Python & ESM JS/TS SDKs**, and **Cloud Deploy Preflight**.
+Zero-dependency, modular, plug-and-play regulated SaaS framework with **House Desk UI**, **PBKDF2/JWT/X-API-Key Auth**, **21 CFR Part 11 SHA-256 Audit Ledger**, **PDF 1.4 & Signed ZIP Dossiers**, **Auto-MCP (`POST /mcp` + stdio)**, **Visual App Studio (`/studio`)**, **Enterprise Developer Console (`/portal`)**, **Python & ESM JS/TS SDKs**, and **Cloud Deploy Preflight**.
 
 ## Quickstart
 ```bash
@@ -383,7 +383,7 @@ python -m signalforge dev ./apps/my-saas/app.py --port 8400
         encoding="utf-8",
     )
 
-    # 8. Public Signal Desk Documentation Site (GitHub Pages ready: docs/index.html — Editorial Standard)
+    # 8. Public House Desk Documentation Site (GitHub Pages ready: docs/index.html — Editorial Standard)
     docs_dir = target_dir / "docs"
     docs_dir.mkdir(parents=True, exist_ok=True)
     (docs_dir / "index.html").write_text(
@@ -392,7 +392,7 @@ python -m signalforge dev ./apps/my-saas/app.py --port 8400
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SignalForge Kit — Signal Desk Regulated AI SaaS Framework</title>
+  <title>SignalForge Kit — House Desk Regulated AI SaaS Framework</title>
   <style>
     :root { --bg:#f4ede1; --paper:#fbf8f2; --sand:#ece4d5; --ink:#211a16; --muted:#5a5047; --accent:#9b4019; --espresso:#3a2e26; --peach:#e3b98f; --line:#dccfba; --hatch:#7d7268; }
     [data-theme="dark"] { --bg:#1c1815; --paper:#26211d; --sand:#322b25; --ink:#f4ede1; --muted:#c4b8a8; --line:#4a4038; }
@@ -576,7 +576,7 @@ signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
       <h1>Five regulated startups, <em>each with its own math, schematic, and live UX.</em></h1>
       <p class="lead">Every starter ships a domain-specific verification engine, PEP 3333 WSGI entrypoint, bespoke drawing-set schematic, live interactive workbench, two-person specialist sign-off, 12-slide deck, white paper, and self-contained domain test.</p>
       <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-        <a class="btn btn-primary" href="studio-app/index.html">Open SignalForge Studio (React + Signal Desk UI) &rarr;</a>
+        <a class="btn btn-primary" href="studio-app/index.html">Open SignalForge Studio (React + House Desk UI) &rarr;</a>
       </div>
     </section>
 
@@ -666,8 +666,8 @@ signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
     )
 
     # 8c. Export Self-Contained Live Interactive Previews for All 5 Startups into docs/previews/<slug>/
-    css_inline = (target_dir / "signalforge" / "ui" / "signal-desk.css").read_text(encoding="utf-8")
-    js_inline = (target_dir / "signalforge" / "ui" / "signal-desk.js").read_text(encoding="utf-8")
+    css_inline = (target_dir / "signalforge" / "ui" / "house-ui.css").read_text(encoding="utf-8")
+    js_inline = (target_dir / "signalforge" / "ui" / "house-ui.js").read_text(encoding="utf-8")
     previews_root = docs_dir / "previews"
     if previews_root.exists():
         shutil.rmtree(previews_root)
@@ -676,8 +676,8 @@ signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
         p_out.mkdir(parents=True, exist_ok=True)
         for fn in ("index.html", "landing.html", "whitepaper.html", "deck.html"):
             src_html = (ex_dir / slug / fn).read_text(encoding="utf-8")
-            src_html = src_html.replace('<link rel="stylesheet" href="/ui/signal-desk.css" />', f"<style>\n{css_inline}\n</style>")
-            src_html = src_html.replace('<script defer src="/ui/signal-desk.js"></script>', f"<script>\n{js_inline}\n</script>")
+            src_html = src_html.replace('<link rel="stylesheet" href="/ui/house-ui.css" />', f"<style>\n{css_inline}\n</style>")
+            src_html = src_html.replace('<script defer src="/ui/house-ui.js"></script>', f"<script>\n{js_inline}\n</script>")
             src_html = src_html.replace('href="/landing"', 'href="landing.html"')
             src_html = src_html.replace('href="/whitepaper"', 'href="whitepaper.html"')
             src_html = src_html.replace('href="/deck"', 'href="deck.html"')
@@ -698,7 +698,7 @@ signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
 - Zero PyPI runtime dependencies (`python>=3.11` stdlib only)
 - 16 Enterprise Modules: `core`, `runtime`, `evidence`, `keys`, `retention`, `backup`, `outbox`, `billing_ledger`, `onboarding`, `flags`, `incidents`, `approvals`, `control_plane`, `agent_guard`, `residency`, `attestation`, `sentinel`, `registry`
 - 5 Turnkey Non-BCI Vertical Showcases (`finaudit-desk`, `medreg-check`, `iot-telemetry-qc`, `biotrial-vault`, `robosafe-gate`)
-- Signal Desk UI Kit + GitHub Pages Documentation Site (`docs/index.html`)
+- House Desk UI Kit + GitHub Pages Documentation Site (`docs/index.html`)
 """,
         encoding="utf-8",
     )
@@ -739,7 +739,7 @@ twine upload dist/*
 ```
 
 ## 3. Enable GitHub Pages
-- Repository Settings -> Pages -> Source: `main` branch, `/docs` folder -> live Signal Desk docs site!
+- Repository Settings -> Pages -> Source: `main` branch, `/docs` folder -> live House Desk docs site!
 """,
         encoding="utf-8",
     )

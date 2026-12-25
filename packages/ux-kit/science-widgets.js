@@ -1,4 +1,4 @@
-/* Reusable Archival Visual Scientific Instrument Widgets for Signal Desk / UX-Kit.
+/* Reusable Archival Visual Scientific Instrument Widgets for House Desk / UX-Kit.
  * Palette: Warm paper (#faf6ef), warm sand (#f0e8dc), deep espresso ink (#2b2622),
  * muted graphite (#6d655b), hairline (#d8d0c3), rust accent (#9a4a22), hatched refused/escalated zones.
  * Strict rules: DOM-only SVG creation, zero green, zero blue, zero light-rust washes.

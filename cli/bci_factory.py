@@ -1035,7 +1035,7 @@ def _render_landing_html(spec: Dict[str, Any]) -> str:
 </head>
 <body>
   <header class="sd-bar no-print">
-    <a class="sd-brand" href="/">{name} <em>Signal Desk</em></a>
+    <a class="sd-brand" href="/">{name} <em>House Desk</em></a>
     <nav class="sd-nav">
       <a href="/" aria-current="page">Overview</a>
       <a href="/app">Live Workbench</a>
@@ -1090,7 +1090,7 @@ def _render_app_html(spec: Dict[str, Any]) -> str:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{name} — Live BCI Signal Desk Workbench</title>
+  <title>{name} — Live BCI House Desk Workbench</title>
   <style>
 {_shared_standalone_styles()}
     .wrap {{ max-width: 1200px; margin: 0 auto; padding: 20px 20px 48px; }}
@@ -1271,7 +1271,7 @@ def _render_app_html(spec: Dict[str, Any]) -> str:
       box.innerHTML = items.slice(0, 6).map(function (it) {{ return '<div class="hitl-row"><div><strong>' + it.title + '</strong> <span class="sd-state sd-state--waiting">' + it.status + '</span></div><div style="color:var(--muted);margin:4px 0;">' + it.summary + '</div>' + (it.status === 'pending' ? '<div class="btn-row"><button type="button" class="sd-btn sd-btn-primary" onclick="decideHitl(\\'' + it.item_id + '\\',\\'approved\\')">Approve</button><button type="button" class="sd-btn sd-btn-fail" onclick="decideHitl(\\'' + it.item_id + '\\',\\'rejected\\')">Reject</button></div>' : '') + '</div>'; }}).join('');
     }}
     async function decideHitl(id, status) {{
-      await fetch('/api/hitl/decide', {{ method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify({{ item_id: id, status: status, note: 'Signed via Signal Desk Workbench' }}) }});
+      await fetch('/api/hitl/decide', {{ method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify({{ item_id: id, status: status, note: 'Signed via House Desk Workbench' }}) }});
       loadHitl();
     }}
     async function loadDHF() {{ var r = await fetch('/api/regulatory/dhf'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }}

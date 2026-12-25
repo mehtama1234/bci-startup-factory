@@ -48,7 +48,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             onNavigate("overview");
           }}
         >
-          Signal Desk <em>BCI</em>
+          House Desk <em>BCI</em>
         </a>
 
         <nav className="bci-topbar__nav" aria-label="Sections">

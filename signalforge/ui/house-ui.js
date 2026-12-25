@@ -1,4 +1,4 @@
-/* SignalForge Kit — Zero-Build Signal Desk UI Component Library */
+/* SignalForge Kit — Zero-Build House Desk UI Component Library */
 (function (global) {
   function resolveBase(explicitBase) {
     if (explicitBase !== undefined && explicitBase !== null) return String(explicitBase).replace(/\/$/, "");
@@ -157,7 +157,7 @@
         wrap.innerHTML = `
           <div class="sf-modal" role="dialog" aria-label="Keyboard shortcuts and visual legend">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <span class="sf-eyebrow">Signal Desk &middot; Quick Guide</span>
+              <span class="sf-eyebrow">House Desk &middot; Quick Guide</span>
               <button type="button" class="sf-btn sf-btn-sm" onclick="document.getElementById('sfHelpModal').remove()">Close (Esc)</button>
             </div>
             <h3>Visual Legend &amp; Shortcuts</h3>
@@ -263,5 +263,5 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
-  global.SignalDesk = { resolveBase, apiFetch, downloadFile, buildClientPdf, downloadJsonBundle, mountAuthBar, renderReceipt, scrubEdfHeader, scrubCsvPhi, initEditorialChrome };
+  global.HouseDesk = { resolveBase, apiFetch, downloadFile, buildClientPdf, downloadJsonBundle, mountAuthBar, renderReceipt, scrubEdfHeader, scrubCsvPhi, initEditorialChrome };
 })(window);

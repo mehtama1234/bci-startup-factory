@@ -211,9 +211,9 @@ def build_unified_fleet_server(
                     if sub in page_map and (vdir / page_map[sub]).is_file():
                         vhtml = (vdir / page_map[sub]).read_text(encoding="utf-8")
                         if sub == "/":
-                            vhtml = vhtml.replace('SignalDesk.apiFetch("/api/', f'SignalDesk.apiFetch("/v/{vslug}/api/')
-                            vhtml = vhtml.replace("SignalDesk.downloadFile('/api/", f"SignalDesk.downloadFile('/v/{vslug}/api/")
-                            vhtml = vhtml.replace('SignalDesk.mountAuthBar("#authHost", {', f'SignalDesk.mountAuthBar("#authHost", {{ base: "/v/{vslug}", ')
+                            vhtml = vhtml.replace('HouseDesk.apiFetch("/api/', f'HouseDesk.apiFetch("/v/{vslug}/api/')
+                            vhtml = vhtml.replace("HouseDesk.downloadFile('/api/", f"HouseDesk.downloadFile('/v/{vslug}/api/")
+                            vhtml = vhtml.replace('HouseDesk.mountAuthBar("#authHost", {', f'HouseDesk.mountAuthBar("#authHost", {{ base: "/v/{vslug}", ')
                         self._send_html(200, vhtml.encode("utf-8"), req_id)
                         return
                 ventry = mounted_ventures.get(vslug)
@@ -583,7 +583,7 @@ def build_unified_fleet_server(
                 self._send_html(200, ex_file.read_bytes(), req_id)
                 return
 
-            if method == "GET" and full_path in ("/ui/signal-desk.css", "/ui/signal-desk.js"):
+            if method == "GET" and full_path in ("/ui/house-ui.css", "/ui/house-ui.js"):
                 fname = full_path.split("/")[-1]
                 asset = FACTORY_ROOT / "signalforge" / "ui" / fname
                 ctype = "text/css; charset=utf-8" if fname.endswith(".css") else "application/javascript; charset=utf-8"
@@ -1173,7 +1173,7 @@ def build_unified_fleet_server(
                         "subsystems": [
                             {"name": "Unified 41-Service Holdings Fleet", "endpoint": "/", "status": "OPERATIONAL"},
                             {"name": "5 Generated 2026 Pain-Point Ventures (#41-#45)", "endpoint": "/v/<slug>/landing", "status": "OPERATIONAL"},
-                            {"name": "Signal Desk App Studio", "endpoint": "/studio", "status": "OPERATIONAL"},
+                            {"name": "House Desk App Studio", "endpoint": "/studio", "status": "OPERATIONAL"},
                             {"name": "Multi-App Compliance Orchestrator & HITL", "endpoint": "/orchestrator", "status": "OPERATIONAL"},
                             {"name": "Enterprise Developer Console", "endpoint": "/portal", "status": "OPERATIONAL"},
                             {"name": "OpenAPI 3.1 Explorer (167 Paths)", "endpoint": "/docs", "status": "OPERATIONAL"},
@@ -1271,8 +1271,8 @@ def build_unified_fleet_server(
                 self._send_binary(200, zbytes, "application/zip", fname, req_id)
                 return
 
-            if method == "GET" and full_path == "/ui/signal-desk.css":
-                c_bytes = (FACTORY_ROOT / "signalforge" / "ui" / "signal-desk.css").read_bytes()
+            if method == "GET" and full_path == "/ui/house-ui.css":
+                c_bytes = (FACTORY_ROOT / "signalforge" / "ui" / "house-ui.css").read_bytes()
                 self.send_response(200)
                 for k, v in build_security_headers(req_id).items():
                     self.send_header(k, v)
@@ -1282,8 +1282,8 @@ def build_unified_fleet_server(
                 self.wfile.write(c_bytes)
                 return
 
-            if method == "GET" and full_path == "/ui/signal-desk.js":
-                j_bytes = (FACTORY_ROOT / "signalforge" / "ui" / "signal-desk.js").read_bytes()
+            if method == "GET" and full_path == "/ui/house-ui.js":
+                j_bytes = (FACTORY_ROOT / "signalforge" / "ui" / "house-ui.js").read_bytes()
                 self.send_response(200)
                 for k, v in build_security_headers(req_id).items():
                     self.send_header(k, v)

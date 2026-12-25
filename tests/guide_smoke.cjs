@@ -15,7 +15,7 @@ function loadPlaywright() {
   try {
     return require('playwright');
   } catch (err) {
-    const fallback = path.resolve(ROOT, '../signal-desk-ui/node_modules/playwright');
+    const fallback = path.resolve(ROOT, '../house-ui/node_modules/playwright');
     if (fs.existsSync(fallback)) return require(fallback);
     throw err;
   }

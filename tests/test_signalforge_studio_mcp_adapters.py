@@ -1,4 +1,4 @@
-"""30th Verification Suite: Signal Desk App Studio (/studio + ZIP Generator), Auto-MCP (POST /mcp), Production Adapters (deploy --check) & Standalone signalforge-kit Repo Export."""
+"""30th Verification Suite: House Desk App Studio (/studio + ZIP Generator), Auto-MCP (POST /mcp), Production Adapters (deploy --check) & Standalone signalforge-kit Repo Export."""
 from __future__ import annotations
 
 import http.client
@@ -125,7 +125,7 @@ def main() -> None:
             srv.shutdown()
             srv.server_close()
 
-    print("[PASS] 30th suite passed: Signal Desk App Studio (/studio + ZIP), Auto-MCP (POST /mcp), deploy --check & standalone signalforge-kit repo verified E2E.")
+    print("[PASS] 30th suite passed: House Desk App Studio (/studio + ZIP), Auto-MCP (POST /mcp), deploy --check & standalone signalforge-kit repo verified E2E.")
 
 
 if __name__ == "__main__":

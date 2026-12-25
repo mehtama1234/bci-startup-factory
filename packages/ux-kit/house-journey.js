@@ -1,4 +1,4 @@
-/* Signal Desk Guided 4-Step Operator Journey Bar (zero-CDN, pure DOM APIs, WCAG 2.1 AA, 390px-safe)
+/* House Desk Guided 4-Step Operator Journey Bar (zero-CDN, pure DOM APIs, WCAG 2.1 AA, 390px-safe)
    Exposes:
      window.sfMountJourney(container, steps)
      window.sfCompleteJourneyStep(container, idx)

@@ -24,7 +24,7 @@ def sync_all() -> dict:
         ROOT / "docs" / "NEUROFORGE_WHITEPAPER.html",
         ROOT / "docs" / "NEUROFORGE_DECK.html",
         ROOT / "docs" / "ONE_PAGER.html",
-        ROOT / "docs" / "SIGNAL_DESK.html",
+        ROOT / "docs" / "HOUSE_DESK.html",
         ROOT / "docs" / "MCP_EXPLORER.html",
     ]
     updated = []

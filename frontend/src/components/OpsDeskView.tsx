@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Banner, BoundaryNote, Button, Card, StatusTag } from "@mehtama1234/signal-desk-ui";
+import { Banner, BoundaryNote, Button, Card, StatusTag } from "house-ui";
 import { OPS_MODULES, type OpsModule } from "../data/bciData";
 
 export interface OpsDeskViewProps {

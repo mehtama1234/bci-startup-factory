@@ -1,7 +1,7 @@
 # Claude Handoff Brief: NeuroForge BCI — Premium Wow Design, Data Visualization, 2.5D Illustration & Product UX Pass
 
 > **Quick-Start Prompt to Paste into Claude:**
-> *"Read `CLAUDE_PREMIUM_WOW_HANDOFF.md` in `the repository root` completely before making any edits. Execute all 5 workstreams cleanly using the existing NeuroForge Coffee Espresso & Warm Cream design system, plain everyday zero-background English, and Signal Desk UI icons/components. After editing, run all 3 verification suites (`scripts/audit_platform_release.py`, `tests/verify_bci_atlas.py`, and `tests/verify_fullstack_production.py`) plus DPR-2 desktop (`1440x900`) and mobile (`390x844`) visual checks until everything passes with 0 errors, 0 broken links, 0 clichés, and 0px mobile overflow."*
+> *"Read `CLAUDE_PREMIUM_WOW_HANDOFF.md` in `the repository root` completely before making any edits. Execute all 5 workstreams cleanly using the existing NeuroForge Coffee Espresso & Warm Cream design system, plain everyday zero-background English, and House Desk UI icons/components. After editing, run all 3 verification suites (`scripts/audit_platform_release.py`, `tests/verify_bci_atlas.py`, and `tests/verify_fullstack_production.py`) plus DPR-2 desktop (`1440x900`) and mobile (`390x844`) visual checks until everything passes with 0 errors, 0 broken links, 0 clichés, and 0px mobile overflow."*
 
 ---
 
@@ -30,7 +30,7 @@
   - **38 Standalone Diligence Memos** in `docs/memos/` (`15` studio + `23` peers) + `docs/memos/index.html`
   - **Canonical Data:** `docs/atlas_data/startups.json` (all 38 companies with `coordinates_2x2`, `playbook`, `regulatory_pathway`, `stage_summary`, `provenance`) plus patent, literature, clinical trial, and CMS billing JSON datasets in `docs/atlas_data/`.
   - **Shared Frontend Kit (`docs/sd-kit/`):**
-    - `tokens.css`, `fonts.css`, `signal-desk-ui.css`, `bci-sense-board.css`
+    - `tokens.css`, `fonts.css`, `house-kit.css`, `bci-sense-board.css`
     - `sense-cmdk.js` (universal `New Here? 6 Plain Facts` zero-background drawer + `⌘K` Quick Jump)
     - `sense-cloud.js` (persistent Live Workspace Account Pill, Visual Save & Share Modal, `?run=<id>` Shared Run Banner + 1-click Forking, cross-tab theme sync, live footer status)
     - **160+ SVG Icons** in `docs/sd-kit/icons/` (e.g., `cpu.svg`, `compass.svg`, `scale.svg`, `shield-check.svg`, `chart.svg`, `line-chart.svg`, `scatter.svg`, `gauge.svg`, `flow.svg`, `layers.svg`, `pulse.svg`, `thermometer.svg`, `building.svg`, `briefcase.svg`, `team.svg`, `verified.svg`, `warning.svg`, `view-3d.svg`, etc.)
@@ -99,7 +99,7 @@ Replace any dense text-only blocks with **purpose-built, responsive, inline Coff
 2. **Hospital Margin Waterfall Charts (SVG)**: Visual step-by-step bars showing `Medicare Base DRG` + `NTAP Add-On` − `Implant Price` − `Operating Room Cost` = `Net Hospital Margin` (positive vs. negative).
 3. **Thermal & Power Budget Stacked Bars (SVG)**: Visual comparison of `Uncompressed Radio (118 mW — FAILS 2.0 °C)` vs. `18× On-Chip Compression (22.8 mW — SAFE)` with a clear dashed `35 mW` safety threshold line.
 4. **3-Wave Cash Ladder & 2026–2031 Horizon Gantt Diagrams (SVG)**: Crisp multi-track visual timelines with milestone diamonds and clear axis ticks.
-5. **Consistent Signal Desk Iconography**: Use `docs/sd-kit/icons/*.svg` via `<span class="sd-ico">` across every section header, KPI card, diagram legend, and slide kicker—never mix raw emojis (`🚀`, `🔥`, `💡`) into the UI.
+5. **Consistent House Desk Iconography**: Use `docs/sd-kit/icons/*.svg` via `<span class="sd-ico">` across every section header, KPI card, diagram legend, and slide kicker—never mix raw emojis (`🚀`, `🔥`, `💡`) into the UI.
 
 ---
 
