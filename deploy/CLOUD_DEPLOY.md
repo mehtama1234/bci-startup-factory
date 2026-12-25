@@ -1,38 +1,58 @@
-# NeuroForge OS — 1-Click Cloud Production Deployment Guide
+# NeuroForge OS — Production Cloud Deployment Guide
 
-NeuroForge OS runs all **9 flagship BCI startups**, **32 interactive HTML workbenches**, **82 MCP tools**, **Multi-Tenant PBKDF2 Auth + API Keys**, **Async Neural Compute Worker**, and **Prometheus `/metrics`** inside a single zero-PyPI-dependency Python 3.12 container.
+NeuroForge OS packages all **61 BCI startups** (15 gateway reference startups and 46 standalone flagship services), **183 `bci_*` domain packages**, multi-tenant PBKDF2 authentication with scoped API keys, an asynchronous neural compute worker, and Prometheus `/metrics` inside a single zero-PyPI-dependency Python 3.11+ container.
 
-## 1. Local Docker Compose (With Persistent Volume)
+## Run NeuroForge OS Locally with Docker Compose and Persistent Storage
+
+Docker Compose builds the root image, binds port `8200` on the host, and attaches a named `neuroforge_data` volume at `/data/neuroforge` so tenant databases and job histories survive container restarts.
+
 ```bash
 docker compose up --build -d
-# Live at http://localhost:8200/  |  Auth & Jobs: http://localhost:8200/bci-ops/workspace  |  Metrics: http://localhost:8200/metrics
 ```
 
-## 2. Google Cloud Run (1 Command)
+Verify the local gateway after startup:
+
+- Control Tower: `http://localhost:8200/`
+- Workspace authentication and compute jobs: `http://localhost:8200/bci-ops/workspace`
+- Prometheus telemetry: `http://localhost:8200/metrics`
+- Health probe: `http://localhost:8200/health`
+
+## Deploy the Single Container to Google Cloud Run in One Command
+
+Google Cloud Run builds directly from the repository `Dockerfile`, serves traffic on port `8080` by default (or port `8200` when overriding the entrypoint to `gateway.py`), and scales down when idle.
+
 ```bash
 gcloud run deploy neuroforge-os \
   --source . \
   --region us-west1 \
   --allow-unauthenticated \
-  --port 8200 \
+  --port 8080 \
   --set-env-vars "NEUROFORGE_AUTH_SECRET=$(openssl rand -hex 32),NEUROFORGE_RATE_LIMIT_RPM=600"
 ```
 
-## 3. Fly.io (With Persistent Volume + Automatic HTTPS)
+## Deploy to Fly.io with Automatic HTTPS and a Mounted Data Volume
+
+The root `fly.toml` runs `sense-silicon-bci-os` in region `sjc` on internal port `8080`, forces HTTPS, polls `/api/v1/health` every 30 seconds, and mounts volume `sense_silicon_data` at `/data`.
+
 ```bash
-fly volumes create neuroforge_data --size 5 --region sjc
+fly volumes create sense_silicon_data --size 5 --region sjc
 fly secrets set NEUROFORGE_AUTH_SECRET="$(openssl rand -hex 32)"
 fly deploy
 ```
 
-## 4. Render (1-Click Blueprint)
-Connect `https://github.com/mehtama1234/bci-startup-factory` in the Render Dashboard — `render.yaml` automatically provisions the Docker web service, persistent 5 GB `/data/neuroforge` disk, `/health` probe, and generated `NEUROFORGE_AUTH_SECRET`.
+## Provision Production Hosting on Render Using the Repository Blueprint
 
-## Required Production Environment Variables
+Connect `https://github.com/mehtama1234/bci-startup-factory` in the Render Dashboard and select **New Blueprint Instance** using the root `render.yaml`. Render builds the root `Dockerfile`, mounts a 1 GB persistent disk at `/data`, sets `NEUROFORGE_PLATFORM_DB=/data/bci_platform.db`, enforces `NEUROFORGE_RATE_LIMIT_RPM=600`, and monitors `/api/v1/health`.
+
+## Configure Required and Optional Production Environment Variables
+
 | Variable | Purpose | Default |
 |---|---|---|
-| `PORT` | HTTP bind port (`0.0.0.0:$PORT`) | `8200` |
-| `SF_DATA_DIR` | Persistent directory for auth SQLite, jobs SQLite, & tenant uploads | `./.data` |
-| `NEUROFORGE_AUTH_SECRET` | HMAC signing secret for sessions & `nf_live_...` API keys | **Set in prod!** |
-| `NEUROFORGE_RATE_LIMIT_RPM` | Per-IP / per-API-key token-bucket rate limit | `600` |
-| `NEUROFORGE_CORS_ORIGINS` | Allowed CORS origin(s) for browser frontends | `*` |
+| `PORT` | HTTP bind port (`0.0.0.0:$PORT`) | `8080` (`Dockerfile`) / `8200` (`docker-compose.yml`) |
+| `NEUROFORGE_PLATFORM_DB` | SQLite database path for the primary platform container | `/data/bci_platform.db` |
+| `SF_DATA_DIR` | Persistent directory for gateway auth SQLite, job queues, and tenant uploads | `/data/neuroforge` |
+| `NEUROFORGE_AUTH_SECRET` | HMAC signing secret for user sessions and `nf_live_...` API keys | Set 32-byte random hex in production |
+| `NEUROFORGE_RATE_LIMIT_RPM` | Per-IP and per-API-key token-bucket rate limit (requests per minute) | `600` |
+| `NEUROFORGE_CORS_ORIGINS` | Allowed browser origins for cross-origin API calls | `*` |
+| `STRIPE_SECRET_KEY` | Optional live or test Stripe secret key for team and enterprise billing | Unset |
+| `RESEND_API_KEY` | Optional Resend API key for transactional password reset and pilot emails | Unset |

@@ -1,21 +1,47 @@
-# NeuroForge OS v3.0 — North Star Vision & Architecture Charter
+# NeuroForge OS v3.0 — Neural Operating System Architecture Charter
 
-> **Milestone**: **151 `bci_*` Domain Packages · 160 BCI MCP Tools · 54 Live HTML Routes · 15 Flagship Startups · 60 Frontier Neurotech Leaders · 0 Third-Party PyPI Runtime Dependencies**
+NeuroForge OS v3.0 marked the **151 `bci_*` package / 160 MCP tool** milestone on the path to today's **61-startup, 183-package** platform, standardizing surgical precision, cross-vendor device interoperability, and fleet-wide certification with **zero third-party PyPI runtime dependencies**.
 
-## 1. The v3.0 Inflection: From *In-Silico* Foundry to Autonomous Neural Operating System
-NeuroForge OS v1.0 proved that a plain-English BCI vision can be compiled into a physics-checked, FDA-dossier-backed startup scaffold. NeuroForge OS v2.0–v2.5 closed the end-to-end engineering, regulatory, reimbursement, and clinical operations loop across 148 packages and 156 MCP tools (Coupled Physics-to-P&L Co-Design, Monte Carlo FIH Risk, US medical cybersecurity law Cyber/full software parts list, BIDS/NWB Procrustes Drift Calibration, Global Neurorights, ISO 10993 Biocompat, 10-Yr Lead Fatigue, 1.5T/3.0T MRI RF, Home Caregiver Ops, FDA 522 RWE, S1 Tactile ICMS, Opto/Sono AAV Gene Safety, Neuromorphic ASICs, Psychiatric Biomarker DBS, Stroke Neuroplasticity, and FSCV Neurochemical Sensing).
+## Advance from In-Silico Foundry Checks to a Clinical Neural OS Standard
 
-**NeuroForge OS v3.0** charters the next horizon: **standardizing the full stack of a clinical-grade Neural Operating System (Neural OS)** so any BCI startup can go from concept to robotic micro-surgical deployment, cross-OS assistive interoperability, and multi-center fleet surveillance without rebuilding foundational safety infrastructure.
+Earlier releases closed the engineering, regulatory, reimbursement, and clinical operations loop across 148 packages and 156 MCP tools—covering coupled physics-to-P&L co-design, Monte Carlo first-in-human risk, FDA medical cybersecurity and software bill of materials (SBOM) checks, BIDS/NWB Procrustes drift calibration, global neurorights, ISO 10993 biocompatibility, 10-year lead fatigue, 1.5T/3.0T MRI RF heating, home caregiver operations, FDA 522 post-market evidence, S1 tactile stimulation, gene therapy safety, neuromorphic ASICs, psychiatric DBS biomarkers, stroke neuroplasticity, and FSCV neurochemical sensing.
 
-## 2. Four Pillars of NeuroForge OS v3.0
-1. **Robotic Micro-Surgical Precision & Vessel Avoidance (`bci_surgical_nav_robot`, MCP #157)**
-   - Enforces sub-half-millimeter optical-to-MRI fiducial registration (`<= 0.50 mm` RMSE), pial vasculature clearance (`>= 0.25 mm`), real-time brain-pulsatility tracking (`<= 12 ms`), pial dimpling limits (`<= 0.40 mm`), and emergency retraction (`<= 50 ms`).
-2. **Cross-Vendor Neural OS Interoperability & Zero-Trust Intent Sandbox (`bci_neural_os_sdk_interop`, MCP #158)**
-   - Enforces IEEE P2731 metadata compliance, LSL clock jitter (`<= 1.0 ms`), native iOS/macOS/Windows/Android HID Switch-Control bridge latency (`<= 15 ms`), offline fallback resilience, and zero-trust app sandboxing (blocking raw neural waveform exfiltration while exposing only consented intent vectors).
-3. **Fleet-Wide Clinical Readiness Orchestration (`bci_v3_northstar_cert`, MCP #159)**
-   - Continuously audits the entire 15-startup fleet across v2.1–v3.0 pillars (Cyber US medical cybersecurity law, ISO 10993, MRI RF, Home Caregiver, Robotic Surgery, Neural OS Interop) with deterministic SHA-256 attestations.
-4. **Tamper-Evident 160-Tool / 151-Package v3.0 North Star Certification (`bci_certify_v3_160_tool_northstar`, MCP #160)**
-   - Emits a cryptographically hashed v3.0 platform certificate verified by `cli/bci_doctor.py`, `deploy/deploy_check.py`, and the 17-suite CI gate.
+Version 3.0 standardizes the shared clinical Neural Operating System layer so any BCI program can verify surgical navigation, assistive operating-system bridges, and multi-center fleet readiness without rebuilding safety infrastructure from scratch.
 
-## 3. Truth-in-Evidence Charter
-All NeuroForge OS v3.0 verifications, certificates, and fleet readiness scores are deterministic *in-silico* engineering checks—never FDA clearance, ISO 17025 lab accreditation, hospital ethics review board approval, or clinical efficacy claims.
+## Enforce Robotic Surgical Precision and Vessel Clearance Thresholds
+
+The `bci_surgical_nav_robot` module (MCP #157) enforces five deterministic micro-surgical tolerances before clearing an automated insertion plan:
+
+- Optical-to-MRI fiducial registration error: `<= 0.50 mm` RMSE.
+- Surface pial blood-vessel clearance: `>= 0.25 mm`.
+- Real-time brain-pulsatility tracking latency: `<= 12 ms`.
+- Pial surface dimpling limit during insertion: `<= 0.40 mm`.
+- Emergency needle retraction time: `<= 50 ms`.
+
+## Standardize Cross-Vendor Neural OS Interoperability and App Sandboxing
+
+The `bci_neural_os_sdk_interop` module (MCP #158) checks five interoperability and privacy controls across clinical and consumer assistive targets:
+
+- IEEE P2731 metadata compliance for portable BCI session descriptors.
+- Lab Streaming Layer (LSL) clock synchronization jitter: `<= 1.0 ms`.
+- Native iOS, macOS, Windows, and Android HID Switch-Control bridge latency: `<= 15 ms`.
+- Verified offline fallback behavior when cloud connectivity drops.
+- Zero-trust application sandboxing that blocks raw neural waveform export and exposes only consented intent vectors.
+
+## Automate Fleet Readiness Audits and Tamper-Evident Platform Certificates
+
+| Pillar | Package / Tool | Verified Scope |
+|---|---|---|
+| Fleet Readiness Orchestration | `bci_v3_northstar_cert` (MCP #159) | Audits all 15 flagship gateway startups across cybersecurity, ISO 10993, MRI RF, caregiver ops, robotic surgery, and Neural OS interop with SHA-256 attestations |
+| Platform Release Certification | `bci_certify_v3_160_tool_northstar` (MCP #160) | Emits a cryptographically hashed v3.0 platform certificate checked by `cli/bci_doctor.py`, `deploy/deploy_check.py`, and CI |
+
+Run the local verification commands to reproduce the platform certificate:
+
+```bash
+python cli/bci_doctor.py
+python deploy/deploy_check.py
+```
+
+## Maintain Strict Truth-in-Evidence Boundaries Across All v3.0 Audits
+
+All NeuroForge OS v3.0 audits, readiness scores, and SHA-256 certificates are deterministic *in-silico* engineering verifications. They are not FDA clearance, ISO 17025 laboratory accreditation, hospital ethics review board approval, or clinical efficacy claims.
