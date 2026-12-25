@@ -551,6 +551,10 @@ class FactoryAppServer:
                         rel = path[len("/ux-kit/"):]
                         if ".." not in rel and self._serve_file(parent.factory_root / "packages" / "ux-kit" / rel):
                             return
+                    if path.startswith("/sd-kit/"):
+                        rel = path[len("/sd-kit/"):]
+                        if ".." not in rel and self._serve_file(parent.factory_root / "docs" / "sd-kit" / rel):
+                            return
                     if path.startswith("/deck-kit/"):
                         rel = path[len("/deck-kit/"):]
                         if ".." not in rel and self._serve_file(parent.factory_root / "packages" / "deck-kit" / rel):

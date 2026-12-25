@@ -436,10 +436,24 @@ def _upgrade_6_course_lectures() -> int:
     return count
 
 
+def _upgrade_15_hardware_landings() -> int:
+    count = 0
+    for app_dir in sorted((ROOT / "apps").iterdir()):
+        lp = app_dir / "landing.html"
+        if not lp.is_file():
+            continue
+        txt = lp.read_text(encoding="utf-8", errors="ignore")
+        txt = _inject_in_head(txt, _house_kit_head_links("/"))
+        lp.write_text(txt, encoding="utf-8")
+        count += 1
+    return count
+
+
 def main() -> None:
     fleet_fig = _build_fleet_hub_25d_figure()
     figs = _extract_startup_25d_figures(fleet_fig)
     _upgrade_fleet_hub_paper_and_deck(fleet_fig)
+    n_hw = _upgrade_15_hardware_landings()
     n_sw = _upgrade_46_software_landings(figs)
     n_lean = _upgrade_61_lean_briefs(figs)
     n_sota = _upgrade_61_sota_surveys(figs)
@@ -450,6 +464,7 @@ def main() -> None:
                 "status": "OK",
                 "startup_25d_figures_available": len(figs),
                 "fleet_hub_paper_and_deck_upgraded": True,
+                "hardware_landings_upgraded": n_hw,
                 "software_landings_upgraded": n_sw,
                 "lean_briefs_upgraded": n_lean,
                 "sota_surveys_upgraded": n_sota,

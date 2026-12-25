@@ -819,9 +819,16 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
             path = parsed.path
             query = parse_qs(parsed.query)
 
-            # Software product screens: /products/<slug>/ opens the real screen and API under /p/<slug>/.
+            # Software product screens: /products/<slug>/landing serves the bespoke landing page; /products/<slug>/ opens /p/<slug>/.
             if path.startswith("/products/"):
-                seg = path[len("/products/"):].strip("/").split("/")[0]
+                segs = [s for s in path[len("/products/"):].strip("/").split("/") if s]
+                seg = segs[0] if segs else ""
+                sub = segs[1] if len(segs) > 1 else ""
+                if method == "GET" and seg and sub in ("landing", "landing.html"):
+                    landing_file = FACTORY_ROOT / "products" / seg / "landing.html"
+                    if landing_file.is_file():
+                        self._send_bytes(200, landing_file.read_bytes(), "text/html; charset=utf-8")
+                        return
                 if seg and (FACTORY_ROOT / "products" / seg / "index.html").is_file() and seg in _fleet_slugs():
                     self._send_bytes(302, b"", "text/plain; charset=utf-8", {"Location": f"/p/{seg}/"})
                     return
@@ -1101,9 +1108,16 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_bytes(200, vb_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
-            # Unified single-server launcher for all 15 hardware studio apps (/apps/<id>) & 45 software startup screens (/products/<id>)
+            # Unified single-server launcher for all 15 hardware studio apps (/apps/<id>[/landing]) & 46 software startup screens (/products/<id>[/landing])
             if method == "GET" and path.startswith("/apps/"):
-                seg = path[len("/apps/"):].strip("/").split("/")[0]
+                segs = [s for s in path[len("/apps/"):].strip("/").split("/") if s]
+                seg = segs[0] if segs else ""
+                sub = segs[1] if len(segs) > 1 else ""
+                if seg and sub in ("landing", "landing.html"):
+                    landing_file = FACTORY_ROOT / "apps" / seg / "landing.html"
+                    if landing_file.is_file():
+                        self._send_bytes(200, landing_file.read_bytes(), "text/html; charset=utf-8")
+                        return
                 app_file = FACTORY_ROOT / "apps" / seg / "app.html"
                 if seg and app_file.is_file():
                     html_txt = app_file.read_text(encoding="utf-8")
@@ -1113,7 +1127,14 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     return
 
             if method == "GET" and path.startswith("/products/"):
-                seg = path[len("/products/"):].strip("/").split("/")[0]
+                segs = [s for s in path[len("/products/"):].strip("/").split("/") if s]
+                seg = segs[0] if segs else ""
+                sub = segs[1] if len(segs) > 1 else ""
+                if seg and sub in ("landing", "landing.html"):
+                    landing_file = FACTORY_ROOT / "products" / seg / "landing.html"
+                    if landing_file.is_file():
+                        self._send_bytes(200, landing_file.read_bytes(), "text/html; charset=utf-8")
+                        return
                 prod_file = FACTORY_ROOT / "products" / seg / "index.html"
                 if seg and prod_file.is_file():
                     html_txt = prod_file.read_text(encoding="utf-8")
@@ -3497,10 +3518,14 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_json(400, {"ok": False, "error": str(exc)})
                 return
 
-            # Static shared kits
-            if method == "GET" and (path.startswith("/ux-kit/") or path.startswith("/deck-kit/")):
-                prefix = "/ux-kit/" if path.startswith("/ux-kit/") else "/deck-kit/"
-                kit_root = (FACTORY_ROOT / "packages" / prefix.strip("/")).resolve()
+            # Static shared kits + Sense-to-Silicon House-Kit (/sd-kit/*)
+            if method == "GET" and (path.startswith("/ux-kit/") or path.startswith("/deck-kit/") or path.startswith("/sd-kit/")):
+                if path.startswith("/sd-kit/"):
+                    prefix = "/sd-kit/"
+                    kit_root = (FACTORY_ROOT / "docs" / "sd-kit").resolve()
+                else:
+                    prefix = "/ux-kit/" if path.startswith("/ux-kit/") else "/deck-kit/"
+                    kit_root = (FACTORY_ROOT / "packages" / prefix.strip("/")).resolve()
                 rel = path[len(prefix):].lstrip("/")
                 if rel:
                     target = (kit_root / rel).resolve()
@@ -3512,14 +3537,32 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                             ".woff2": "font/woff2",
                             ".json": "application/json; charset=utf-8",
                             ".png": "image/png",
+                            ".jpg": "image/jpeg",
+                            ".jpeg": "image/jpeg",
                         }
                         self._send_bytes(200, target.read_bytes(), ctypes.get(target.suffix.lower(), "application/octet-stream"))
                         return
                 self._send_json(404, {"error": "not_found", "path": path})
                 return
 
-            # Route /<slug>/* to the corresponding in-process BCI startup
+            # Unified 61-startup landing pages (/apps/<slug>/landing and /products/<slug>/landing)
             parts = [p for p in path.split("/") if p]
+            if method == "GET" and len(parts) == 3 and parts[0] in ("apps", "products") and parts[2] in ("landing", "landing.html"):
+                slug_cand = parts[1]
+                base_dir = (FACTORY_ROOT / parts[0]).resolve()
+                landing_file = (base_dir / slug_cand / "landing.html").resolve()
+                if base_dir in landing_file.parents and landing_file.is_file():
+                    self._send_bytes(200, landing_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            # Serve /docs/<path> cleanly alongside root docs static files
+            if method == "GET" and path.startswith("/docs/"):
+                static = _docs_static_file(path[len("/docs"):])
+                if static is not None:
+                    self._send_bytes(200, static.read_bytes(), _STATIC_TYPES[static.suffix.lower()])
+                    return
+
+            # Route /<slug>/* to the corresponding in-process BCI startup
             if parts and parts[0] in fleet:
                 slug = parts[0]
                 subpath = "/" + "/".join(parts[1:]) if len(parts) > 1 else "/"
@@ -3533,7 +3576,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     role=ident["role"] if ident else self.headers.get("X-Role", "admin"),
                 )
 
-                if method == "GET" and subpath in ("/", "/index.html"):
+                if method == "GET" and subpath in ("/", "/index.html", "/landing", "/landing.html"):
                     self._send_bytes(200, _rewrite_html_prefix((app_dir / "landing.html").read_text(encoding="utf-8"), slug), "text/html; charset=utf-8")
                     return
                 if method == "GET" and subpath == "/app":
