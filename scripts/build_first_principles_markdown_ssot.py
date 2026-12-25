@@ -390,6 +390,117 @@ def build_61_startups_md(
     return len(all_61)
 
 
+def build_keynote_script_md() -> Path:
+    keynote_html = (DOCS / "decks" / "state-of-bci-2026-keynote.html").read_text(encoding="utf-8", errors="ignore")
+    slides = re.findall(r'<section\s+class="hk-slide[^"]*"[^>]*>(.*?)</section>', keynote_html, flags=re.S | re.I)
+    notes = re.findall(r'data-speaker-note="([^"]*)"', keynote_html)
+
+    lines = [
+        "# State of Brain-Computer Interfaces (2026–2031) — 12-Slide Keynote Script & Presenter Notes",
+        "",
+        "> **HTML Deck:** `docs/decks/state-of-bci-2026-keynote.html`",
+        "> **Companion White Paper:** `content/field/state-of-bci-2026.md` (`docs/papers/state-of-bci-2026-whitepaper.html`)",
+        "> **Talk Formats:** 5-minute investor pitch (~25 sec/slide) or 20-minute conference keynote (~95 sec/slide).",
+        "",
+    ]
+    for idx, sl in enumerate(slides, start=1):
+        m_h = re.search(r'<h[12][^>]*>(.*?)</h[12]>', sl, flags=re.S | re.I)
+        head = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", m_h.group(1))).strip() if m_h else f"Slide {idx}"
+        head = re.sub(r"&mdash;", "—", re.sub(r"&ndash;", "–", re.sub(r"&amp;", "&", head)))
+        m_lede = re.search(r'<p\s+class="hk-slide__lede"[^>]*>(.*?)</p>', sl, flags=re.S | re.I)
+        lede = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", m_lede.group(1))).strip() if m_lede else ""
+        lede = re.sub(r"&mdash;", "—", re.sub(r"&ndash;", "–", re.sub(r"&amp;", "&", lede)))
+        note = notes[idx - 1] if idx - 1 < len(notes) else "State the exact limit, show the evidence, and highlight the signed receipt."
+        note = note.replace("&amp;", "&").replace("&ndash;", "–").replace("&mdash;", "—")
+        lines.append(f"## Slide {idx:02d}: {head}")
+        lines.append("")
+        if lede:
+            lines.append(f"- **Slide takeaway:** {lede}")
+        lines.append(f"- **Spoken presenter note:** {note}")
+        lines.append("")
+
+    body = "\n".join(lines) + "\n## Plain Definitions for Every Term Used in This Keynote\n"
+    terms = _glossary_for_text(body)
+    full_md = (body + "\n".join(f"- **{t}:** {d}" for t, d in terms) + "\n").replace(" -> ", " → ")
+    out = CONTENT / "decks" / "state-of-bci-2026-keynote.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(full_md, encoding="utf-8")
+    return out
+
+
+def build_23_peers_md(startups_data: Dict[str, Any]) -> int:
+    out_dir = CONTENT / "peers"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    peers = [s for s in startups_data.get("startups", []) if s.get("cohort") == "peer"]
+    for p in peers:
+        slug = str(p["id"]).lower()
+        name = str(p["name"])
+        mod = str(p.get("modality_label") or p.get("modality") or "Neural interface")
+        reg = str(p.get("regulatory_pathway") or "FDA clinical pathway")
+        stage = _clean_sentence(p.get("stage_summary") or f"Active clinical and engineering program in {mod}.", 240)
+        cat = str(p.get("category") or "Brain-computer interface")
+        md_body = f"""# {name} ({slug}) — First-Principles Peer Profile & Benchmark
+
+> **Category:** {cat} | **Modality:** {mod}
+> **Regulatory Pathway:** {reg}
+> **Current Stage:** {stage}
+> **Peer Briefing Deck:** `docs/decks/{slug}.html`
+
+## 1. Deep five-whys breakdown of what {name} solves and where engineering bottlenecks remain
+
+- **Why 1 — What patient problem is {name} trying to solve?** {name} uses {mod.lower()} to address severe neurological loss where standard medications cannot restore targeted electrical or functional signaling.
+- **Why 2 — Why did {name} choose {mod.lower()} over other neural interface methods?** Every interface trades signal detail against surgical risk; {name} targets the specific clinical balance represented by {mod.lower()}.
+- **Why 3 — Why does reaching everyday hospital adoption take years on the {reg} path?** Moving from early human feasibility into routine care requires multi-year durability data, strict safety verification, and repeatable hospital reimbursement.
+- **Why 4 — Where do peer hardware companies still face shared platform bottlenecks?** Tissue heating limits, chronic signal drift past Day 90, FDA cybersecurity rules, cleanroom yield, hospital committee ROI, and long-term explant continuity affect every team.
+- **Why 5 — How does our platform complement or benchmark {name}?** Our 15 hardware studios and 46 verification tools test the exact physical, regulatory, billing, and continuity limits side-by-side with fail-closed checks and signed SHA-256 receipts.
+
+## 2. Hospital reimbursement, clinical evidence, and regulatory positioning for {name}
+
+- **Current verified stage:** {stage}
+- **Regulatory track:** {reg}
+- **Strategic takeaway:** Comparing {name} directly against our open white-space tools clarifies where hardware is crowded and where verification, billing, and continuity software stay wide open.
+
+## Plain Definitions for Every Term Used in This Peer Profile
+"""
+        terms = _glossary_for_text(md_body)
+        if not terms:
+            terms = [("BCI", PLAIN_GLOSSARY["BCI"]), ("FDA", PLAIN_GLOSSARY["FDA"])]
+        full_md = (md_body + "\n".join(f"- **{t}:** {d}" for t, d in terms) + "\n").replace(" -> ", " → ")
+        (out_dir / f"{slug}.md").write_text(full_md, encoding="utf-8")
+    return len(peers)
+
+
+def build_content_readme() -> Path:
+    courses = sorted((CONTENT / "course").glob("*.md"))
+    startups = sorted((CONTENT / "startups").glob("*.md"))
+    peers = sorted((CONTENT / "peers").glob("*.md"))
+
+    lines = [
+        "# NeuroForge Canonical First-Principles Markdown Library",
+        "",
+        "Every flagship briefing, conference keynote script, course lecture, startup writeup, and peer benchmark lives here in simple everyday words with deep 5-Whys and plain term definitions.",
+        "",
+        "## 1. Field Briefing & Conference Keynote Script",
+        "- [Where Brain-Computer Interfaces Are Headed (2026–2031) — Field Briefing](field/state-of-bci-2026.md)",
+        "- [State of Brain-Computer Interfaces (2026–2031) — 12-Slide Keynote Script & Presenter Notes](decks/state-of-bci-2026-keynote.md)",
+        "",
+        f"## 2. First-Principles Course Lectures ({len(courses)} Lectures)",
+    ]
+    for c in courses:
+        lines.append(f"- [{c.stem.replace('_', ' ').title()}](course/{c.name})")
+    lines.extend(["", f"## 3. All {len(startups)} Startup Writeups (15 Hardware Studios + 46 Software Products)"])
+    for s in startups:
+        lines.append(f"- [{s.stem}](startups/{s.name})")
+    lines.extend(["", f"## 4. All {len(peers)} Tracked Peer Company Profiles"])
+    for p in peers:
+        lines.append(f"- [{p.stem}](peers/{p.name})")
+    lines.append("")
+
+    out = CONTENT / "README.md"
+    out.write_text("\n".join(lines), encoding="utf-8")
+    return out
+
+
 def main() -> None:
     lit = _load_json(ATLAS / "literature.json")
     pat = _load_json(ATLAS / "patents.json")
@@ -397,16 +508,22 @@ def main() -> None:
     startups = _load_json(ATLAS / "startups.json")
 
     field_p = build_field_master_md(lit, pat, trials, startups)
+    keynote_p = build_keynote_script_md()
     course_ps = build_course_lectures_md()
     n_startups = build_61_startups_md(lit, pat, trials, startups)
+    n_peers = build_23_peers_md(startups)
+    readme_p = build_content_readme()
     print(
         json.dumps(
             {
                 "status": "OK",
                 "field_master_md": str(field_p),
+                "keynote_script_md": str(keynote_p),
                 "course_lectures_md": len(course_ps),
                 "startup_writeups_md": n_startups,
-                "total_canonical_md_files": 1 + len(course_ps) + n_startups,
+                "peer_profiles_md": n_peers,
+                "content_readme_md": str(readme_p),
+                "total_canonical_md_files": 2 + len(course_ps) + n_startups + n_peers + 1,
             },
             indent=2,
         )
