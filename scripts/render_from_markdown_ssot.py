@@ -668,11 +668,11 @@ def _sync_61_lean_briefs_from_md() -> int:
         lean_path.write_text(raw, encoding="utf-8")
         lean_block = (
             '<section data-ssot="content/startups/' + _e(slug) + '.md" style="margin-top:28px" aria-label="First-principles five whys from canonical Markdown">\n'
-            '  <h2>5. Deep five-whys root-cause breakdown pulled directly from canonical Markdown source</h2>\n'
+            '  <h2>6. Deep five-whys root-cause breakdown pulled directly from canonical Markdown source</h2>\n'
             '  <ul style="list-style:none;padding:0;display:grid;gap:10px">'
             + "".join(f'<li style="background:#fbf8f2;border:1px solid #d8ccb9;border-left:4px solid #9b4019;border-radius:8px;padding:12px 14px">{w}</li>' for w in whys)
             + '</ul>\n'
-            '  <h2>6. Plain definitions for every technical and regulatory term used in this brief</h2>\n'
+            '  <h2>7. Plain definitions for every technical and regulatory term used in this brief</h2>\n'
             '  <ul style="font-family:system-ui,sans-serif;font-size:14px;display:grid;gap:6px">'
             + "".join(f"<li>{d}</li>" for d in defs)
             + '</ul>\n'

@@ -230,6 +230,32 @@ def build_standalone_product_server(
                     self._send_html(200, landing_path.read_bytes(), req_id)
                     return
 
+            if method == "GET" and path.startswith("/sd-kit/"):
+                sd_root = (FACTORY_ROOT / "docs" / "sd-kit").resolve()
+                rel = path[len("/sd-kit/"):].lstrip("/")
+                cand = (sd_root / rel).resolve()
+                if str(cand).startswith(str(sd_root)) and cand.is_file():
+                    mime_map = {
+                        ".css": "text/css; charset=utf-8",
+                        ".js": "application/javascript; charset=utf-8",
+                        ".svg": "image/svg+xml",
+                        ".woff2": "font/woff2",
+                        ".jpg": "image/jpeg",
+                        ".jpeg": "image/jpeg",
+                        ".png": "image/png",
+                    }
+                    ctype = mime_map.get(cand.suffix.lower(), "application/octet-stream")
+                    data = cand.read_bytes()
+                    rt_metrics.record(200, (time.perf_counter() - t0) * 1000.0)
+                    self.send_response(200)
+                    for k, v in build_security_headers(req_id).items():
+                        self.send_header(k, v)
+                    self.send_header("Content-Type", ctype)
+                    self.send_header("Content-Length", str(len(data)))
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
+
             if method == "GET" and path == "/metrics":
                 rt_metrics.record(200, (time.perf_counter() - t0) * 1000.0)
                 self._send_text(200, rt_metrics.render_prometheus(), "text/plain; version=0.0.4; charset=utf-8", req_id)
