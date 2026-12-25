@@ -28,6 +28,7 @@ def render_certificate_html(audit: dict) -> str:
     )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>NeuroForge OS — Master 10-Gate BCI Foundry Certificate ({html.escape(audit['startup_name'])})</title>
 <style>
   body {{ font-family: system-ui, -apple-system, sans-serif; max-width: 960px; margin: 28px auto; padding: 0 20px; color: #0f172a; line-height: 1.45; }}
@@ -38,6 +39,7 @@ def render_certificate_html(audit: dict) -> str:
   th {{ background: #0f172a; color: #fff; }}
   .sha {{ margin-top: 14px; font-family: monospace; font-size: 12px; background: #f1f5f9; padding: 10px 12px; border-radius: 8px; }}
   .notice {{ margin-top: 16px; font-size: 12px; color: #475569; border-left: 4px solid #f59e0b; padding: 8px 12px; background: #fffbeb; }}
+  @media (max-width: 640px) {{ .hdr {{ flex-wrap: wrap; gap: 8px; }} table {{ display: block; max-width: 100%; overflow-x: auto; }} code, .sha {{ overflow-wrap: anywhere; }} }}
   @media print {{ .no-print {{ display: none; }} }}
 </style></head><body>
   <div class="hdr">

@@ -47,6 +47,8 @@ def _shared_head(title: str, sd_prefix: str, extra_css: str = "") -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{_esc(title)}</title>
   <link rel="stylesheet" href="{sd_prefix}sd-kit/tokens.css" />
+  <link rel="stylesheet" href="{sd_prefix}kit/tokens.css" />
+  <link rel="stylesheet" href="{sd_prefix}sd-kit/kit-bridge-sd.css" />
   <link rel="stylesheet" href="{sd_prefix}sd-kit/fonts.css" />
   <link rel="stylesheet" href="{sd_prefix}sd-kit/signal-desk-ui.css" />
   <link rel="stylesheet" href="{sd_prefix}sd-kit/bci-sense-board.css" />

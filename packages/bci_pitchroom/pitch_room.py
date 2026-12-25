@@ -118,6 +118,7 @@ def render_pitch_room_html(room: Dict[str, Any]) -> str:
     )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>NeuroForge OS — Investor Pitch-Room ({html.escape(room['startup_name'])})</title>
 <style>
   body {{ font-family: system-ui, -apple-system, sans-serif; max-width: 980px; margin: 28px auto; padding: 0 20px; color: #0f172a; line-height: 1.45; }}
@@ -127,6 +128,7 @@ def render_pitch_room_html(room: Dict[str, Any]) -> str:
   th, td {{ border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; }}
   th {{ background: #0f172a; color: #fff; }}
   .notice {{ margin-top: 16px; font-size: 12px; color: #475569; border-left: 4px solid #f59e0b; padding: 8px 12px; background: #fffbeb; }}
+  @media (max-width: 640px) {{ .hdr {{ flex-wrap: wrap; gap: 8px; }} table {{ display: block; max-width: 100%; overflow-x: auto; }} code, .sha {{ overflow-wrap: anywhere; }} }}
   @media print {{ .no-print {{ display: none; }} }}
 </style></head><body>
   <div class="hdr">
