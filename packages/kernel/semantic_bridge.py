@@ -1,6 +1,6 @@
 """Semantic Trust Plane bridge for bci-startup-factory Layer 1 Kernel.
 
-Synced with ``startup-factory/packages/kernel/semantic_bridge.py`` (zero PyPI
+Synced with the shared platform kernel's ``semantic_bridge.py`` (zero PyPI
 runtime dependencies; pure Python stdlib + dynamic sibling resolver for
 ``semantic-trust-plane/src``).
 """
