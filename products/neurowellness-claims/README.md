@@ -1,4 +1,4 @@
-# NeuroWellness Claims Check (prototype): screen wearable ad copy for medical-sounding words
+# NeuroWellness Claims Check
 
 For makers of consumer brain and muscle-sensing wearables, such as EEG headbands (brain-wave sensors) and sEMG wristbands (muscle-signal sensors).
 

@@ -1,4 +1,4 @@
-# NeuroScale Bench (prototype): the readiness check and trade-off board for an animal-study implant design
+# NeuroScale Bench
 
 For engineers who test brain implants in sheep, pigs or monkeys. Enter your study and implant. You get a plain list of what passes and what to fix.
 

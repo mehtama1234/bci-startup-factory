@@ -1,4 +1,4 @@
-# VenoLink Clinical Suite (prototype): a vein fit check for a planned brain-signal stent, segment by segment
+# VenoLink Clinical Suite
 
 Holds each vein segment up against size limits we set ourselves for a planned brain-signal stent. It is for device engineers and clinical researchers. This is an untested prototype.
 

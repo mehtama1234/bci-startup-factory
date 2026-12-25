@@ -1,4 +1,4 @@
-# NeuroInsure Risk Desk (prototype)
+# NeuroInsure Risk Desk
 
 Paste the implant's bench-test log: lab tests run on the device before it goes into people. You see whether at least 90% of rows passed.
 

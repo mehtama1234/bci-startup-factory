@@ -1,6 +1,6 @@
-# NeuroDecoder Cloud (prototype): check a brain-computer interface decoder's trial log
+# NeuroDecoder Cloud
 
-For research teams who build decoders for a brain-computer interface (BCI). A decoder is software that turns brain signals into cursor moves or words. Paste a trial log. The check reads its slow end and gives pass or hol
+For research teams who build decoders for a brain-computer interface (BCI). A decoder is software that turns brain signals into cursor moves or words. Paste a trial log.
 
 ## What This Tool Does
 - Accepts real engineering, safety, or clinical numbers through the browser or JSON API.

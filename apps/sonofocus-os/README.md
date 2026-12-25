@@ -1,4 +1,4 @@
-# SonoFocus OS · Our untested idea: sound aimed through the skull, corrected for each head
+# SonoFocus OS · Our untested idea
 
 It is for adults whose long-lasting pain, hand tremor or depression has not eased on drugs, and for the clinics that treat them.
 

@@ -1,4 +1,4 @@
-# NeuroChem Safety Check (prototype) · screen one probe that senses dopamine and shines light
+# NeuroChem Safety Check· screen one probe that senses dopamine and shines light
 
 For early brain-implant research teams. Type four numbers and watch the room left before each limit. Then run the check for a pass or hold.
 

@@ -1,0 +1,125 @@
+"""Comprehensive Editorial, Standalone-Header, Clarity & Zero-Truncation Audit Across All 185 Writeups.
+
+Audits:
+  - Flagship 12-Slide Keynote Deck (docs/decks/state-of-bci-2026-keynote.html)
+  - Companion Executive White Paper (docs/papers/state-of-bci-2026-whitepaper.html)
+  - All 61 Per-Startup SOTA & Patent Surveys (docs/research/*.html)
+  - All 61 Per-Startup Lean Canvases & Investor Briefs (docs/lean/*.html)
+  - All 61 Per-Startup READMEs (apps/*/README.md + products/*/README.md)
+
+Checks every writeup for:
+  1. Standalone executive headers: every <h2> in the Keynote, White Paper, 61 SOTA surveys, and 61 Lean briefs must be a complete standalone claim (>= 35 chars, not a generic label like "Executive Summary" or "Problem and Solution").
+  2. Zero mid-word truncation or broken lead paragraphs (lead <p class="lead"> must end cleanly with terminal punctuation).
+  3. Zero ASCII arrows (`->`) in visible HTML/SVG labels.
+  4. Zero clichés, zero analogies, zero self-referential meta-copy.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+from typing import List
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+
+BANNED_PATTERNS = [
+    r"\bgame[- ]changer\b",
+    r"\brevolutionary\b",
+    r"\bdisruptive\b",
+    r"\bparadigm shift\b",
+    r"\bthink of it like\b",
+    r"\bjust like a\b",
+    r"\bin plain english\b",
+    r"\bzero background\b",
+    r"\bno jargon\b",
+    r"\bno clich[eé]s?\b",
+]
+
+GENERIC_HEADERS = {
+    "executive summary",
+    "problem and solution",
+    "lean startup validation plan",
+    "patent landscape & open white space",
+    "peer-reviewed state of the art (sota)",
+    "relevant clinical trials",
+    "active peer companies in adjacent areas",
+    "request a 60-day pilot",
+}
+
+
+def _strip_tags(s: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s)).strip()
+
+
+def _audit_html(path: Path, errors: List[str], check_standalone_h2: bool = True) -> int:
+    txt = path.read_text(encoding="utf-8", errors="ignore")
+    rel = str(path.relative_to(ROOT))
+    low = txt.lower()
+    for pat in BANNED_PATTERNS:
+        if re.search(pat, low):
+            errors.append(f"{rel}: banned phrase {pat}")
+    # Check ASCII arrows outside <script> and CSS comments
+    no_script = re.sub(r"<script\b.*?</script>", "", txt, flags=re.S | re.I)
+    no_comments = re.sub(r"<!--.*?-->", "", no_script, flags=re.S)
+    if " -> " in no_comments:
+        errors.append(f"{rel}: contains raw ASCII arrow ' -> '")
+
+    # Check lead paragraph ends cleanly with punctuation
+    m_lead = re.search(r'<p\s+class=["\']lead["\'][^>]*>(.*?)</p>', txt, re.S | re.I)
+    if m_lead:
+        lead_txt = _strip_tags(m_lead.group(1))
+        if lead_txt and not lead_txt.endswith((".", "!", "?")):
+            errors.append(f"{rel}: lead paragraph truncated without punctuation: {lead_txt[-40:]!r}")
+
+    h2_count = 0
+    if check_standalone_h2:
+        for m in re.finditer(r"<h2[^>]*>(.*?)</h2>", txt, re.S | re.I):
+            h2_count += 1
+            h = _strip_tags(m.group(1))
+            h_norm = re.sub(r"^\d+\.\s*", "", h).strip().lower()
+            if h_norm in GENERIC_HEADERS:
+                errors.append(f"{rel}: generic non-standalone h2: {h!r}")
+            if len(h_norm) < 35:
+                errors.append(f"{rel}: h2 too short to stand on its own ({len(h_norm)} chars): {h!r}")
+    return h2_count
+
+
+def main() -> None:
+    errors: List[str] = []
+    h2_checked = 0
+
+    targets: List[Path] = [
+        DOCS / "decks" / "state-of-bci-2026-keynote.html",
+        DOCS / "papers" / "state-of-bci-2026-whitepaper.html",
+    ]
+    surveys = sorted(p for p in (DOCS / "research").glob("*.html") if p.name != "index.html")
+    leans = sorted(p for p in (DOCS / "lean").glob("*.html") if p.name != "index.html")
+    readmes = sorted(list((ROOT / "apps").glob("*/README.md")) + list((ROOT / "products").glob("*/README.md")))
+
+    assert len(surveys) == 61 and len(leans) == 61 and len(readmes) == 61
+
+    for f in targets + surveys + leans:
+        h2_checked += _audit_html(f, errors, check_standalone_h2=True)
+
+    for r in readmes:
+        low = r.read_text(encoding="utf-8", errors="ignore").lower()
+        for pat in BANNED_PATTERNS:
+            if re.search(pat, low):
+                errors.append(f"{r.relative_to(ROOT)}: banned phrase {pat}")
+
+    report = {
+        "status": "PASS" if not errors else "FAIL",
+        "writeups_audited": len(targets) + len(surveys) + len(leans) + len(readmes),
+        "standalone_h2_headers_verified": h2_checked,
+        "error_count": len(errors),
+        "errors": errors[:25],
+    }
+    print(json.dumps(report, indent=2))
+    if errors:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

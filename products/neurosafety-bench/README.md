@@ -1,4 +1,4 @@
-# NeuroSafety Bench (prototype): four peaks from an implant bench log, held against four limit lines
+# NeuroSafety Bench
 
 For implant hardware engineers and regulatory staff. Paste a bench log. See each peak against its limit line, and whether the run is a pass or a hold.
 

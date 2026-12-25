@@ -1,6 +1,6 @@
-# NeuroTrial Ops: check a brain-implant trial screening list against its target month (prototype)
+# NeuroTrial Ops
 
-For teams who run brain-implant trials at several hospitals. Give it a screening list. It forecasts the month your qualified people would all be enrolled, gives pass-or-hold checks and writes a report. For an uploaded li
+For teams who run brain-implant trials at several hospitals. Give it a screening list. It forecasts the month your qualified people would all be enrolled, gives pass-or-hold checks and writes a report.
 
 ## What This Tool Does
 - Accepts real engineering, safety, or clinical numbers through the browser or JSON API.

@@ -1,4 +1,4 @@
-# NeuroCochlear Hear · Design check against limits we set (prototype)
+# NeuroCochlear Hear · Design check against limits we set
 
 For engineers designing a cochlear implant (an inner-ear hearing implant) or a skin-pad stimulator (for migraine or ADHD, attention deficit hyperactivity disorder).
 

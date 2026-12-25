@@ -1,4 +1,4 @@
-# NeuroSleep · Stimulator check: two bars (prototype)
+# NeuroSleep · Stimulator check
 
 For engineers at sleep device companies. Type your before and after numbers. The number with the stimulator on must pass under two bars: half the before number, and 20 an hour.
 

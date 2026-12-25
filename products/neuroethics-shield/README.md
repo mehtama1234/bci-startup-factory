@@ -1,4 +1,4 @@
-# Neuroethics Shield (prototype): hold a brain-implant company's patient policy to our lines
+# Neuroethics Shield
 
 Check your answers about a brain-implant company's patient data and patient-care policy against a short list of our own privacy and safety rules. It is for privacy and ethics leads.
 

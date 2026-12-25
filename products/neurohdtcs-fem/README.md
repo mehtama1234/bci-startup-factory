@@ -1,4 +1,4 @@
-# NeuroHD-tDCS FEM · Plan check: does the field land in its window? (prototype)
+# NeuroHD-tDCS FEM · Plan check
 
 For research teams who plan HD-tDCS sessions. HD-tDCS means high-definition transcranial direct current stimulation: weak current through many small scalp electrodes.
 

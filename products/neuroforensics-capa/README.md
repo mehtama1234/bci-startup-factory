@@ -1,6 +1,6 @@
-# NeuroForensics CAPA (prototype) · the lab file and the field file of a returned brain implant, read as one case
+# NeuroForensics CAPA· the lab file and the field file of a returned brain implant, read as one case
 
-For quality and regulatory staff at brain-computer interface (BCI) implant makers. Enter the lab file's test numbers for a removed implant and the field file's problem seen in patients. You get a plain answer with next s
+For quality and regulatory staff at brain-computer interface (BCI) implant makers. Enter the lab file's test numbers for a removed implant and the field file's problem seen in patients.
 
 ## What This Tool Does
 - Accepts real engineering, safety, or clinical numbers through the browser or JSON API.

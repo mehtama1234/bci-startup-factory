@@ -1,6 +1,6 @@
-# NeuroMicro (prototype) · Two lanes, one gate: check a micro-robot plan and a DBS lead setting against guessed limits
+# NeuroMicro· Two lanes, one gate
 
-For engineers who design tiny magnetic robots for the brain, or directional DBS (deep brain stimulation) leads. A lead is a thin wire placed in the brain to deliver current. Name your run, set four numbers, and see wheth
+For engineers who design tiny magnetic robots for the brain, or directional DBS (deep brain stimulation) leads. A lead is a thin wire placed in the brain to deliver current.
 
 ## What This Tool Does
 - Accepts real engineering, safety, or clinical numbers through the browser or JSON API.

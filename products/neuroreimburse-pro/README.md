@@ -1,6 +1,6 @@
-# NeuroReimburse (prototype): check a batch of insurance claims for a brain-device procedure
+# NeuroReimburse
 
-Paste or upload your claims list. In one click you see how many claims insurers denied and how much they paid. It also roughly checks whether the standard payment plus add-on is at least $5,000 (an example threshold) abo
+Paste or upload your claims list. In one click you see how many claims insurers denied and how much they paid. It also roughly checks whether the standard payment plus add-on is at least $5,000 (an example threshold) above the device price.
 
 ## What This Tool Does
 - Accepts real engineering, safety, or clinical numbers through the browser or JSON API.

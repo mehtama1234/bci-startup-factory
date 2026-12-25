@@ -1,4 +1,4 @@
-# NeuroBio Autonomic · Check both sides of a nerve-stimulation implant design (prototype)
+# NeuroBio Autonomic · Check both sides of a nerve-stimulation implant design
 
 For engineers at early bioelectronic medicine startups. They build implants that treat illness with small electric pulses to nerves.
 

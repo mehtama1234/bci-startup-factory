@@ -1,6 +1,6 @@
-# NeuroRehab &amp; Mobility OS (prototype): the timing bench for a rehab device design
+# NeuroRehab &amp; Mobility OS
 
-Prototype tool. Race a brain-controlled rehab or wheelchair design
+Prototype tool. Race a brain-controlled rehab or wheelchair design.
 
 ## What This Tool Does
 - Accepts real engineering, safety, or clinical numbers through the browser or JSON API.

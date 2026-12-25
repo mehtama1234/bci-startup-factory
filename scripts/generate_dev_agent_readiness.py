@@ -20,9 +20,23 @@ APPS_DIR = ROOT / "apps"
 PRODUCTS_DIR = ROOT / "products"
 
 
+def _clean_complete_sentence(raw: str, max_len: int = 220) -> str:
+    clean = re.sub(r"\s+", " ", raw).strip()
+    if len(clean) <= max_len:
+        return clean if clean.endswith((".", "!", "?")) else (clean + ".")
+    # Cut at the last complete sentence boundary within max_len
+    snippet = clean[:max_len]
+    m_sent = list(re.finditer(r"[.!?](?:\s|$)", snippet))
+    if m_sent and m_sent[-1].end() >= 60:
+        return snippet[: m_sent[-1].end()].strip()
+    # Otherwise cut cleanly on a word boundary and terminate with a period
+    cut = snippet.rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return cut + "."
+
+
 def _extract_title_and_summary(html_path: Path, slug: str) -> Tuple[str, str]:
     title = slug.replace("-", " ").title()
-    summary = f"Safety, physics, and clinical readiness checker for {title}."
+    summary = f"Verifies safety, physics, and clinical readiness limits for {title} and outputs a signed SHA-256 receipt."
     if not html_path.is_file():
         return title, summary
     text = html_path.read_text(encoding="utf-8", errors="ignore")
@@ -30,19 +44,22 @@ def _extract_title_and_summary(html_path: Path, slug: str) -> Tuple[str, str]:
     if m_t:
         raw_t = re.sub(r"\s+", " ", m_t.group(1)).strip()
         if raw_t:
-            title = raw_t.split("—")[0].split("|")[0].strip()
+            base_t = raw_t.split("—")[0].split("|")[0].split(":")[0].strip()
+            base_t = re.sub(r"\s*\(prototype\)\s*", "", base_t, flags=re.I).strip()
+            if base_t:
+                title = base_t
     m_d = re.search(r'<meta\s+name=["\']description["\']\s+content=["\'](.*?)["\']', text, re.I)
     if m_d:
         raw_d = re.sub(r"\s+", " ", m_d.group(1)).strip()
         if raw_d:
-            summary = raw_d
+            summary = _clean_complete_sentence(raw_d, 240)
     else:
         m_p = re.search(r"<h1[^>]*>.*?</h1>\s*<p[^>]*>(.*?)</p>", text, re.S | re.I)
         if m_p:
             clean = re.sub(r"<[^>]+>", "", m_p.group(1))
             clean = re.sub(r"\s+", " ", clean).strip()
             if clean:
-                summary = clean[:220]
+                summary = _clean_complete_sentence(clean, 240)
     return title, summary
 
 

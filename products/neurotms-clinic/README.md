@@ -1,6 +1,6 @@
-# NeuroTMS Clinic (prototype): check one TMS and home tDCS plan against its limits
+# NeuroTMS Clinic
 
-For clinic teams who plan brain stimulation, when a patient has clinic TMS sessions and may also use a home tDCS device. Type a name and three numbers. The answer is Ready, inside these untested limits, or Stop, with eac
+For clinic teams who plan brain stimulation, when a patient has clinic TMS sessions and may also use a home tDCS device. Type a name and three numbers.
 
 ## What This Tool Does
 - Accepts real engineering, safety, or clinical numbers through the browser or JSON API.

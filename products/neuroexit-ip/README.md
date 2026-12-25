@@ -1,4 +1,4 @@
-# NeuroExit (prototype) · The year ruler: days left to file a US patent after a public showing
+# NeuroExit· The year ruler
 
 For founders of brain-computer interface (BCI) startups getting ready to file a patent or talk to buyers. Pick the date you first showed the work in public. The ruler counts the days.
 

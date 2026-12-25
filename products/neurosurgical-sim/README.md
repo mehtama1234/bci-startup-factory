@@ -1,4 +1,4 @@
-# Neurosurgical Sim: room to the limit and the go-or-hold check (prototype)
+# Neurosurgical Sim
 
 For neurosurgery research teams who use a robot to place brain implants, after early cadaver practice and before a formal cadaver lab.
 

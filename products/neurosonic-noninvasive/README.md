@@ -1,4 +1,4 @@
-# NeuroSonic limit check (prototype): six design numbers, three devices outside the head, one gate
+# NeuroSonic limit check
 
 Three devices that work from outside the head: sound through the skull, a sensor helmet and deep-sleep sound cues. Two numbers each. Drag a number to see where it sits.
 

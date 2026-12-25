@@ -1,6 +1,6 @@
-# NeuroXR Rehab (prototype): check a speech board's blink rate and a VR room's lag
+# NeuroXR Rehab
 
-Prototype tool. Check an AR speech board
+Prototype tool. Check an AR speech board.
 
 ## What This Tool Does
 - Accepts real engineering, safety, or clinical numbers through the browser or JSON API.

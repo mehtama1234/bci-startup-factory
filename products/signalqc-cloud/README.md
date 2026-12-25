@@ -1,4 +1,4 @@
-# SignalQC Cloud (prototype) · Find the flat or overloaded channel in an EEG recording
+# SignalQC Cloud· Find the flat or overloaded channel in an EEG recording
 
 For research labs that record EEG (electrical brain activity) and want a quick quality check before analysis. Upload a file and see which channels look flat or overloaded (and, for EDF files, mains hum).
 

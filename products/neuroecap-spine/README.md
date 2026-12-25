@@ -1,4 +1,4 @@
-# NeuroECAP Spine · Prototype check: is the sensor ready in time to hear the nerve's reply?
+# NeuroECAP Spine · Prototype check
 
 A prototype checker for engineers and regulatory staff building implanted spine and bladder stimulators. Type a device label and three test numbers, then see if they pass.
 

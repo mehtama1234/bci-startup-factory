@@ -160,7 +160,7 @@ form.pilot button:hover{{background:var(--espresso)}}
   <h1>{_esc(name)}</h1>
   <p class="lead">{_esc(summary)}</p>
 
-  <h2>1. Problem and Solution</h2>
+  <h2>1. {_esc(name)} replaces manual spreadsheet checks with fail-closed verification and signed SHA-256 receipts</h2>
   <div class="grid">
     <div class="card">
       <h3>What breaks today</h3>
@@ -176,7 +176,7 @@ form.pilot button:hover{{background:var(--espresso)}}
     </div>
   </div>
 
-  <h2>2. Lean Startup Validation Plan</h2>
+  <h2>2. Fourteen-day buyer test validates demand with 10 real teams before writing extra features</h2>
   <div class="grid">
     <div class="card">
       <h3>Single riskiest assumption</h3>
@@ -192,7 +192,7 @@ form.pilot button:hover{{background:var(--espresso)}}
     </div>
   </div>
 
-  <h2>3. Five-Year Financial Estimate (Our calculation)</h2>
+  <h2>3. Five-year planning model targets {_fmt_usd(fin[0]['acv'])} annual site contracts with break-even in {breakeven_yr} (Our calculation)</h2>
   <div class="tbl-wrap">
     <table>
       <thead>
@@ -205,7 +205,7 @@ form.pilot button:hover{{background:var(--espresso)}}
   </div>
   <p class="note">Our calculation: illustrative planning model based on target contract size ({_fmt_usd(fin[0]['acv'])}/year) and estimated break-even in {breakeven_yr}. Replace with live pilot numbers after the first 10 buyer interviews.</p>
 
-  <h2>4. Top Five Risks and How to Retire Them</h2>
+  <h2>4. Five concrete technical, regulatory, and adoption risks have fixed verification budgets to retire them</h2>
   <div class="tbl-wrap">
     <table>
       <thead>
@@ -217,7 +217,7 @@ form.pilot button:hover{{background:var(--espresso)}}
     </table>
   </div>
 
-  <h2 id="pilot-intake">5. Request a 60-Day Pilot</h2>
+  <h2 id="pilot-intake">5. Start a 60-day pilot for {_esc(name)} with your own real device or trial numbers</h2>
   <form class="pilot" id="pilotForm" novalidate>
     <label>Work email (required)
       <input type="email" name="email" required placeholder="name@organization.org" autocomplete="email">
@@ -376,7 +376,7 @@ def main() -> None:
         cards_html.append(
             f'<article class="card"><div class="kicker">{kind_tag}</div>'
             f'<h3><a href="{_esc(slug)}.html">{_esc(item["name"])}</a></h3>'
-            f'<p>{_esc(item["summary"][:160])}</p>'
+            f'<p>{_esc(item["summary"])}</p>'
             f'<div class="links"><a href="{_esc(slug)}.html">Lean &amp; Investor Brief</a> &middot; '
             f'<a href="../decks/{_esc(slug)}.html">Deck</a> &middot; '
             f'<a href="../papers/{_esc(slug)}.html">Paper</a></div></article>'

@@ -1,4 +1,4 @@
-# NeuroBoardroom (prototype) · Will the cash outlast the next FDA step? A runway check for BCI startups
+# NeuroBoardroom· Will the cash outlast the next FDA step? A runway check for BCI startups
 
 Type six numbers and see the month your cash runs out, set against your next FDA step, plus four warning checks.
 

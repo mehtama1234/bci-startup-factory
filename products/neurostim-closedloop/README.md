@@ -1,4 +1,4 @@
-# NeuroStim Closed-Loop: hold one stimulator design up to three therapy checks (prototype)
+# NeuroStim Closed-Loop
 
 Prototype for learning only. Not cleared by the FDA. Not for patient care.
 

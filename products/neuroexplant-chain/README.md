@@ -1,4 +1,4 @@
-# NeuroSterile Explant Check (prototype)
+# NeuroSterile Explant Check
 
 For quality teams at brain-implant makers. Paste the log of every handling step. Any step marked fail, failed, error, rejected or denied puts the whole log on hold.
 

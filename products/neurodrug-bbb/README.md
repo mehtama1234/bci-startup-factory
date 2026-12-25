@@ -1,6 +1,6 @@
-# NeuroDrug BBB (prototype) · Check a planned ultrasound brain drug-delivery session
+# NeuroDrug BBB· Check a planned ultrasound brain drug-delivery session
 
-The first user is not chosen yet. This screen is written for one candidate: a trial coordinator or research nurse checking a focused-ultrasound plan before the session. You use the reading from a short low-power trial ru
+The first user is not chosen yet. This screen is written for one candidate: a trial coordinator or research nurse checking a focused-ultrasound plan before the session.
 
 ## What This Tool Does
 - Accepts real engineering, safety, or clinical numbers through the browser or JSON API.

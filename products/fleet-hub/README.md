@@ -1,6 +1,6 @@
 # NeuroForge Holdings · 20-Startup Production Neurotech SaaS Command Center
 
-Zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS fleet (40 core startups + 5 new 2026 SignalForge-generated pain-point ventures) with PBKDF2/JWT/X-API-Key auth, 21 CFR Part 11 SHA-256 receipts, PDF 1.4 &am
+Zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS fleet (40 core startups + 5 new 2026 SignalForge-generated pain-point ventures) with PBKDF2/JWT/X-API-Key auth, 21 CFR Part 11 SHA-256 receipts, PDF 1.4 &amp; ZIP dossiers.
 
 ## What This Tool Does
 - Accepts real engineering, safety, or clinical numbers through the browser or JSON API.

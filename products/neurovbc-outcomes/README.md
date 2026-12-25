@@ -1,4 +1,4 @@
-# NeuroVBC Outcomes · check screen (prototype)
+# NeuroVBC Outcomes · check screen
 
 Paste rows of milestone checks, each with a status, and see whether at least 85% passed. Use made-up rows only, never real patient records.
 

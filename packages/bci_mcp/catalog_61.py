@@ -70,7 +70,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
     "slug": "cortexfilm-studio",
     "name": "CortexFilm Studio \u00b7 a planned film thin enough to follow the brain's folds \u00b7 an untested idea by NeuroForge OS",
     "kind": "hardware_studio",
-    "summary": "CortexFilm Studio is a working name for an untested idea: a film thin enough to follow the brain",
+    "summary": "CortexFilm Studio is a working name for an untested idea: a film thin enough to follow the brain.",
     "gateway_url": "/apps/cortexfilm-studio",
     "openapi_path": "apps/cortexfilm-studio/openapi.json",
     "primary_post": "/api/physics/evaluate",
@@ -99,7 +99,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "ide-pilot-qms",
-    "name": "IDE-Pilot QMS \u00b7 studio overview: each safety requirement, threaded to its test and sign-off",
+    "name": "IDE-Pilot QMS \u00b7 studio overview",
     "kind": "hardware_studio",
     "summary": "IDE-Pilot QMS is our untested idea, with a working name we made up. It is for the head of quality and regulatory work at a young brain-device company, getting ready for a first test in people.",
     "gateway_url": "/apps/ide-pilot-qms",
@@ -316,7 +316,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "sonofocus-os",
-    "name": "SonoFocus OS \u00b7 Our untested idea: sound aimed through the skull, corrected for each head",
+    "name": "SonoFocus OS \u00b7 Our untested idea",
     "kind": "hardware_studio",
     "summary": "It is for adults whose long-lasting pain, hand tremor or depression has not eased on drugs, and for the clinics that treat them.",
     "gateway_url": "/apps/sonofocus-os",
@@ -473,7 +473,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
     "slug": "fleet-hub",
     "name": "NeuroForge Holdings \u00b7 20-Startup Production Neurotech SaaS Command Center",
     "kind": "product",
-    "summary": "Zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS fleet (40 core startups + 5 new 2026 SignalForge-generated pain-point ventures) with PBKDF2/JWT/X-API-Key auth, 21 CFR Part 11 SHA-256 receipts, PDF 1.4 &am",
+    "summary": "Zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS fleet (40 core startups + 5 new 2026 SignalForge-generated pain-point ventures) with PBKDF2/JWT/X-API-Key auth, 21 CFR Part 11 SHA-256 receipts, PDF 1.4 &amp; ZIP dossiers.",
     "gateway_url": "/p/fleet-hub/",
     "openapi_path": "products/fleet-hub/openapi.json",
     "primary_post": "/api/fleet/simulate-arr",
@@ -485,9 +485,9 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurobaro-cardio",
-    "name": "NeuroBaro Cardio: the dip gauge and settings check (prototype)",
+    "name": "NeuroBaro Cardio",
     "kind": "product",
-    "summary": "For engineering teams building blood pressure and vagus nerve stimulators. Type the expected dips for your planned settings. This untested prototype checks them against simple built-in rules. It does not use patient data",
+    "summary": "For engineering teams building blood pressure and vagus nerve stimulators. Type the expected dips for your planned settings. This untested prototype checks them against simple built-in rules. It does not use patient data.",
     "gateway_url": "/p/neurobaro-cardio/",
     "openapi_path": "products/neurobaro-cardio/openapi.json",
     "primary_post": "/api/baro/verify",
@@ -497,7 +497,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurobio-autonomic",
-    "name": "NeuroBio Autonomic \u00b7 Check both sides of a nerve-stimulation implant design (prototype)",
+    "name": "NeuroBio Autonomic \u00b7 Check both sides of a nerve-stimulation implant design",
     "kind": "product",
     "summary": "For engineers at early bioelectronic medicine startups. They build implants that treat illness with small electric pulses to nerves.",
     "gateway_url": "/p/neurobio-autonomic/",
@@ -509,7 +509,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neuroboardroom-vc",
-    "name": "NeuroBoardroom (prototype) \u00b7 Will the cash outlast the next FDA step? A runway check for BCI startups",
+    "name": "NeuroBoardroom\u00b7 Will the cash outlast the next FDA step? A runway check for BCI startups",
     "kind": "product",
     "summary": "Type six numbers and see the month your cash runs out, set against your next FDA step, plus four warning checks.",
     "gateway_url": "/p/neuroboardroom-vc/",
@@ -533,7 +533,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurochem-ecap",
-    "name": "NeuroChem Safety Check (prototype) \u00b7 screen one probe that senses dopamine and shines light",
+    "name": "NeuroChem Safety Check\u00b7 screen one probe that senses dopamine and shines light",
     "kind": "product",
     "summary": "For early brain-implant research teams. Type four numbers and watch the room left before each limit. Then run the check for a pass or hold.",
     "gateway_url": "/p/neurochem-ecap/",
@@ -545,7 +545,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurocochlear-hear",
-    "name": "NeuroCochlear Hear \u00b7 Design check against limits we set (prototype)",
+    "name": "NeuroCochlear Hear \u00b7 Design check against limits we set",
     "kind": "product",
     "summary": "For engineers designing a cochlear implant (an inner-ear hearing implant) or a skin-pad stimulator (for migraine or ADHD, attention deficit hyperactivity disorder).",
     "gateway_url": "/p/neurocochlear-hear/",
@@ -569,9 +569,9 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurodecoder-cloud",
-    "name": "NeuroDecoder Cloud (prototype): check a brain-computer interface decoder's trial log",
+    "name": "NeuroDecoder Cloud",
     "kind": "product",
-    "summary": "For research teams who build decoders for a brain-computer interface (BCI). A decoder is software that turns brain signals into cursor moves or words. Paste a trial log. The check reads its slow end and gives pass or hol",
+    "summary": "For research teams who build decoders for a brain-computer interface (BCI). A decoder is software that turns brain signals into cursor moves or words. Paste a trial log.",
     "gateway_url": "/p/neurodecoder-cloud/",
     "openapi_path": "products/neurodecoder-cloud/openapi.json",
     "primary_post": "/api/decoder/benchmark",
@@ -586,9 +586,9 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurodrug-bbb",
-    "name": "NeuroDrug BBB (prototype) \u00b7 Check a planned ultrasound brain drug-delivery session",
+    "name": "NeuroDrug BBB\u00b7 Check a planned ultrasound brain drug-delivery session",
     "kind": "product",
-    "summary": "The first user is not chosen yet. This screen is written for one candidate: a trial coordinator or research nurse checking a focused-ultrasound plan before the session. You use the reading from a short low-power trial ru",
+    "summary": "The first user is not chosen yet. This screen is written for one candidate: a trial coordinator or research nurse checking a focused-ultrasound plan before the session.",
     "gateway_url": "/p/neurodrug-bbb/",
     "openapi_path": "products/neurodrug-bbb/openapi.json",
     "primary_post": "/api/bbb/verify",
@@ -598,7 +598,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neuroecap-spine",
-    "name": "NeuroECAP Spine \u00b7 Prototype check: is the sensor ready in time to hear the nerve's reply?",
+    "name": "NeuroECAP Spine \u00b7 Prototype check",
     "kind": "product",
     "summary": "A prototype checker for engineers and regulatory staff building implanted spine and bladder stimulators. Type a device label and three test numbers, then see if they pass.",
     "gateway_url": "/p/neuroecap-spine/",
@@ -610,7 +610,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neuroethics-shield",
-    "name": "Neuroethics Shield (prototype): hold a brain-implant company's patient policy to our lines",
+    "name": "Neuroethics Shield",
     "kind": "product",
     "summary": "Check your answers about a brain-implant company's patient data and patient-care policy against a short list of our own privacy and safety rules. It is for privacy and ethics leads.",
     "gateway_url": "/p/neuroethics-shield/",
@@ -625,7 +625,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neuroexit-ip",
-    "name": "NeuroExit (prototype) \u00b7 The year ruler: days left to file a US patent after a public showing",
+    "name": "NeuroExit\u00b7 The year ruler",
     "kind": "product",
     "summary": "For founders of brain-computer interface (BCI) startups getting ready to file a patent or talk to buyers. Pick the date you first showed the work in public. The ruler counts the days.",
     "gateway_url": "/p/neuroexit-ip/",
@@ -637,7 +637,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neuroexplant-chain",
-    "name": "NeuroSterile Explant Check (prototype)",
+    "name": "NeuroSterile Explant Check",
     "kind": "product",
     "summary": "For quality teams at brain-implant makers. Paste the log of every handling step. Any step marked fail, failed, error, rejected or denied puts the whole log on hold.",
     "gateway_url": "/p/neuroexplant-chain/",
@@ -649,7 +649,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurofab-yield",
-    "name": "NeuroFab Yield (prototype): check one wafer's die test results",
+    "name": "NeuroFab Yield",
     "kind": "product",
     "summary": "Load one wafer's chip test table. The server counts the dies that pass and sets that share against a 70% floor.",
     "gateway_url": "/p/neurofab-yield/",
@@ -664,7 +664,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurofederate-data",
-    "name": "NeuroFederate (prototype): practise a shared brain-data study without moving raw data",
+    "name": "NeuroFederate",
     "kind": "product",
     "summary": "For research teams that record brain signals at several hospitals. It simulates one shared model learning across sites while each site keeps its raw data.",
     "gateway_url": "/p/neurofederate-data/",
@@ -676,9 +676,9 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neuroforensics-capa",
-    "name": "NeuroForensics CAPA (prototype) \u00b7 the lab file and the field file of a returned brain implant, read as one case",
+    "name": "NeuroForensics CAPA\u00b7 the lab file and the field file of a returned brain implant, read as one case",
     "kind": "product",
-    "summary": "For quality and regulatory staff at brain-computer interface (BCI) implant makers. Enter the lab file's test numbers for a removed implant and the field file's problem seen in patients. You get a plain answer with next s",
+    "summary": "For quality and regulatory staff at brain-computer interface (BCI) implant makers. Enter the lab file's test numbers for a removed implant and the field file's problem seen in patients.",
     "gateway_url": "/p/neuroforensics-capa/",
     "openapi_path": "products/neuroforensics-capa/openapi.json",
     "primary_post": "/api/forensics/audit",
@@ -688,7 +688,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurohdtcs-fem",
-    "name": "NeuroHD-tDCS FEM \u00b7 Plan check: does the field land in its window? (prototype)",
+    "name": "NeuroHD-tDCS FEM \u00b7 Plan check",
     "kind": "product",
     "summary": "For research teams who plan HD-tDCS sessions. HD-tDCS means high-definition transcranial direct current stimulation: weak current through many small scalp electrodes.",
     "gateway_url": "/p/neurohdtcs-fem/",
@@ -700,7 +700,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neuroicu-critical",
-    "name": "NeuroICU Care Desk (prototype): the stopwatch board for a quick brain-wave (EEG) kit",
+    "name": "NeuroICU Care Desk",
     "kind": "product",
     "summary": "For hospital ICU (intensive care unit) teams and home care teams judging a quick EEG (brain-wave recording) kit. Use it before a trial to see which places need testing first.",
     "gateway_url": "/p/neuroicu-critical/",
@@ -712,7 +712,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neuroinsure-risk",
-    "name": "NeuroInsure Risk Desk (prototype)",
+    "name": "NeuroInsure Risk Desk",
     "kind": "product",
     "summary": "Paste the implant's bench-test log: lab tests run on the device before it goes into people. You see whether at least 90% of rows passed.",
     "gateway_url": "/p/neuroinsure-risk/",
@@ -724,9 +724,9 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neuromicro-robot",
-    "name": "NeuroMicro (prototype) \u00b7 Two lanes, one gate: check a micro-robot plan and a DBS lead setting against guessed limits",
+    "name": "NeuroMicro\u00b7 Two lanes, one gate",
     "kind": "product",
-    "summary": "For engineers who design tiny magnetic robots for the brain, or directional DBS (deep brain stimulation) leads. A lead is a thin wire placed in the brain to deliver current. Name your run, set four numbers, and see wheth",
+    "summary": "For engineers who design tiny magnetic robots for the brain, or directional DBS (deep brain stimulation) leads. A lead is a thin wire placed in the brain to deliver current.",
     "gateway_url": "/p/neuromicro-robot/",
     "openapi_path": "products/neuromicro-robot/openapi.json",
     "primary_post": "/api/micro/verify",
@@ -736,7 +736,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neuroos-interop",
-    "name": "NeuroOS Interop (prototype): the millisecond ruler for a BCI bridge's timing",
+    "name": "NeuroOS Interop",
     "kind": "product",
     "summary": "A bridge is the software that turns decoded brain signals into mouse or switch input on iOS, macOS, Windows or a headset. Type two numbers you measured; read pass or hold.",
     "gateway_url": "/p/neuroos-interop/",
@@ -748,7 +748,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neuroredteam-sec",
-    "name": "NeuroRedTeam Security Desk: the attack wall (prototype, 8 fixed attacks on the NeuroForge OS safety checks)",
+    "name": "NeuroRedTeam Security Desk",
     "kind": "product",
     "summary": "Answer 3 yes/no questions, then press one button to run the 8 fixed attacks against the NeuroForge OS safety checks, not your device. You get the attack results and a checklist of gaps.",
     "gateway_url": "/p/neuroredteam-sec/",
@@ -760,9 +760,9 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neuroreg-copilot",
-    "name": "NeuroReg Copilot (prototype) \u00b7 A first look at an implant's software parts list, one line at a time",
+    "name": "NeuroReg Copilot\u00b7 A first look at an implant's software parts list, one line at a time",
     "kind": "product",
-    "summary": "For regulatory and quality staff at implant companies. The FDA (US Food and Drug Administration) asks device makers for a full software parts list and a plan for known flaws. Source not checked here. This prototype gives",
+    "summary": "For regulatory and quality staff at implant companies. The FDA (US Food and Drug Administration) asks device makers for a full software parts list and a plan for known flaws. Source not checked here.",
     "gateway_url": "/p/neuroreg-copilot/",
     "openapi_path": "products/neuroreg-copilot/openapi.json",
     "primary_post": "/api/audit/bundle",
@@ -775,9 +775,9 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurorehab-mobility",
-    "name": "NeuroRehab &amp; Mobility OS (prototype): the timing bench for a rehab device design",
+    "name": "NeuroRehab &amp; Mobility OS",
     "kind": "product",
-    "summary": "Prototype tool. Race a brain-controlled rehab or wheelchair design",
+    "summary": "Prototype tool. Race a brain-controlled rehab or wheelchair design.",
     "gateway_url": "/p/neurorehab-mobility/",
     "openapi_path": "products/neurorehab-mobility/openapi.json",
     "primary_post": "/api/rehab/evaluate",
@@ -787,9 +787,9 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neuroreimburse-pro",
-    "name": "NeuroReimburse (prototype): check a batch of insurance claims for a brain-device procedure",
+    "name": "NeuroReimburse",
     "kind": "product",
-    "summary": "Paste or upload your claims list. In one click you see how many claims insurers denied and how much they paid. It also roughly checks whether the standard payment plus add-on is at least $5,000 (an example threshold) abo",
+    "summary": "Paste or upload your claims list. In one click you see how many claims insurers denied and how much they paid. It also roughly checks whether the standard payment plus add-on is at least $5,000 (an example threshold) above the device price.",
     "gateway_url": "/p/neuroreimburse-pro/",
     "openapi_path": "products/neuroreimburse-pro/openapi.json",
     "primary_post": "/api/reimburse/model",
@@ -802,7 +802,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurosafety-bench",
-    "name": "NeuroSafety Bench (prototype): four peaks from an implant bench log, held against four limit lines",
+    "name": "NeuroSafety Bench",
     "kind": "product",
     "summary": "For implant hardware engineers and regulatory staff. Paste a bench log. See each peak against its limit line, and whether the run is a pass or a hold.",
     "gateway_url": "/p/neurosafety-bench/",
@@ -817,7 +817,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neuroscale-bench",
-    "name": "NeuroScale Bench (prototype): the readiness check and trade-off board for an animal-study implant design",
+    "name": "NeuroScale Bench",
     "kind": "product",
     "summary": "For engineers who test brain implants in sheep, pigs or monkeys. Enter your study and implant. You get a plain list of what passes and what to fix.",
     "gateway_url": "/p/neuroscale-bench/",
@@ -841,7 +841,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurosleep-dream",
-    "name": "NeuroSleep \u00b7 Stimulator check: two bars (prototype)",
+    "name": "NeuroSleep \u00b7 Stimulator check",
     "kind": "product",
     "summary": "For engineers at sleep device companies. Type your before and after numbers. The number with the stimulator on must pass under two bars: half the before number, and 20 an hour.",
     "gateway_url": "/p/neurosleep-dream/",
@@ -853,7 +853,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurosonic-noninvasive",
-    "name": "NeuroSonic limit check (prototype): six design numbers, three devices outside the head, one gate",
+    "name": "NeuroSonic limit check",
     "kind": "product",
     "summary": "Three devices that work from outside the head: sound through the skull, a sensor helmet and deep-sleep sound cues. Two numbers each. Drag a number to see where it sits.",
     "gateway_url": "/p/neurosonic-noninvasive/",
@@ -865,7 +865,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurospike-edge",
-    "name": "NeuroSpike Edge (prototype): check if your probe's channel count fits on an implant chip, a wearable AI chip or a bedside computer",
+    "name": "NeuroSpike Edge",
     "kind": "product",
     "summary": "Enter your probe and pick a chip. You get a rough estimate of whether the chip has enough memory, speed and power.",
     "gateway_url": "/p/neurospike-edge/",
@@ -877,7 +877,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurosterile-hil",
-    "name": "NeuroSterile Bench (prototype) \u00b7 Shelf months and battery years for an implant",
+    "name": "NeuroSterile Bench\u00b7 Shelf months and battery years for an implant",
     "kind": "product",
     "summary": "For quality teams building brain and nerve implants. A quick on-screen estimate (a desk check) of packaging shelf life and battery wear over 1 to 15 years, before you book lab tests.",
     "gateway_url": "/p/neurosterile-hil/",
@@ -889,7 +889,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurostim-closedloop",
-    "name": "NeuroStim Closed-Loop: hold one stimulator design up to three therapy checks (prototype)",
+    "name": "NeuroStim Closed-Loop",
     "kind": "product",
     "summary": "Prototype for learning only. Not cleared by the FDA. Not for patient care.",
     "gateway_url": "/p/neurostim-closedloop/",
@@ -901,7 +901,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurosurgical-sim",
-    "name": "Neurosurgical Sim: room to the limit and the go-or-hold check (prototype)",
+    "name": "Neurosurgical Sim",
     "kind": "product",
     "summary": "For neurosurgery research teams who use a robot to place brain implants, after early cadaver practice and before a formal cadaver lab.",
     "gateway_url": "/p/neurosurgical-sim/",
@@ -913,9 +913,9 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurotms-clinic",
-    "name": "NeuroTMS Clinic (prototype): check one TMS and home tDCS plan against its limits",
+    "name": "NeuroTMS Clinic",
     "kind": "product",
-    "summary": "For clinic teams who plan brain stimulation, when a patient has clinic TMS sessions and may also use a home tDCS device. Type a name and three numbers. The answer is Ready, inside these untested limits, or Stop, with eac",
+    "summary": "For clinic teams who plan brain stimulation, when a patient has clinic TMS sessions and may also use a home tDCS device. Type a name and three numbers.",
     "gateway_url": "/p/neurotms-clinic/",
     "openapi_path": "products/neurotms-clinic/openapi.json",
     "primary_post": "/api/tms/verify",
@@ -926,9 +926,9 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurotrial-ops",
-    "name": "NeuroTrial Ops: check a brain-implant trial screening list against its target month (prototype)",
+    "name": "NeuroTrial Ops",
     "kind": "product",
-    "summary": "For teams who run brain-implant trials at several hospitals. Give it a screening list. It forecasts the month your qualified people would all be enrolled, gives pass-or-hold checks and writes a report. For an uploaded li",
+    "summary": "For teams who run brain-implant trials at several hospitals. Give it a screening list. It forecasts the month your qualified people would all be enrolled, gives pass-or-hold checks and writes a report.",
     "gateway_url": "/p/neurotrial-ops/",
     "openapi_path": "products/neurotrial-ops/openapi.json",
     "primary_post": "/api/trial/orchestrate",
@@ -941,7 +941,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurotwin-arena",
-    "name": "NeuroTwin Arena (prototype): one made-up patient group, seven brain-device types, side by side",
+    "name": "NeuroTwin Arena",
     "kind": "product",
     "summary": "For BCI (brain-computer interface) research teams. It estimates how many made-up patients stay free of serious device problems, and how well the signal holds up.",
     "gateway_url": "/p/neurotwin-arena/",
@@ -953,7 +953,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurovac-diligence",
-    "name": "NeuroVAC Diligence Desk (prototype): the runway ruler and first-pass checks for brain-device startups",
+    "name": "NeuroVAC Diligence Desk",
     "kind": "product",
     "summary": "A quick first-pass check of a brain-device startup's ownership and cash, for investors and hospital buyers.",
     "gateway_url": "/p/neurovac-diligence/",
@@ -968,7 +968,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurovbc-outcomes",
-    "name": "NeuroVBC Outcomes \u00b7 check screen (prototype)",
+    "name": "NeuroVBC Outcomes \u00b7 check screen",
     "kind": "product",
     "summary": "Paste rows of milestone checks, each with a status, and see whether at least 85% passed. Use made-up rows only, never real patient records.",
     "gateway_url": "/p/neurovbc-outcomes/",
@@ -980,7 +980,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurovision-sensory",
-    "name": "NeuroVision Sensory \u00b7 Three senses, one verdict: a limit check for implant settings (prototype)",
+    "name": "NeuroVision Sensory \u00b7 Three senses, one verdict",
     "kind": "product",
     "summary": "For teams designing brain implants that restore sight, touch or hearing. Type a few settings and see, in plain words, which ones go past a limit, and in which sense.",
     "gateway_url": "/p/neurovision-sensory/",
@@ -1004,7 +1004,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neurowellness-claims",
-    "name": "NeuroWellness Claims Check (prototype): screen wearable ad copy for medical-sounding words",
+    "name": "NeuroWellness Claims Check",
     "kind": "product",
     "summary": "For makers of consumer brain and muscle-sensing wearables, such as EEG headbands (brain-wave sensors) and sEMG wristbands (muscle-signal sensors).",
     "gateway_url": "/p/neurowellness-claims/",
@@ -1016,9 +1016,9 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "neuroxr-rehab",
-    "name": "NeuroXR Rehab (prototype): check a speech board's blink rate and a VR room's lag",
+    "name": "NeuroXR Rehab",
     "kind": "product",
-    "summary": "Prototype tool. Check an AR speech board",
+    "summary": "Prototype tool. Check an AR speech board.",
     "gateway_url": "/p/neuroxr-rehab/",
     "openapi_path": "products/neuroxr-rehab/openapi.json",
     "primary_post": "/api/xr/verify",
@@ -1028,7 +1028,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "signalqc-cloud",
-    "name": "SignalQC Cloud (prototype) \u00b7 Find the flat or overloaded channel in an EEG recording",
+    "name": "SignalQC Cloud\u00b7 Find the flat or overloaded channel in an EEG recording",
     "kind": "product",
     "summary": "For research labs that record EEG (electrical brain activity) and want a quick quality check before analysis. Upload a file and see which channels look flat or overloaded (and, for EDF files, mains hum).",
     "gateway_url": "/p/signalqc-cloud/",
@@ -1043,7 +1043,7 @@ STARTUP_MCP_CATALOG: List[Dict[str, Any]] = [
   },
   {
     "slug": "venolink-clinical-suite",
-    "name": "VenoLink Clinical Suite (prototype): a vein fit check for a planned brain-signal stent, segment by segment",
+    "name": "VenoLink Clinical Suite",
     "kind": "product",
     "summary": "Holds each vein segment up against size limits we set ourselves for a planned brain-signal stent. It is for device engineers and clinical researchers. This is an untested prototype.",
     "gateway_url": "/p/venolink-clinical-suite/",

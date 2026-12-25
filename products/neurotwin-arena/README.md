@@ -1,4 +1,4 @@
-# NeuroTwin Arena (prototype): one made-up patient group, seven brain-device types, side by side
+# NeuroTwin Arena
 
 For BCI (brain-computer interface) research teams. It estimates how many made-up patients stay free of serious device problems, and how well the signal holds up.
 

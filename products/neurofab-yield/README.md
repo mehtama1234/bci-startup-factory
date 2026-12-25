@@ -1,4 +1,4 @@
-# NeuroFab Yield (prototype): check one wafer's die test results
+# NeuroFab Yield
 
 Load one wafer's chip test table. The server counts the dies that pass and sets that share against a 70% floor.
 

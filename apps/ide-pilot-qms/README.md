@@ -1,4 +1,4 @@
-# IDE-Pilot QMS · studio overview: each safety requirement, threaded to its test and sign-off
+# IDE-Pilot QMS · studio overview
 
 IDE-Pilot QMS is our untested idea, with a working name we made up. It is for the head of quality and regulatory work at a young brain-device company, getting ready for a first test in people.
 

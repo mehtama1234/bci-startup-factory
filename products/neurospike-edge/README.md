@@ -1,4 +1,4 @@
-# NeuroSpike Edge (prototype): check if your probe's channel count fits on an implant chip, a wearable AI chip or a bedside computer
+# NeuroSpike Edge
 
 Enter your probe and pick a chip. You get a rough estimate of whether the chip has enough memory, speed and power.
 

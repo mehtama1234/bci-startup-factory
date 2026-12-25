@@ -28,6 +28,19 @@ def _e(s: Any) -> str:
     return html.escape(str(s or ""), quote=True)
 
 
+def _complete_text(raw: Any, max_len: int = 160) -> str:
+    clean = re.sub(r"\s+", " ", str(raw or "")).strip()
+    if not clean:
+        return ""
+    if len(clean) <= max_len:
+        return clean
+    snip = clean[:max_len]
+    m_sent = list(re.finditer(r"[.!?](?:\s|$)", snip))
+    if m_sent and m_sent[-1].end() >= 45:
+        return snip[: m_sent[-1].end()].strip()
+    return snip.rsplit(" ", 1)[0].rstrip(" ,;:-") + "."
+
+
 def _load_json(path: Path) -> Dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -78,31 +91,31 @@ def _svg_clinical_need_bars() -> str:
 
 def _svg_modality_tradeoff() -> str:
     pts = [
-        ("Intracortical threads", 92, 86, "#9b4019"),
-        ("Thin-film ECoG", 76, 56, "#9b4019"),
-        ("Endovascular stent", 64, 42, "#9b4019"),
-        ("Closed-loop DBS / RNS", 58, 62, "#2a1f19"),
-        ("Focused ultrasound", 44, 24, "#2a1f19"),
-        ("OPM-MEG / HD-tCS", 34, 10, "#2a1f19"),
+        ("Intracortical threads", 92, 86, "#9b4019", -10, 4, "end"),
+        ("Thin-film ECoG", 77, 50, "#9b4019", -11, -7, "end"),
+        ("Endovascular stent", 65, 36, "#9b4019", 11, 4, "start"),
+        ("Closed-loop DBS / RNS", 57, 66, "#2a1f19", 11, 5, "start"),
+        ("Focused ultrasound", 44, 24, "#2a1f19", 11, 4, "start"),
+        ("OPM-MEG / HD-tCS", 32, 10, "#2a1f19", 11, 4, "start"),
     ]
     parts = [
-        '<svg viewBox="0 0 640 280" role="img" aria-label="Signal detail versus surgical risk across six brain interface modalities" style="width:100%;height:auto;display:block">',
+        '<svg viewBox="0 0 640 284" role="img" aria-label="Signal detail versus surgical risk across six brain interface modalities" style="width:100%;height:auto;display:block">',
         '<defs><pattern id="mHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9b4019" stroke-width="1.2" stroke-opacity="0.22"/></pattern></defs>',
-        '<rect x="0" y="0" width="640" height="280" rx="8" fill="#fbf8f2" stroke="#d8ccb9"/>',
+        '<rect x="0" y="0" width="640" height="284" rx="8" fill="#fbf8f2" stroke="#d8ccb9"/>',
         '<rect x="330" y="34" width="286" height="106" fill="url(#mHatch)"/>',
         '<text x="338" y="50" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#9b4019">HIGH SIGNAL + LOWER SURGERY RISK TARGET</text>',
-        '<line x1="64" y1="234" x2="616" y2="234" stroke="#2a1f19" stroke-width="1.5"/>',
-        '<line x1="64" y1="34" x2="64" y2="234" stroke="#2a1f19" stroke-width="1.5"/>',
-        '<text x="340" y="264" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#2a1f19">SIGNAL SPATIAL DETAIL (LOW -> SINGLE-NEURON)</text>',
+        '<line x1="64" y1="134" x2="616" y2="134" stroke="#e4d9c6" stroke-dasharray="3 4"/>',
+        '<line x1="330" y1="34" x2="330" y2="236" stroke="#e4d9c6" stroke-dasharray="3 4"/>',
+        '<line x1="64" y1="236" x2="616" y2="236" stroke="#2a1f19" stroke-width="1.5"/>',
+        '<line x1="64" y1="34" x2="64" y2="236" stroke="#2a1f19" stroke-width="1.5"/>',
+        '<text x="340" y="266" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#2a1f19">SIGNAL SPATIAL DETAIL (LOW → SINGLE-NEURON)</text>',
         '<text x="20" y="136" text-anchor="middle" transform="rotate(-90 20 136)" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#2a1f19">SURGERY RISK (LOWER = TOP)</text>',
     ]
-    for label, sig, risk, col in pts:
+    for label, sig, risk, col, dx, dy, anchor in pts:
         cx = 64 + int((sig / 100.0) * 530)
         cy = 44 + int((risk / 100.0) * 180)
         parts.append(f'<circle cx="{cx}" cy="{cy}" r="7.5" fill="{col}" stroke="#fbf8f2" stroke-width="2"/>')
-        tx = cx - 10 if cx > 460 else cx + 11
-        anchor = "end" if cx > 460 else "start"
-        parts.append(f'<text x="{tx}" y="{cy + 4}" text-anchor="{anchor}" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#211a16">{_e(label)}</text>')
+        parts.append(f'<text x="{cx + dx}" y="{cy + dy}" text-anchor="{anchor}" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#211a16">{_e(label)}</text>')
     parts.append("</svg>")
     return "".join(parts)
 
@@ -116,7 +129,7 @@ def _svg_peer_landscape(startups_data: Dict[str, Any]) -> str:
         '<line x1="68" y1="28" x2="68" y2="240" stroke="#2a1f19" stroke-width="1.5"/>',
         '<line x1="352" y1="28" x2="352" y2="240" stroke="#d8ccb9" stroke-dasharray="4 4"/>',
         '<line x1="68" y1="134" x2="636" y2="134" stroke="#d8ccb9" stroke-dasharray="4 4"/>',
-        '<text x="352" y="268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#2a1f19">SURGICAL DEPTH (NON-INVASIVE -> INTRACORTICAL)</text>',
+        '<text x="352" y="268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#2a1f19">SURGICAL DEPTH (NON-INVASIVE → INTRACORTICAL)</text>',
         '<text x="22" y="134" text-anchor="middle" transform="rotate(-90 22 134)" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#2a1f19">CLINICAL &amp; FDA MATURITY</text>',
         '<text x="78" y="44" font-family="system-ui,sans-serif" font-size="10" fill="#5c4b40">APPROVED / LATE PIVOTAL</text>',
         '<text x="78" y="230" font-family="system-ui,sans-serif" font-size="10" fill="#5c4b40">PRE-CLINICAL / EARLY FEASIBILITY</text>',
@@ -486,7 +499,7 @@ def build_executive_whitepaper(
 ) -> Path:
     lit_rows = "\n".join(
         f"<tr><td><strong>{_e(e['year'])}</strong></td><td>{_e(e['venue_name'])}</td><td>{_e(e['title'])}</td>"
-        f"<td>{_e(e['modality'])}</td><td>{_e(e['problem_solved'][:130])}</td></tr>"
+        f"<td>{_e(e['modality'])}</td><td>{_e(_complete_text(e['problem_solved'], 150))}</td></tr>"
         for e in lit.get("entries", [])[:15]
     )
     pat_rows = "\n".join(
@@ -497,12 +510,12 @@ def build_executive_whitepaper(
     )
     trial_rows = "\n".join(
         f"<tr><td><code>{_e(t['nct_id'])}</code></td><td><strong>{_e(t['sponsor'])}</strong></td>"
-        f"<td>{_e(t['modality_label'])}</td><td>{_e(t['stage_label'])}</td><td>{_e(t['primary_endpoint_plain'][:110])}</td></tr>"
+        f"<td>{_e(t['modality_label'])}</td><td>{_e(t['stage_label'])}</td><td>{_e(_complete_text(t['primary_endpoint_plain'], 135))}</td></tr>"
         for t in trials.get("trials", [])[:12]
     )
     acq_rows = "\n".join(
         f"<tr><td><strong>{_e(a['name'])}</strong></td><td>{_e(a['core_franchise'])}</td>"
-        f"<td>{_e(a['verified_ma_benchmark'])}</td><td>{_e(a['trigger_milestone_plain'][:120])}</td></tr>"
+        f"<td>{_e(a['verified_ma_benchmark'])}</td><td>{_e(_complete_text(a['trigger_milestone_plain'], 140))}</td></tr>"
         for a in cap.get("strategic_acquirers", [])
     )
 
@@ -549,7 +562,7 @@ th{{background:#efe5d4;color:var(--espresso);font-weight:700}}
   <h1>State of Brain-Computer Interfaces (2026&ndash;2031)</h1>
   <p class="lead">Where neural interface research stands today, which problems active startups are trying to solve, where patent filings are crowded versus wide open, and how our modular 61-product platform removes the main engineering and clinical bottlenecks.</p>
 
-  <h2>1. Executive Summary</h2>
+  <h2>1. Brain-computer interfaces are in human trials, yet avoidable engineering and billing gaps still cost teams 18 to 36 months</h2>
   <p>Brain-computer interfaces have moved past single-lab demonstrations into active human trials across paralysis, speech restoration, refractory epilepsy, severe depression, spinal injury, and blindness. Yet most teams still lose 18 to 36 months between an early bench prototype and a reimbursable hospital deployment. The causes are consistent: tissue heating above 2 &deg;C, moisture ingress or battery fade, Day-90 signal drift, FDA cybersecurity and software-update rules, hospital billing gaps, and long-term explant liability.</p>
   <p>We built one shared verification platform containing <strong>183 reusable domain packages</strong> and <strong>61 working products</strong> (15 hardware studios and 46 clinical, regulatory, billing, and security software tools). Every product validates inputs fail-closed, rejects invalid numbers with HTTP 400, signs every check with a tamper-evident SHA-256 receipt, and passes an automated 6-part verification suite in CI.</p>
 
@@ -558,7 +571,7 @@ th{{background:#efe5d4;color:var(--espresso);font-weight:700}}
     <figcaption>Figure 1. Six neural interface methods arranged by anatomical depth, from non-invasive scalp sensors to deep stimulation leads.</figcaption>
   </figure>
 
-  <h2>2. Research State of the Art (Selected Peer-Reviewed Evidence)</h2>
+  <h2>2. Human trials now decode speech and steer stimulation, leaving chronic durability and drift as the main technical limits</h2>
   <p>Across 14 peer-reviewed venues tracked in our evidence corpus, human feasibility results confirm high-speed speech decoding, endovascular motor control, and closed-loop spinal and seizure therapy. The remaining barriers are chronic durability, thermal limits, automated drift handling, and multi-site clinical standardization.</p>
   {_svg_modality_tradeoff()}
   <div class="tbl-wrap">
@@ -568,7 +581,7 @@ th{{background:#efe5d4;color:var(--espresso);font-weight:700}}
     </table>
   </div>
 
-  <h2>3. Active Clinical Trials &amp; Startup Landscape</h2>
+  <h2>3. Twenty-three active peer companies cluster around recording probes while clinical operations and verification remain fragmented</h2>
   <p>Our corpus tracks 23 active peer companies and 22 ClinicalTrials.gov studies. Hardware teams compete intensely on probe geometry and channel count, while clinical operations, reimbursement coding, cybersecurity proofs, and explant continuity remain underserved.</p>
   {_svg_peer_landscape(startups)}
   <div class="tbl-wrap">
@@ -578,7 +591,7 @@ th{{background:#efe5d4;color:var(--espresso);font-weight:700}}
     </table>
   </div>
 
-  <h2>4. Patent Landscape &amp; Unclaimed White Spaces</h2>
+  <h2>4. Electrode hardware is heavily patented (86/100 crowded), while safety verification, federated data, and explant continuity stay open</h2>
   <p>Mapping 27 verified patent families across 6 technology layers shows heavy filing density around raw electrode fabrication and basic stimulation waveforms, contrasted with high open white space in automated safety verification, zero-raw-export federated learning, explant escrow, and hospital value-analysis ROI.</p>
   {_svg_patent_whitespace(pat)}
   <figure>
@@ -592,7 +605,7 @@ th{{background:#efe5d4;color:var(--espresso);font-weight:700}}
     </table>
   </div>
 
-  <h2>5. Our Modular Platform &amp; Commercial Strategy</h2>
+  <h2>5. One hundred eighty-three reusable domain packages power 61 fail-closed products earning 60-day pilot revenue today</h2>
   <figure>
     <img src="../sd-kit/illustrations/keynote_03_modular_platform.jpg" alt="Modular verification blocks slotting into a central platform baseplate">
     <figcaption>Figure 3. Standardized verification modules (thermal, signal, battery, cryptographic seal, dossier) compose into any new startup via <code>startup.json</code> and <code>BlockComposer</code>.</figcaption>
@@ -601,7 +614,7 @@ th{{background:#efe5d4;color:var(--espresso);font-weight:700}}
   <p>Our commercial path starts with fast 60-day paid pilots for device makers, clinical sites, payers, and diligence teams, converting into annual site licenses while high-conviction white-space products spin out with full Lean Canvases and 5-year models already in place.</p>
   {_svg_fda_pathways(reg)}
 
-  <h2>6. Strategic Acquirers &amp; Capital Benchmarks</h2>
+  <h2>6. Major medical device acquirers pay for proven clinical durability, clear billing codes, and low surgical friction</h2>
   <div class="tbl-wrap">
     <table>
       <thead><tr><th>Acquirer</th><th>Core Franchise</th><th>Verified M&amp;A Benchmark</th><th>Likely Acquisition Trigger</th></tr></thead>
@@ -691,25 +704,31 @@ def build_61_sota_research_surveys(
             reverse=True,
         )[:3]
 
-        # Mini SVG bar chart for top 2 patent layers
+        # Mini SVG bar chart for top 2 patent layers (wide label column so full layer names never clip)
         l0, l1 = scored_pat[0], scored_pat[1]
         mini_svg = (
-            '<svg viewBox="0 0 560 118" role="img" aria-label="Patent crowdedness versus white-space scores for this startup area" style="width:100%;height:auto;display:block">'
-            '<rect x="0" y="0" width="560" height="118" rx="8" fill="#fbf8f2" stroke="#d8ccb9"/>'
-            '<text x="14" y="22" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#2a1f19">RELEVANT PATENT LAYERS: CROWDEDNESS (DARK) VS. WHITE SPACE (RUST)</text>'
+            '<svg viewBox="0 0 640 122" role="img" aria-label="Patent crowdedness versus white-space scores for this startup area" style="width:100%;height:auto;display:block">'
+            '<rect x="0" y="0" width="640" height="122" rx="8" fill="#fbf8f2" stroke="#d8ccb9"/>'
+            '<text x="16" y="22" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#2a1f19">RELEVANT PATENT LAYERS: CROWDEDNESS (DARK) VS. WHITE SPACE (RUST)</text>'
         )
         for ri, ly in enumerate((l0, l1)):
-            ry = 38 + ri * 38
-            cw = int((int(ly["crowdedness_score_0_to_100"]) / 100.0) * 160)
-            ww = int((int(ly["white_space_score_0_to_100"]) / 100.0) * 160)
+            ry = 38 + ri * 39
+            cw = int((int(ly["crowdedness_score_0_to_100"]) / 100.0) * 180)
+            ww = int((int(ly["white_space_score_0_to_100"]) / 100.0) * 180)
             mini_svg += (
-                f'<text x="14" y="{ry + 12}" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#211a16">{_e(ly["name"][:32])}</text>'
-                f'<rect x="230" y="{ry}" width="{cw}" height="12" rx="2" fill="#2a1f19"/>'
-                f'<text x="{235 + cw}" y="{ry + 10}" font-family="ui-monospace,monospace" font-size="10" fill="#2a1f19">Crowd {ly["crowdedness_score_0_to_100"]}</text>'
-                f'<rect x="230" y="{ry + 15}" width="{ww}" height="12" rx="2" fill="#9b4019"/>'
-                f'<text x="{235 + ww}" y="{ry + 25}" font-family="ui-monospace,monospace" font-size="10" font-weight="700" fill="#9b4019">Open {ly["white_space_score_0_to_100"]}</text>'
+                f'<text x="16" y="{ry + 15}" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#211a16">{_e(ly["name"])}</text>'
+                f'<rect x="304" y="{ry}" width="{cw}" height="12" rx="2" fill="#2a1f19"/>'
+                f'<text x="{310 + cw}" y="{ry + 10}" font-family="ui-monospace,monospace" font-size="10.5" fill="#2a1f19">Crowd {ly["crowdedness_score_0_to_100"]}</text>'
+                f'<rect x="304" y="{ry + 15}" width="{ww}" height="12" rx="2" fill="#9b4019"/>'
+                f'<text x="{310 + ww}" y="{ry + 25}" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9b4019">Open {ly["white_space_score_0_to_100"]}</text>'
             )
         mini_svg += "</svg>"
+
+        top_ws = max(int(l0["white_space_score_0_to_100"]), int(l1["white_space_score_0_to_100"]))
+        top_layer_name = l0["name"] if int(l0["white_space_score_0_to_100"]) >= int(l1["white_space_score_0_to_100"]) else l1["name"]
+        top_venues = ", ".join(dict.fromkeys(e["venue_name"] for e in scored_lit[:2]))
+        top_sponsors = ", ".join(dict.fromkeys(t["sponsor"] for t in scored_trials[:2]))
+        top_peer_names = ", ".join(p["name"] for p in scored_peers[:2])
 
         lit_html = "".join(
             f"<tr><td>{_e(e['year'])}</td><td>{_e(e['venue_name'])}</td><td><strong>{_e(e['title'])}</strong><br><span style='color:#5c4b40'>{_e(e['problem_solved'])}</span></td><td>{_e(e['why_hard'])}</td></tr>"
@@ -770,7 +789,7 @@ th{{background:#efe5d4;color:var(--espresso);font-weight:700}}
   <h1>{_e(name)}</h1>
   <p class="lead">{_e(summary)}</p>
 
-  <h2>1. Patent Landscape &amp; Open White Space</h2>
+  <h2>1. {_e(top_layer_name)} holds {top_ws}/100 open patent white space around {_e(name)}</h2>
   {mini_svg}
   <div class="tbl-wrap">
     <table>
@@ -779,7 +798,7 @@ th{{background:#efe5d4;color:var(--espresso);font-weight:700}}
     </table>
   </div>
 
-  <h2>2. Peer-Reviewed State of the Art (SOTA)</h2>
+  <h2>2. Peer-reviewed evidence from {_e(top_venues)} defines the exact technical bar to clear</h2>
   <div class="tbl-wrap">
     <table>
       <thead><tr><th>Year</th><th>Venue</th><th>Study &amp; Problem Solved</th><th>Why It Is Hard</th></tr></thead>
@@ -787,7 +806,7 @@ th{{background:#efe5d4;color:var(--espresso);font-weight:700}}
     </table>
   </div>
 
-  <h2>3. Relevant Clinical Trials</h2>
+  <h2>3. Active clinical trials led by {_e(top_sponsors)} show the endpoints reviewers require</h2>
   <div class="tbl-wrap">
     <table>
       <thead><tr><th>NCT ID</th><th>Sponsor</th><th>Stage</th><th>Primary Endpoint</th></tr></thead>
@@ -795,7 +814,7 @@ th{{background:#efe5d4;color:var(--espresso);font-weight:700}}
     </table>
   </div>
 
-  <h2>4. Active Peer Companies in Adjacent Areas</h2>
+  <h2>4. Adjacent peer companies including {_e(top_peer_names)} show where hardware crowds and software stays open</h2>
   <div class="tbl-wrap">
     <table>
       <thead><tr><th>Company</th><th>Modality</th><th>Regulatory Path</th><th>Current Stage</th></tr></thead>
@@ -810,7 +829,7 @@ th{{background:#efe5d4;color:var(--espresso);font-weight:700}}
         cards.append(
             f'<article class="card"><div class="kicker">{"Hardware Studio" if kind == "hardware_studio" else "Software Product"}</div>'
             f'<h3><a href="{_e(slug)}.html">{_e(name)}</a></h3>'
-            f'<p>{_e(summary[:140])}</p>'
+            f'<p>{_e(_complete_text(summary, 150))}</p>'
             f'<div class="links"><a href="{_e(slug)}.html">SOTA &amp; Patents</a> &middot; <a href="../lean/{_e(slug)}.html">Lean Brief</a></div></article>'
         )
 

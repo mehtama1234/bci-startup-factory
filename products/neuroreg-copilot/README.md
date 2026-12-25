@@ -1,6 +1,6 @@
-# NeuroReg Copilot (prototype) · A first look at an implant's software parts list, one line at a time
+# NeuroReg Copilot· A first look at an implant's software parts list, one line at a time
 
-For regulatory and quality staff at implant companies. The FDA (US Food and Drug Administration) asks device makers for a full software parts list and a plan for known flaws. Source not checked here. This prototype gives
+For regulatory and quality staff at implant companies. The FDA (US Food and Drug Administration) asks device makers for a full software parts list and a plan for known flaws. Source not checked here.
 
 ## What This Tool Does
 - Accepts real engineering, safety, or clinical numbers through the browser or JSON API.

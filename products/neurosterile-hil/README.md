@@ -1,4 +1,4 @@
-# NeuroSterile Bench (prototype) · Shelf months and battery years for an implant
+# NeuroSterile Bench· Shelf months and battery years for an implant
 
 For quality teams building brain and nerve implants. A quick on-screen estimate (a desk check) of packaging shelf life and battery wear over 1 to 15 years, before you book lab tests.
 

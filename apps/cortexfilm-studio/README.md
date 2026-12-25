@@ -1,6 +1,6 @@
 # CortexFilm Studio · a planned film thin enough to follow the brain's folds · an untested idea by NeuroForge OS
 
-CortexFilm Studio is a working name for an untested idea: a film thin enough to follow the brain
+CortexFilm Studio is a working name for an untested idea: a film thin enough to follow the brain.
 
 ## What This Tool Does
 - Accepts real engineering, safety, or clinical numbers through the browser or JSON API.

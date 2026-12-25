@@ -1,4 +1,4 @@
-# NeuroVAC Diligence Desk (prototype): the runway ruler and first-pass checks for brain-device startups
+# NeuroVAC Diligence Desk
 
 A quick first-pass check of a brain-device startup's ownership and cash, for investors and hospital buyers.
 

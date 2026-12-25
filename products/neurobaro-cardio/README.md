@@ -1,6 +1,6 @@
-# NeuroBaro Cardio: the dip gauge and settings check (prototype)
+# NeuroBaro Cardio
 
-For engineering teams building blood pressure and vagus nerve stimulators. Type the expected dips for your planned settings. This untested prototype checks them against simple built-in rules. It does not use patient data
+For engineering teams building blood pressure and vagus nerve stimulators. Type the expected dips for your planned settings. This untested prototype checks them against simple built-in rules. It does not use patient data.
 
 ## What This Tool Does
 - Accepts real engineering, safety, or clinical numbers through the browser or JSON API.

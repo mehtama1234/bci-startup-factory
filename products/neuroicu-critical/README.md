@@ -1,4 +1,4 @@
-# NeuroICU Care Desk (prototype): the stopwatch board for a quick brain-wave (EEG) kit
+# NeuroICU Care Desk
 
 For hospital ICU (intensive care unit) teams and home care teams judging a quick EEG (brain-wave recording) kit. Use it before a trial to see which places need testing first.
 
