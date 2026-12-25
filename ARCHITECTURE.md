@@ -1,102 +1,90 @@
-# System Architecture & Engineering Design Guide (Plain-English Edition)
+# NeuroForge OS — System Architecture and Engineering Design Guide
 
-> **Companion Visual Deck:** Open [docs/decks/system-architecture-design-deck.html](docs/decks/system-architecture-design-deck.html) for the 12-slide presentation with custom handcrafted diagrams, charts, and 2.5D architectural illustrations.
+## Five Decoupled Layers Power All 61 Products From One Zero-Dependency Core
 
----
-
-## 1. End-to-End Architecture at a Glance
-
-NeuroForge BCI is organized into **five clean layers** so the exact same platform works as an offline `.zip` deal room, a local developer workspace, or a live cloud-hosted multi-tenant SaaS application:
+NeuroForge OS runs as an offline local workspace, a single-command developer server, or a containerized cloud service without requiring external third-party runtime packages. All **61 verified products** (**15 hardware studios** in `apps/` and **46 clinical and operations software tools** in `products/`) share one unified gateway, one modular domain-package layer, and one automated quality harness.
 
 ```text
-+-------------------------------------------------------------------------+
-| 1. BROWSER & PRESENTATION LAYER (docs/ — 112 Audited HTML Pages)        |
-|    27 Interactive Hubs · 45 Keynote Decks · 38 Memos · 3 White Papers   |
-+-----------------------------------+-------------------------------------+
-                                    |
-+-----------------------------------v-------------------------------------+
-| 2. SHARED FRONTEND SDK (docs/sd-kit/)                                   |
-|    - sense-cmdk.js : Universal "New Here? 6 Plain Facts" + Cmd+K Jump   |
-|    - sense-cloud.js: Account Pill, Save & Share Modal, ?run= Hydration, |
-|                      Shared Run Banner + Fork, Cross-Tab Theme Sync     |
-|    - bci-sense-board.css + tokens.css: Espresso/Cream + 390px Guard     |
-+-----------------------------------+-------------------------------------+
-                                    |  JSON over HTTP/HTTPS (/api/v1/*)
-+-----------------------------------v-------------------------------------+
-| 3. SECURITY & API GATEWAY (gateway.py + run_neuroforge.py)              |
-|    - Token-Bucket Rate Limiter (600 RPM default)                        |
-|    - Security Headers (nosniff, SAMEORIGIN, Referrer/Permissions)       |
-|    - Auth, Runs, Community, Pilots, Audit CSV, Billing, Demo, Org APIs  |
-|    - 41 JSON-RPC 2.0 MCP Tools for AI Agents & Programmatic Audits      |
-+-----------------------------------+-------------------------------------+
-                                    |
-+-----------------------------------v-------------------------------------+
-| 4. PERSISTENCE & ISOLATION STORE (packages/bci_platform_store.py)       |
-|    - SQLite WAL Database (/data/bci_platform.db in cloud)               |
-|    - Tables: users, sessions, saved_runs, community_submissions,        |
-|              pilot_leads, audit_logs (append-only)                      |
-|    - Canonical Read-Only Knowledge: docs/atlas_data/*.json (38 peers)   |
-+-----------------------------------+-------------------------------------+
-                                    |
-+-----------------------------------v-------------------------------------+
-| 5. AUTOMATED VERIFICATION & DEPLOYMENT                                  |
-|    - scripts/audit_platform_release.py (112 pages, 0 links/clichés)     |
-|    - tests/verify_bci_atlas.py + tests/verify_fullstack_production.py   |
-|    - Non-root Dockerfile + render.yaml + fly.toml (/data volume)        |
-+-------------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+| 1. CANONICAL CONTENT & FRONTEND PRESENTATION LAYER                          |
+|    - content/ : 93 hand-written first-principles Markdown files             |
+|    - docs/    : Interactive hubs, 45 decks, 38 memos, 3 white papers        |
+|    - docs/sd-kit/ : Shared CSS tokens, command palette, cloud run sync      |
++--------------------------------------+--------------------------------------+
+                                       |  HTTP/HTTPS + JSON
++--------------------------------------v--------------------------------------+
+| 2. UNIFIED GATEWAY & ENTERPRISE MIDDLEWARE                                  |
+|    - gateway.py + run_neuroforge.py (default port 8200)                     |
+|    - packages/kernel/enterprise_extras.py :                                 |
+|      CSP, HSTS, X-Frame-Options, 429 rate limits, /metrics, /llms.txt,      |
+|      /.well-known/agent.json, /openapi.json, /api/leads, /api/events        |
++--------------------------------------+--------------------------------------+
+                                       |
++--------------------------------------v--------------------------------------+
+| 3. MODULAR PRODUCT FLEET (61 STANDALONE APPS) & FACTORY CLI / MCP           |
+|    - apps/     : 15 hardware & neurotechnology studios                      |
+|    - products/ : 46 clinical, regulatory, payer & operations tools          |
+|    - cli/bci_factory.py  : list, blocks, new-startup, sync-fleet, impacted  |
+|    - cli/bci_mcp_stdio.py: JSON-RPC 2.0 stdio MCP server for AI agents      |
++--------------------------------------+--------------------------------------+
+                                       |
++--------------------------------------v--------------------------------------+
+| 4. SHARED KERNEL & 183 INDEXED DOMAIN PACKAGES                              |
+|    - packages/registry.json (183 packages, 308 callable functions)          |
+|    - packages/dependency_graph.json (file-to-product blast radius graph)    |
+|    - packages/kernel/validation.py + packages/kernel/block_composer.py      |
+|    - packages/bci_platform_store.py (SQLite WAL multi-tenant persistence)   |
++--------------------------------------+--------------------------------------+
+                                       |
++--------------------------------------v--------------------------------------+
+| 5. AUTOMATED VERIFICATION & CI SHARDING LAYER                               |
+|    - packages/bci_qa/full_suite_harness.py (61/61 6-dimension QA suites)    |
+|    - tests/test_enterprise_security_owasp.py (120/120 security checks)      |
+|    - scripts/audit_all_writeups.py + scripts/audit_markdown_first_principles|
++-----------------------------------------------------------------------------+
 ```
 
----
+## Five Engineering Decisions Keep the Fleet Auditable, Fast, and Isolated
 
-## 2. Key System Design Decisions (Plain-English "Why")
+### Decision 1: Pure Python 3.12 Standard Library and SQLite WAL Persistence
+Every core server (`gateway.py`, `apps/*/server.py`, `products/*/server.py`) runs on the Python 3.12 standard library with SQLite in Write-Ahead Logging (`WAL`) mode (`packages/bci_platform_store.py`). In medical device software governed by IEC 62304 Class C and United States medical cybersecurity rules, every third-party runtime package introduces an external vulnerability surface and a Software of Unknown Provenance (`SOUP`) documentation burden. Zero runtime dependencies keep boot time under one second and keep the security audit perimeter explicit.
 
-### Decision 1: Zero-Dependency Python + SQLite WAL + Static-First HTML
-- **What we chose:** Standard-library Python HTTP server (`gateway.py`), SQLite in Write-Ahead Logging (`WAL`) mode (`packages/bci_platform_store.py`), and self-contained HTML/CSS/JS pages with inline SVG charts and local icons/illustrations.
-- **Why:** External JavaScript build chains and cloud-only databases break offline reviews, slow down hospital IT security reviews, and add fragile dependencies. Our architecture starts in under 1 second, works 100% offline as a downloaded `.zip`, and scales smoothly to cloud Docker containers (`render.yaml`, `fly.toml`) with zero build step.
+### Decision 2: Registry-Indexed Domain Packages and Composable Execution Blocks
+All **183 domain packages** and **308 callable functions** are cataloged in `packages/registry.json` and wired through `packages/kernel/validation.py` and `packages/kernel/block_composer.py`. Products do not duplicate thermal rise, charge-balance, magnetic resonance safety, or Medicare reimbursement formulas. Instead, they invoke validated blocks and compose them into repeatable pipelines. When a core file changes, `packages/dependency_graph.json` and `python cli/bci_factory.py impacted --changed <file>` identify the exact subset of products and tests affected.
 
-### Decision 2: One 80% Shared Core Across 15 Startups
-- **What we chose:** One shared hardware-physics engine, cybersecurity model, FDA safety-gate checker, and Medicare hospital-payment engine reused across all 15 NeuroForge studio concepts.
-- **Why:** Rebuilding low-power chip math, heat safety checks (≤ 2.0 °C), and hospital payment models 15 separate times wastes ~$10M+ and 2 years per company. Sharing the common 80% core cuts estimated studio build cost by roughly 30%.
+### Decision 3: Uniform Enterprise HTTP Hardening Across the Unified Gateway
+`packages/kernel/enterprise_extras.py` applies consistent HTTP controls across every exposed endpoint: `Content-Security-Policy` (`CSP`), `Strict-Transport-Security` (`HSTS`), `X-Frame-Options`, `X-Content-Type-Options: nosniff`, token-bucket `429` rate limiting, `/metrics`, `/llms.txt`, `/.well-known/agent.json`, `/openapi.json`, `/api/leads`, and `/api/events`. Centralizing middleware prevents individual product servers from drifting on security headers or observability routes.
 
-### Decision 3: Strict Multi-Tenant Private-Org Isolation + Append-Only Audit Log
-- **What we chose:** Every saved run carries `owner_email`, `org_name`, and `is_public`. When `is_public = 0`, `GET /api/v1/runs/<id>` returns `403 Forbidden` to guests and to signed-in users from any other organization. Every write (`user.register`, `run.save`, `org.invite`, `pilot.create`) writes an immutable row to `audit_logs`, exportable as CSV via `GET /api/v1/audit/export?format=csv`.
-- **Why:** Hospital buyers, venture investors, and hardware teams will not put confidential chip specs or deal models into a tool unless private runs are enforced at the server boundary and every action is auditable.
+### Decision 4: Multi-Tenant Private Organization Isolation and Append-Only Audit Logs
+Saved runs in `packages/bci_platform_store.py` record `owner_email`, `org_name`, and `is_public`. Private runs (`is_public = 0`) return `403 Forbidden` to unauthenticated callers and to authenticated users from other organizations. Every state-changing request writes an immutable entry to `audit_logs`, exportable as CSV through `GET /api/v1/audit/export?format=csv`.
 
-### Decision 4: Generator-Driven 38-Company Parity
-- **What we chose:** All 38 companies live in one canonical dataset (`docs/atlas_data/startups.json`). Scripts (`scripts/generate_peer_decks_and_wire_cloud.py`) generate and wire pages systematically rather than relying on manual edits across 80+ files.
-- **Why:** Manual edits drift out of sync. A single canonical data file plus deterministic generators guarantees that all 38 companies stay aligned across memos, decks, search, Head-to-Head comparison, and the 4-Column Knowledge Graph.
+### Decision 5: Dual Human and Machine Interfaces Through CLI and MCP Stdio
+The same factory operations work for both human engineers and automated agents. Engineers run `python cli/bci_factory.py` (`list`, `blocks --search <q>`, `new-startup`, `sync-fleet`, `impacted`), while external agents invoke `cli/bci_mcp_stdio.py` (`factory_list_building_blocks`, `factory_list_all_startups`, `factory_compose_and_run_blocks`, `factory_scaffold_startup`) over JSON-RPC 2.0 stdio.
 
-### Decision 5: Automated Release Gates as Code
-- **What we chose:** Three executable verification gates (`audit_platform_release.py`, `verify_bci_atlas.py`, `verify_fullstack_production.py`) check every link, every cliché ban, CSS parity, WCAG contrast, security headers, live backend persistence, and `390px` mobile overflow.
-- **Why:** Visual polish and factual honesty decay without automated checks. Running the 3 gates catches regressions in under 2 minutes before anything reaches `main`.
-
----
-
-## 3. Core Design Patterns Used
-
-1. **Hybrid Online/Offline Persistence Pattern (`docs/sd-kit/sense-cloud.js`):** Every workbench tries `POST /api/v1/runs` first for permanent shareable URLs (`?run=<id>`), and automatically falls back to browser `localStorage` if opened as a static file without a server.
-2. **URL Snapshot Hydration & Forking Pattern:** Opening any workbench with `?run=<id>` fetches the saved JSON payload, hydrates all sliders/selects, triggers recalculation, and mounts a read-context **Shared Run Banner** with a 1-click **Fork to My Workspace** action.
-3. **Defense-in-Depth Safety Interlock Pattern:** Hardware calculators evaluate four independent hard limits simultaneously (≤ 2.0 °C warming, 0.00 µC net pulse charge, ≤ 3.2 W/kg 3T MRI SAR, ≤ 150 ms response time) and surface explicit `HOLDING` vs. `TRIPPED` states.
-4. **Truth-in-Evidence Provenance Pattern:** Every dataset record and KPI card separates `verified_primary_public` evidence from `in_silico_engineering_model` and `illustrative_commercial_model` estimates.
-5. **Env-Gated External Adapter Pattern (`packages/bci_platform_store.py`):** Stripe Checkout (`/api/v1/billing/checkout`) and Resend transactional email activate automatically when `STRIPE_SECRET_KEY` / `RESEND_API_KEY` are set in the cloud environment, and fall back gracefully to the in-app Pilot Request form when unset.
-
----
-
-## 4. Core Data Structures (`packages/bci_platform_store.py`)
+## Six SQLite Tables Isolate Accounts, Runs, Leads, and Compliance History
 
 | SQLite Table | Purpose | Key Columns |
-|---|---|---|
-| `users` | Registered team members | `id`, `email` (unique), `password_hash` (PBKDF2-SHA256 + salt), `name`, `org_name`, `role`, `created_at` |
-| `sessions` | Expiring auth tokens (`X-Session-Token`) | `token`, `user_id`, `expires_at` |
-| `saved_runs` | Shareable or Private-Org workbench snapshots | `id`, `tool_id`, `title`, `owner_email`, `org_name`, `is_public`, `verdict`, `payload_json`, `created_at` |
-| `community_submissions` | Community benchmark board & upvotes | `id`, `kind`, `title`, `modality`, `summary`, `author_name`, `author_org`, `source_url`, `upvotes` |
-| `pilot_leads` | Design-partner & Seed Deck investor leads | `id`, `name`, `email`, `org_name`, `plan_tier`, `use_case`, `created_at` |
-| `audit_logs` | Immutable organization compliance ledger | `id`, `actor_email`, `org_name`, `action`, `target_id`, `details_json`, `created_at` |
+| :--- | :--- | :--- |
+| `users` | Registered team accounts | `id`, `email`, `password_hash` (PBKDF2-SHA256 + salt), `name`, `org_name`, `role`, `created_at` |
+| `sessions` | Expiring session tokens (`X-Session-Token`) | `token`, `user_id`, `expires_at` |
+| `saved_runs` | Shareable or private-org snapshots | `id`, `tool_id`, `title`, `owner_email`, `org_name`, `is_public`, `verdict`, `payload_json`, `created_at` |
+| `community_submissions` | Public benchmark entries and votes | `id`, `kind`, `title`, `modality`, `summary`, `author_name`, `author_org`, `source_url`, `upvotes` |
+| `pilot_leads` | Design-partner and buyer inquiries | `id`, `name`, `email`, `org_name`, `plan_tier`, `use_case`, `created_at` |
+| `audit_logs` | Append-only compliance ledger | `id`, `actor_email`, `org_name`, `action`, `target_id`, `details_json`, `created_at` |
 
----
+## Deployment Topology Supports Local Workstations and Containerized Cloud Hosts
 
-## 5. Deployment Topology
+- **Local Workstation:** `python run_neuroforge.py` binds `0.0.0.0:8200` (overridable via `PORT`), serving the unified gateway, all 61 product routes, and static `docs/` workbenches.
+- **Containerized Production:** `Dockerfile` runs as non-root `appuser`, mounts persistent storage at `/data` (`NEUROFORGE_PLATFORM_DB=/data/bci_platform.db`), and exposes `/api/v1/health` and `/metrics` for container orchestration.
+- **Cloud Blueprints:** `render.yaml`, `fly.toml`, and `docker-compose.yml` provide repeatable single-command deployments with TLS termination and persistent SQLite volume storage.
 
-- **Local Development:** `python run_neuroforge.py` → `http://127.0.0.1:8200`
-- **Containerized Production:** `Dockerfile` runs as non-root `appuser`, mounts persistent volume at `/data` (`NEUROFORGE_PLATFORM_DB=/data/bci_platform.db`), and exposes `/api/v1/health` for automated container healthchecks.
-- **One-Click Cloud Hosts:** Pre-configured via `render.yaml` (Render Blueprints) and `fly.toml` (Fly.io with HTTPS redirect and persistent volume).
+## Plain Definitions for Every Term Used in This Guide
+
+- **Blast Radius:** The exact list of software products and tests that could be affected when one shared source file is modified.
+- **Content-Security-Policy (CSP):** An HTTP response header specifying which scripts, styles, and network destinations a web browser is allowed to execute or contact.
+- **HTTP Strict Transport Security (HSTS):** An HTTP header telling browsers to refuse unencrypted HTTP connections and use HTTPS exclusively.
+- **IEC 62304 Class C:** The highest safety classification in the international medical device software lifecycle standard, covering software whose failure could cause death or serious injury.
+- **JSON-RPC 2.0:** A lightweight remote procedure call protocol encoded in JSON, used here for stdio communication between AI agents and the MCP server.
+- **PBKDF2-SHA256:** A cryptographic password-hashing function that repeatedly mixes a password with a random salt to slow down brute-force guessing attacks.
+- **Software of Unknown Provenance (SOUP):** Third-party software component included in a medical device without full manufacturer development records, requiring extra risk analysis under IEC 62304.
+- **Write-Ahead Logging (WAL):** A SQLite journaling method that appends changes to a log file before updating the main database file, allowing concurrent reads during writes.

@@ -1,69 +1,89 @@
-# NeuroForge OS — Plain-English Brain-Computer Interface Platform
+# NeuroForge OS — Modular Brain-Computer Interface Platform and Venture Factory
 
-## What Problem This Platform Solves
-Starting a company that builds devices to read or help the human brain normally takes 2 to 3 years and \$15M to \$30M before the team even learns whether its chip will warm the brain past the 2 °C health limit, whether another company already owns the legal rights to the design, or whether hospitals will lose money buying it because government health insurance pays a fixed amount per surgery.
+## NeuroForge OS Unifies 61 Verified Brain-Interface Products Under One Shared Safety Kernel
 
-## What Our Product & Solution Is
-**NeuroForge OS** is one shared workspace for designing and checking brain-interface devices from basic physical and financial facts—assuming **zero medical, electronics, or business background**:
+Starting a company that builds devices to read or stimulate the human brain typically takes 2 to 3 years and $15M to $30M before the team confirms whether its silicon chip stays below the 2.0 °C tissue warming limit, whether another company already owns patents covering the geometry, or whether hospitals will lose money on every procedure under fixed Medicare payment rules. **NeuroForge OS** solves this by putting **61 verified products**—**15 hardware studios** in `apps/` and **46 clinical and operations software tools** in `products/`—behind one unified gateway (`gateway.py`) and one shared safety, data, and compliance core.
 
-1. **Test every real-world limit before spending money in a lab:** Check whether a device stays below a 2 °C heat rise inside the head, pulls back every bit of electricity sent into brain tissue, responds in under one-seventh of a second (150 milliseconds), keeps warm salty body fluid out for 5+ years, stays safe inside a hospital MRI scanner, finishes surgery in under 2 hours, and earns hospitals more from insurance than the surgery and device cost.
-2. **Reuse the same core parts across 15 companies:** Instead of 15 separate startups each paying \$10M+ to build their own low-power chips, wireless privacy locks, safety shutoffs, and government safety paperwork, all 15 companies reuse one shared set of core rules and parts—saving roughly 30% of startup money and years of waiting.
-3. **Read and present everything in plain everyday English:** Zero buzzwords, zero metaphors, and zero unexplained acronyms across our 8-module course, 2 white papers, 20 presentation-ready slide decks, and 38 company reports.
+Instead of rebuilding chip thermal limits, electrical charge-balance interlocks, wireless encryption, hospital billing calculators, and Food and Drug Administration (FDA) paperwork 61 separate times, every product draws from **183 indexed domain packages** (`packages/registry.json`, exposing **308 functions**) and a zero-dependency Python 3.12 standard-library runtime.
 
----
+## Start With the Canonical Library of 93 First-Principles Markdown Files
 
-## Start Here (No Background Needed)
-- **[Our Platform, Product & Solution Explained Simply](docs/BCI_PLATFORM_SOLUTION.html)** (`/platform`) — 4-step visual workflow, shared-core cost savings chart, and who uses what.
-- **[All 18 Core Rules & All 38 Companies from Zero](docs/BCI_ALL_CONCEPTS_STARTUPS_5WHYS.html)** (`/encyclopedia`) — Start with the 6 basic facts, then explore all 18 physical/hospital rules and all 38 brain-interface companies (15 studio + 23 global peers) with 5-Whys chains.
-- **[8-Module First-Principles Master Course](docs/BCI_FIRST_PRINCIPLES_COURSE.html)** (`/course`) — 40 direct "Why?" steps, 3 custom 2.5D architectural illustrations, 6 charts, and an interactive 8-question mastery check.
-- **[First-Principles White Paper](docs/BCI_FIRST_PRINCIPLES_WHITEPAPER.html)** (`/first-principles-paper`) & **[15-Chapter Flagship White Paper](docs/BCI_ATLAS_WHITEPAPER.html)** (`/atlas/whitepaper`).
-- **[18-Slide Conference Big-Picture Keynote Deck](docs/decks/conference-big-picture-deck.html)** (`/conference-deck`) & **[All 20 Presentation-Ready Decks](docs/decks/index.html)** (`/atlas/decks`).
+Every product, global peer, lecture, and field report in this repository has a dedicated canonical document under `content/`:
 
----
+- **Library Index:** [content/README.md](content/README.md) — Complete map of all 93 hand-written Markdown files.
+- **2026 Field Report:** [content/field/state-of-bci-2026.md](content/field/state-of-bci-2026.md) — Quantitative review of human brain-interface hardware, clinical trials, and reimbursement.
+- **Executive Keynote Deck:** [content/decks/state-of-bci-2026-keynote.md](content/decks/state-of-bci-2026-keynote.md) — Slide-by-slide briefing covering physics limits, hospital economics, and market structure.
+- **6 Core Course Lectures:** `content/course/` — Step-by-step physical, biological, software, security, regulatory, and commercial foundations.
+- **61 Startup Writeups:** `content/startups/` — Exact API routes, physical or clinical thresholds, 5-Whys causal chains, and term definitions for all 15 hardware studios and 46 clinical/operations tools.
+- **23 Global Peer Profiles:** `content/peers/` — Grounded public-record analyses of external brain-interface companies worldwide.
 
-## Live Interactive Workbenches (25 Flagship Hubs)
-- **Front Door & Venture Workbench:** [docs/index.html](docs/index.html) (`/home`)
-- **7-Layer Brain-Interface Intelligence Atlas:** [docs/BCI_INTELLIGENCE_ATLAS.html](docs/BCI_INTELLIGENCE_ATLAS.html) (`/atlas`)
-- **Hardware & Safety Labs:**
-  - [Neural Chip Size, Power & Heat Floorplanner](docs/BCI_ASIC_FLOORPLANNER.html) (`/silicon`)
-  - [4-Law Hardware Physics & Safety Bench](docs/BCI_PHYSICS_SAFETY_BENCH.html) (`/physics`)
-  - [Brain Software & 365-Day Drift Lab](docs/BCI_DECODER_DRIFT_LAB.html) (`/decoder`)
-  - [Medical Cybersecurity & Neural Privacy Workbench](docs/BCI_CYBER_PRIVACY_AUDITOR.html) (`/security`)
-  - [Surgery Schedule, 5-Year Seal & Removal Safety](docs/BCI_CLINICAL_OR_LIFECYCLE.html) (`/clinical-ops`)
-- **Hospital, Regulatory & Investor Labs:**
-  - [Medicare Payment, Add-Ons & Payer Coverage Lab](docs/BCI_REIMBURSEMENT_PAYER.html) (`/reimbursement`)
-  - [Hospital Profit & 15-Company Budget Allocator](docs/BCI_CAPITAL_HOSPITAL_ROI.html) (`/roi`)
-  - [Government Safety Review & Trial Site Planner](docs/BCI_FDA_TRIAL_PLANNER.html) (`/fda`)
-  - [Patent White-Space & Peer-Reviewed Science Radar](docs/BCI_PATENT_SCIENCE_RADAR.html) (`/patents`)
-  - [15-Company Executive Scorecard](docs/BCI_EXECUTIVE_SCORECARD.html) (`/scorecard`)
-  - [Head-to-Head Company Comparator](docs/BCI_HEAD_TO_HEAD.html) (`/compare`)
-  - [Strategic Buyer & Exit Matchmaker](docs/BCI_MA_EXIT_MATCHMAKER.html) (`/exits`)
-  - [7-Layer Startup Pitch Grader](docs/BCI_VENTURE_GRADER.html) (`/grader`)
-  - [90-Day Startup Launch Planner](docs/BCI_90DAY_LAUNCH_PLANNER.html) (`/launch`)
-- **Knowledge, Memos & Developer Tools:**
-  - [38 Standalone Company Diligence Memos](docs/memos/index.html) (`/atlas/memo/<id>`)
-  - [4-Column Plain-English Knowledge Graph](docs/BCI_KNOWLEDGE_GRAPH.html) (`/atlas/graph`)
-  - [Plain-English Glossary](docs/BCI_PLAIN_GLOSSARY.html) (`/glossary`)
-  - [Live Tool Playground, Command-Line Tools & Checksums](docs/BCI_DEVELOPER_MCP_CONSOLE.html) (`/developer`)
+Interactive HTML workbenches, slide decks, diligence memos, and white papers also live in `docs/` and are served directly through `gateway.py` and `run_neuroforge.py`.
 
----
+## Shared Kernel, Domain Packages, and Enterprise HTTP Controls Power Every Product
 
-## Quick Start (Pure Python 3.12 · Zero External Runtime Dependencies)
+The platform separates reusable domain math from individual product servers so a single safety fix propagates cleanly across the entire fleet:
+
+- **Domain Package Registry:** `packages/registry.json` indexes **183 packages** and **308 callable functions**, mapped through `packages/dependency_graph.json` for deterministic change-impact tracking.
+- **Validation and Composition Kernel:** `packages/kernel/validation.py` enforces strict input bounds and physical/clinical schemas, while `packages/kernel/block_composer.py` chains domain blocks into executable multi-step pipelines.
+- **Enterprise HTTP Middleware:** `packages/kernel/enterprise_extras.py` adds Content-Security-Policy (`CSP`), HTTP Strict Transport Security (`HSTS`), `X-Frame-Options`, token-bucket `429` rate limiting, Prometheus-style `/metrics`, agent discovery at `/llms.txt` and `/.well-known/agent.json`, machine-readable `/openapi.json`, and persistence endpoints at `/api/leads` and `/api/events`.
+- **Six-Dimension QA Harness:** `packages/bci_qa/full_suite_harness.py` executes standalone functional, security, schema, latency, boundary, and contract checks across all 61 products.
+
+## Command-Line Factory and Live MCP Server Accelerate New Product Creation
+
+Run the unified server, search reusable building blocks, scaffold and register a new verified startup, or inspect blast radius from a single terminal:
 
 ```bash
-# 1. Run the 85-page release audit (checks links, styling, zero clichés, and 13 CLI tools)
-python scripts/audit_platform_release.py
-
-# 2. Run the full automated browser and data verification suite
-python tests/verify_bci_atlas.py
-
-# 3. Launch the local web gateway (serves all workbenches, decks, memos, and offline .zip)
+# Launch the unified local gateway (default http://127.0.0.1:8200)
 python run_neuroforge.py
 
-# 4. Run zero-dependency command-line checks directly
-python -m packages.atlas_sdk verify
-python -m packages.atlas_sdk asic-size --node 65 --channels 1024 --fs-khz 20 --bias-uw 9.0
-python -m packages.atlas_sdk payer-check --setting inpatient --addon ntap --asp 36000 --evidence rct
+# List all 61 registered products (15 hardware studios + 46 clinical/ops tools)
+python cli/bci_factory.py list
+
+# Search the 183 indexed domain packages and 308 functions
+python cli/bci_factory.py blocks --search thermal
+
+# Scaffold, register, and verify a new startup product end to end
+python cli/bci_factory.py new-startup --slug neuro-example --name "Neuro Example" --register --verify
+
+# Synchronize shared fleet metadata and configuration across all 61 products
+python cli/bci_factory.py sync-fleet
+
+# Compute which products and tests are affected by a modified file
+python cli/bci_factory.py impacted --changed packages/kernel/validation.py
 ```
 
-*Honest Evidence Notice: All 22 human clinical trial records, 27 patent families, 30 published papers, 9 Medicare billing codes, and 23 public peer profiles come from verified public databases. All 15 studio company blueprints, chip sizing checks, and hospital profit models are computer-based engineering and planning simulations—never physical lab data, human clinical proof, or government medical approval.*
+AI coding and research agents connect directly over JSON-RPC 2.0 stdio using `cli/bci_mcp_stdio.py`, which exposes live factory tools including `factory_list_building_blocks`, `factory_list_all_startups`, `factory_compose_and_run_blocks`, and `factory_scaffold_startup`.
+
+## Automated Verification Suites Gate Every Release Across Code, Security, and Prose
+
+Every change is verified against automated test suites and content audits before release:
+
+```bash
+# Run OWASP security and enterprise header checks (120/120 assertions)
+python -m pytest tests/test_enterprise_security_owasp.py
+
+# Run modular factory, block composition, MCP, and keynote/survey verification suites
+python -m pytest tests/test_modular_platform_factory.py tests/test_platform_composition_and_mcp.py tests/test_keynote_whitepaper_and_sota_surveys.py
+
+# Audit all 446 HTML/product writeups (2,190 standalone <h2> headers)
+python scripts/audit_all_writeups.py
+
+# Audit all 93 canonical first-principles Markdown files under content/
+python scripts/audit_markdown_first_principles.py
+```
+
+All **61 standalone 6-dimension QA suites** run in sharded continuous integration (CI) jobs alongside the repository audit scripts. See [docs/PRODUCTION_AUDIT_REPORT.md](docs/PRODUCTION_AUDIT_REPORT.md) and [docs/FLEET_AUDIT_REPORT.md](docs/FLEET_AUDIT_REPORT.md) for current verification summaries.
+
+*Evidence Notice: Public clinical trial records, patent families, peer-reviewed papers, Medicare billing codes, and external company profiles come from public primary records. All 15 hardware studio blueprints, 46 clinical/operations software models, and financial calculators are deterministic computer-based engineering simulations rather than physical bench tests, human clinical proof, or FDA clearance.*
+
+## Plain Definitions for Every Term Used in This Writeup
+
+- **Brain-Computer Interface (BCI):** A hardware and software system that records electrical, optical, or acoustic signals from the brain, or delivers controlled stimulation back to neural tissue.
+- **Content-Security-Policy (CSP):** An HTTP response header that restricts which scripts, styles, and network origins a browser may load on a page.
+- **Continuous Integration (CI):** An automated server workflow that runs tests and audits on every code change before it is merged.
+- **Food and Drug Administration (FDA):** The United States government agency that reviews medical device safety and effectiveness before commercial sale.
+- **HTTP Strict Transport Security (HSTS):** An HTTP response header instructing browsers to communicate with a server only over encrypted HTTPS connections.
+- **Model Context Protocol (MCP):** A JSON-RPC 2.0 messaging standard allowing external AI tools to discover and invoke local software functions over standard input/output or HTTP.
+- **Open Web Application Security Project (OWASP):** A nonprofit security foundation that publishes standard web application vulnerability checklists and defense rules.
+- **Rate Limiting (HTTP 429):** A server control that rejects excessive requests from one client with status code `429 Too Many Requests` to prevent overload or abuse.
+- **Write-Ahead Logging (WAL):** A SQLite database mode that writes changes to a separate log file first so readers and writers can operate simultaneously without corrupting data.

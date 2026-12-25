@@ -1,43 +1,53 @@
 # NeuroSterile Explant Check
 
-For quality teams at brain-implant makers. Paste the log of every handling step. Any step marked fail, failed, error, rejected or denied puts the whole log on hold.
+NeuroSterile Explant Check verifies chain-of-custody handling logs and optional cold-chain transit bounds for surgically removed brain implants moving from the operating room to a failure-analysis laboratory. Any missing, failed, or unclear handling row or out-of-range transit measurement places the returned device on hold and records a SHA-256 run receipt.
 
-## What This Tool Does
-- Accepts real engineering, safety, or clinical numbers through the browser or JSON API.
-- Checks every value against strict pass/hold limits and blocks unsafe or malformed inputs with HTTP 400.
-- Returns a signed receipt so teams, doctors, and reviewers can verify the exact check later.
+## Verified pass and hold limits enforced by NeuroSterile Explant Check
 
-## Run Locally
+- **Row-count integrity (`MAX_ROW_COUNT = 10,000,000`):** Rejects booleans, negative counts, non-integers, or payloads where `passed_rows + blocked_rows + unclear_rows > total_rows`.
+- **Unaccounted-row fail-closed rule:** Computes `unaccounted = total_rows - (passed_rows + blocked_rows + unclear_rows)` and folds it into `unclear_rows` so omitted rows cannot pass.
+- **Strict 100% clear-row pass gate:** Requires `total_rows > 0`, `blocked_rows == 0`, `unclear_rows == 0`, `passed_rows == total_rows`, and `cold_chain_ok == true`.
+- **Cold-chain transit and temperature caps:** Optional `transit_hours` (`0.0` to `10,000.0`) must satisfy `<= 48.0` hours, and optional `peak_temp_c` (`-100.0` to `200.0`) must satisfy `<= 15.0 °C`.
+
+## Local startup, Docker build, and 6-dimension QA verification
+
 ```bash
+# Run locally (default port 8343, override with PORT)
 python products/neuroexplant-chain/server.py
-```
 
-## Run Full 6-Part Verification Suite
-```bash
+# Build and run with Docker
+docker build -t neuroexplant-chain -f products/neuroexplant-chain/Dockerfile .
+docker run -p 8343:8343 neuroexplant-chain
+
+# Run the full 6-dimension QA suite
 python tests/products/test_neuroexplant-chain_full_suite.py
 ```
 
-## API Quickstart
-- Health check: `GET /api/healthz`
-- OpenAPI 3.1 schema: `GET /openapi.json`
-- Agent instructions: `GET /llms.txt` and `GET /.well-known/agent.json`
-- Runtime metrics: `GET /metrics`
-- Primary calculation endpoint: `POST /api/neuroexplant-chain/verify`
-- Pilot request intake: `POST /api/leads`
+## Fetch a JWT token and verify an explant custody log
+
+```bash
+TOKEN=$(curl -s -X POST http://127.0.0.1:8343/api/auth/token \
+  -H "Content-Type: application/json" \
+  -d '{"tenant_id":"demo","actor":"qa@neuroexplant.io"}' | python -c "import sys,json; print(json.load(sys.stdin)['token'])")
+
+curl -s -X POST http://127.0.0.1:8343/api/neuroexplant-chain/verify \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"total_rows":12,"passed_rows":12,"blocked_rows":0,"unclear_rows":0,"transit_hours":24.5,"peak_temp_c":8.2}'
+```
 
 ```python
 import json, urllib.request
-req = urllib.request.Request("http://127.0.0.1:8000/api/healthz")
-print(json.loads(urllib.request.urlopen(req).read().decode("utf-8")))
+
+base = "http://127.0.0.1:8343"
+req = urllib.request.Request(f"{base}/api/auth/token", data=json.dumps({"tenant_id": "demo", "actor": "qa@neuroexplant.io"}).encode(), headers={"Content-Type": "application/json"})
+token = json.loads(urllib.request.urlopen(req).read())["token"]
+
+payload = {"total_rows": 12, "passed_rows": 12, "blocked_rows": 0, "unclear_rows": 0, "transit_hours": 24.5, "peak_temp_c": 8.2}
+res = urllib.request.Request(f"{base}/api/neuroexplant-chain/verify", data=json.dumps(payload).encode(), headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+print(json.loads(urllib.request.urlopen(res).read())["passed"])
 ```
 
-## Environment Variables
-- `PORT` — HTTP port to listen on (optional; each service also has a default port).
-- `SF_DATA_DIR` — Directory for SQLite databases and audit logs.
-- `SF_RATE_LIMIT_PER_MIN` — Per-client rate limit per minute (default `600`).
-- `JWT_SECRET` / `STRIPE_WEBHOOK_SECRET` — Production signing secrets.
+## Machine-readable discovery routes and reference documents
 
-## Related Material
-- Slide deck: `docs/decks/neuroexplant-chain.html`
-- White paper: `docs/papers/neuroexplant-chain.html`
-- Lean Canvas & investor brief: `docs/lean/neuroexplant-chain.html`
+- **Discovery & telemetry:** `GET /api/healthz`, `GET /metrics`, `GET /openapi.json`, `GET /llms.txt`, `GET /.well-known/agent.json`, `POST /api/leads`.
+- **Reference docs:** [Startup writeup](../../content/startups/neuroexplant-chain.md) | [Deck](../../docs/decks/neuroexplant-chain.html) | [Paper](../../docs/papers/neuroexplant-chain.html) | [Lean canvas](../../docs/lean/neuroexplant-chain.html) | [Research brief](../../docs/research/neuroexplant-chain.html).

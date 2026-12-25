@@ -1,43 +1,54 @@
 # NeuroFab Yield
 
-Load one wafer's chip test table. The server counts the dies that pass and sets that share against a 70% floor.
+NeuroFab Yield screens uploaded thin-film neural wafer-map CSV files for per-die impedance and leakage current, then pairs those results with ISO Class 5 cleanroom particle limits, neuromorphic ASIC thermal budgets, and dual-source supply-chain checks. It also exports PDF summaries (`GET /api/fab/export.pdf`) and SHA-256-fingerprinted ZIP packs (`GET /api/fab/export.zip`).
 
-## What This Tool Does
-- Accepts real engineering, safety, or clinical numbers through the browser or JSON API.
-- Checks every value against strict pass/hold limits and blocks unsafe or malformed inputs with HTTP 400.
-- Returns a signed receipt so teams, doctors, and reviewers can verify the exact check later.
+## Verified pass and hold limits enforced by NeuroFab Yield
 
-## Run Locally
+- **Wafer-map CSV screening (`<= 2` MB):** Requires `impedance_kohm`, `leakage_na`, and `pass_fail` (or `status`) columns; each passing die must have `impedance_kohm <= 150.0 kΩ`, `leakage_na <= 5.0 nA`, and a clear status, with overall `wafer_die_yield_pct >= 70.0%`.
+- **Cleanroom and soak life gates:** Enforces electrode site yield `>= 95.0%`, wafer die yield `>= 70.0%`, ISO Class 5 airborne particles `<= 3,520 particles/m³` (`>= 0.5 µm`), and accelerated ROS soak life `>= 5.0` equivalent years.
+- **Neuromorphic ASIC power and heat limits:** Requires compression `>= 100.0x` when `channel_count >= 1024`, per-channel power `<= 12.0 µW/ch`, total power `<= 25.0 mW`, estimated cortical rise `<= 2.0 °C` (`total_power_mw × 0.065`), spike `F1 >= 92.0%`, and FIFO drop rate `<= 0.1%`.
+- **Supply-chain resilience gates:** Enforces dual-sourced ASIC foundries and hermetic feedthroughs, battery safety stock `>= 6.0` months, `>= 90.0%` ISO 13485 critical suppliers, and single-region BOM concentration `<= 70.0%`.
+
+## Local startup, Docker build, and 6-dimension QA verification
+
 ```bash
+# Run locally (default port 8308, override with PORT)
 python products/neurofab-yield/server.py
-```
 
-## Run Full 6-Part Verification Suite
-```bash
+# Build and run with Docker
+docker build -t neurofab-yield -f products/neurofab-yield/Dockerfile .
+docker run -p 8308:8308 neurofab-yield
+
+# Run the full 6-dimension QA suite
 python tests/products/test_neurofab-yield_full_suite.py
 ```
 
-## API Quickstart
-- Health check: `GET /api/healthz`
-- OpenAPI 3.1 schema: `GET /openapi.json`
-- Agent instructions: `GET /llms.txt` and `GET /.well-known/agent.json`
-- Runtime metrics: `GET /metrics`
-- Primary calculation endpoint: `POST /api/fab/release`
-- Pilot request intake: `POST /api/leads`
+## Fetch a JWT token and upload a wafer-map CSV
+
+```bash
+TOKEN=$(curl -s -X POST http://127.0.0.1:8308/api/auth/token \
+  -H "Content-Type: application/json" \
+  -d '{"tenant_id":"demo","actor":"fab@neurofab.io"}' | python -c "import sys,json; print(json.load(sys.stdin)['token'])")
+
+curl -s -X POST http://127.0.0.1:8308/api/fab/upload-wafermap \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"filename":"lot042.csv","lot_id":"WAFER-PI-2026-042","device_name":"SpikeLink-2048","wafermap_csv":"die_id,impedance_kohm,leakage_na,pass_fail\nD1,42.5,0.7,pass\nD2,55.1,1.1,pass\nD3,48.0,0.9,pass"}'
+```
 
 ```python
 import json, urllib.request
-req = urllib.request.Request("http://127.0.0.1:8000/api/healthz")
-print(json.loads(urllib.request.urlopen(req).read().decode("utf-8")))
+
+base = "http://127.0.0.1:8308"
+req = urllib.request.Request(f"{base}/api/auth/token", data=json.dumps({"tenant_id": "demo", "actor": "fab@neurofab.io"}).encode(), headers={"Content-Type": "application/json"})
+token = json.loads(urllib.request.urlopen(req).read())["token"]
+
+csv_data = "die_id,impedance_kohm,leakage_na,pass_fail\nD1,42.5,0.7,pass\nD2,55.1,1.1,pass\nD3,48.0,0.9,pass\n"
+payload = {"filename": "lot042.csv", "lot_id": "WAFER-PI-2026-042", "device_name": "SpikeLink-2048", "wafermap_csv": csv_data}
+res = urllib.request.Request(f"{base}/api/fab/upload-wafermap", data=json.dumps(payload).encode(), headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+print(json.loads(urllib.request.urlopen(res).read())["lot_release_ready"])
 ```
 
-## Environment Variables
-- `PORT` — HTTP port to listen on (optional; each service also has a default port).
-- `SF_DATA_DIR` — Directory for SQLite databases and audit logs.
-- `SF_RATE_LIMIT_PER_MIN` — Per-client rate limit per minute (default `600`).
-- `JWT_SECRET` / `STRIPE_WEBHOOK_SECRET` — Production signing secrets.
+## Machine-readable discovery routes and reference documents
 
-## Related Material
-- Slide deck: `docs/decks/neurofab-yield.html`
-- White paper: `docs/papers/neurofab-yield.html`
-- Lean Canvas & investor brief: `docs/lean/neurofab-yield.html`
+- **Discovery & telemetry:** `GET /api/healthz`, `GET /metrics`, `GET /openapi.json`, `GET /llms.txt`, `GET /.well-known/agent.json`, `POST /api/leads`.
+- **Reference docs:** [Startup writeup](../../content/startups/neurofab-yield.md) | [Deck](../../docs/decks/neurofab-yield.html) | [Paper](../../docs/papers/neurofab-yield.html) | [Lean canvas](../../docs/lean/neurofab-yield.html) | [Research brief](../../docs/research/neurofab-yield.html).

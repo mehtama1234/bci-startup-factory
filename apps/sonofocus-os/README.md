@@ -1,43 +1,62 @@
-# SonoFocus OS · Our untested idea
+# SonoFocus OS
 
-It is for adults whose long-lasting pain, hand tremor or depression has not eased on drugs, and for the clinics that treat them.
+SonoFocus OS is a fail-closed acoustic safety planner for non-invasive transcranial focused ultrasound aimed at deep brain circuits without skull surgery. It models cortical bone attenuation (`13.0 * (skull_thickness_mm / 10.0) * (frequency_mhz ^ 1.1)` dB) and verifies cavitation, temporal-average intensity, and skull heating limits; no transducer headset has been built and no human testing has occurred.
 
-## What This Tool Does
-- Accepts real engineering, safety, or clinical numbers through the browser or JSON API.
-- Checks every value against strict pass/hold limits and blocks unsafe or malformed inputs with HTTP 400.
-- Returns a signed receipt so teams, doctors, and reviewers can verify the exact check later.
+## Verified pass and hold limits enforced by `POST /api/physics/evaluate`
 
-## Run Locally
+| Check | Studio Default Inputs | Pass Bound | Physical Equation |
+| --- | --- | --- | --- |
+| Cavitation Mechanical Index (`MI`) | `0.5 MHz`, `0.85 MPa`, `6.5 mm` skull | `<= 1.9` | `derated_pnp_mpa / sqrt(frequency_mhz)` |
+| Temporal-average intensity (`I_SPTA`) | `duty_cycle_pct = 5.0%` | `<= 720.0 mW/cm^2` | `I_SPPA * duty_cycle` (`1.54 MRayl` brain) |
+| Estimated skull heating (`delta_T`) | `pulse_duration_s = 0.5 s` | `<= 2.0 °C` | Absorbed bone energy (`0.42` thermal mass) |
+| 3D acoustic simulation grid pitch | `0.5 mm` at `0.5 MHz` | Reported output | `wavelength_mm / 6.0` |
+
+Inputs outside bounded finite ranges (`frequency_mhz` in `(0, 50]`, `free_field_pnp_mpa` in `(0, 1000]`, `duty_cycle_pct` in `(0, 100]`, `skull_thickness_mm` in `[0, 50]`, `pulse_duration_s` in `(0, 3600]`) return HTTP `400`. Any safety breach triggers `bci-physics-fail-closed`, appends a SHA-256 ledger entry, and queues a high-severity item in `HitlQueue`.
+
+## Local execution, Docker container build, and 6-dimension QA verification
+
 ```bash
+# Run locally on default port 8202
 python apps/sonofocus-os/server.py
-```
 
-## Run Full 6-Part Verification Suite
-```bash
+# Build and run in Docker from repository root
+docker build -f apps/sonofocus-os/Dockerfile -t sonofocus-os .
+docker run --rm -p 8202:8202 -e PORT=8202 sonofocus-os
+
+# Run the 6-dimension QA suite
 python tests/startups/test_sonofocus-os_full_suite.py
 ```
 
-## API Quickstart
-- Health check: `GET /health`
-- OpenAPI 3.1 schema: `GET /openapi.json`
-- Agent instructions: `GET /llms.txt` and `GET /.well-known/agent.json`
-- Runtime metrics: `GET /metrics`
-- Primary calculation endpoint: `POST /api/physics/evaluate`
-- Pilot request intake: `POST /api/leads`
+## Direct API examples calling the transcranial ultrasound safety gate
+
+```bash
+curl -sS -X POST http://127.0.0.1:8202/api/physics/evaluate \
+  -H "Content-Type: application/json" \
+  -d '{"frequency_mhz":0.5,"free_field_pnp_mpa":0.85,"duty_cycle_pct":5.0,"skull_thickness_mm":6.5,"pulse_duration_s":0.5}'
+```
 
 ```python
 import json, urllib.request
-req = urllib.request.Request("http://127.0.0.1:8000/health")
-print(json.loads(urllib.request.urlopen(req).read().decode("utf-8")))
+
+payload = {
+    "frequency_mhz": 0.5,
+    "free_field_pnp_mpa": 0.85,
+    "duty_cycle_pct": 5.0,
+    "skull_thickness_mm": 6.5,
+    "pulse_duration_s": 0.5,
+}
+req = urllib.request.Request(
+    "http://127.0.0.1:8202/api/physics/evaluate",
+    data=json.dumps(payload).encode("utf-8"),
+    headers={"Content-Type": "application/json"},
+    method="POST",
+)
+with urllib.request.urlopen(req, timeout=10) as resp:
+    print(json.loads(resp.read().decode("utf-8")))
 ```
 
-## Environment Variables
-- `PORT` — HTTP port to listen on (optional; each service also has a default port).
-- `SF_DATA_DIR` — Directory for SQLite databases and audit logs.
-- `SF_RATE_LIMIT_PER_MIN` — Per-client rate limit per minute (default `600`).
-- `JWT_SECRET` / `STRIPE_WEBHOOK_SECRET` — Production signing secrets.
+## Machine-readable discovery routes and studio documentation links
 
-## Related Material
-- Slide deck: `docs/decks/sonofocus-os.html`
-- White paper: `docs/papers/sonofocus-os.html`
-- Lean Canvas & investor brief: `docs/lean/sonofocus-os.html`
+- **Runtime discovery:** `GET /health`, `GET /metrics`, `GET /openapi.json`, `GET /llms.txt`, `GET /.well-known/agent.json`, `POST /api/leads`
+- **Additional studio endpoints:** `POST /api/signals/qc`, `POST /api/decoders/pccp`, `GET /api/regulatory/dhf`, `GET /api/dataroom.zip`
+- **Canonical writeup and artifacts:** [content/startups/sonofocus-os.md](../../content/startups/sonofocus-os.md) · [Deck](../../docs/decks/sonofocus-os.html) · [Paper](../../docs/papers/sonofocus-os.html) · [Lean Canvas](../../docs/lean/sonofocus-os.html) · [Research](../../docs/research/sonofocus-os.html)

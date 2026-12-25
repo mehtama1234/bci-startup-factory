@@ -1,43 +1,58 @@
-# NeuroVision Sensory · Three senses, one verdict
+# NeuroVision & Sensory Restoration Suite
 
-For teams designing brain implants that restore sight, touch or hearing. Type a few settings and see, in plain words, which ones go past a limit, and in which sense.
+NeuroVision & Sensory Restoration Suite checks 14 fail-closed stimulation safety, latency, thermal, and functional-benefit limits across V1 cortical vision, S1 tactile ICMS, and auditory-tinnitus brain implants in one HTTP call. Every verification run logs `project_id` and a SHA-256 receipt in SQLite.
 
-## What This Tool Does
-- Accepts real engineering, safety, or clinical numbers through the browser or JSON API.
-- Checks every value against strict pass/hold limits and blocks unsafe or malformed inputs with HTTP 400.
-- Returns a signed receipt so teams, doctors, and reviewers can verify the exact check later.
+## Verified pass and hold limits across V1, S1, and auditory implants
 
-## Run Locally
+`POST /api/sensory/verify` rejects payloads over 1 MiB (HTTP 413), non-finite JSON constants, booleans passed as numbers, and control characters in `device_name` (max 120 chars), setting `sensory_safe: true` only when all three sensory gates pass:
+
+- **V1 cortical vision (`verify_v1_cortical_vision`):** `discriminable_phosphenes >= 60` (`0–10,000`, default `96`), `simultaneous_stim_channels <= 16` (`1–1,024`, default `12`), `phosphene_refresh_hz >= 20.0 Hz` (default `25.0 Hz`), `cortical_delta_t_c <= 1.50 °C` (default `1.05 °C`), and `afterdischarge_seizure_interlock == True`, else `V1_VISION_SAFETY_HOLD`.
+- **S1 tactile ICMS (`verify_s1_tactile_icms`):** `charge_per_phase_nc <= 40.0 nC` (`0–1,000`, default `16.0`), `multi_channel_charge_density_uc_cm2 <= 120.0 µC/cm²` (default `68.0`), `contact_to_s1_latency_ms <= 35.0 ms` (`0–5,000`, default `18.5`), `m1_artifact_blanking_ms <= 2.50 ms` (default `1.4`), and `biomimetic_transient_encoding == True`, else `S1_ICMS_SAFETY_HOLD`.
+- **Auditory and tinnitus BCI (`verify_auditory_tinnitus_bci`):** `phase_lock_latency_ms <= 8.0 ms` (`0–1,000`, default `4.5`), `speech_in_noise_gain_db >= 4.0 dB` (`-100–100`, default `6.2`) or `thi_tinnitus_reduction_pts >= 15.0` (default `22.0`), `charge_density_uc_cm2 <= 30.0 µC/cm²` (default `18.5`), and `facial_nerve_coactivation_pct == 0.0%`, else `AUDITORY_SAFETY_EFFICACY_HOLD`.
+
+## Local startup, Docker build, and six-dimension QA suite
+
 ```bash
 python products/neurovision-sensory/server.py
-```
+# Default port: 8313 (override with PORT=8313)
 
-## Run Full 6-Part Verification Suite
-```bash
+docker build -f products/neurovision-sensory/Dockerfile -t neurovision-sensory .
+docker run --rm -p 8313:8313 neurovision-sensory
+
 python tests/products/test_neurovision-sensory_full_suite.py
 ```
 
-## API Quickstart
-- Health check: `GET /api/healthz`
-- OpenAPI 3.1 schema: `GET /openapi.json`
-- Agent instructions: `GET /llms.txt` and `GET /.well-known/agent.json`
-- Runtime metrics: `GET /metrics`
-- Primary calculation endpoint: `POST /api/sensory/verify`
-- Pilot request intake: `POST /api/leads`
+## Authenticated API calls using curl and Python
+
+```bash
+TOKEN=$(curl -s -X POST http://127.0.0.1:8313/api/auth/token \
+  -H "Content-Type: application/json" \
+  -d '{"tenant_id":"sensory_lab","actor":"eng@cortisight.io","role":"founder","tier":"pro"}' \
+  | python -c "import sys,json; print(json.load(sys.stdin)['token'])")
+
+curl -s -X POST http://127.0.0.1:8313/api/sensory/verify \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"device_name":"CortiSight-V1-256","discriminable_phosphenes":96,"simultaneous_stim_channels":12,"charge_per_phase_nc":16.0,"contact_to_s1_latency_ms":18.5,"phase_lock_latency_ms":4.5,"speech_in_noise_gain_db":6.2}'
+```
 
 ```python
 import json, urllib.request
-req = urllib.request.Request("http://127.0.0.1:8000/api/healthz")
-print(json.loads(urllib.request.urlopen(req).read().decode("utf-8")))
+
+def post_json(url, payload, headers=None):
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", **(headers or {})})
+    with urllib.request.urlopen(req) as resp:
+        return json.loads(resp.read().decode())
+
+token = post_json("http://127.0.0.1:8313/api/auth/token", {"tenant_id": "sensory_lab", "actor": "eng@cortisight.io"})["token"]
+res = post_json(
+    "http://127.0.0.1:8313/api/sensory/verify",
+    {"device_name": "CortiSight-V1-256", "discriminable_phosphenes": 96, "simultaneous_stim_channels": 12, "charge_per_phase_nc": 16.0, "contact_to_s1_latency_ms": 18.5, "phase_lock_latency_ms": 4.5, "speech_in_noise_gain_db": 6.2},
+    {"Authorization": f"Bearer {token}"},
+)
+print(res["sensory_safe"], res["receipt_sha256"])
 ```
 
-## Environment Variables
-- `PORT` — HTTP port to listen on (optional; each service also has a default port).
-- `SF_DATA_DIR` — Directory for SQLite databases and audit logs.
-- `SF_RATE_LIMIT_PER_MIN` — Per-client rate limit per minute (default `600`).
-- `JWT_SECRET` / `STRIPE_WEBHOOK_SECRET` — Production signing secrets.
+## Machine-readable endpoints and linked product documents
 
-## Related Material
-- Slide deck: `docs/decks/neurovision-sensory.html`
-- White paper: `docs/papers/neurovision-sensory.html`
-- Lean Canvas & investor brief: `docs/lean/neurovision-sensory.html`
+- **Discovery and telemetry:** `GET /api/healthz`, `GET /metrics`, `GET /openapi.json`, `GET /llms.txt`, `GET /.well-known/agent.json`, `POST /api/leads`.
+- **Product documentation:** [Canonical startup writeup](../../content/startups/neurovision-sensory.md) · [Deck](../../docs/decks/neurovision-sensory.html) · [Whitepaper](../../docs/papers/neurovision-sensory.html) · [Lean canvas](../../docs/lean/neurovision-sensory.html) · [Research notes](../../docs/research/neurovision-sensory.html).
