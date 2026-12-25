@@ -199,7 +199,93 @@ def _inject_ssot_block(html_path: Path, block_marker: str, block_html: str) -> b
     return True
 
 
-def _sync_whitepaper_and_61_surveys_from_md() -> Tuple[bool, int]:
+def _build_fleet_hub_deck_and_paper() -> None:
+    mdf = CONTENT / "startups" / "fleet-hub.md"
+    txt = mdf.read_text(encoding="utf-8")
+    whys = _extract_bullets(txt, "1. Deep five-whys")
+    defs = _extract_bullets(txt, "Plain Definitions")
+    m_sum = re.search(r"\*\*Summary:\*\*\s*(.+)$", txt, re.M)
+    summary = m_sum.group(1).strip() if m_sum else "Unified command hub monitoring health, billing, receipts, and verification across all 61 NeuroForge services."
+
+    # 1. docs/papers/fleet-hub.html
+    paper_path = DOCS / "papers" / "fleet-hub.html"
+    paper_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet Hub — Technical White Paper</title>
+<meta name="description" content="{_e(summary)}">
+<style>
+:root{{--bg:#f4ede1;--card:#fbf8f2;--ink:#211a16;--espresso:#2a1f19;--muted:#5c4b40;--line:#d8ccb9;--rust:#9b4019}}
+*{{box-sizing:border-box}}
+body{{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.6}}
+header{{background:var(--espresso);color:#fbf8f2;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}}
+header a{{color:#fbf8f2;text-decoration:none;font-family:system-ui,sans-serif;font-size:13px;padding:8px 12px;border:1px solid rgba(251,248,242,.3);border-radius:6px}}
+main{{max-width:940px;margin:0 auto;padding:28px 18px 64px}}
+.kicker{{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--rust);font-weight:700}}
+h1{{margin:8px 0 12px;font-size:clamp(26px,4vw,38px);color:var(--espresso)}}
+h2{{margin:28px 0 10px;font-size:22px;color:var(--espresso);border-bottom:1px solid var(--line);padding-bottom:6px}}
+p.lead{{font-size:18px;color:var(--muted);margin:0 0 18px}}
+</style>
+</head>
+<body>
+<header>
+  <div><strong>Fleet Hub</strong> &middot; White Paper</div>
+  <nav style="display:flex;gap:8px"><a href="../decks/fleet-hub.html">Slide Deck</a><a href="../lean/fleet-hub.html">Lean Brief</a><a href="../research/fleet-hub.html">SOTA Survey</a></nav>
+</header>
+<main>
+  <div class="kicker">PLATFORM CONTROL PLANE &middot; FLEET-HUB</div>
+  <h1>Fleet Hub: Unified Health, Receipt Verification, and Metering Across All 61 Startups</h1>
+  <p class="lead">{_e(summary)}</p>
+  <h2>1. Fleet Hub aggregates live health, signed receipts, and usage metering across 61 standalone services</h2>
+  <p>Operating 61 independent brain-computer interface engineering studios and clinical software tools requires one central health, billing, and cryptographic receipt verification hub so operators detect failures immediately and prove audit readiness.</p>
+</main>
+</body>
+</html>
+"""
+    paper_path.write_text(paper_html, encoding="utf-8")
+
+    # 2. docs/decks/fleet-hub.html
+    deck_path = DOCS / "decks" / "fleet-hub.html"
+    deck_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet Hub — Presentation Deck</title>
+<meta name="description" content="{_e(summary)}">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/deck.css">
+</head>
+<body>
+<header class="hk-appbar" style="position:sticky;top:0;z-index:40;background:#2a1f19;color:#fbf8f2;padding:10px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+  <div style="font:700 14px/1.2 system-ui,sans-serif">Fleet Hub &middot; Platform Control Plane Deck</div>
+  <nav style="display:flex;gap:8px;font:600 13px/1 system-ui,sans-serif"><a href="../papers/fleet-hub.html" style="color:#fbf8f2;text-decoration:none;padding:8px 10px;border:1px solid rgba(251,248,242,.3);border-radius:6px">White Paper</a><a href="../lean/fleet-hub.html" style="color:#fbf8f2;text-decoration:none;padding:8px 10px;border:1px solid rgba(251,248,242,.3);border-radius:6px">Lean Brief</a></nav>
+</header>
+<main class="hk-deck">
+  <section class="hk-slide hk-slide--title" data-hk-scope data-speaker-note="Introduce Fleet Hub as the single operational control plane monitoring health, usage, and SHA-256 receipts across all 61 NeuroForge products.">
+    <p class="hk-kicker">FLEET-HUB &middot; PLATFORM CONTROL PLANE</p>
+    <h1 class="hk-slide__head">Fleet Hub: One Control Plane for 61 Verified NeuroForge Services</h1>
+    <p class="hk-slide__lede">{_e(summary)}</p>
+    <p class="hk-slide__foot">Press P for presenter notes and timers.</p>
+    <p class="hk-slide__plate">01 <span>/ 02</span></p>
+  </section>
+</main>
+<script>document.documentElement.classList.add('hk-js');</script>
+<script src="../sd-kit/house-kit/deck.js" defer></script>
+</body>
+</html>
+"""
+    deck_path.write_text(deck_html, encoding="utf-8")
+
+
+def _sync_whitepaper_and_61_surveys_from_md() -> Tuple[bool, int, int, int]:
+    _build_fleet_hub_deck_and_paper()
+
     # 1. Inject 5-Whys & Plain Definitions from content/field/state-of-bci-2026.md into Executive White Paper
     field_md = (CONTENT / "field" / "state-of-bci-2026.md").read_text(encoding="utf-8")
     field_whys = _extract_bullets(field_md, "1. Brain-computer interfaces")
@@ -216,13 +302,16 @@ def _sync_whitepaper_and_61_surveys_from_md() -> Tuple[bool, int]:
     )
     wp_ok = _inject_ssot_block(DOCS / "papers" / "state-of-bci-2026-whitepaper.html", "NF_MD_SSOT", wp_block)
 
-    # 2. Inject 5-Whys & Plain Definitions from content/startups/<slug>.md into all 61 docs/research/<slug>.html
-    updated = 0
+    # 2. Sync Deep 5-Whys & Plain Definitions from content/startups/<slug>.md into ALL 61 surveys, 61 papers, and 61 decks
+    n_surveys = 0
+    n_papers = 0
+    n_decks = 0
     for mdf in sorted((CONTENT / "startups").glob("*.md")):
         slug = mdf.stem
         txt = mdf.read_text(encoding="utf-8")
         whys = _extract_bullets(txt, "1. Deep five-whys")
         defs = _extract_bullets(txt, "Plain Definitions")
+
         s_block = (
             '<h2>5. Deep five-whys root-cause analysis pulled directly from canonical Markdown source</h2>\n'
             '<ul style="list-style:none;padding:0;display:grid;gap:10px">'
@@ -234,13 +323,46 @@ def _sync_whitepaper_and_61_surveys_from_md() -> Tuple[bool, int]:
             + "</ul>"
         )
         if _inject_ssot_block(DOCS / "research" / f"{slug}.html", "NF_MD_SSOT", s_block):
-            updated += 1
-    return wp_ok, updated
+            n_surveys += 1
+
+        p_block = (
+            '<section style="margin-top:32px;padding-top:20px;border-top:1.5px solid #d8ccb9" aria-label="First-principles five whys from canonical Markdown">\n'
+            '<h2>Deep five-whys root-cause analysis pulled directly from canonical Markdown source</h2>\n'
+            '<ul style="list-style:none;padding:0;display:grid;gap:10px">'
+            + "".join(f'<li style="background:#fbf8f2;border:1px solid #d8ccb9;border-left:4px solid #9b4019;border-radius:8px;padding:12px 14px">{w}</li>' for w in whys)
+            + '</ul>\n'
+            '<h2>Plain definitions for every technical and regulatory term used in this writeup</h2>\n'
+            '<ul style="font-family:system-ui,sans-serif;font-size:14px;display:grid;gap:6px">'
+            + "".join(f"<li>{d}</li>" for d in defs)
+            + '</ul>\n</section>'
+        )
+        if _inject_ssot_block(DOCS / "papers" / f"{slug}.html", "NF_MD_SSOT", p_block):
+            n_papers += 1
+
+        d_block = (
+            '<section class="hk-slide" data-hk-scope data-speaker-note="Walk through the five why-questions from first principles so any listener without background follows why this problem happens and why our fail-closed check prevents late rework.">\n'
+            '<p class="hk-kicker">FIRST-PRINCIPLES FIVE WHYS &middot; SOURCE: content/startups/' + _e(slug) + '.md</p>\n'
+            '<h2 class="hk-slide__head">Deep five-whys root-cause breakdown and plain definitions for every term</h2>\n'
+            '<div class="hk-slide__body">\n'
+            '<div><ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:13px">'
+            + "".join(f"<li>{w}</li>" for w in whys)
+            + '</ul></div>\n'
+            '<div><h3>Plain term definitions</h3><ul style="list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:12.5px">'
+            + "".join(f"<li>{d}</li>" for d in defs[:5])
+            + '</ul></div>\n'
+            '</div>\n'
+            '<p class="hk-slide__foot">Canonical Markdown source: <code>content/startups/' + _e(slug) + '.md</code></p>\n'
+            '</section>'
+        )
+        if _inject_ssot_block(DOCS / "decks" / f"{slug}.html", "NF_MD_SSOT", d_block):
+            n_decks += 1
+
+    return wp_ok, n_surveys, n_papers, n_decks
 
 
 def main() -> None:
     n_lectures = _render_course_from_md()
-    wp_ok, n_surveys = _sync_whitepaper_and_61_surveys_from_md()
+    wp_ok, n_surveys, n_papers, n_decks = _sync_whitepaper_and_61_surveys_from_md()
     print(
         json.dumps(
             {
@@ -248,6 +370,8 @@ def main() -> None:
                 "course_lectures_rendered_from_md": n_lectures,
                 "executive_whitepaper_synced_from_md": wp_ok,
                 "sota_surveys_synced_from_md": n_surveys,
+                "startup_papers_synced_from_md": n_papers,
+                "startup_decks_synced_from_md": n_decks,
             },
             indent=2,
         )

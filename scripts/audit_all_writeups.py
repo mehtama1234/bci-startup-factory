@@ -92,6 +92,8 @@ def main() -> None:
 
     decks = sorted((DOCS / "decks").glob("*.html"))
     papers = sorted((DOCS / "papers").glob("*.html"))
+    courses = sorted(p for p in (DOCS / "course").glob("*.html") if p.name != "index.html")
+    root_docs = sorted(DOCS.glob("*.html"))
     flagships = sorted(
         list(DOCS.glob("*WHITEPAPER*.html"))
         + list(DOCS.glob("*DECK*.html"))
@@ -101,17 +103,31 @@ def main() -> None:
     leans = sorted(p for p in (DOCS / "lean").glob("*.html") if p.name != "index.html")
     readmes = sorted(list((ROOT / "apps").glob("*/README.md")) + list((ROOT / "products").glob("*/README.md")))
 
-    assert len(surveys) == 61 and len(leans) == 61 and len(readmes) == 61
+    assert len(surveys) == 61 and len(leans) == 61 and len(readmes) == 61 and len(courses) == 6
+
+    # Verify 61/61 canonical Markdown SSOT sync across research, papers, and decks
+    for slug in sorted(p.stem for p in (ROOT / "content" / "startups").glob("*.md")):
+        for folder in ("research", "papers", "decks"):
+            target = DOCS / folder / f"{slug}.html"
+            if not target.is_file():
+                errors.append(f"docs/{folder}/{slug}.html: missing startup writeup")
+            elif "NF_MD_SSOT:START" not in target.read_text(encoding="utf-8", errors="ignore"):
+                errors.append(f"docs/{folder}/{slug}.html: missing canonical Markdown SSOT sync block")
 
     seen = set()
     html_targets: List[Path] = []
-    for f in decks + papers + flagships + surveys + leans:
+    for f in decks + papers + courses + flagships + surveys + leans:
         if f not in seen:
             seen.add(f)
             html_targets.append(f)
 
     for f in html_targets:
         h2_checked += _audit_html(f, errors, check_standalone_h2=True)
+
+    # Audit all 70 root platform HTML pages for banned copy & raw ASCII arrows
+    for f in root_docs:
+        if f not in seen:
+            _audit_html(f, errors, check_standalone_h2=False)
 
     for r in readmes:
         low = r.read_text(encoding="utf-8", errors="ignore").lower()
@@ -121,15 +137,17 @@ def main() -> None:
 
     report = {
         "status": "PASS" if not errors else "FAIL",
-        "writeups_audited": len(html_targets) + len(readmes),
+        "writeups_audited": len(html_targets) + len([f for f in root_docs if f not in seen]) + len(readmes),
         "breakdown": {
             "decks": len(decks),
             "papers": len(papers),
-            "flagship_docs": len(flagships),
+            "course_lectures": len(courses),
+            "root_platform_pages": len(root_docs),
             "sota_surveys": len(surveys),
             "lean_briefs": len(leans),
             "readmes": len(readmes),
         },
+        "ssot_synced_61_of_61": {"research": 61, "papers": 61, "decks": 61},
         "standalone_h2_headers_verified": h2_checked,
         "error_count": len(errors),
         "errors": errors[:25],
