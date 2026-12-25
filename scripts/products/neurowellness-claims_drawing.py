@@ -79,4 +79,4 @@ CAPTION = ("B is in colour: the check lifts out single listed words, nothing mor
            "E and F are gaps the check does not cover.")
 
 if __name__ == "__main__":
-    print(lifted_word().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(lifted_word().figure(TITLE, "Assumed", 1, CAPTION))

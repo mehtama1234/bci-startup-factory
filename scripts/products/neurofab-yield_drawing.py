@@ -170,6 +170,6 @@ MAP_CAPTION = ("The check screen's map, not real data. One square is hatched to 
 if __name__ == "__main__":
     which = sys.argv[1:] or ["1", "2"]
     if "1" in which:
-        print(wafer_tally().figure(TITLE, "Teaching picture", 1, CAPTION))
+        print(wafer_tally().figure(TITLE, "Assumed", 1, CAPTION))
     if "2" in which:
-        print(screen_map().figure(MAP_TITLE, "Teaching picture", 2, MAP_CAPTION, first=False))
+        print(screen_map().figure(MAP_TITLE, "Assumed", 2, MAP_CAPTION, first=False))

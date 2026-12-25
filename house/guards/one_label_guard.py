@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import files, report, selftest
 
-DEFAULT = ["Planning estimate", "Planning example", "Borrowed reference", "Illustrative", "Teaching example"]
+DEFAULT = ["Measured", "Simulated", "Planning estimate", "Assumed", "Not known", "Illustrative"]
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr", "path", "circle",
         "polygon", "line", "rect", "ellipse", "use", "stop", "polyline"}
 
@@ -130,12 +130,12 @@ def self_test():
     return selftest("one_label", [
         ("one plain label passes", scan(ok)[0], []),
         ("no label fails", len(scan("<figure><svg></svg><figcaption>A box</figcaption></figure>")[0]), 1),
-        ("two marked labels fail", len(scan(ok.replace("</figcaption>", '<span data-hk-label>Teaching example</span></figcaption>'))[0]) >= 1, True),
+        ("two marked labels fail", len(scan(ok.replace("</figcaption>", '<span data-hk-label>Illustrative</span></figcaption>'))[0]) >= 1, True),
         ("an appended word inside fails", len(scan(ok.replace(">Illustrative<", ">Illustrative · simulated<"))[0]), 1),
         ("words glued after it fail", len(scan(ok.replace("Illustrative</span>", "Illustrative</span> · simulated"))[0]), 1),
         ("a label holding an element fails", len(scan(ok.replace(">Illustrative<", "><i>Illustrative</i><"))[0]) >= 1, True),
-        ("an unmarked second label in the caption fails", len(scan(ok.replace("A box", "A box, Teaching example"))[0]), 1),
-        ("an unknown label fails", len(scan(ok.replace(">Illustrative<", ">Measured<"))[0]), 1),
+        ("an unmarked second label in the caption fails", len(scan(ok.replace("A box", "A box, Assumed"))[0]), 1),
+        ("an unknown label fails", len(scan(ok.replace(">Illustrative<", ">Example<"))[0]), 1),
         ("a label in a script is ignored", scan(ok + "<script>var x='<figure></figure>'</script>")[0], []),
         ("two figures, each with one, pass", scan(ok + ok)[0], []),
         ("own list", scan(ok.replace(">Illustrative<", ">Sketch<"), ["Sketch"])[0], []),

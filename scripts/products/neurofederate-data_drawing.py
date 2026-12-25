@@ -81,4 +81,4 @@ CAPTION = ("A to G follow one practice study. C is in colour: noise is added at 
            "G is a gap.")
 
 if __name__ == "__main__":
-    print(site_wall().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(site_wall().figure(TITLE, "Assumed", 1, CAPTION))

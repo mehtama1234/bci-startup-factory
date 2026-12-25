@@ -8,7 +8,7 @@ Write it first; build the page from it.
 
 Most small implant makers, in our reading, spend about two years and $5M to $10M or more on the same hard part: a chip that hears a
 few millionths of a volt beside a stimulation pulse a thousand times stronger, without warming the brain
-(Teaching picture, from our planning notes). NeuroASIC Forge would design that listening part once and let many
+(Assumed, from our planning notes). NeuroASIC Forge would design that listening part once and let many
 implant makers license it.
 
 ## Real user
@@ -52,13 +52,13 @@ so nothing has been measured."
 2. The problem: one hard listening chip, built again by many teams (who buys and uses it). It opens with the line
    "Most small implant teams, in our reading, build this chip themselves." A note names the source (our planning
    notes, not a survey) and that MintNeuro already designs such chips. Then a set-off quote, marked as our example: An engineer
-   might say, in our words: "Our implant needs..." (Teaching picture).
+   might say, in our words: "Our implant needs..." (Assumed).
 3. One chip, many implants: the parts we would design once (the signature drawing, then three counts). Its tag
    reads "four chip blocks, B to E in FIG. 1, none made yet", so the count agrees with the drawing (A is the whole
    chip, F the carrier). The channel
    count reads "1,024 channels on the brain's surface; 256 for deep implants", so it agrees with the fit map. The
    warming count reads "The design limit: the implant's surface may warm by no more than 2.0 °C. Set by an implant
-   safety standard. Not measured; no chip exists." It carries Public record: the limit is from the standard.
+   safety standard. Not measured; no chip exists." It carries Measured: the limit is from the standard.
    The third count is the power budget, "5 to 50 mW", the range the fit map takes (planned, not checked; Our
    calculation). The short line under the drawing says the check is on the implant's outer surface, not the chip.
    No count uses a generic example that ties to nothing else on the page.
@@ -81,7 +81,7 @@ slides until they stop mentioning hospital sales, which do not fit a chip sold t
 
 ## Labels
 
-Only three: Public record, Our calculation, Teaching picture. Our calculation covers our own computer model or
+Only three: Measured, Planning estimate, Assumed. Planning estimate covers our own computer model or
 scoring, never measured in a person and never checked by a lawyer. The patent scan carries it, with the words
 "our own reading, not checked by a lawyer".
 
@@ -89,7 +89,7 @@ scoring, never measured in a person and never checked by a lawyer. The patent sc
 
 `scripts/startups/neuroasic-forge_drawing.py`. One planned chip lifted off its carrier, its amplifier rows in rust
 (the only rust on the page). Beside it, two dashed outlines of different implants other firms might fit the same chip
-into: a low, wide case and a slim, tall one. Both are drawn as gaps, with a not-made callout. Label: Teaching picture.
+into: a low, wide case and a slim, tall one. Both are drawn as gaps, with a not-made callout. Label: Assumed.
 
 ## Signature interaction: the fit map
 

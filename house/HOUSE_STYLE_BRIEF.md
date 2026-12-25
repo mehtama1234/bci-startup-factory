@@ -31,19 +31,20 @@ before you start.
 | Page-only CSS and JS example | `docs/sd-kit/house-kit/landing.css` and `landing.js` (tokens only, no raw colours or sizes) |
 | Guards | `house/guards/` |
 | Banned words list | `house/bci-banned-terms.txt` (keep it outside `docs/`) |
-| Evidence labels | `house/bci-labels.txt`: **Public record**, **Our calculation**, **Teaching picture** |
+| Evidence labels | `house/bci-labels.txt`: **Measured**, **Planning estimate**, **Assumed** |
 | Design record, with every reviewer finding so far | `house/LANDING_DESIGN.md` |
 
 Evidence labels map one-to-one onto the project's tiers:
 
 | Label | Project tier |
 |---|---|
-| Public record | `verified_primary_public` |
-| Our calculation | `in_silico_engineering_model` |
-| Teaching picture | `illustrative_commercial_model` |
+| Measured | `verified_primary_public` |
+| Planning estimate | `in_silico_engineering_model` |
+| Assumed | `illustrative_commercial_model` (example money and time figures) |
+| Illustrative | a drawing that shows no numbers |
 
-"Teaching picture" covers both teaching drawings and example money figures, so it is the right label for a
-signature drawing. Use "Our calculation" only when the drawing shows computed numbers.
+A signature drawing with no numbers is "Illustrative". A drawing that shows example numbers is "Assumed";
+one that shows computed numbers is "Planning estimate". `scripts/relabel_evidence.py --check` keeps every page on these.
 
 ## Order of work (for each page)
 
@@ -131,7 +132,7 @@ signature drawing. Use "Our calculation" only when the drawing shows computed nu
 - **Models:** call them "our calculation" or "our rough estimate". Show the rule and its uncertainty, and say who chose
   the uncertainty. Make the verdict agree with the range. Use one word for a threshold ("line") throughout. Never
   present a model result as a safety pass.
-- **Sources:** "Public record" only for public sources. Our own notes are "our research notes", not "company files".
+- **Sources:** "Measured" only for public sources. Our own notes are "our research notes", not "company files".
 - **Plain words:**
 
   | Instead of | Say |

@@ -62,7 +62,7 @@ tokens in a small page-scoped style. The same SVG opens the page and heads the E
 
 FIG. 1, from `scripts/startups/neuroshield-rns_drawing.py` (house drawkit): scalp, skull and brain lifted apart, the
 implant set into the skull, two leads, the clinician screen, and a ghost box for the test in people not yet run. The one
-rust part is the brain-surface strip, labelled "listens first, pulses later". Label: Teaching picture.
+rust part is the brain-surface strip, labelled "listens first, pulses later". Label: Assumed.
 
 ## Signature interaction
 
@@ -74,7 +74,7 @@ If Event 2 or Event 5 (both with a diary entry naming a seizure) is marked false
 the screen says "Not ready yet", names the clash, and says the doctor would look again before the ready check. If no
 mark clashes with a diary entry, it shows the ready check words with the false alarm count and says "No mark clashes
 with a diary entry". It never says the marks agree with the diary, since Events 1 and 4 have no diary entry. Either way, pulses are still
-off. Ink only, no rust. Label: Teaching picture. Made-up week, no data, no implant.
+off. Ink only, no rust. Label: Assumed. Made-up week, no data, no implant.
 
 ## Second half: one line before each fold
 
@@ -98,7 +98,7 @@ the battery life depends on that unknown false alarm rate.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark on the page, and it belongs to FIG. 1.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim approval by the US regulator (FDA), sales, users or measured results.

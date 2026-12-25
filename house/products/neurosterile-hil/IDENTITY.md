@@ -64,7 +64,7 @@ The same SVG is used at the top of the landing page and in the product screen's 
 4. **Two clocks, eight limits run, one verdict.** Type, check, read and keep. The nine limits in a fold, with
    sources; S4 is marked not run.
 5. **Drag through the battery's years on the check screen.** The signature interaction, and what only the server
-   decides. FIG. 2, a still of the timeline (Teaching picture), sits beside the three steps so a reader sees it.
+   decides. FIG. 2, a still of the timeline (Assumed), sits beside the three steps so a reader sees it.
    Step 2 of the "two clocks" list says up to five sterilization limits, three for a gamma plan.
 6. **Seven values you cannot change yet, and three open gaps.** What is known, what is not, gaps drawn as gaps.
 7. **On the bench today, and still off it.** What is built, what is not, the example price marked not live.
@@ -78,13 +78,13 @@ FIG. 1, from `scripts/products/neurosterile-hil_drawing.py`: a drafting slab. On
 sealed peel pouch, with twelve month ticks along its edge (A, the shelf clock). It feeds a block with six slots (B,
 the sterilization limits; label "up to five run; radiation not run yet", since a gamma plan runs three). Below, a rechargeable cell feeds six year bars stepping down towards a dashed 78% line (C,
 the body clock). Both feed one verdict block (D), the one rust part. Then a saved record (E) and a ghost box for real
-lab tests (F), which are not run. Label: Teaching picture. Labels A and B are placed apart so neither covers the
+lab tests (F), which are not run. Label: Assumed. Labels A and B are placed apart so neither covers the
 other at any width.
 
 FIG. 2, from the same script (`timeline` argument): a flat still of the screen's two-clock timeline for its starting
 plan (gas, 24 months, 10 years). The shelf stretch as one bar with a dashed 12-month line, ten year bars over a dashed
 78% line, and the marker at year 6. Its numbers are copied from one run of the demo server. Ink only, no rust.
-Label: Teaching picture.
+Label: Assumed.
 
 ## Signature interaction
 
@@ -128,6 +128,6 @@ side the check used (77.96% shows as 77.9%, never 78.0%).
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - The limits are loosely based on published standards named on the page; the page says no expert has checked them.
 - No contact route yet. No email, form, phone number or booking link.

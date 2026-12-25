@@ -6,9 +6,9 @@ There is nothing to buy, trial or order yet. The first planned step, in months 0
 
 Every figure carries one evidence label:
 
-- **Public record**: from a public source.
-- **Our calculation**: our own engineering model, never measured in a person.
-- **Teaching picture**: an example number for planning, not a sale or a result.
+- **Measured**: from a public source.
+- **Planning estimate**: our own engineering model, never measured in a person.
+- **Assumed**: an example number for planning, not a sale or a result.
 
 Sources used: the `vaguspulse-bio` entry in `docs/atlas_data/startups.json`, the other `docs/atlas_data/*.json` files
 that mention it, `docs/memos/vaguspulse-bio.html` and `docs/decks/vaguspulse-bio.html`. Nothing else.
@@ -30,7 +30,7 @@ nerve's own reply, with a separate heart-rate check that would stop the pulses.
   section 6). Nobody has shown that our idea would do better than it.
 
 **The problem.** Many patients take biologic drugs, made from living cells. Our notes give an example cost of over
-$60,000 a year per patient (Teaching picture). These drugs weaken the immune system. For many patients they stop
+$60,000 a year per patient (Assumed). These drugs weaken the immune system. For many patients they stop
 working over time.
 
 **Why it is hard.** The vagus nerve also controls the voice box and slows the heart. Too strong a pulse can cause a hoarse
@@ -234,7 +234,7 @@ The phone wording for "If you feel faint" needs review by clinicians before any 
 ### 4.11 The dosing example on the startup page
 
 The startup page (`docs/startups/vaguspulse-bio.html`) has a small teaching example: the reader picks what happens after
-one pulse, and sees what the implant would do next. It uses only the screen wording above. Teaching picture; made up,
+one pulse, and sees what the implant would do next. It uses only the screen wording above. Assumed; made up,
 not from any patient. The dosing rule in it is our proposal, not decided.
 
 | After one pulse | What the implant does next | Patient's Today screen | Clinic list |
@@ -272,9 +272,9 @@ A lasting implant on a nerve would very likely be treated as a highest-risk (Cla
 2. **Full approval.** After the tests, the US regulator (FDA) decides on full approval, called PMA (premarket approval).
 
 The nearest example: SetPoint Medical, a real company, has a neck implant for rheumatoid arthritis. It was approved by
-the US regulator (FDA) on 30 July 2025, approval number P240039 (Public record). Its test in people, NCT04539964,
-enrolled 243 adults; 242 were split at random between the implant and a sham (Public record). Its posted results show it
-met its main goal, a measure of joint improvement (Public record). It is not ours. We checked both against the FDA's
+the US regulator (FDA) on 30 July 2025, approval number P240039 (Measured). Its test in people, NCT04539964,
+enrolled 243 adults; 242 were split at random between the implant and a sham (Measured). Its posted results show it
+met its main goal, a measure of joint improvement (Measured). It is not ours. We checked both against the FDA's
 approval records and ClinicalTrials.gov on 22 December 2026.
 
 **Evidence it would need**
@@ -288,7 +288,7 @@ approval records and ClinicalTrials.gov on 22 December 2026.
   off, and nobody knows who. Our notes say this large test (200 or more patients) is the main barrier (Teaching
   picture).
 
-**Payment.** A payment code exists for placing a vagus nerve stimulator: CPT 64568 (Public record; source not checked here). CPT is the US list of
+**Payment.** A payment code exists for placing a vagus nerve stimulator: CPT 64568 (Measured; source not checked here). CPT is the US list of
 billing codes for medical procedures. Whether insurers would pay for this implant under it is not known yet.
 
 ## 7. Known vs not known yet
@@ -297,14 +297,14 @@ billing codes for medical procedures. Whether insurers would pay for this implan
 
 | What | Figure | Label |
 |---|---|---|
-| SetPoint Medical's implant | Approved by the US regulator (FDA), 30 July 2025, P240039 (checked 22 December 2026) | Public record |
-| SetPoint Medical's test in people | NCT04539964: 243 adults enrolled, 242 split at random against a sham; met its main goal (checked 22 December 2026) | Public record |
-| Linked public sources | Three are linked to this idea; none tests this device. Two are lab work in animals; one is a medical society's website (see list below); source not checked here | Public record, not checked here |
-| Example prices | Implant $32,000, plus $300 a month for dosing and tracking | Teaching picture |
-| Example money to first sale | About $55 million over about 60 months | Teaching picture |
-| Example part waits | Sealed case connectors about 26 weeks; custom chips about 24 weeks | Teaching picture |
-| Example operation | About 45 minutes, without an overnight stay | Teaching picture |
-| Payment code for the operation | CPT 64568 exists for placing a vagus nerve stimulator; its use here is untested (source not checked here) | Public record |
+| SetPoint Medical's implant | Approved by the US regulator (FDA), 30 July 2025, P240039 (checked 22 December 2026) | Measured |
+| SetPoint Medical's test in people | NCT04539964: 243 adults enrolled, 242 split at random against a sham; met its main goal (checked 22 December 2026) | Measured |
+| Linked public sources | Three are linked to this idea; none tests this device. Two are lab work in animals; one is a medical society's website (see list below); source not checked here | Measured, not checked here |
+| Example prices | Implant $32,000, plus $300 a month for dosing and tracking | Assumed |
+| Example money to first sale | About $55 million over about 60 months | Assumed |
+| Example part waits | Sealed case connectors about 26 weeks; custom chips about 24 weeks | Assumed |
+| Example operation | About 45 minutes, without an overnight stay | Assumed |
+| Payment code for the operation | CPT 64568 exists for placing a vagus nerve stimulator; its use here is untested (source not checked here) | Measured |
 
 **The three linked public sources**
 
@@ -323,7 +323,7 @@ Two are lines in our notes; one comes from our computer model. Their basis is no
 |---|---|---|
 | Heart-rate watchdog line | Pulses stop below 45 beats a minute. This is a line in our notes, not a calculation; who chose it and why is not recorded | None: a note, not a calculation |
 | Wrong-fibre check | At most 6.5% stray activity in thin C-fibres (which can cause side effects); it is a line in our notes, not a calculation; what the 6.5% counts is not recorded | None: a note, not a calculation |
-| Blood flow under the cuff | A model of blood flow in the nerve gave a ratio of 1.29; what it compares is not recorded | Our calculation |
+| Blood flow under the cuff | A model of blood flow in the nerve gave a ratio of 1.29; what it compares is not recorded | Planning estimate |
 
 **Not known yet**
 
@@ -345,7 +345,7 @@ Two are lines in our notes; one comes from our computer model. Their basis is no
 | It adds little over SetPoint Medical's approved implant | Ten interviews with joint doctors on what reply-guided dosing would change |
 | Buyers will not pay up front | Ten interviews with health plans and employers before building a cost model |
 | Patents block the design | A patent search on cuffs, reply sensing and heart shut-offs |
-| Sealed case parts arrive late | Ask two suppliers for lead times early (example: about 26 weeks, Teaching picture) |
+| Sealed case parts arrive late | Ask two suppliers for lead times early (example: about 26 weeks, Assumed) |
 
 ## 9. Milestones, 0 to 18 months (plans, not promises)
 

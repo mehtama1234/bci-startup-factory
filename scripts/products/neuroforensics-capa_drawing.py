@@ -94,4 +94,4 @@ CAPTION = ("The lab file (A, C) and the field file (B, D) meet at one gate, E, i
            "G and H are gaps: the tool reads no images and files no report.")
 
 if __name__ == "__main__":
-    print(case_flow().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(case_flow().figure(TITLE, "Illustrative", 1, CAPTION))

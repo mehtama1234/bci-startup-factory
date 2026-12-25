@@ -89,4 +89,4 @@ CAPTION = ("The light carries the picture and the power, so no wire enters the e
            "C, in colour, is the chip. E is dashed software.")
 
 if __name__ == "__main__":
-    print(stack().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(stack().figure(TITLE, "Illustrative", 1, CAPTION))

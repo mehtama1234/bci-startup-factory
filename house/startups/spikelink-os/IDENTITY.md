@@ -52,7 +52,7 @@ The reading-progress bar has 11 parts, one per section above. One skip link.
 The house drawkit drawing (scripts/startups/spikelink-os_drawing.py): parts A to F follow one signal.
 The one rust part is E, the safety checks, labelled "every command would pass here".
 The caption stays in the conditional: "in our design, every command would pass the safety checks, which would stop the device for some faults".
-The link out of the head (C) is drawn as a ghost, because it is not chosen yet. Evidence label: Teaching picture.
+The link out of the head (C) is drawn as a ghost, because it is not chosen yet. Evidence label: Assumed.
 
 ## Signature interaction
 
@@ -63,7 +63,7 @@ On: "Ready" and "Pick Start on the backup board." Paused: "Paused", then "Paused
 Once the device is off, the readout never climbs past the stop point: the page says the off device adds no more heat.
 Cooling does not switch it back on. The reader then tries to restart it:
 a night nurse is refused; the research team needs a second person to confirm, and the surface must be under the stop point.
-It uses only numbers and words already on the page. Labelled Teaching picture. Check 3 has not been tested.
+It uses only numbers and words already on the page. Labelled Assumed. Check 3 has not been tested.
 
 ## Words we keep the same
 
@@ -75,5 +75,5 @@ It uses only numbers and words already on the page. Labelled Teaching picture. C
 ## Rules kept
 
 - House palette only: coffee, cream, ink, and one rust mark per page (the drawing's part E).
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet (owner decision pending). No customers, revenue or measured results claimed.

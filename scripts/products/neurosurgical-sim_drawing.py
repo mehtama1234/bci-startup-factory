@@ -88,4 +88,4 @@ CAPTION = ("A drawing to explain, not a screenshot. The bar is in colour because
            "stand-ins today, resting on six fixed example values. F is not built.")
 
 if __name__ == "__main__":
-    print(ten_posts().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(ten_posts().figure(TITLE, "Illustrative", 1, CAPTION))

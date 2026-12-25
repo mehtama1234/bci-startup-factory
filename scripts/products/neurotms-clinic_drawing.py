@@ -64,4 +64,4 @@ TITLE = ("One plan, two rooms in NeuroTMS Clinic: the clinic TMS check and the h
 CAPTION = "A and B are the two rooms of one plan. C says ready only if both pass. E, live device data, is not built."
 
 if __name__ == "__main__":
-    print(two_rooms().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(two_rooms().figure(TITLE, "Illustrative", 1, CAPTION))

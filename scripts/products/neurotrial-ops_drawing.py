@@ -65,4 +65,4 @@ CAPTION = ("A to E follow one screening list. D is in colour because every forec
            "The climb uses fixed guesses. E (ethics board, safety board and FDA device permission) is a gap.")
 
 if __name__ == "__main__":
-    print(trial_climb().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(trial_climb().figure(TITLE, "Assumed", 1, CAPTION))

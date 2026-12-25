@@ -88,4 +88,4 @@ CAPTION = ("The week, A, feeds the count, C. B is a task not done. D is in colou
 
 
 if __name__ == "__main__":
-    print(week_check().figure(TITLE, "Our calculation", 1, CAPTION))
+    print(week_check().figure(TITLE, "Planning estimate", 1, CAPTION))

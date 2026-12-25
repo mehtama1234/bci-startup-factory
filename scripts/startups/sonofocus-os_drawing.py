@@ -81,4 +81,4 @@ CAPTION = ("C, the skull, is in colour: each one bends sound its own way, so the
 
 if __name__ == "__main__":
     print(defs())
-    print(scene().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(scene().figure(TITLE, "Illustrative", 1, CAPTION))

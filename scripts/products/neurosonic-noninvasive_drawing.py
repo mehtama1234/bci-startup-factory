@@ -75,4 +75,4 @@ TITLE = ("NeuroSonic in one picture: three devices that work from outside the he
 CAPTION = ("Three parts (A, B, C), two numbers each, one gate (D). Lab tests (E) are not done.")
 
 if __name__ == "__main__":
-    print(one_gate().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(one_gate().figure(TITLE, "Illustrative", 1, CAPTION))

@@ -36,7 +36,7 @@ cannot fail yet, not tested, not reviewed, source not checked here.
 Words we avoid on the landing page and the screen alike: flicker rate, flicker depth, risk range. Lead with "blinks a
 second"; give Hz (hertz) and SSVEP only as a hint for finding the number in the board's settings.
 Limit wording, the same in both places: "our own limit, a rough rule of thumb; source not checked here". The evidence
-pill stays "Our calculation", defined as our own limit, rule of thumb or model, not worked out from a study.
+pill stays "Planning estimate", defined as our own limit, rule of thumb or model, not worked out from a study.
 Who can open the screen: only people the team invites. Nobody can sign up, and there is no way to ask for an
 invitation yet.
 People who can open the screen are "invited testers" on the landing page and the screen alike. We do not say
@@ -95,7 +95,7 @@ FIG. 1, from `scripts/products/neuroxr-rehab_drawing.py`: a drafting slab. On th
 grid of tiles, one tile raised: the letter being looked at. From it runs a long ruler from 0 to 60 blinks a second,
 with a tick every 10. The warning band, 14 to 26, is a raised block on the ruler: the one rust part. A post marks the
 example rate, 34. A small dial beside the band marks the dimming, fixed at 22%. A ghost box stands for a real headset,
-which is never connected. Label: Teaching picture.
+which is never connected. Label: Assumed.
 
 ## Signature interaction
 
@@ -117,7 +117,7 @@ since this check". Ink only; the screen's one rust mark is the "you are here" st
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number, booking link or pilot sign-up link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

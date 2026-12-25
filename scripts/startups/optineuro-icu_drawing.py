@@ -192,8 +192,8 @@ CAPTION = "Early light mostly turns back in the scalp; late light may reach the 
 
 if __name__ == "__main__":
     if "--quiet" in sys.argv:
-        print(quiet_scene().figure(QUIET_TITLE, "Teaching picture", None, QUIET_CAPTION, loupe=False, first=False))
+        print(quiet_scene().figure(QUIET_TITLE, "Illustrative", None, QUIET_CAPTION, loupe=False, first=False))
     elif "--watch" in sys.argv:
-        print(watch_scene().figure(WATCH_TITLE, "Teaching picture", 3, WATCH_CAPTION, loupe=False, first=False))
+        print(watch_scene().figure(WATCH_TITLE, "Illustrative", 3, WATCH_CAPTION, loupe=False, first=False))
     else:
-        print(cap_scene().figure(TITLE, "Teaching picture", 1, CAPTION))
+        print(cap_scene().figure(TITLE, "Illustrative", 1, CAPTION))

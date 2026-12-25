@@ -97,7 +97,7 @@ runs again. Ink only; the screen's one rust mark is the "you are here" step.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link is invented.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

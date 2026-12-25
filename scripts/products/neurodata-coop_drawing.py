@@ -75,4 +75,4 @@ TITLE = ("One blocking row holds the whole consent log: five rows travel togethe
 CAPTION = "A to E follow one consent log. B is in colour: one row marked denied closes gate C for every row. F and G are gaps."
 
 if __name__ == "__main__":
-    print(hold_gate().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(hold_gate().figure(TITLE, "Illustrative", 1, CAPTION))

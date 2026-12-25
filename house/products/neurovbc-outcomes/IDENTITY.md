@@ -71,7 +71,7 @@ The same SVG is used in the landing page's opening and in the product screen's a
 FIG. 1, from `scripts/products/neurovbc-outcomes_drawing.py`: twenty upright record cards stand in a tray on a drafting
 slab. A taller divider sits between card 17 and card 18: the 85% line, the one rust part, with a dashed halo. Three
 short cards past the line are the fails. One card is a ghost: a blank status, counted as passed without notice. A
-ghost box beyond the tray stands for outcome checks and payment, which this tool does not do. Label: Teaching picture.
+ghost box beyond the tray stands for outcome checks and payment, which this tool does not do. Label: Assumed.
 Caption: "C is in colour: it is the 85% line." B and E are called gaps, never "not run", because a drawing is not run.
 
 ## Signature interaction
@@ -105,7 +105,7 @@ once, in the side column's "Source." line, not repeated under each section.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - The screen must keep the exact words "Truth-in-Evidence Charter" visible (a product contract). Say it once, plainly,

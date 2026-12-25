@@ -111,6 +111,6 @@ LEDGER_CAPTION = ("One ledger row, three moments. An edited row waits for a new 
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "held"
     if which == "ledger":
-        print(ledger_row().figure(LEDGER_TITLE, "Teaching picture", 2, LEDGER_CAPTION, first=False))
+        print(ledger_row().figure(LEDGER_TITLE, "Illustrative", 2, LEDGER_CAPTION, first=False))
     else:
-        print(held_line().figure(TITLE, "Teaching picture", 1, CAPTION))
+        print(held_line().figure(TITLE, "Illustrative", 1, CAPTION))

@@ -65,11 +65,11 @@ FIG. 1, from `scripts/products/neuroexit-ip_drawing.py`: a long, low ruler on a 
 day 0 to an end stop at day 365. A plain strip shows the days used on one example date (240). The one rust part is the
 stretch still left (about 125 days): the only number that changes with the founder's own date. A short second bar for
 Europe stops at the flag. A ghost box behind the ruler stands for other people's earlier papers, which are not searched.
-Label: Teaching picture. Example date only.
+Label: Assumed. Example date only.
 
 FIG. 2, from the same script (`screen_ruler()`): a crop of the product screen's ruler and slider on the example date.
 Both use one scale, day 0 to day 450, so the slider knob sits straight below the pin. All ink: the page's one rust
-mark stays in FIG. 1. Label: Teaching picture. Run the script with no arguments to print both figures. The product screen opens on the same example date (240 days ago), so the
+mark stays in FIG. 1. Label: Assumed. Run the script with no arguments to print both figures. The product screen opens on the same example date (240 days ago), so the
 landing page's example is the first thing the founder sees.
 
 ## Signature interaction
@@ -112,7 +112,7 @@ year-ruler section. The screen opens on the same example date as FIG. 1.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - The demo account is shared: say "Anyone using this demo account can see records saved under it." Never suggest
   pilot users exist.

@@ -582,7 +582,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
         <li><a href="/index.html"><strong>Public home</strong><span>Where a brain device can sit, explained for everyone.</span></a></li>
         <li><a href="/explore.html"><strong>Explore</strong><span>Search real companies, our untested ideas and every report.</span></a></li>
         <li><a href="/fleet"><strong>Startup console</strong><span>Every example startup we have drafted, in one place.</span></a></li>
-        <li><a href="/BCI_VENTURE_BUILDER.html"><strong>Venture builder</strong><span>Pick design choices and see rough numbers. Our calculation, not measured.</span></a></li>
+        <li><a href="/BCI_VENTURE_BUILDER.html"><strong>Venture builder</strong><span>Pick design choices and see rough numbers. Planning estimate, not measured.</span></a></li>
       </ul>
     </section>
     <section class="sd-portal-truth" aria-labelledby="sd-portal-truth-h">

@@ -93,4 +93,4 @@ CAPTION = ("Nine of ten rows reach the 90% line, so the log passes. One of the n
            "as a pass. C, the line, is in colour.")
 
 if __name__ == "__main__":
-    print(stack_and_line().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(stack_and_line().figure(TITLE, "Assumed", 1, CAPTION))

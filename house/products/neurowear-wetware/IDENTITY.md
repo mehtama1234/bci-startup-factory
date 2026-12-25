@@ -56,7 +56,7 @@ The same SVG is used in the landing page's opening and in the product screen's a
    in the code, and the screen's own rule-cell row (14 cells, 6 filled, 8 hatched as the gap), drawn with the kit sliver.
    One paragraph on the 8 fixed values, ethics consent set to yes, then the receipt code set apart in an open (dashed)
    kit seal: the same server could rewrite it.
-5. **Settled by the code, and open until a real lab tries it.** The example numbers (Teaching picture) and three
+5. **Settled by the code, and open until a real lab tries it.** The example numbers (Assumed) and three
    open questions drawn as gaps.
 6. **On the bench now, and still on the shelf.** In and out, with example prices marked "example price, not live".
 7. **Side column.** Where it stands today, the one evidence label used, and three choices the owner has not made.
@@ -65,7 +65,7 @@ The same SVG is used in the landing page's opening and in the product screen's a
 
 FIG. 1, from `scripts/products/neurowear-wetware_drawing.py`: a drafting slab with the three designs. Each sends up two
 rods (its two numbers) to one long line bar. The line bar is the one rust part. A ghost box stands for the 8 rules set
-to pass, which do not test the design. A result card sits at the end. Label: Teaching picture.
+to pass, which do not test the design. A result card sits at the end. Label: Assumed.
 
 ## Signature interaction
 
@@ -84,7 +84,7 @@ are marked "not built, not decided", never "planned". Ink only; the screen's one
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

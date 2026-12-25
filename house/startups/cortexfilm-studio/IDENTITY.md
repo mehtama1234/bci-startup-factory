@@ -32,7 +32,7 @@ The same SVG sits in the page header and at the top of the practice film-check s
 ## Voice: steady, exact, spoken
 
 - **Steady**: no alarm and no hype. Say what happens next.
-- **Exact**: numbers carry their unit and their label (Public record, Our calculation, Teaching picture).
+- **Exact**: numbers carry their unit and their label (Measured, Planning estimate, Assumed).
 - **Spoken**: every line should work read aloud across a theatre, like the read-back "Mark A, speech, keep clear. Agree?"
 
 Headings are short statements a specialist could say out loud. No sales words.
@@ -57,7 +57,7 @@ Side: example prices, real companies nearby, the three labels.
 
 FIG. 1, drawn with the drawkit (`scripts/startups/cortexfilm-studio_drawing.py`): a block of folded brain. On the
 left the thin film (the one rust part) lies on the folds and follows their curve. On the right a stiff grid rests on
-the high points, with the gap under it hatched. Label: Teaching picture. Caption says it is not to scale and that how a
+the high points, with the gap under it hatched. Label: Assumed. Caption says it is not to scale and that how a
 real film settles is not tested.
 
 ## Signature interaction
@@ -76,7 +76,7 @@ is a stand-in, "not a clinical value", our proposal, not decided; the real conta
 
 - Never claim clearance, approval, sales, customers, users or measured results.
 - Prices only as "example price, not live".
-- Only three evidence labels: Public record, Our calculation, Teaching picture. An unchecked view gets the words
+- Only three evidence labels: Measured, Planning estimate, Assumed. An unchecked view gets the words
   "our view, not checked" in its own text, and any label beside it says what it covers (risk 3: the example wait only).
 - Do not state, without a source, what fine signals are used for. The 0.4 mm gap is an aim: whether it helps find
   speech areas is not known yet.
@@ -85,7 +85,7 @@ is a stand-in, "not a clinical value", our proposal, not decided; the real conta
   Keep the sources already on the page; add none.
 - The made-up surgeon's line is softened ("I worry it presses...") and marked "our view, not checked".
   Untested safety claims are worded as expectations: "We expect spoken read-back ... to be safer; not tested."
-- Every Public record fact says where it comes from. The nearest-match file number K242618 comes from Precision's own
+- Every Measured fact says where it comes from. The nearest-match file number K242618 comes from Precision's own
   news release, as listed in our data, and is not checked against the FDA's public 510(k) list. Say so beside it.
 - No contact route: no email, form, phone or booking link.
 - House palette: coffee, cream, ink; one rust mark per page (the film in FIG. 1).

@@ -220,7 +220,7 @@ Rust marks only the one thing in focus. `docs/ux-kit/` holds the gateway chrome 
 - Kit (MIT, vendored): `docs/sd-kit/house-kit/` (CSS, fonts, `premium.js`); page code `landing.css` and `landing.js` sit beside it.
   Drawing kit: `scripts/house_drawkit/`. Guards: `house/guards/`.
 - Project lists: `house/bci-banned-terms.txt` (kept out of `docs/`) and `house/bci-labels.txt`
-  (Public record = verified_primary_public, Our calculation = in_silico_engineering_model, Teaching picture = illustrative_commercial_model).
+  (Measured = verified_primary_public, Planning estimate = in_silico_engineering_model, Assumed = illustrative_commercial_model).
 - Guards: `python3 -I house/guards/<name>_guard.py docs/index.html` for h1, words, token, type, terms (`--terms`), one_label (`--labels`);
   browser guards take the served URL (run the gateway, then `http://127.0.0.1:<port>/home`) with `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
 - Design record and reader scores: `house/LANDING_DESIGN.md`.

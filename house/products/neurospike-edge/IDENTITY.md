@@ -87,7 +87,7 @@ FIG. 1, from `scripts/products/neurospike-edge_drawing.py`: a probe on a draftin
 sits a memory tray: one fixed block for the shrunk model, a run of thin slices for the channels, empty room, then a
 wall for the memory limit. Three short posts beside the chip stand for speed, power and warming, which channel count
 does not move. Callout B reads "fixed sample model, 1.6 MB". A ghost box stands for uploading your own recordings, which is not built. The one rust part is the
-channel slices. Label: Teaching picture.
+channel slices. Label: Assumed.
 
 ## Signature interaction
 
@@ -102,7 +102,7 @@ and the limit come straight from the `/api/edge/compile` answer.
 - **Check this count.** One button sends the dragged count through the same API call, so the server, not the screen,
   gives the verdict.
 
-The landing page shows this as FIG. 2, labelled Our calculation and captioned as a screen still from the prototype:
+The landing page shows this as FIG. 2, labelled Planning estimate and captioned as a screen still from the prototype:
 the example run, 1,536 channels on the implant chip, 1.975 MB of 4 MB, 2.025 MB room left, about 9,830 channels.
 It is redrawn in ink with the screen's own figures; FIG. 1 keeps the page's one rust mark.
 
@@ -116,7 +116,7 @@ new run lands; a line in the result says the same. Ink only; the screen's one ru
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link. No pilot has run.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance, revenue, customers, users or measured results. Keep every "not tested" line.

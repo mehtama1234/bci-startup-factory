@@ -78,12 +78,12 @@ The same SVG (class `hk-mark`) is used in the landing page's opening and in the 
 FIG. 1, from `scripts/products/neurosafety-bench_drawing.py`: a drafting slab with a stack of bench log sheets and four
 columns. Each column is a peak drawn as a share of its own limit, with a dashed limit ring at the same height round
 every column. The scanner heat column pokes through its ring: it is the one rust part. A ghost box stands for the
-accredited lab test, which has not been done. Example numbers only. Label: Teaching picture.
+accredited lab test, which has not been done. Example numbers only. Label: Assumed.
 
 FIG. 2, from the same script (`python3 scripts/products/neurosafety-bench_drawing.py rack`): the headroom rack seen
 straight on. Four rulers sit under one dashed limit line at the same place. Scanner heat goes past it (over by
 0.6 °C); charger skin heat and coil warming stay under; wire flex is hatched, not checked. Ink only, because the
-page's one rust part is in FIG. 1. Example numbers only. Label: Teaching picture.
+page's one rust part is in FIG. 1. Example numbers only. Label: Assumed.
 
 ## Signature interaction
 
@@ -100,7 +100,7 @@ mark is the "you are here" step.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link is invented.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

@@ -62,7 +62,7 @@ FIG. 1, from `scripts/products/neuroethics-shield_drawing.py`: a policy sheet li
 end in raised tick blocks: the checks that read your answers. Four rows end in ghost blocks: checks marked met without
 asking. Beside it, coin stacks (the removal fund) stand by a row of small pegs, one per patient with an implant. A
 verdict block and a report follow. Lawyer review is a ghost, because the tool does not do it. The one rust part is the
-removal fund. Label: Teaching picture.
+removal fund. Label: Assumed.
 
 ## Signature interaction
 
@@ -87,7 +87,7 @@ not released" pill and says the form is for internal testing only. There is no p
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance, revenue, customers, users or measured results. Keep every "not tested" line.

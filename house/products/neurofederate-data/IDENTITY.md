@@ -53,7 +53,7 @@ set with kit tokens only. The same SVG is used in the landing page's opening and
 3. **Raw records stay behind the wall; noisy updates go through one gate.** Three steps and FIG. 1, the site wall.
 4. **Counts.** Sites, rounds, a fixed privacy setting, tested with real users: not yet.
 5. **Round by round: accuracy gained, privacy spent, raw data kept.** The product screen's round ledger, shown as
-   FIG. 2, a still of the ledger drawing at round 5 of 8 (Teaching picture), so the page and the screen read as one product.
+   FIG. 2, a still of the ledger drawing at round 5 of 8 (Assumed), so the page and the screen read as one product.
 6. **Who the example trial plan counts.** The diversity check, its limits in a fold, and where the limits come from.
 7. **Made-up sites, simulated gains, and three open questions about real data.** Runs, made-up, not known yet.
 8. **In the practice study today, and waiting for later.** In and out; example prices marked not live.
@@ -63,13 +63,13 @@ set with kit tokens only. The same SVG is used in the landing page's opening and
 
 FIG. 1, from `scripts/products/neurofederate-data_drawing.py`: three sample sites on a drafting slab behind a low wall.
 The wall has one gap. The one rust part is the noise gate in that gap. Beyond it: the shared model, the example plan
-check, the run record, and a ghost box for real hospitals, which have not joined. Label: Teaching picture.
+check, the run record, and a ghost box for real hospitals, which have not joined. Label: Assumed.
 Callout B reads "raw data stays in, by design (simulated)": only a simulation is built, so never "no way out".
 
 FIG. 2 on the landing page is a hand-drawn still of the round ledger: sites, the wall with one gate, dots per round,
 the shared model's tally, the two accuracy lines and the privacy bar, with the same in-drawing words as the screen:
 "Accuracy (simulated)" over the chart, a top and a bottom percentage on its axis, and "Privacy spent" with "1.25 of 2"
-on the bar (round 5 of 8 of an even spend). Ink only. Its lines are drawn by hand, not taken from a run, and the caption says so. Label: Teaching picture.
+on the bar (round 5 of 8 of an even spend). Ink only. Its lines are drawn by hand, not taken from a run, and the caption says so. Label: Assumed.
 
 ## Signature interaction
 
@@ -89,7 +89,7 @@ run, the ledger is a hatched gap reading "not run", never zero. Ink only; the sc
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live". Plan names are plain, in the product's own words:
   "Study team (up to 10 people)" and "Hospital network (up to 50 people)". Say "people", never "users", and no stock

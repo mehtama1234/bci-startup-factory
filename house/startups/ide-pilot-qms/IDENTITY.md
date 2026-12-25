@@ -18,7 +18,7 @@ They read every line as if an inspector will read it next. They distrust adjecti
 
 - **Exact.** Say the number, the rule name and the person. "3 gaps left", not "a few gaps".
 - **Sober.** No excitement, no promises. Say "planned" or "not tested" next to anything that is not done.
-- **Checkable.** Every line says where it came from: Public record, Teaching picture, a guess named as ours in the sentence, or "our reading; source not checked here". Our calculation is not used on the page, and the side panel says so.
+- **Checkable.** Every line says where it came from: Measured, Assumed, a guess named as ours in the sentence, or "our reading; source not checked here". Planning estimate is not used on the page, and the side panel says so.
 
 Writing rules that follow from the voice:
 
@@ -29,7 +29,7 @@ Writing rules that follow from the voice:
 - Name the source of every figure in plain words, such as "our planning model". Never say "field" or "data" without saying whose.
 - Where two figures disagree, give the current one and say which older one we dropped. Never ask the reader to settle it.
 - "Built" means only what exists today. Say when there is nothing outside to inspect.
-- The side panel defines only the labels the page uses. Its Public record example is a source the page cites: the FDA's final rule, US Federal Register, 2 February 2024.
+- The side panel defines only the labels the page uses. Its Measured example is a source the page cites: the FDA's final rule, US Federal Register, 2 February 2024.
 - An evidence pill goes only where it fits its definition. Claims we have not checked carry "our reading; source not checked here" and no pill.
 
 ## 4. Mark: the tied-off thread
@@ -59,7 +59,7 @@ The page argues in the order a quality lead would check a claim:
 ## 6. Signature drawing
 
 The bench drawing stays: one record moving from a written requirement, to a lab test, to a sign-off, along a thread, into a sealed bundle.
-The sealed bundle is the one rust part, because the seal is the idea only this startup has. Regulator review is drawn as a ghost, because it has not happened. Evidence label: Teaching picture.
+The sealed bundle is the one rust part, because the seal is the idea only this startup has. Regulator review is drawn as a ghost, because it has not happened. Evidence label: Assumed.
 
 ## 7. Signature interaction
 

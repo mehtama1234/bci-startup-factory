@@ -32,4 +32,4 @@ TITLE = "A small device on a block of brain tissue, with a dashed ring for the a
 CAPTION = "A is the device. B marks the area it might warm, by our own rough rule. Try it in the heat check below."
 
 if __name__ == "__main__":
-    print(heat().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(heat().figure(TITLE, "Illustrative", 1, CAPTION))

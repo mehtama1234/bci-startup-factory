@@ -7,9 +7,9 @@ This is not available to anyone. If you are struggling now, talk to your own doc
 
 Every figure carries one evidence label:
 
-- **Public record**: from a public source, such as a published study or the public list of tests in people.
-- **Our calculation**: our own design targets, scores and money estimates, from computer models, our spreadsheet model or our own analysis. None has been checked on a real device.
-- **Teaching picture**: example figures for planning, such as example prices we made up for planning and wait times. They are not quotes, real prices or sales.
+- **Measured**: from a public source, such as a published study or the public list of tests in people.
+- **Planning estimate**: our own design targets, scores and money estimates, from computer models, our spreadsheet model or our own analysis. None has been checked on a real device.
+- **Assumed**: example figures for planning, such as example prices we made up for planning and wait times. They are not quotes, real prices or sales.
   On the public page this label marks drawings only. Example prices there carry their own words, "example price, not live".
 
 The public page (`docs/startups/pulsedot-neuro.html`) follows the identity brief in `IDENTITY.md`: the "dot under the bone"
@@ -26,7 +26,7 @@ A planned brain implant, which we aim to make pea-sized, powered through the sku
 ## 2. Who it is for, and the problem
 
 **The problem.** Today's brain stimulators run wires under the skin of the neck to a battery in the chest. Those wires
-can break or get infected (Fenoy and Simpson, Journal of Neurosurgery, 2014; Public record). Non-rechargeable batteries need surgery to replace every few years;
+can break or get infected (Fenoy and Simpson, Journal of Neurosurgery, 2014; Measured). Non-rechargeable batteries need surgery to replace every few years;
 rechargeable ones last longer but must be charged often. This is general background; source not checked here.
 
 **Patients.** Our notes name people with severe depression that other treatments have not helped as the first group.
@@ -230,7 +230,7 @@ A carer cannot change settings or read mood answers unless the patient agrees. T
 | 1. Cost summary | example prices and operating-room time, each marked as an example | ask for a talk |
 | 2. Care plan | how the yearly care plan would work, and who supports the cap | ask questions |
 
-All prices on these screens are Teaching picture figures. There are no real quotes yet.
+All prices on these screens are Assumed figures. There are no real quotes yet.
 
 ### Test monitor (only during a test in people)
 
@@ -323,31 +323,31 @@ is not new: our notes say Motif's is battery-free too (not checked here). What w
 
 - At least one real, similar implant we know of is in an early test in people: Motif Neurotech's RESONATE study
   (ClinicalTrials.gov registry number NCT07594483, from our data files; source not checked here). Others may exist.
-  Label: Public record, but this registry number is from our data files and not checked here.
+  Label: Measured, but this registry number is from our data files and not checked here.
 - A 2019 published study (Benabid and others, The Lancet Neurology, doi 10.1016/S1474-4422(19)30321-7) reported that a wireless implant over the dura let one man with paralysis of all four limbs control
-  a powered body frame (an exoskeleton). **Public record**
+  a powered body frame (an exoskeleton). **Measured**
 - A 2022 published study (Chen, Kan, Yu, Yang, Robinson and others, Nature Biomedical Engineering, doi 10.1038/s41551-022-00873-7)
-  showed a tiny magnetoelectric implant stimulating nerves, at lab stage. **Public record**
+  showed a tiny magnetoelectric implant stimulating nerves, at lab stage. **Measured**
 - A 2014 published review (Fenoy and Simpson, Journal of Neurosurgery) reported that brain stimulator wires can break
-  or get infected, needing more surgery. **Public record**
+  or get infected, needing more surgery. **Measured**
 
 **Our design targets (lines we set, not results):**
 
-- Power margin line: at least 1.25 times the power the node needs. **Our calculation**
+- Power margin line: at least 1.25 times the power the node needs. **Planning estimate**
 - The US limit for phones: at most 1.6 watts absorbed per kilogram of tissue (US phone rule; source not checked here). No label: source not checked here.
-- Head heat line: we chose that same 1.6 limit as our line. The choice is ours. **Our calculation**
-- Brain warming line: under 2.0 °C. **Our calculation**
+- Head heat line: we chose that same 1.6 limit as our line. The choice is ours. **Planning estimate**
+- Brain warming line: under 2.0 °C. **Planning estimate**
 
 **Our patent scores (our own analysis of public patents):**
 
-- Patent crowding: our score of 78 out of 100 in the busiest area; 100 is most crowded. **Our calculation**
-- Room to design around patents: our score of 64 out of 100, in the wireless power area. **Our calculation**
+- Patent crowding: our score of 78 out of 100 in the busiest area; 100 is most crowded. **Planning estimate**
+- Room to design around patents: our score of 64 out of 100, in the wireless power area. **Planning estimate**
 
 **Wait times (planning estimates, not supplier quotes):**
 
-- Wait for sealed wire passages through the case: about 26 weeks. **Teaching picture**
-- Wait for a shared chip run: about 24 weeks. **Teaching picture**
-- Wait for an animal-safety lab: about 22 weeks. **Teaching picture**
+- Wait for sealed wire passages through the case: about 26 weeks. **Assumed**
+- Wait for a shared chip run: about 24 weeks. **Assumed**
+- Wait for an animal-safety lab: about 22 weeks. **Assumed**
 
 **Not known yet:**
 
@@ -362,9 +362,9 @@ is not new: our notes say Motif's is battery-free too (not checked here). What w
 
 **Money (example prices and our own estimates, not sales):**
 
-- $28,000 for the implant, an example price we made up for planning, not a quote or real price. **Teaching picture**
-- $3,500 for the wearable cap, an example price we made up for planning, not a quote or real price. **Teaching picture**
-- Our spreadsheet model estimates $64 million and 70 months before the first sale. **Our calculation**
+- $28,000 for the implant, an example price we made up for planning, not a quote or real price. **Assumed**
+- $3,500 for the wearable cap, an example price we made up for planning, not a quote or real price. **Assumed**
+- Our spreadsheet model estimates $64 million and 70 months before the first sale. **Planning estimate**
 
 We have no customers, sales, partners or measured results. We have no supplier quotes either.
 

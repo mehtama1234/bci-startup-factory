@@ -85,4 +85,4 @@ CAPTION = ("Sound goes down to the tumor; the bubbles' echo comes back up the mi
 
 if __name__ == "__main__":
     print(defs())
-    print(scene().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(scene().figure(TITLE, "Assumed", 1, CAPTION))

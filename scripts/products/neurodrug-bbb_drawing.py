@@ -136,6 +136,6 @@ CAPTION = ("Each number has its own kind of limit. B is in colour because the st
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["rulers"]:
-        print(screen_rulers().figure(RULERS_TITLE, "Teaching picture", 2, RULERS_CAPTION, loupe=False, first=False))
+        print(screen_rulers().figure(RULERS_TITLE, "Assumed", 2, RULERS_CAPTION, loupe=False, first=False))
     else:
-        print(limits().figure(TITLE, "Teaching picture", 1, CAPTION))
+        print(limits().figure(TITLE, "Assumed", 1, CAPTION))

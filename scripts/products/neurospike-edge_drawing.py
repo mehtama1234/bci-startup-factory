@@ -74,4 +74,4 @@ TITLE = ("The implant chip's memory as a tray: a probe, a fixed block for the sh
 CAPTION = "C is in colour: each channel adds a slice until the slices meet the wall at D. F is a gap, not a part."
 
 if __name__ == "__main__":
-    print(memory_tray().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(memory_tray().figure(TITLE, "Assumed", 1, CAPTION))

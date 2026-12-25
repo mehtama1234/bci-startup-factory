@@ -7,9 +7,9 @@ from `house/index.src.html`. Banned terms: `house/bci-banned-terms.txt` (kept ou
 
 | Label | Tier | Means |
 |---|---|---|
-| Public record | verified_primary_public | Taken from a public filing, trial registry, payment rule or paper |
-| Our calculation | in_silico_engineering_model | Worked out by our own model; never measured in a person |
-| Teaching picture | illustrative_commercial_model | A teaching drawing or example business numbers, not real sales |
+| Measured | verified_primary_public | Taken from a public filing, trial registry, payment rule or paper |
+| Planning estimate | in_silico_engineering_model | Worked out by our own model; never measured in a person |
+| Assumed | illustrative_commercial_model | A teaching drawing or example business numbers, not real sales |
 
 (Round 2 of the review renamed "Engineering model" and "Illustrative" to plainer words; the tiers are unchanged.)
 
@@ -67,9 +67,9 @@ and (for the journalist) the data files. They had no notes and had not seen earl
 | 3 | 7 | 7 | 7 | "38 companies" split into 23 real and 15 ideas everywhere; data date shown; heat check lists what the sum leaves out |
 | 4 | 7 | 7.5 | 7.5 | Milliwatt explained; the rule of thumb shown; 2 °C limit attributed to implant safety rules; one quiet tour button |
 | 5 | 7 | 7.5 | 7 | Heat result framed as "our rough sum", not a pass; unsourced time and payment rows removed; peer line no longer implies approval |
-| 6 | 7 | 8 | 7 | Trial count no longer says "all run by companies" (four are university or hospital trials); patents "not legal advice"; heat shown as a range; counts strip gets its Public record label |
+| 6 | 7 | 8 | 7 | Trial count no longer says "all run by companies" (four are university or hospital trials); patents "not legal advice"; heat shown as a range; counts strip gets its Measured label |
 | 7 | 7 | 7.5 | 7.5 | Verdict follows the range ("Over limit at the middle figure" when the range crosses the line); heading "How warm might it get?"; default first steps in the start panel; verdict badge no longer overflows |
-| 8 | 8 | 8 | 8 | Trial wording fixed (some trials are run by universities); counts strip labelled Public record; header tour button removed |
+| 8 | 8 | 8 | 8 | Trial wording fixed (some trials are run by universities); counts strip labelled Measured; header tour button removed |
 | 9 | 8 | 8 | 7 | Founder link keeps "Knowledge Graph" as a sub-label; peer statuses checked against the data |
 | 10 | 8 | 8 | 8 | Vein row wording; side buttons removed |
 | 11 | 8 | 8.5 | 8 | Heat result shows one range; one word for the threshold; FDA spelled out in the box |
@@ -89,7 +89,7 @@ check, tool grid, saved-work pill). Further gains need an owner decision on that
 
 One review, run by an agent (not a person): names, emails and internal codes PASS; gaps drawn as gaps PASS; no approval,
 sales or measured claims for our ideas PASS; real-company claims within the data PASS; banned words PASS. It failed one
-point, an unlabelled counts strip, which now has a Public record line. The build comment was removed from the public page.
+point, an unlabelled counts strip, which now has a Measured line. The build comment was removed from the public page.
 
 Kit pieces readers questioned but that stay as the kit defines them: the "FIG. 1" plate, "Magnify: off", the progress
 sliver and the "[+ Show all ]" fold control.
@@ -107,9 +107,9 @@ on `/explore` with the same assertions, and checks that the home page links to i
 | Round | Engineer | Plain-language | Journalist | Main fixes after the round |
 |---|---|---|---|---|
 | 17 | 7 | 8 | 7.5 | identity split into guide line and "who we are"; counts before drawing; trial tile says 13 of 23 |
-| 18 | 7 | 8 | 7.5 | Public record narrowed to official papers, trial list, studies; "None" tile; drawing heading |
+| 18 | 7 | 8 | 7.5 | Measured narrowed to official papers, trial list, studies; "None" tile; drawing heading |
 | 19 | 8 | 8 | 8 | trust key before drawing on phone and top of side; pill scoped to 23 and 22; 2 °C limit named (ISO 14708-1); phone drawing shows its words |
-| 20 | 8 | 8 | 7 | Public record pill limited to the 22 tests; list may miss tests; tests linked to (not run by) companies; ideas untested in people, animals or lab |
+| 20 | 8 | 8 | 7 | Measured pill limited to the 22 tests; list may miss tests; tests linked to (not run by) companies; ideas untested in people, animals or lab |
 | 21 | 7 | 8.5 | 8 | tab bar names match header (Start, Search); pill text names who keeps the test list; surgery sentence fixed for A and B; D caption says no product shown; FDA spelled out |
 | 22 | 7 | 8 | 8 | B corrected (helmet or skull implant); "brain devices" defined; paid line moved out of the conflict sentence; caption describes the drawing |
 

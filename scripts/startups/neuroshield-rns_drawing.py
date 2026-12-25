@@ -88,4 +88,4 @@ TITLE = "Scalp, skull and brain drawn as separate layers, with an implant in the
 CAPTION = "A to E show where each part would sit. C, ringed and coloured, is the strip that would listen for weeks before any pulse."
 
 if __name__ == "__main__":
-    print(implant_scene().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(implant_scene().figure(TITLE, "Illustrative", 1, CAPTION))

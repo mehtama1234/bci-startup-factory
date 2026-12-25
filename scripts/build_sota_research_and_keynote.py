@@ -61,7 +61,7 @@ def _svg_clinical_need_bars() -> str:
     parts = [
         '<svg viewBox="0 0 640 248" role="img" aria-label="Unmet patient populations across six clinical brain interface areas" style="width:100%;height:auto;display:block">',
         '<rect x="0" y="0" width="640" height="248" rx="8" fill="#fbf8f2" stroke="#d8ccb9"/>',
-        '<text x="16" y="24" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#2a1f19">UNMET PATIENT POPULATIONS (ADDRESSABLE US + EU ESTIMATES, OUR CALCULATION)</text>',
+        '<text x="16" y="24" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#2a1f19">UNMET PATIENT POPULATIONS (ADDRESSABLE US + EU ESTIMATES, PLANNING ESTIMATE)</text>',
     ]
     y = 44
     for i, (label, val, txt) in enumerate(rows):
@@ -150,7 +150,7 @@ def _svg_bottlenecks_delay() -> str:
         '<svg viewBox="0 0 640 244" role="img" aria-label="Typical months lost when engineering or hospital bottlenecks are caught late" style="width:100%;height:auto;display:block">',
         '<defs><pattern id="bHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9b4019" stroke-width="1.5" stroke-opacity="0.35"/></pattern></defs>',
         '<rect x="0" y="0" width="640" height="244" rx="8" fill="#fbf8f2" stroke="#d8ccb9"/>',
-        '<text x="16" y="24" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#2a1f19">MONTHS LOST WHEN CAUGHT LATE (OUR CALCULATION FROM PUBLIC TRIAL &amp; FDA TIMELINES)</text>',
+        '<text x="16" y="24" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#2a1f19">MONTHS LOST WHEN CAUGHT LATE (PLANNING ESTIMATE FROM PUBLIC TRIAL &amp; FDA TIMELINES)</text>',
     ]
     y = 44
     for label, mo, txt in items:

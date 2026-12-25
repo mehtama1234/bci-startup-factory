@@ -72,4 +72,4 @@ CAPTION = ("A simplified drawing, not a screenshot. D is in colour: the one tip 
 
 if __name__ == "__main__":
     # The values already say "not connected"; the kit's "(not run)" would repeat it.
-    print(one_probe().figure(TITLE, "Teaching picture", 1, CAPTION).replace(" (not run)", ""))
+    print(one_probe().figure(TITLE, "Illustrative", 1, CAPTION).replace(" (not run)", ""))

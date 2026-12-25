@@ -68,7 +68,7 @@ rail. $29.5M drains at $0.95M a month, one block for every two months. A flag po
 marks 18 months, one of the four rules. A stop line marks where the money runs out at 31.1 months. The one rust part is
 the blocks after the flag: 11.1 spare months. The drawing holds one idea only: staircase, flag, spare months. Nothing
 in it is about anything but cash. The memo about your own device is not built. The page states that gap in its
-"not built yet" list and after the lede. It is not drawn on the staircase. Label: Teaching picture.
+"not built yet" list and after the lede. It is not drawn on the staircase. Label: Assumed.
 
 ## Signature interaction
 
@@ -92,7 +92,7 @@ thumb.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance, revenue, customers, users or measured results. Keep every "not tested" line.

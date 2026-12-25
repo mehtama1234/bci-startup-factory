@@ -31,10 +31,10 @@ from . import guide_core as core
 _scene = importlib.import_module("drawkit.scene")  # vendored house-kit, already on sys.path via guide_core
 WIDE, COMPACT = 960, 360
 _uid = itertools.count(1)
-LABELS = ("Planning estimate", "Planning example", "Borrowed reference", "Illustrative", "Teaching example")
+LABELS = ("Measured", "Simulated", "Planning estimate", "Assumed", "Not known", "Illustrative")
 # Older label words, still accepted from callers and shown as the kit label that keeps their meaning: both name values
 # the code works out (counted from the repo's files, or returned by the running backend), never a measurement.
-LEGACY_LABELS = {"Counted from files": "Planning estimate", "From the running backend": "Planning estimate"}
+LEGACY_LABELS = {"Counted from files": "Measured", "From the running backend": "Measured"}
 
 
 def esc(s: Any) -> str:

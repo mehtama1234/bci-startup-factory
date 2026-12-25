@@ -3,8 +3,8 @@
 CortexFilm Studio is a made-up working name for one of our 15 ideas. It is a plan, not a company or a product.
 Nobody has tested it in people. It is not allowed for sale by the US regulator (FDA) or any other regulator.
 
-Evidence labels: **Public record** means public sources. **Our calculation** means our own calculation, never
-measured in a person. Nothing has been modelled in a computer yet. **Teaching picture** means example figures for planning, not sales or measurements. Facts come only from `docs/atlas_data/*.json`,
+Evidence labels: **Measured** means public sources. **Planning estimate** means our own calculation, never
+measured in a person. Nothing has been modelled in a computer yet. **Assumed** means example figures for planning, not sales or measurements. Facts come only from `docs/atlas_data/*.json`,
 `docs/memos/cortexfilm-studio.html` and `docs/decks/cortexfilm-studio.html`. Where the data is silent, we write "not known yet".
 
 **The page and its identity.** The page's headline is one short spoken line: a planned film thin enough to follow the brain's folds. "Thinner than a hair" sits in the lede below it. The landing page (`docs/startups/cortexfilm-studio.html`) follows the brief in
@@ -23,7 +23,7 @@ A planned film, with a target thickness thinner than a hair, would rest on the b
 - **Patients:** people having surgery for epilepsy or a brain tumour. Later, perhaps people who cannot speak.
 - **Clinicians:** brain surgeons, and the specialist who reads brain signals during the operation.
 - **Buyers:** specialist epilepsy surgery centres and brain-tumour centres. Companies that run brain monitoring during
-  surgery, and university speech-surgery teams, are other routes in. *Teaching picture.*
+  surgery, and university speech-surgery teams, are other routes in. *Assumed.*
 
 **The problem.** Standard electrode grids (sheets of metal contacts) are thick and stiff. In our view, not checked, they press on the brain surface
 and do not follow its folds. So they may miss the fine borders of speech and movement areas a surgeon needs to see.
@@ -31,8 +31,8 @@ and do not follow its folds. So they may miss the fine borders of speech and mov
 ## 3. The product
 
 - **Device:** a sterile, single-use film of polyimide (a tough, bendable plastic) with a grid of contact points.
-  - Target film thickness: 12 microns, a micron being a thousandth of a millimetre. A target we set; not yet modelled in a computer or made. *Our calculation.*
-  - Gap between contact points: 0.4 mm. Our aim: close contacts to record finer detail. Whether that helps find speech and movement areas is not known yet. *Our calculation.*
+  - Target film thickness: 12 microns, a micron being a thousandth of a millimetre. A target we set; not yet modelled in a computer or made. *Planning estimate.*
+  - Gap between contact points: 0.4 mm. Our aim: close contacts to record finer detail. Whether that helps find speech and movement areas is not known yet. *Planning estimate.*
 - **Cable:** a flat cable from the film's edge to a cart beside the operating table.
 - **Software:** mapping software on a workstation (a computer on the cart) that aims to draw a live map of activity under the film. Whether recording alone, without small currents, can show speech and movement areas is not known yet.
 - **How it is used:** the surgeon lays the film on the open brain, the team maps, and the film is lifted off before
@@ -178,7 +178,7 @@ These are planned screens, our design proposal, not built.
 
 | Step | What it shows | The one action |
 |---|---|---|
-| 1. Product sheet | Example price, not live (*Teaching picture*), what the cart needs, and the regulator's status: "Not allowed for sale. A 510(k) review is planned." | Ask for a demo set for mock operations, never for patients |
+| 1. Product sheet | Example price, not live (*Assumed*), what the cart needs, and the regulator's status: "Not allowed for sale. A 510(k) review is planned." | Ask for a demo set for mock operations, never for patients |
 | 2. Planned order screen | Films the hospital would hold, with use-by dates; films within 30 days of their date are flagged in words | Reorder films |
 
 ### 4.6 Handovers between people
@@ -276,7 +276,7 @@ Times and counts above are examples. Every message names what happened, what sti
 1. **Surgery-only film: a 510(k) review.** The US regulator (FDA) checks that a device matches one already allowed for
    sale. The data lists this step as Class II, the middle-risk group. This is our plan, not a result.
 2. **Nearest match:** Precision Neuroscience's Layer 7-T temporary film is allowed for sale by the US regulator (FDA),
-   for use in the body for up to 30 days. Its file number is K242618, product code GYC (the regulator's device category) Source: the company's own news release, as listed in our data; not checked against the FDA's public 510(k) list. *Public record.*
+   for use in the body for up to 30 days. Its file number is K242618, product code GYC (the regulator's device category) Source: the company's own news release, as listed in our data; not checked against the FDA's public 510(k) list. *Measured.*
 3. **Evidence we expect the review to need:** bench tests for bending, current leaks and corrosion in warm salt water. Proof the
    materials do not harm tissue. Sterility, electrical safety, software checks, and usability tests with surgical teams.
    An early advice meeting with the US regulator (FDA) would come first.
@@ -290,14 +290,14 @@ When the film would first be used in a patient is not known yet. It cannot be us
 
 **Design target (planned, not made or measured)**
 
-- Target film: 12 microns thick, contacts 0.4 mm apart. Targets from our own sums; not yet modelled in a computer, made or measured. *Our calculation.*
+- Target film: 12 microns thick, contacts 0.4 mm apart. Targets from our own sums; not yet modelled in a computer, made or measured. *Planning estimate.*
 
 **Known**
 
-- A similar temporary film is already allowed for sale by the US regulator (FDA): K242618, per the company's news release; not checked against FDA records. *Public record.*
+- A similar temporary film is already allowed for sale by the US regulator (FDA): K242618, per the company's news release; not checked against FDA records. *Measured.*
 - Published studies show surface electrodes (grids) can read speech signals. For example, a 2025 study in one trial volunteer streamed
-  brain signals into a voice. It used a surface grid left in place long term, not a film like ours. *Public record.*
-- Two payment codes, 95829 and 95961, pay for brain mapping during surgery. *Public record.* Who is paid, the hospital
+  brain signals into a voice. It used a surface grid left in place long term, not a film like ours. *Measured.*
+- Two payment codes, 95829 and 95961, pay for brain mapping during surgery. *Measured.* Who is paid, the hospital
   or the clinician, is not checked here.
   95829 covers recording from the brain surface. 95961 covers mapping with small currents, which this film may not do (open question 1).
 
@@ -318,11 +318,11 @@ When the film would first be used in a patient is not known yet. It cannot be us
 | Risk | Cheapest first test |
 |---|---|
 | The film tears, leaks current or corrodes | Bend sample films many times and soak them in warm salt water on a bench |
-| Few factories may make it (our view, not checked); example wait 18 weeks (*Teaching picture*, for the wait only) | Order small sample batches from two factories early |
+| Few factories may make it (our view, not checked); example wait 18 weeks (*Assumed*, for the wait only) | Order small sample batches from two factories early |
 | Surgical teams do not change habits | Interviews, then a mock operation with a model brain and the cart |
-| Crowded patents on contacts and materials; rough crowding score 86 out of 100 from public patent filings, not checked by a patent lawyer (*Our calculation*) | A paid patent search before the design is fixed |
-| Rivals set a high bar for speech: a 2024 study in one person reported 97.5% word accuracy with implants that go into brain tissue. Source: Card and colleagues, New England Journal of Medicine, DOI (lasting web address) 10.1056/NEJMoa2314132 (*Public record*) | Keep the first product on mapping in surgery; review the speech plan later |
-| Mapping without surgery may improve: a 2025 study in animals mapped the brain with focused sound from outside. Source: Yuan and colleagues, IEEE Transactions on Biomedical Engineering (IEEE is an engineers' body), DOI (lasting web address) 10.1109/TBME.2025.3612200 (*Public record*) | Follow such studies each quarter |
+| Crowded patents on contacts and materials; rough crowding score 86 out of 100 from public patent filings, not checked by a patent lawyer (*Planning estimate*) | A paid patent search before the design is fixed |
+| Rivals set a high bar for speech: a 2024 study in one person reported 97.5% word accuracy with implants that go into brain tissue. Source: Card and colleagues, New England Journal of Medicine, DOI (lasting web address) 10.1056/NEJMoa2314132 (*Measured*) | Keep the first product on mapping in surgery; review the speech plan later |
+| Mapping without surgery may improve: a 2025 study in animals mapped the brain with focused sound from outside. Source: Yuan and colleagues, IEEE Transactions on Biomedical Engineering (IEEE is an engineers' body), DOI (lasting web address) 10.1109/TBME.2025.3612200 (*Measured*) | Follow such studies each quarter |
 
 ## 9. Milestones, 0 to 18 months (plans, not promises)
 
@@ -334,7 +334,7 @@ When the film would first be used in a patient is not known yet. It cannot be us
 | 9 to 12 | Start tissue-safety and sterility tests; ask the US regulator (FDA) for an early advice meeting |
 | 12 to 18 | Fix the design; run the full set of bench tests; prepare the 510(k) file |
 
-Money, all *Teaching picture*, not sales:
+Money, all *Assumed*, not sales:
 
 - $4,500 per film, and a $25,000 software licence per cart.
 - $12.0 million needed before a first sale, and 18 months to a first sale in our model.

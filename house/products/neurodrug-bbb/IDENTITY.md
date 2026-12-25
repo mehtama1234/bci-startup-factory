@@ -67,7 +67,7 @@ with kit tokens only. The same SVG paths are used in the landing page's opening 
    no quotation marks (nobody said it), marked as general background claims, source not checked here, with the gap:
    no published study attached yet.
 3. **Three numbers, three kinds of limit.** The counts row: the window, the ceiling, the floor, and "tested with real
-   users: not yet" as a hatched gap. Label: Our calculation.
+   users: not yet" as a hatched gap. Label: Planning estimate.
 4. **The day-before check: type, compare, keep the receipt.** The three steps on the screen.
 5. **Watching each number sit inside its own limit.** The product screen's limit rulers, drawn as FIG. 2: what moves
    as you type, and what only the server decides.
@@ -86,13 +86,13 @@ FIG. 1, from `scripts/products/neurodrug-bbb_drawing.py`: three rulers laid on a
 front ruler is the strength scale in three blocks, too weak, the window and too strong; the window block is the one
 rust part, with a pin standing in it for the typed MI. Behind it, the bubble noise ruler ends in a raised wall (the
 ceiling) and the repeat-test ruler starts with a raised step (the floor). A ghost box stands for a live device feed,
-which is not built. A drum at the end is the saved record with its receipt code. Label: Teaching picture.
+which is not built. A drum at the end is the saved record with its receipt code. Label: Assumed.
 
 FIG. 2, from the same script (`rulers` argument): a flat ink still of the screen's three limit rulers, with the
 inside-limits example's ultrasound numbers typed in and the brain-signal step skipped. Its title and caption say both, because the
 screen's "Fill inside-limits example" button also fills a passing score (0.88, "0.08 above the floor"). The strength marker stands inside the window, the bubble noise marker stands under the
 ceiling wall, and the skipped repeat-test ruler is hatched with a dashed edge, never a marker at zero. No rust, since
-the page's one rust mark is in FIG. 1. Label: Teaching picture.
+the page's one rust mark is in FIG. 1. Label: Assumed.
 
 ## The landing page's next step
 
@@ -126,7 +126,7 @@ ourselves, not an outside seal.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA (US Food and Drug Administration) clearance or approval, revenue, customers, users or measured

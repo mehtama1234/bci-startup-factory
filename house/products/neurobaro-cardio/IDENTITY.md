@@ -56,7 +56,7 @@ tested". It never says a setting dips: the two numbers are expected effects on t
 5. **Reading the room left above the line.** The product screen's dip gauge: what moves, and what the server decides.
    One line says the screen runs only on our computers and cannot be tried online yet. FIG. 2 is a small ink still of
    the blood pressure gauge for the passing example: the dashed line, the room-left arrow and "17 mmHg of room".
-   Label: Our calculation (35 minus 18). Ink only, no rust.
+   Label: Planning estimate (35 minus 18). Ink only, no rust.
 6. **Six of the eight numbers are fixed today.** What runs, and the open gaps drawn as gaps.
 7. **The first screen, and what waits.** In and out, and example prices marked not live. Plans are named plainly,
    "Team of up to 10" and "Team of up to 50", on the page and on the screen alike. No branded plan names.
@@ -67,7 +67,7 @@ tested". It never says a setting dips: the two numbers are expected effects on t
 FIG. 1, from `scripts/products/neurobaro-cardio_drawing.py`: two upright trace cards on a drafting slab. The front card
 shows the blood pressure dip and its dashed limit line; the back card shows the heart rate dip and its floor. A ghost
 card stands for a real device trace, which is not connected. The one rust part is the room left between the bottom of
-the pressure dip and its line. Label: Teaching picture. Example numbers only.
+the pressure dip and its line. Label: Assumed. Example numbers only.
 
 ## Signature interaction
 
@@ -98,7 +98,7 @@ is drawn at the edge, and the room-left line says so.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance, revenue, customers, users or measured results. Keep every "not tested" line.

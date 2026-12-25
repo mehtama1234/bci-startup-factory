@@ -97,7 +97,7 @@ picture.
 
 The landing page shows the ruler exactly as the screen's own drawing code draws it for the example log (pick at the
 19th trial), its line of words, and its three preview rows. Ink only, styled with kit tokens in the page's small style
-block. Captioned as the builders' example log, a preview, not the verdict. Label: Teaching picture.
+block. Captioned as the builders' example log, a preview, not the verdict. Label: Assumed.
 
 ## The example log
 
@@ -129,7 +129,7 @@ The words "Truth-in-Evidence Charter" must stay visible on the screen.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "Example price, not live" alone, never with an evidence label beside them.
 - Say what exists today: a working screen that only the builders have run. The demo is not public yet.

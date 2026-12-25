@@ -58,7 +58,7 @@ So the screen uses the same font stacks as tokens.css, falling back to Iowan Old
    to stimulate anyone. Mark, honest status, FIG. 1. Never promise use before people are stimulated.
 2. **Counts.** Two rule checks, nine limits, two numbers typed, head model from a scan: not yet.
 3. **A field with a floor and a ceiling, and surgery with a clock.** The imagined researcher, then the four field
-   zones and the 45-minute clock, labelled Our calculation.
+   zones and the 45-minute clock, labelled Planning estimate.
 4. **Two numbers in, nine limits checked, one verdict kept.** Type, check, keep; the nine limits in a fold.
 5. **On the plan screen, drag the field into or out of its window.** What the signature interaction does, and that the
    verdict still comes only from the server.
@@ -74,7 +74,7 @@ FIG. 1, from `scripts/products/neurohdtcs-fem_drawing.py`: on a drafting slab, a
 round a centre electrode floats over a block of brain. Field lines run down to a target spot under the centre.
 A dashed ring on the brain marks the nearby field, fixed in code. Callout A is titled "Scalp electrodes", kept short so its line "a simplified ring; the code fixes eight" never runs under callout B at 1280px. Beside it, an operating-room dial with 45 of 60
 minutes filled. The one rust part is the target spot, where the window applies. The MRI head model is a ghost: not
-built. Label: Teaching picture.
+built. Label: Assumed.
 
 ## Signature interaction
 
@@ -94,7 +94,7 @@ Ink only; the screen's one rust mark is the "you are here" step.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Plan names are plain example names, such as "Multi-site teams (example name)". No plan name says "clinical": the screen is a prototype, not for clinical use.

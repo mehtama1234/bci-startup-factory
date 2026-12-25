@@ -71,7 +71,7 @@ tokens only. The same SVG is used in the page's opening and at the top of the Wa
 FIG. 1, kept from the drawkit script `scripts/startups/optineuro-icu_drawing.py`: a light cap over scalp, skull and
 brain, lifted apart, with the bedside monitor and a ghost box for the test in people not yet run. The one rust part is
 the patch of brain surface that late light may reach. Words about depth stay hedged: early light mostly turns back in
-the scalp, late light may reach the brain. Neither is certain. Label: Teaching picture.
+the scalp, late light may reach the brain. Neither is certain. Label: Assumed.
 
 ## Signature interaction
 
@@ -84,11 +84,11 @@ gap, the cap lifted, patient is back, and a drop alert. Each chip names its mome
 stay reads as a story before any click. Hours 0 to 6 h are labelled under the trend, and each striped box carries the
 words "No reading". The shaded band for the starting level sits inside the drawn past too, so at 0:12 it reaches
 only to 0:12, not to 0:30. The "No reading" words also sit inside the drawn past, with the lines, and show only once the time line has passed
-the whole label: nothing is ever drawn in time that has not happened yet. Ink only, no rust. Label: Teaching picture. No measured data.
+the whole label: nothing is ever drawn in time that has not happened yet. Ink only, no rust. Label: Assumed. No measured data.
 
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark on the page, and it belongs to FIG. 1.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".

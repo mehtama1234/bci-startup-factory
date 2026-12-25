@@ -531,21 +531,21 @@ def build_whitepaper(reg: dict, startups: list) -> None:
         '<figure class="wp-fig pw-wp-fig" id="fig-5">'
         f'<div style="padding:14px 16px 4px;">{thermal_svg()}</div>'
         "<figcaption><strong>Figure 5:</strong> The heat law in one picture. A 1,024-channel implant that radios out every raw reading draws 118 mW "
-        "and fails the roughly 35 mW ceiling; compressing on the chip first brings it to 22.8 mW. Source: in_silico_engineering_model, same figures as Course Module 2.<span class=\"hk-pill hk-label\" data-hk-label>Our calculation</span></figcaption>"
+        "and fails the roughly 35 mW ceiling; compressing on the chip first brings it to 22.8 mW. Source: in_silico_engineering_model, same figures as Course Module 2.<span class=\"hk-pill hk-label\" data-hk-label>Planning estimate</span></figcaption>"
         "</figure>"
     )
     fig6 = (
         '<figure class="wp-fig pw-wp-fig" id="fig-6">'
         f'<div style="padding:14px 16px 4px;">{gantt_svg(reg, startups)}{GANTT_LEGEND}</div>'
         "<figcaption><strong>Figure 6:</strong> If a team starts in 2026, the FDA path decides whether first insurer payment lands inside the 2026–2031 window. "
-        "Source: typical pathway durations in regulatory_reimbursement.json (verified_primary_public precedents).<span class=\"hk-pill hk-label\" data-hk-label>Our calculation</span></figcaption>"
+        "Source: typical pathway durations in regulatory_reimbursement.json (verified_primary_public precedents).<span class=\"hk-pill hk-label\" data-hk-label>Planning estimate</span></figcaption>"
         "</figure>"
     )
     fig7 = (
         '<figure class="wp-fig pw-wp-fig" id="fig-7">'
         f'<div style="padding:14px 16px 4px;">{waterfall_widget("pw-wf-wp")}</div>'
         "<figcaption><strong>Figure 7:</strong> What a hospital keeps per patient after paying for the implant and the operating room. "
-        "Pick a device type above. Source: illustrative_commercial_model, same inputs as the Hospital ROI lab.<span class=\"hk-pill hk-label\" data-hk-label>Our calculation</span></figcaption>"
+        "Pick a device type above. Source: illustrative_commercial_model, same inputs as the Hospital ROI lab.<span class=\"hk-pill hk-label\" data-hk-label>Planning estimate</span></figcaption>"
         "</figure>"
     )
     # Laws section ends right before the 3-Wave section comment
@@ -767,7 +767,7 @@ def build_atlas_whitepaper() -> None:
     reg = _load("regulatory_reimbursement.json")
     def art(img: str, cap: str) -> str:
         return (f'<figure class="pw-hero pw-atlas-art" style="margin-top:16px;"><img src="sd-kit/illustrations/{img}" alt="{P.esc(cap)}" '
-                f'width="1344" height="756" loading="lazy" decoding="async" /><figcaption><b>FIG.</b><span>{P.esc(cap)}</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>')
+                f'width="1344" height="756" loading="lazy" decoding="async" /><figcaption><b>FIG.</b><span>{P.esc(cap)}</span><span class="hk-pill hk-label" data-hk-label>Illustrative</span></figcaption></figure>')
     extras = {
         "ch-2": '<div class="pw-card" style="margin-top:16px;">' + P.scatter_2x2(startups, link_prefix="", link_dir="memos/", width=640, height=440, svg_id="pw-atlas-sc")
                 + '<ul class="pw-legend"><li><span class="pw-key pw-key--ours"></span>15 studio concepts</li><li><span class="pw-key pw-key--peer"></span>23 real-world companies</li></ul></div>',

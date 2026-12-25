@@ -89,7 +89,7 @@ FIG. 1, from `scripts/products/neurosonic-noninvasive_drawing.py`: a drafting sl
 Around it stand the three parts: a sound emitter on an arm, its dashed beam narrowing to one spot inside the head; a
 ring of small sensors on the head; and a bedside speaker with sound lines. All three feed one dashed path into a gate
 with three slots. The gate is the one rust part. A ghost box stands for lab tests, which are not done. Label:
-Teaching picture.
+Assumed.
 
 ## Signature interaction
 
@@ -104,7 +104,7 @@ Ink only; the screen's one rust mark is the "you are here" step.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture. The limits carry no label: two match FDA
+- Evidence labels only: Measured, Planning estimate, Assumed. The limits carry no label: two match FDA
   imaging limits (not checked here), four are source unknown, and both page and screen say so in words.
 - One story for the record: each run gets a record ID, which is its SHA-256 fingerprint. The screen shows the first
   12 characters and copies the full code. Never describe the record ID and the fingerprint as two things.

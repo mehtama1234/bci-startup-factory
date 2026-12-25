@@ -61,4 +61,4 @@ CAPTION = ("A is one made-up group, run through all seven types in B. C falls at
            "Heights are a teaching picture. E is a gap.")
 
 if __name__ == "__main__":
-    print(the_arena().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(the_arena().figure(TITLE, "Assumed", 1, CAPTION))

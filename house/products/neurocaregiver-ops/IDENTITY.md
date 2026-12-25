@@ -49,7 +49,7 @@ The same SVG is used in the landing page's opening and in the product screen's a
 
 1. **Opening.** See how a family caregiver's week of home device tasks went. Status and the pilot offer.
 2. **The headset work that happens at the kitchen table.** The problem, marked as our belief.
-3. **Seven days of tasks, held to one line.** FIG. 1 and the counts row, labelled Our calculation.
+3. **Seven days of tasks, held to one line.** FIG. 1 and the counts row, labelled Planning estimate.
 4. **Send one week's list, get one verdict, keep a fingerprint code.** The three steps, with the CSV caveats.
 5. **Tap a task that was not done, and watch the week move.** The product screen's signature interaction, shown in
    FIG. 2, an ink still of the strip (solid ticked tiles, one hatched tile, the bar against the dashed 85% mark).
@@ -69,7 +69,7 @@ calculation.
 
 FIG. 2 is a small hand-built ink still of the week strip, in the landing section on the signature interaction: the
 steady sample week, Mon to Sun, 8 tasks. Seven solid ticked tiles, Wednesday's hatched tile with a question mark, and
-the bar at 87.5% just past the dashed 85% mark. No text inside the SVG, no rust. Label: Our calculation.
+the bar at 87.5% just past the dashed 85% mark. No text inside the SVG, no rust. Label: Planning estimate.
 
 ## Signature interaction
 
@@ -98,7 +98,7 @@ list is drawn as a hatched gap, never as zero. Ink only; the screen's one rust m
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

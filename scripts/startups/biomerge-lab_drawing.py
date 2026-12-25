@@ -75,4 +75,4 @@ CAPTION = ("A to E are layers and parts. C is in colour: it is the idea. F is a 
 if __name__ == "__main__":
     if "--defs" in sys.argv:
         print(defs())
-    print(biomerge().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(biomerge().figure(TITLE, "Illustrative", 1, CAPTION))

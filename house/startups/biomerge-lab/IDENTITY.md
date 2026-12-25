@@ -81,7 +81,7 @@ Side: the three labels on every BioMerge figure; two real companies working with
 
 Kept from the drawkit script `scripts/startups/biomerge-lab_drawing.py`: layers lifted apart (sound reader, skull,
 living patch, brain tissue), with a stiff metal wire beside the patch for comparison. The one rust part is the living
-patch. Tests in people are a dashed ghost box, a gap, not a part. Label: Teaching picture. It shows the one idea only
+patch. Tests in people are a dashed ghost box, a gap, not a part. Label: Assumed. It shows the one idea only
 this startup has: a soft patch on the surface, read through the skull by sound, where others push a wire in.
 
 ## Signature interaction: the release gate
@@ -104,7 +104,7 @@ four clear does it say a reviewer may press Release, with badge and PIN, and the
 BM-0412"). Pressing it opens a made-up badge-and-PIN step ("Scan badge and sign", or "Not now"). Signing stamps
 "Released" and says "Made-up badge and PIN. Nothing was signed or saved." So the interaction ends in the act the page
 is about. Changing any check starts again. It runs in
-the browser only, saves nothing, uses no network call, and is labelled Teaching picture. It is the core job of the
+the browser only, saves nothing, uses no network call, and is labelled Assumed. It is the core job of the
 software, not decoration.
 
 ## Figures with no checked source

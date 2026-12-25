@@ -80,4 +80,4 @@ CAPTION = ("A to F are parts of a chip we plan; none has been made. B is in colo
 
 if __name__ == "__main__":
     # The shared kit marks dashed parts "(not run)"; for a chip, "(not made)" is the plain truth.
-    print(chip().figure(TITLE, "Teaching picture", 1, CAPTION).replace(" (not run)", " (not made)"))
+    print(chip().figure(TITLE, "Illustrative", 1, CAPTION).replace(" (not run)", " (not made)"))

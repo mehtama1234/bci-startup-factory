@@ -92,7 +92,7 @@ The same SVG is used in the landing page's opening and in the product screen's a
    checks (one real check; one is a placeholder; one is always done; one passes if any library is listed), two file
    layouts, not tested with real users.
 3. **An implant runs on libraries other people wrote.** The device team's worry, in our words, and the law that asks
-   for the parts list (Public record).
+   for the parts list (Measured).
 4. **Each line of the parts list is held or left clear.** The three steps, from file to report.
 5. **Only one of the four checks can catch a flaw today.** The four checks by name, gaps drawn as gaps, and the fifth
    item that is not about your device.
@@ -107,13 +107,13 @@ The same SVG is used in the landing page's opening and in the product screen's a
 FIG. 1, from `scripts/products/neuroreg-copilot_drawing.py`: a drafting slab holding a card tray. Each standing card is
 one library from the parts list. One card is lifted out of the tray: the held line, the one rust part. A dashed path
 runs from it to a small stack of six thin cards, the built-in flaw list. Beyond them sits the report. A ghost box
-stands for the patch plan check, which is a placeholder. Label: Teaching picture.
+stands for the patch plan check, which is a placeholder. Label: Assumed.
 
 FIG. 2, from the same script (argument `ledger`): one ledger row drawn three times, in ink only, because the page's
 one rust part is in FIG. 1. The row has the library name, a version box and a state pill. First the pill is solid and
 hatched: "Held · CVE-2023-45199". Then a new version is typed and the pill is a dashed ghost: "Edited, not checked
 yet". Last it reads "Was held; now clear, in the short list only", the screen's "Was held (...). Now clear in the
-short list only." cut short so the labels fit a phone. Label: Teaching picture.
+short list only." cut short so the labels fit a phone. Label: Assumed.
 
 ## Signature interaction
 
@@ -128,7 +128,7 @@ ledger says so, so 0 held lines beside 1 serious flaw does not read as a contrad
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

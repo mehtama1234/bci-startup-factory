@@ -59,4 +59,4 @@ CAPTION = ("A to E follow one run. C is in colour because the NeuroForge OS safe
            "E is a gap. A teaching picture is a drawing, not a measurement.")
 
 if __name__ == "__main__":
-    print(eight_knocks().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(eight_knocks().figure(TITLE, "Illustrative", 1, CAPTION))

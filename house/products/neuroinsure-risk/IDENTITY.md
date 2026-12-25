@@ -80,7 +80,7 @@ mono, set with kit tokens only. The same SVG is used in the landing page's openi
 2. **A first implant trial arrives with no claims history to price from.** The insurer's view, marked as our guess.
    No quotation marks around invented words: they read as a real source. Each claim about insurer behaviour starts
    "Our guess, not checked with any insurer:".
-3. **Ten test rows, one stack, and the 90% line it must reach.** FIG. 1 and the counts row (Our calculation).
+3. **Ten test rows, one stack, and the 90% line it must reach.** FIG. 1 and the counts row (Planning estimate).
 4. **Paste the log, count the failures, keep the run number.** The three steps, with the failure words, the three
    outcomes (meets the line, flagged for review, not sure yet) and the browser PDF.
 5. **Stress a passing log before you lean on it.** The product screen's stress ruler.
@@ -97,7 +97,7 @@ FIG. 1, from `scripts/products/neuroinsure-risk_drawing.py`: a drafting slab. Th
 row blocks that reach a thin ledge held by a ten-tick post: the 90% line, the one rust part. One block juts out and
 is hatched: the row written "failed", counted as a pass. The row marked fail lies crossed on the floor. Then the
 saved result (F: "run number, and a tamper check that cannot yet catch edits"), and a ghost box for pricing, which is
-not built. Label: Teaching picture.
+not built. Label: Assumed.
 
 ## Signature interaction
 
@@ -120,7 +120,7 @@ the screen's one rust mark is the "you are here" step.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet (owner decision pending). The old pilot request button is gone from both surfaces, and both say
   there is no sign-up or contact form. No email, form, phone number or booking link is added.
 - Example prices are marked "example price, not live".

@@ -27,7 +27,7 @@ LABELS = tuple(x.strip() for x in (ROOT / "house" / "bci-labels.txt").read_text(
 
 
 def platform_fig() -> str:
-    return platform_drawing.tour().figure(platform_drawing.TITLE, "Teaching picture", 1, platform_drawing.CAPTION,
+    return platform_drawing.tour().figure(platform_drawing.TITLE, "Illustrative", 1, platform_drawing.CAPTION,
                                           cls="hp-fig", loupe=False, first=False, labels_ok=LABELS)
 
 

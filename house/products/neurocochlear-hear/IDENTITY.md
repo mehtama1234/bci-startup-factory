@@ -98,7 +98,7 @@ set with kit tokens only. The same SVG is used in the landing page's opening and
 FIG. 1, from `scripts/products/neurocochlear-hear_drawing.py`: on a drafting slab, an insertion tool pushes a thin wire
 into a coiled duct (the inner ear, simplified). A flat 16 cm² skin pad sits beside it with current lines spreading.
 The one rust part is the wire's tip against the coil wall, where the 30 mN limit applies. Two gaps are ghosts: other pad
-sizes (the pad is fixed today) and real bench or lab data (not connected). Label: Teaching picture.
+sizes (the pad is fixed today) and real bench or lab data (not connected). Label: Assumed.
 
 ## Signature interaction
 
@@ -112,7 +112,7 @@ check, the board says "numbers changed since this check". Ink only; the screen's
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance, revenue, customers, users or measured results. Keep every "not tested" line.

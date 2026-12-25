@@ -77,7 +77,7 @@ same SVG is used at the top of the landing page and in the product screen's app 
 FIG. 1, from `scripts/products/neurobio-autonomic_drawing.py`: on a drafting slab, the typed form (A) feeds a nerve in
 its cuff (B, the nerve side) and a test box with a static spark and radio marks (C, the interference side). Both lines
 meet one gate (E). The gate is the one rust part, because it reads both sides at once. Assumed inputs (D) and the
-regulator export (G) are drawn as ghosts. Label: Teaching picture.
+regulator export (G) are drawn as ghosts. Label: Assumed.
 
 ## Signature interaction
 
@@ -97,7 +97,7 @@ the double-bordered "hold" look means a miss and nothing else. Ink only; the scr
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance, revenue, customers, users or measured results. Keep every "not tested" line.

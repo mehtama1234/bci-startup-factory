@@ -58,7 +58,7 @@ tokens in a small page-scoped style. The same SVG opens the page and heads the t
 9. **Choices not made.** Five choices to settle before anyone outside sees the design.
 10. **The regulator.** The longest route to approval, because a brain implant is in the highest risk group.
 11. **Side column.** An example price (example price, not live) and our calculated spend and time to first income
-    (Our calculation, from our own cost guesses, not checked by anyone outside), six ways it could fail, 18 months of plans,
+    (Planning estimate, from our own cost guesses, not checked by anyone outside), six ways it could fail, 18 months of plans,
     two real companies for comparison, and links to the full plan and slide show.
 
 ## Signature drawing
@@ -66,7 +66,7 @@ tokens in a small page-scoped style. The same SVG opens the page and heads the t
 FIG. 1, from `scripts/startups/steerdbs-neuro_drawing.py`: the planned lead in a slice of deep brain, with the target
 area, the nerve pathway, the chest unit, the clinic tablet and a ghost box for the test in people not yet run. Redrawn to
 add H, the safety line, as a dashed fence between the lead and the nerve pathway. The one rust part is the switched-on
-segment facing the target. Label: Teaching picture.
+segment facing the target. Label: Assumed.
 
 ## Signature interaction
 
@@ -78,12 +78,12 @@ the words "Cannot be sent" appear inside FIG. 2 beside the safety line, so the r
 shows the exact blocked words from the failure screens: "This setting reaches the nerve pathway. It cannot
 be sent. Pick another setting." The last safe setting keeps running. Otherwise it shows the send confirm already
 designed for screen 4. The words always match the drawing: "part of the reach" when only part of the circle sits in
-the target rings; "most" only where the drawing shows most. Page data only, no API, no numbers. Ink only, no rust. Label: Teaching picture.
+the target rings; "most" only where the drawing shows most. Page data only, no API, no numbers. Ink only, no rust. Label: Assumed.
 
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark on the page, and it belongs to FIG. 1.
-- Evidence labels only: Public record, Our calculation, Teaching picture. Every number says what it rests on, such as
+- Evidence labels only: Measured, Planning estimate, Assumed. Every number says what it rests on, such as
   "a rough computer estimate on a lead designed only on paper".
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".

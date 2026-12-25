@@ -63,7 +63,7 @@ set with kit tokens only. The same SVG is used in the landing page's opening and
 1. **Opening.** One run checks sight, touch and hearing settings against the same 14 example lines. Not tested.
 2. **Pulses that help one sense can harm the brain around it.** The three worries, in our words; no source linked yet.
 3. **Five settings in, three sense checks, one verdict out.** The run, and FIG. 1.
-4. **Four of the fourteen lines we drew.** The counts row, labelled Our calculation, with the lab-data gap drawn as a gap.
+4. **Four of the fourteen lines we drew.** The counts row, labelled Planning estimate, with the lab-data gap drawn as a gap.
 5. **Fourteen rules run, and one of them cannot fail yet.** What runs, the check code, and the open gaps.
 6. **The sense board on the product screen.** FIG. 2, a drawn still of one column, not another numbered list.
    What the engineer can drive, and what only the server decides.
@@ -76,11 +76,11 @@ set with kit tokens only. The same SVG is used in the landing page's opening and
 FIG. 1, from `scripts/products/neurovision-sensory_drawing.py`: on a drafting slab, a settings form feeds three check
 blocks. Each block carries its sense on top: a grid of light dots (sight), fingertip ridges (touch) and a small coil
 (hearing). The three feed one verdict block. The one rust part is that verdict, the "all three must pass" idea.
-The gap is a ghost: real bench, animal or patient data, not connected. Label: Teaching picture.
+The gap is a ghost: real bench, animal or patient data, not connected. Label: Assumed.
 
 FIG. 2, drawn by hand in the page with kit tokens: one sense board column (Sight). It shows a ruler, the dashed line,
 "4 channels of room", a "Server said: not run" pill and the hearing column's speech-in-noise gap. Ink only, no rust.
-Label: Teaching picture.
+Label: Assumed.
 
 ## Signature interaction
 
@@ -96,7 +96,7 @@ Ink only; the screen's one rust mark is the "you are here" step.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance, revenue, customers, users or measured results. Keep every "not tested" line.

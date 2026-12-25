@@ -78,4 +78,4 @@ CAPTION = ("A simplified drawing, not a screenshot. Each dip must stay above its
            "what the check reads. F is a gap.")
 
 if __name__ == "__main__":
-    print(dip_and_line().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(dip_and_line().figure(TITLE, "Assumed", 1, CAPTION))

@@ -59,7 +59,7 @@ mono, set with kit tokens only. The same SVG is used in the landing page's openi
 4. **Four numbers from you, six held fixed.** Type, check, read. The four limits you can test in a fold.
 5. **Room left before each limit.** The product screen's headroom rails: what moves, and what only the server decides.
    FIG. 2 is a small ink drawing of one rail: the hatched side over the limit, the dashed 65% floor, a marker at 78.5%,
-   and a two-headed gap, with the words "13.5 points above the 65% floor". Ink only, no rust. Label: Teaching picture.
+   and a two-headed gap, with the words "13.5 points above the 65% floor". Ink only, no rust. Label: Assumed.
 6. **What the check can and cannot tell you.** Honest status of the ten limits, gaps drawn as gaps.
 7. **The first screen, and what it leaves out.** In and out.
 8. **Side column.** Where it stands (not cleared, not for patients, no sales, example prices not live), the three
@@ -71,7 +71,7 @@ FIG. 1, from `scripts/products/neurochem-ecap_drawing.py`: one probe standing on
 shaft and a light fibre run down to one shared tip. A small upright card beside it shows the sensor's triangle scan.
 A ring on the tissue marks the gene's target, with a few specks outside it. The one rust part is the shared tip, where
 both jobs meet tissue. Two ghosts are gaps: the six fixed example values, and lab or animal data, which is not connected.
-Label: Teaching picture.
+Label: Assumed.
 
 ## Signature interaction
 
@@ -106,7 +106,7 @@ mark is the "you are here" step.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance, revenue, customers, users or measured results. Keep every "not tested" line.

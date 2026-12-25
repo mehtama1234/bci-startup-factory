@@ -114,6 +114,6 @@ CAPTION = ("Two lanes, one gate. C is in colour because checking the four limits
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["track"]:
-        print(one_track().figure(TRACK_TITLE, "Teaching picture", 2, TRACK_CAPTION, loupe=False, first=False))
+        print(one_track().figure(TRACK_TITLE, "Illustrative", 2, TRACK_CAPTION, loupe=False, first=False))
     else:
-        print(two_lanes_one_gate().figure(TITLE, "Teaching picture", 1, CAPTION))
+        print(two_lanes_one_gate().figure(TITLE, "Illustrative", 1, CAPTION))

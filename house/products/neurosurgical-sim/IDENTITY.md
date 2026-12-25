@@ -79,13 +79,13 @@ apart. The same SVG is used in the landing page's opening (320 px wide) and in t
 
 1. **Opening.** A go-or-hold check on a robot implant plan, before the next cadaver session. The lede names what the
    team takes away: "a printable go-or-hold record". Main action "Check your plan: go or hold". Counts row led by the
-   ten posts, then FIG. 2: the screen's verdict line, word for word (Teaching picture).
+   ten posts, then FIG. 2: the screen's verdict line, word for word (Assumed).
 2. **A wasted cadaver session is the cost.** The research lead's worry, in our words, not a quote: a written
    go-or-hold check that the plan meets our working limits.
 3. **Ten posts hold up one verdict.** FIG. 1, the drawing: the bar on ten posts, five of them stand-ins.
 4. **Type five numbers, read go or hold, keep the record.** The three moves, and the ten limits in a fold.
 5. **Room to the limit, row by row.** The product screen's margin rulers: what moves, and what the server decides.
-   FIG. 3 draws one ruler row exactly as the screen does (Teaching picture).
+   FIG. 3 draws one ruler row exactly as the screen does (Assumed).
 6. **Five of the ten posts are stand-ins today.** What is settled and what is open, drawn as gaps.
 7. **One screen today, the rest later.** Built and later, and example prices marked not live.
 8. **Side column.** A rule check, not cleared by any regulator, not for use on patients (where it stands) and three choices the makers still face.
@@ -95,7 +95,7 @@ apart. The same SVG is used in the landing page's opening (320 px wide) and in t
 FIG. 1, from `scripts/products/neurosurgical-sim_drawing.py`: on a drafting slab, two rows of five short posts hold
 one flat bar. The posts fed by typed numbers are solid. The five posts that rest on the six fixed example values are
 ghost posts, hatched and dashed. The one rust part is the bar: the verdict, which needs all ten. To the right sit the saved record
-and a ghost for real lab reports, which are not connected. Label: Teaching picture.
+and a ghost for real lab reports, which are not connected. Label: Assumed.
 
 ## Signature interaction
 
@@ -116,7 +116,7 @@ the limits are working guesses. The counts row sits below the form, so a lead se
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA (US Food and Drug Administration) clearance, revenue, customers, users or measured results. Keep

@@ -74,4 +74,4 @@ TITLE = "Five places in the head a brain device can sit, from the scalp down to 
 CAPTION = "A to E are five places in the head, from the scalp down into brain tissue. D, the brain surface, is in colour as our example place. No real or planned product is shown."
 
 if __name__ == "__main__":
-    print(depths().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(depths().figure(TITLE, "Illustrative", 1, CAPTION))

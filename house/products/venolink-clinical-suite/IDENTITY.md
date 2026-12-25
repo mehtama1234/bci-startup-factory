@@ -47,7 +47,7 @@ The same SVG is used in the landing page's opening and in the product screen's a
 
 1. **Opening.** Does this brain vein fit the planned stent? The first two sentences say who it is for and what they get:
    one report with every segment check, for a radiologist and an ethics board. Then where it stands, and FIG. 1.
-2. **Counts.** The three fixed vein limits and the missing source, labelled Our calculation.
+2. **Counts.** The three fixed vein limits and the missing source, labelled Planning estimate.
 3. **A stent only works if the whole vein fits.** The engineer's worry, in our words, not an interview.
 4. **Each segment is held up against the same fit window.** Give the numbers, read the weakest segment, keep the report.
 5. **Only the fit check reads your file.** What runs on your numbers, what is a fixed example, and the gaps drawn as gaps.
@@ -59,7 +59,7 @@ The same SVG is used in the landing page's opening and in the product screen's a
 FIG. 1, from `scripts/products/venolink-clinical-suite_drawing.py`: on a drafting slab, a measurement sheet feeds a vein
 laid out as four stepped segments of different widths. The planned stent runs through them; it is the one rust part.
 Behind it sit the two fixed example checks (wear, MRI heating), then the report. Two ghost boxes stand for parts that
-are not built: the study planning checklist (E), and several sites with a patient model (G). Label: Teaching picture.
+are not built: the study planning checklist (E), and several sites with a patient model (G). Label: Assumed.
 
 ## One version of the checklist, everywhere
 
@@ -102,7 +102,7 @@ reader knows the strip cannot be tried yet. Change that line only when a public 
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

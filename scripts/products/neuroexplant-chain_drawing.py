@@ -100,4 +100,4 @@ CAPTION = ("The steps run from the operating room to the failure lab. One step m
            "so D holds the whole log. C is planned and not built.")
 
 if __name__ == "__main__":
-    print(chain().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(chain().figure(TITLE, "Illustrative", 1, CAPTION))

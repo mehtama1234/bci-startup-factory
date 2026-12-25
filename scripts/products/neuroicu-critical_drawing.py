@@ -146,6 +146,6 @@ CAPTION2 = ("A still of the check screen with the passing example: 4.2 min to se
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "board":
-        print(stopwatch_and_ruler().figure(TITLE2, "Teaching picture", 2, CAPTION2, loupe=False, first=False))
+        print(stopwatch_and_ruler().figure(TITLE2, "Assumed", 2, CAPTION2, loupe=False, first=False))
         sys.exit(0)
-    print(one_kit_three_places().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(one_kit_three_places().figure(TITLE, "Assumed", 1, CAPTION))

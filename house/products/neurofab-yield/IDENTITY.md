@@ -62,7 +62,7 @@ with kit tokens only. The same SVG is used in the landing page's opening and in 
 
 1. **Opening.** NeuroFab Yield: count the good chips on one wafer, then hold it or send it for review. Status and
    every "not ready" line.
-2. **Eighteen of twenty dies pass, and the floor sits at fourteen.** FIG. 1, the arithmetic (Our calculation), the
+2. **Eighteen of twenty dies pass, and the floor sits at fourteen.** FIG. 1, the arithmetic (Planning estimate), the
    pass rules as a counts row, and where those rules come from.
 3. **Every wafer comes back from test as one long table.** The quality lead's view, our guess, not an interview.
 4. **From a die table to one of two answers.** Load, run, read and download; the fingerprint is not a signature.
@@ -82,7 +82,7 @@ FIG. 1, from `scripts/products/neurofab-yield_drawing.py`: an example wafer of 2
 stand up; the 2 that fail lie flat. Beside it, a tally rail of 20 slots holds the 18 passing dies; slots 19 and 20 are
 empty outlines. The one rust part is the yield floor, a thin plate across the rail at slot 14 (70% of 20). The gap
 from 14 to 18 is the margin: 4 dies to spare. The QA sign-off is a ghost box at the end of the rail.
-Label: Teaching picture. One example wafer, not real data.
+Label: Assumed. One example wafer, not real data.
 
 FIG. 2, from the same script (`python3 scripts/products/neurofab-yield_drawing.py 2`): the check screen's wafer map,
 drawn flat from above in the screen's own grid, so the page and the screen visibly belong to one company. 20 squares
@@ -90,7 +90,7 @@ on a round wafer with a flat edge: solid for "Passes", open with a cross for "Fa
 example), and one hatched square for "Blank cell, counted as met". Beside it, the tally bar holds 18 of 20 with the
 floor line at 14. The floor line is ink here, not rust: the page keeps its one rust mark on the floor in FIG. 1.
 The caption says the hatched square shows how a gap is drawn, and that the screen's hold example has two.
-Label: Teaching picture. Not real data.
+Label: Assumed. Not real data.
 
 ## Signature interaction
 
@@ -123,7 +123,7 @@ No timing claims ("takes about a second") without an evidence label.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance, revenue, customers, users or measured results. Keep every "not tested" line.

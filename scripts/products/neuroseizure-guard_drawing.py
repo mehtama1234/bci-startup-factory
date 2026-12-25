@@ -84,4 +84,4 @@ CAPTION = ("A is in colour: a typed timing lands inside its window, or misses it
            "one at an arm movement. G is a gap.")
 
 if __name__ == "__main__":
-    print(two_clocks().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(two_clocks().figure(TITLE, "Assumed", 1, CAPTION))

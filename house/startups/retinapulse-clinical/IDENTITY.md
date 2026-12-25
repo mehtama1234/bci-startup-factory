@@ -64,10 +64,10 @@ Side column: the closest real chip, example money, ways this could fail, the nex
 
 ## Evidence labels
 
-- Drawings carry **Teaching picture**. Only the signature drawing is a picture.
-- The example money list carries **Our calculation**, matching its own words "examples, not sales". It is never labelled as a picture.
+- Drawings carry **Assumed**. Only the signature drawing is a picture.
+- The example money list carries **Planning estimate**, matching its own words "examples, not sales". It is never labelled as a picture.
 - Rough guesses and rough counts never wear a label on their own line, so a guess never looks worked out.
-  One shared **Our calculation** note under the evidence list says lines 2 and 3 are rough estimates, not worked out in detail.
+  One shared **Planning estimate** note under the evidence list says lines 2 and 3 are rough estimates, not worked out in detail.
 - Our own estimates say plainly what they are: "our rough keyword count", "our rough guess". No precise-looking score on the page
   without saying what it counts. Waits name the task, for example "from ordering chip parts to receiving them".
 - When we name another company's FDA label, say what it means, and say "not checked here" for anything we have not checked,
@@ -77,7 +77,7 @@ Side column: the closest real chip, example money, ways this could fail, the nex
 
 The drawkit stack in `scripts/startups/retinapulse-clinical_drawing.py`: glasses, retina, chip, eye wall, lifted apart.
 The one rust part is the chip. Callouts say the light is the power and the chip runs on that light alone.
-Evidence label: Teaching picture.
+Evidence label: Assumed.
 
 ## Signature interaction
 
