@@ -1,55 +1,38 @@
 # VenoLink Stent-16
 
-> **Category:** Hardware Engineering Studio
-> **Summary:** Endovascular stent-electrode hemodynamic, thrombosis-window, radial-force, and fluoroscopy safety gate for brain-computer interfaces placed through a neck vein.
-> **Primary API Endpoint:** `POST /api/physics/evaluate` (paired with `POST /api/signals/qc`, `POST /api/decoders/pccp`, `GET /api/regulatory/dhf`, and `GET /api/dataroom.zip`)
-> **Live Path:** /apps/venolink-stent
+> **Summary:** Safety checker for brain implants threaded through a neck vein, enforcing strict vein size, blood-flow, blood-thinner, wall-strength, and X-ray limits to avoid open-skull surgery.
 
-## 1. Step-by-step questions behind blood-vessel brain implants that avoid open skull surgery
+## 1. A major brain vein already runs past the movement center, so a mesh tube can listen without opening the skull
 
-- **Why 1 — Why do most people with severe paralysis or ALS decline open-skull brain implants?** Traditional intracortical implants require a neurosurgeon to cut open the skull and peel back the protective brain membrane to insert probes directly into cortex. That craniotomy carries surgical risks of bleeding, infection, and hospital recovery that only a small number of specialized neurosurgical centers can perform at scale.
-- **Why 2 — Why can a stent-electrode reach motor cortex without opening the skull?** The superior sagittal sinus is a large drainage vein running directly along the midline above the motor cortex. Interventional neuroradiologists already guide catheters from a neck vein into cerebral blood vessels every day during stroke procedures, allowing a mesh stent carrying recording contacts to be deployed against the vein wall under live X-ray guidance.
-- **Why 3 — Why does placing metal struts inside a major brain drainage vein create life-threatening vascular hazards?** If the stent struts block too much of the vein cross-section, blood backs up and raises pressure inside the skull. Before endothelial cells grow over the metal mesh to wall it off from circulating blood, platelets can clump on the struts and trigger a venous sinus thrombosis, which can cause a severe stroke.
-- **Why 4 — Why do catheter deployment mechanics and X-ray guidance require strict quantitative caps alongside blood thinners?** A stent that pushes outward too weakly can migrate downstream, while one with an inadequate radial-force safety margin can tear the thin venous wall. Meanwhile, prolonged catheter positioning under live fluoroscopy can expose the patient's scalp to repeatable radiation skin injury if cumulative dose is not tracked.
-- **Why 5 — Why does VenoLink Stent-16 gate vessel size, lumen stenosis, blood-thinner duration, radial force, and radiation dose before any prototype is tested?** Endovascular brain-computer interfaces trade open-brain surgical risk for vascular and interventional risk. Encoding all five hemodynamic and catheter-lab bounds into a hard-stop verifier forces every design iteration to prove venous patency and procedural safety before entering bench flow-loop or large-animal testing.
+- **Why 1 — Why do most people with severe paralysis or ALS turn down open-skull brain implants?** Standard brain implants require a surgeon to cut open the skull and peel back the brain's protective covering to push tiny probes directly into brain tissue. That surgery carries risks of bleeding, infection, and hospital recovery that only a small number of specialized centers can handle.
+- **Why 2 — Why can a blood-vessel mesh tube reach the brain's movement center without cutting open the skull?** A large drainage vein runs straight along the top midline of the brain right beside the movement center. Stroke specialists already thread thin flexible tubes from a neck vein into brain blood vessels every day under live X-ray video, allowing a metal mesh tube carrying recording pads to open against the vein wall from the inside.
+- **Why 3 — Why does placing metal inside a major brain drainage vein create life-threatening blood-flow hazards?** If the metal mesh blocks too much of the inside of the vein, blood backs up and raises dangerous pressure inside the skull. Until the vein's smooth inner lining grows over the metal mesh to wall it off from passing blood, platelets can clump on the bare metal and form a blood clot inside the brain's main drainage vein, causing a severe stroke.
+- **Why 4 — Why must outward mesh force and live X-ray time be tightly capped alongside blood thinners?** A mesh tube that pushes outward too weakly can slip out of place, while one that pushes too hard can tear the thin vein wall. At the same time, spending too long guiding the tube under live X-ray video can expose the patient's scalp to radiation skin burns if total dose is not tracked.
+- **Why 5 — Why does VenoLink Stent-16 lock vein width, blockage, blood-thinner duration, wall strength, and X-ray dose into one safety gate?** Blood-vessel brain implants trade open-skull surgical risk for blood-vessel and catheter-room risk. Checking all five physical limits together forces every design change to prove safe blood flow and placement before entering lab flow tests or large-animal studies.
 
-## 2. Exact physical and regulatory limits verified by VenoLink Stent-16
+## 2. Five physical limits decide whether a vein implant stays safe or causes a stroke
 
-Every call to `POST /api/physics/evaluate` merges caller inputs with the default superior sagittal sinus baseline (`vessel_diameter_mm = 4.2`, `stent_strut_obstruction_pct = 11.5`, `dapt_protocol_days = 180`, `radial_force_safety_factor = 2.8`, `fluoroscopy_skin_dose_gy = 0.85`). Non-finite inputs return HTTP `400`, and negative obstruction or negative radiation doses fail closed immediately.
+In a typical test plan—a 4.2 millimeter wide brain vein, metal struts taking up 11.5 percent of the vein opening, 180 days of blood thinners, a 2.8-times wall-strength safety margin, and 0.85 gray of scalp X-ray dose—five hard physical boundaries must all pass:
 
-`verify_endovascular_bci` evaluates five mandatory pass/hold thresholds:
+- **Minimum vein width:** The brain vein must be at least 2.2 millimeters wide so the mesh tube can expand safely without collapsing the vessel.
+- **Vein blockage ceiling:** Metal struts must block no more than 25 percent of the inside of the vein so blood keeps draining freely out of the brain.
+- **Blood-thinner window:** Patients must take two blood-thinning medicines together for at least 90 days—with 180 days planned as the standard—so the vein's smooth inner lining can grow over the metal mesh and seal it away from clotting cells.
+- **Wall-tear safety margin:** The vein wall must be able to withstand at least 2.0 times the outward push of the expanding mesh tube so the vessel does not tear.
+- **Scalp X-ray dose ceiling:** Total radiation to the scalp from live X-ray video during placement must stay at or below 2.0 gray to prevent radiation skin injury.
 
-- **Minimum cortical vein diameter:** `vessel_diameter_mm` must be at least `2.2 mm` (`VESSEL_DIAMETER_TOO_SMALL` below 2.2 mm) to ensure safe stent expansion without collapsing the lumen.
-- **Venous lumen obstruction cap:** `stent_strut_obstruction_pct` must stay at or below `25.0%` (`VENOUS_STENOSIS_RISK` above 25.0%) to preserve unobstructed cerebral venous outflow.
-- **Dual antiplatelet therapy (DAPT) window:** `dapt_protocol_days` must be at least `90 days` (`DAPT_THROMBOSIS_WINDOW_SHORT` below 90 days; the default studio protocol plans `180 days`) so endothelial cells can cover the stent struts safely.
-- **Venous wall-rupture safety factor:** `radial_force_safety_factor` must be at least `2.0x` (`VENOUS_WALL_PERFORATION_RISK` below 2.0x).
-- **Cath-lab fluoroscopy radiation cap:** `fluoroscopy_skin_dose_gy` must stay at or below `2.0 Gy` (`FLUOROSCOPY_DOSE_EXCEEDED` above 2.0 Gy repeatable skin injury threshold).
+Any plan that crosses one of these five limits stops automatically and waits for a qualified clinician to review it.
 
-Passing all five checks returns `PASS_ENDOVASCULAR_SAFE` with a repeatable `endovascular_sha256` hash. Any failure returns `BLOCKED_VASCULAR_HAZARD`, fires `bci-physics-fail-closed`, appends a SHA-256 ledger entry, and queues a high-severity human review item. Regulatory tracking targets Class III `FDA 21 CFR 812 (IDE / PMA)`, `ISO 14708-3`, `ISO 10993-4` (hemocompatibility), `IEC 62304 Class C`, and `CBraMod` under a Predetermined Change Control Plan.
+## 3. Today's vein implants can click a mouse for years, yet thick vein walls still block fast speech decoding
 
-## 3. Where current research stands and what still blocks clinical adoption
+Human safety studies of commercial blood-vessel brain implants have already shown multi-year safety and reliable digital mouse-click control in people with severe paralysis without cutting open the skull. VenoLink Stent-16 itself is an untested design concept and software checker: no metal mesh, recording pads, chest transmitter, or delivery tube has been built, and no lab flow-loop, animal, or human tests have taken place.
 
-Clinical feasibility studies of commercial endovascular stent-electrodes have demonstrated multi-year safety and basic digital click control in people with severe paralysis without open-brain surgery. VenoLink Stent-16 is an untested design concept and software verifier: no stent mesh, electrode array, chest transmitter, or catheter delivery system has been built, and no bench flow-loop, animal, or human tests have occurred.
-
-Three fundamental limits still constrain endovascular brain-computer interfaces across the field: lower signal bandwidth than intracortical probes because the vein wall filters high-frequency single-neuron spikes, anatomical variation in human cortical veins that excludes some patients from safe catheter navigation, and the permanent nature of an endothelialized stent, which cannot be removed once tissue grows over the metal frame.
+Three fundamental limits still constrain blood-vessel brain implants across the field: the thick vein wall muffles fast single-neuron signals compared to wires placed directly inside brain tissue, natural variation in human brain vein size leaves some patients unable to receive safe placement, and once the vein's inner lining grows over the metal mesh, the implant becomes permanent and cannot be removed.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **ALS (Amyotrophic lateral sclerosis):** A progressive neurological disease that destroys motor neurons and removes voluntary muscle movement.
-- **Catheter lab (Cath lab):** A hospital procedure room equipped with live X-ray imaging where specialists thread thin tubes through blood vessels.
-- **Craniotomy:** Open brain surgery in which a section of skull bone is cut and temporarily removed to access the brain directly.
-- **Dual antiplatelet therapy (DAPT):** A combination of two blood-thinning medications taken together to keep platelets from forming clots on newly implanted vascular stents.
-- **Endothelialization:** The biological healing process in which smooth inner blood-vessel lining cells grow over metal stent struts, sealing them off from blood flow.
-- **Endovascular:** Delivered and positioned from inside the body's blood vessels using thin flexible catheters rather than open surgery.
-- **Fluoroscopy:** Continuous low-dose X-ray video used by doctors to watch catheters and stents move inside blood vessels in real time.
-- **Gray (Gy):** The standard unit measuring absorbed ionizing radiation dose in tissue.
-- **Hemocompatibility (ISO 10993-4):** The international standard for testing whether a blood-contacting medical device triggers clots, red blood cell damage, or immune reactions.
-- **Interventional neuroradiologist:** A medical specialist trained to treat brain blood-vessel conditions through catheters rather than open skull surgery.
-- **Lumen:** The hollow interior channel of a blood vessel through which blood flows.
-- **Radial force safety factor:** The ratio between the pressure a vein wall can withstand before tearing and the outward force applied by the expanding stent.
-- **Stenosis:** Narrowing or partial blockage of a blood vessel lumen that restricts normal blood flow.
-- **Superior sagittal sinus:** The large venous channel running along the top midline of the brain that drains blood back toward the neck veins.
-- **Venous sinus thrombosis:** A dangerous blood clot inside a brain drainage vein that blocks blood outflow and can trigger swelling or stroke.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
+- **ALS:** Amyotrophic lateral sclerosis, a progressive nerve disease that destroys movement cells and removes voluntary muscle control.
+- **Catheter:** A thin, flexible medical tube threaded through blood vessels to deliver devices without open surgery.
+- **FDA:** The U.S. Food and Drug Administration, the government agency that reviews safety and patient evidence before a medical device can be sold.
+- **Gray:** The standard unit used to measure how much X-ray radiation energy is absorbed by skin or tissue.
+- **Platelets:** Tiny cells in the blood that clump together to stop bleeding, but can also form dangerous clots on bare metal implants.
+- **Stent:** A small expandable metal mesh tube placed inside a blood vessel to hold against the vessel wall.

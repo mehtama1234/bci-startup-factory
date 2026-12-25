@@ -1,45 +1,35 @@
 # BioMerge Lab
 
 > **Category:** Hardware Engineering Studio
-> **Summary:** Sonogenetic and biohybrid neural interface studio pairing hard-stop DNA biosecurity, protein stability, and gas-vesicle ultrasound gates with clean-room batch release records.
-> **Primary API Endpoint:** `POST /api/physics/evaluate`
+> **Summary:** A living brain-patch and ultrasound design studio that checks DNA safety, protein folding stability, and sound-pressure limits before any engineered cell batch leaves the clean room.
 > **Live Path:** `/apps/biomerge-lab`
 
-## 1. Step-by-step questions on why living neural patches need biosecurity and batch-release gates before hardware trials
+## 1. Living brain patches avoid metal scar tissue, yet they only work if sound waves stay gentle enough not to crush microscopic gas bubbles
 
-- **Why 1 — Why do teams explore living biohybrid patches and sonogenetic interfaces instead of penetrating metal electrodes?** Rigid metal shanks inserted into brain tissue trigger chronic immune encapsulation (gliosis), where scar tissue wraps around the metal contacts over months and steadily weakens recorded neural signals.
-- **Why 2 — Why use engineered cells and acoustic reporter genes (gas vesicles) rather than optical genetics (optogenetics)?** Visible light scatters heavily inside brain tissue and cannot pass through the human skull, forcing surgeons to implant optical fibers; low-pressure ultrasound penetrates deeper and can interact with nanoscale protein gas vesicles expressed by specific cell types.
-- **Why 3 — Why does a living neural interface face far stricter regulatory scrutiny than a passive silicon implant?** Because the product combines engineered living cells or genetic constructs with an external ultrasound device, the FDA regulates it as a Combination Product across both the medical device center (CDRH) and the biologics center (CBER), requiring both an Investigational New Drug (IND) and an Investigational Device Exemption (IDE) pathway.
-- **Why 4 — Why can a single screening error in DNA synthesis, protein folding, or acoustic pressure ruin an entire preclinical program?** Ambiguous nucleotide codes can evade biosecurity screening before DNA synthesis, destabilizing amino acid mutations cause gas-vesicle proteins to misfold and lose acoustic contrast, and excessive ultrasound pressure collapses the gas vesicles irreversibly instead of modulating them.
-- **Why 5 — Why does BioMerge Lab ship batch-release and biosecurity record software before building the living patch?** Tissue-repair labs and biopharma teams already need repeatable software that holds every living cell batch in the lab until gene sequence screening, protein stability checks, clean-room documentation, and independent second-person sign-off are all sealed in an immutable audit trail.
+- **Why 1 — Why do researchers explore living cell patches instead of poking metal wires into the brain?** Stiff metal needles inserted into soft brain tissue trigger the brain's defense cells to wrap scar tissue around the metal over months. That insulating layer of scar tissue steadily muffles and weakens the electrical signals the implant is trying to read.
+- **Why 2 — Why pair engineered cells with ultrasound instead of using light to talk to brain cells?** Visible light scatters quickly inside brain tissue and cannot pass through the human skull, forcing surgeons to implant glass fibers deep inside the head. Gentle ultrasound waves travel much deeper through tissue and can interact with microscopic hollow gas-filled protein shells grown inside specific engineered cells.
+- **Why 3 — Why does a living brain patch face far stricter government review than a standard silicon chip?** Because it combines genetically modified living cells with an external ultrasound device, the FDA reviews it as a combined biological-and-device product. Both the drug-and-cell safety office and the medical-device office must sign off before human testing can begin.
+- **Why 4 — Why can one mistake in DNA letters, protein shape, or sound pressure ruin an entire animal study?** Shortcut letters in a DNA order can hide hazardous sequences from safety screening, a small genetic change can make the hollow gas-bubble protein fold wrong so it stops echoing sound, and turning ultrasound pressure too high crushes the tiny gas shells permanently instead of gently vibrating them.
+- **Why 5 — Why does BioMerge Lab focus on batch-release safety checks before manufacturing a living patch?** Labs growing engineered cells already need strict, repeatable checks that hold every living batch in the clean room until DNA screening, protein stability calculations, sound-pressure margins, and a second person's sign-off are all verified and locked in permanent records.
 
-## 2. Exact physical and regulatory limits verified by BioMerge Lab
+## 2. Four DNA, protein, and ultrasound pressure limits decide whether a living cell batch stays safe or fails before testing
 
-Requests to `POST /api/physics/evaluate` validate every parameter strictly (rejecting non-finite numbers, booleans, and empty strings with HTTP `400`) and run `evaluate_biohybrid_construct`. Default parameters are `dna_sequence = "ATGGCTAGCAAAGGTGAAGAACTGTTCACC"`, `mutation_ddg_kcal_mol = -0.6`, `target_ultrasound_pressure_kpa = 320.0`, and `gv_collapse_threshold_kpa = 550.0`.
+Every engineered cell design checked by BioMerge Lab must pass four hard biological and physical gates before it can be cleared for synthesis or ultrasound testing. A typical reference check uses a clean 30-letter DNA strand, a protein stability score of `-0.6` kilocalories per mole, a target ultrasound pressure of `320` kilopascals, and a gas-bubble crush point of `550` kilopascals.
 
-- **Master DNA biosecurity screen:** Only master bases (`A`, `C`, `G`, `T`) are accepted. Any ambiguous IUPAC degeneracy code (`R, Y, S, W, K, M, B, D, H, V, N`) or non-nucleotide character fails closed before synthesis screening.
-- **GC-content synthesis stability window:** Guanine-cytosine percentage must fall between `30.0%` and `75.0%`. Sequences outside this band are blocked because extreme GC ratios cause DNA synthesis errors and unstable secondary structures.
-- **Protein folding stability (`ddG`) ceiling:** Predicted folding free-energy change must be `<= 2.0 kcal/mol` (input domain `-100.0` to `100.0 kcal/mol`). Values above `2.0 kcal/mol` flag a destabilizing mutation that risks protein misfolding.
-- **Gas-vesicle acoustic operating margin:** `target_ultrasound_pressure_kpa` (domain `0.0` to `100,000.0 kPa`) must remain strictly below `gv_collapse_threshold_kpa` (domain `> 0.0` to `100,000.0 kPa`). Driving at or above the collapse threshold (`320.0 kPa` vs `550.0 kPa` default) fails closed.
-- **Regulatory and audit controls:** Failed evaluations trigger the `bci-physics-fail-closed` policy gate, enqueue a high-severity item in `HitlQueue` for human review, and write a SHA-256 entry to `AuditLedger`. Design History File readiness tracks `FDA 21 CFR 812` (IDE), `ISO 10993-1` (biocompatibility), and `IEC 62304 Class C` software lifecycle artifacts.
+- **Exact DNA letter check:** Only the four standard DNA letters (`A`, `C`, `G`, `T`) are accepted. Any wildcard or shortcut letter that can stand for multiple bases at once is blocked immediately so risky sequences cannot slip past biosecurity screening.
+- **DNA letter balance window:** The combined share of `G` and `C` letters in the DNA strand must stay between `30%` and `75%`. Strands outside that window are difficult to manufacture cleanly and tend to tangle into unstable shapes.
+- **Protein folding stability ceiling:** A genetic change must not raise the protein's folding energy by more than `2.0` kilocalories per mole. Values above `2.0` indicate a weakened protein that is likely to misfold and lose its ability to form hollow gas bubbles.
+- **Ultrasound crush-pressure safety margin:** The planned ultrasound pressure must stay strictly below the pressure that crushes the hollow protein gas bubbles (for example, staying at `320` kilopascals when the bubbles collapse at `550` kilopascals). Reaching or exceeding the crush pressure permanently destroys the bubbles' sound response.
 
-## 3. Where current research stands and what still blocks clinical adoption
+## 3. Engineered gas-bubble cells already respond to ultrasound in mice, yet no living brain patch has ever been tested in a human
 
-Academic groups have demonstrated acoustic reporter genes and ultrasound-responsive gas vesicles in rodents, and early biohybrid neural grafts have survived in small animal studies. However, no living sonogenetic neural patch has been tested in humans. Major unresolved clinical barriers include long-term immune rejection or infection from engineered cells, proving whether a living graft truly scars less than thin-film electrodes in large animals, verifying whether ultrasound can read faint acoustic signals cleanly through thick human skull bone, and establishing GMP clean-room manufacturing consistency for living cell batches.
+University research teams have shown that cells engineered to grow microscopic protein gas bubbles can respond to ultrasound inside mice and rats, and small living nerve grafts have survived in rodent studies. However, no living ultrasound brain patch has ever been tested in a human patient. Major hurdles still stand in the way: preventing long-term immune rejection or infection from engineered cells, proving in large animals that a living patch truly causes less scarring than ultra-thin plastic electrodes, confirming that ultrasound can read faint cell echoes cleanly through thick human skull bone, and proving that clean rooms can manufacture consistent living cell batches every time.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **Acoustic reporter gene:** A DNA instruction set that tells a living cell to build tiny protein gas structures visible or responsive to ultrasound.
-- **Biohybrid neural interface:** A brain interface built by combining living engineered cells with synthetic scaffolds or external electronic sensors.
-- **CBER and CDRH:** Two centers inside the US FDA; CBER regulates biological products such as cell and gene therapies, while CDRH regulates medical devices.
-- **Combination Product:** A medical therapy that combines a drug or biological product with a medical device, requiring coordinated FDA review.
-- **ddG (change in Gibbs free energy):** A thermodynamic measurement in kilocalories per mole (`kcal/mol`) showing whether a genetic mutation makes a protein more stable (negative or low) or less stable (high positive).
-- **Gas vesicle (GV):** A hollow, gas-filled protein shell naturally produced by some microbes that vibrates or collapses at specific ultrasound pressures.
-- **GC content:** The percentage of guanine (`G`) and cytosine (`C`) bases in a DNA strand, which affects how strongly the DNA binds and how reliably it can be manufactured.
-- **Gliosis:** The brain's immune scarring response, in which support cells wrap around a foreign object and insulate it from nearby neurons.
-- **GMP (Good Manufacturing Practice):** Strict federal quality and cleanliness rules for making medical products intended for human use.
-- **IUPAC degeneracy codes:** Single-letter symbols such as `R`, `Y`, or `N` that stand for multiple possible DNA bases at once and can hide hazardous sequences from screening software.
-- **Sonogenetics:** Using focused ultrasound waves to control or read genetically modified cells non-invasively.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
+- **DNA:** The four-letter chemical code (`A`, `C`, `G`, `T`) inside living cells that carries instructions for building proteins.
+- **FDA:** U.S. Food and Drug Administration, the government agency that reviews safety and human trial evidence before a medical device or cell therapy can be sold in the United States.
+- **Gas bubble (protein gas vesicle):** A microscopic hollow shell built from protein inside engineered cells that vibrates or collapses at specific ultrasound pressures.
+- **Kilocalorie per mole:** A chemistry unit used to measure how strongly a protein holds its folded shape; lower or negative changes mean a steadier protein.
+- **Kilopascal:** A standard unit of pressure; `100` kilopascals is roughly equal to everyday air pressure at sea level.
+- **Ultrasound:** High-pitched sound waves above human hearing that can travel deep into tissue without cutting open the skull.

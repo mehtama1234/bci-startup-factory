@@ -1,43 +1,31 @@
 # RapidEEG ICU
 
-> **Category:** Hardware Engineering Studio
-> **Summary:** Single-use dry-electrode headband and bedside hub designed for emergency and ICU nurses to start brainwave triage within minutes and route flagged traces to remote neurologists for non-convulsive seizure diagnosis.
-> **Primary API Endpoint:** `POST /api/physics/evaluate`
-> **Live Path:** `/apps/rapideeg-icu`
+> **Summary:** A single-use dry-sensor headband and bedside monitor that lets emergency and intensive care nurses start brainwave checks in minutes and send flagged traces to remote brain doctors to catch silent seizures.
 
-## 1. Step-by-step questions on why emergency departments miss hidden seizures and why rapid dry-EEG needs strict triage limits
+## 1. Nine out of ten ICU seizures cause zero shaking, so patients suffer hidden brain injury while waiting hours for a wire-up
 
-- **Why 1 — Why do emergency and intensive care teams miss life-threatening seizures in comatose or altered patients?** Roughly 90% of seizures in critically ill ICU patients are non-convulsive status epilepticus (NCSE), meaning the brain fires continuously without any visible shaking or limb jerking, so bedside visual exams cannot detect them.
-- **Why 2 — Why cannot community hospitals simply run a standard hospital EEG on every unresponsive patient within minutes?** Conventional 21-lead electroencephalography (EEG) requires a registered neurodiagnostic technologist to measure the scalp, abrade skin, apply conductive gel, and glue individual wires, a process that often takes 45 minutes to several hours and is unavailable overnight or on weekends at most community hospitals.
-- **Why 3 — Why does waiting hours for a technologist or transferring patients to a tertiary center harm outcomes and hospital budgets?** Every hour of untreated non-convulsive status epilepticus increases permanent neuronal injury and mortality, while transferring unstable ICU patients by ambulance or helicopter solely for an EEG rules-out costs hospitals roughly `$14,500` per transfer and delays definitive care.
-- **Why 4 — Why is swapping wet gel electrodes for a fast dry headband not sufficient by itself?** Dry electrodes contact skin without conductive gel, which raises electrode-skin impedance and makes traces vulnerable to muscle, ventilator, and bedside electrical noise; if the triage algorithm triggers frequent false alarms, overworked ICU nurses mute or ignore the device.
-- **Why 5 — Why does RapidEEG ICU enforce setup speed, NCSE sensitivity, false-alarm fatigue, and nurse donning usability together in one hard-stop gate?** A point-of-care ICU brainwave system only improves clinical triage if a non-specialist nurse can place it in under 6 minutes with high first-try success, the detector catches at least 90% of non-convulsive seizures without exceeding nurse alarm-fatigue limits, and every flagged time window is signed off by a remote neurologist rather than issuing an automated "no seizure" clearance.
+- **Why 1 — Why do emergency and intensive care teams miss dangerous seizures in comatose or confused patients?** Roughly 90% of seizures in critically ill ICU patients produce no visible shaking, twitching, or limb jerking at all. The brain fires continuously in silence, so doctors and nurses cannot spot the seizure just by looking at the patient.
+- **Why 2 — Why cannot community hospitals simply run a standard brainwave test within minutes on every unresponsive patient?** A conventional 21-wire hospital EEG requires a specially trained technician to measure the head, scrub the skin, apply wet gel, and glue individual wires onto the scalp. That setup often takes 45 minutes to several hours, and most community hospitals have no technician on site overnight or on weekends.
+- **Why 3 — Why does waiting hours for a technician or transferring a patient to another hospital hurt both patients and budgets?** Every hour of untreated silent seizure raises the chance of permanent brain damage and death. Flying or driving an unstable ICU patient to a larger specialty hospital just to rule out a seizure delays care and costs roughly $14,500 per transfer.
+- **Why 4 — Why is replacing wet gel wires with a fast dry headband not enough by itself?** Dry scalp contacts skip the wet gel, which makes it harder for tiny brain signals to pass through skin and lets muscle movement, breathing machines, and room electricity add noise. If the bedside software cries wolf too often, busy ICU nurses mute or ignore the alarms.
+- **Why 5 — Why must setup speed, seizure catch rate, false-alarm count, and nurse ease-of-use all pass together?** A fast bedside brainwave monitor only helps patients if a non-specialist nurse can put it on in under 6 minutes on the first try, the detector catches at least 90% of silent seizures without overwhelming staff with false alerts, and a remote brain doctor reviews every flagged trace rather than letting software declare a patient seizure-free on its own.
 
-## 2. Exact physical and regulatory limits verified by RapidEEG ICU
+## 2. Four bedside speed and accuracy limits decide whether busy ICU nurses trust a dry brainwave headband
 
-`POST /api/physics/evaluate` validates bounded finite inputs (returning HTTP `400` on invalid values: `0 < setup_to_signal_minutes <= 10000.0`, `0 <= ncse_sensitivity_pct <= 100.0`, `0 <= false_alarms_per_hour <= 1000.0`, `0 <= nurse_usability_pass_pct <= 100.0`, and `0 <= avoided_icu_transfers_per_yr <= 100000`) and invokes `verify_rapid_icu_eeg_triage`. Studio defaults are `setup_to_signal_minutes = 4.2`, `ncse_sensitivity_pct = 94.0`, `false_alarms_per_hour = 0.25`, `nurse_usability_pass_pct = 96.0`, and `avoided_icu_transfers_per_yr = 42`.
+- **Bedside setup speed ceiling:** A nurse must be able to place the headband and see a clean brainwave signal in 6.0 minutes or less. The design target is 4.2 minutes.
+- **Silent seizure catch rate floor:** The bedside detector must flag at least 90% of continuous silent seizures so dangerous events are not missed. The design target is 94%.
+- **Nurse alarm-fatigue cap:** The monitor must stay at or below 0.5 false alarms per hour—no more than one false alert every two hours—so nurses do not silence the system. The design target is 0.25 false alarms per hour.
+- **First-try nurse placement floor:** At least 90% of bedside nurses without special brainwave training must place the headband correctly on the first try. The design target is 96%.
+- **Avoided hospital transfer savings:** Avoiding 42 unnecessary ambulance or helicopter transfers per year at roughly $14,500 each saves a community hospital about $609,000 a year while keeping unstable patients in place.
 
-- **Bedside setup-to-signal ceiling:** `setup_to_signal_minutes` must remain at or below `6.0 min` for emergency triage; slower setup triggers `SETUP_TOO_SLOW`.
-- **Non-convulsive seizure capture floor:** `ncse_sensitivity_pct` must remain at or above `90.0%` to avoid missing status epilepticus; lower sensitivity triggers `NCSE_SENSITIVITY_LOW`.
-- **ICU nurse alarm-fatigue cap:** `false_alarms_per_hour` must remain at or below `0.5` alerts per hour; higher rates trigger `ALARM_FATIGUE`.
-- **Non-neurologist usability floor:** `nurse_usability_pass_pct` must remain at or above `90.0%` across bedside nurse donning tests; lower rates trigger `USABILITY_LOW`.
-- **Transfer-avoidance hospital economics model:** Annual avoided transfer savings are modeled as `avoided_icu_transfers_per_yr * 14500` USD (`$609,000/yr` at the `42` transfers/yr planning default).
-- **Hard-stop governance and Class II regulatory pathway:** Any threshold violation returns `RAPID_ICU_EEG_BLOCK`, trips `bci-physics-fail-closed`, enqueues a high-severity review item in `HitlQueue`, and logs a SHA-256 record in `AuditLedger`. The planned regulatory path is `Class II FDA 510(k) (21 CFR 882.1400)` referencing `IEC 60601-2-26`, `IEC 62304 Class B/C`, and `FDA Section 524B` cybersecurity, with `CBraMod` as the candidate triage model.
+## 3. Fast ICU brainwave headbands already help hospitals today, yet dry contacts still struggle with sweat, hair, and room noise
 
-## 3. Where current research stands and what still blocks clinical adoption
+Fast bedside brainwave headbands are already a proven hospital tool. The FDA cleared the Ceribell Pocket EEG Device in May 2017, and multi-hospital ICU studies have shown that rapid headbands help teams spot silent seizures much faster than waiting for a standard 21-wire setup.
 
-Rapid point-of-care bedside EEG is an established clinical category: the FDA cleared the Ceribell Pocket EEG Device (`K170363`, May 2017), and multi-center ICU studies (including `NCT03534258`) have examined rapid headband triage for suspected non-convulsive seizures. RapidEEG ICU is an untested concept: no dry headband, bedside hub, or remote neurologist review interface has been manufactured, and no nurse timing or patient recordings exist. The main engineering and clinical hurdles ahead are proving that dry scalp contacts maintain clean low-noise EEG in electrically noisy ICUs with hair and diaphoresis, validating true NCSE sensitivity and false-alarm rates on multi-hospital ICU recordings, and establishing clear clinical daily steps boundaries so remote neurologists sign off promptly on each flagged recording window.
+RapidEEG ICU itself is still an untested design on paper. No dry headband, bedside monitor, or remote doctor review screen has been built, and no nurse timing tests or patient recordings exist. Three main hurdles stand before clinical use: proving that dry scalp contacts hold a clean signal in electrically noisy ICU rooms through thick hair and heavy sweating, verifying real seizure catch rates and false-alarm rates across multiple hospitals, and ensuring remote brain doctors can review and sign off on flagged recordings promptly around the clock.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **21 CFR 882.1400:** The FDA regulatory classification covering electroencephalographs as Class II medical devices eligible for 510(k) clearance.
-- **510(k) clearance:** An FDA review pathway demonstrating that a new Class II device is substantially equivalent in safety and effectiveness to a legally marketed predicate device.
-- **Dry electrode:** A scalp sensor designed to pick up microvolt brainwaves without applying wet conductive gel or abrading the skin.
-- **Electroencephalography (EEG):** Non-invasive recording of electrical voltage fluctuations generated by cortical neurons using sensors placed on the scalp.
-- **FDA Section 524B:** Federal statutory cybersecurity requirements mandating a software bill of materials (SBOM), threat modeling, and vulnerability patching for connected medical devices.
-- **IEC 60601-2-26:** The international electrical safety and essential performance standard specifically governing clinical electroencephalograph hardware.
-- **IEC 62304 Class B/C:** International medical software lifecycle safety tiers covering software whose failure could cause non-serious injury (Class B) or death and serious injury (Class C).
-- **Non-convulsive status epilepticus (NCSE):** Prolonged or continuous electrical seizure activity in the brain occurring without obvious physical convulsions, detectable only by EEG.
-- **Predicate device:** A legally marketed medical device previously cleared by the FDA that serves as the safety and performance reference for a 510(k) submission.
-- **Tertiary center:** A specialized regional hospital with 24/7 neurocritical care, neurodiagnostic technologists, and subspecialty neurologists.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
+- **EEG:** Electroencephalography, a noninvasive test that records the brain's tiny electrical waves using small sensors placed on the scalp.
+- **FDA:** The U.S. Food and Drug Administration, the federal agency that reviews safety and patient trial results before a medical device can be sold in the United States.
+- **ICU:** Intensive care unit, the hospital ward that provides round-the-clock monitoring and life support for critically ill patients.

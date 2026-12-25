@@ -351,18 +351,18 @@ def _upgrade_46_software_landings(figs: Dict[str, str]) -> int:
             txt,
             "NF_GATES_CHART",
             gate_chart,
-            r'<h2>(?:<svg[^>]*>.*?</svg>)?2\. Exact engineering, clinical, and regulatory limits checked before pass</h2>',
+            r'<h2>(?:<svg[^>]*>.*?</svg>)?2\. [^<]+</h2>',
         )
 
         # Add crisp inline SVG icons to section headings (idempotent)
-        if icon_layers and "1. Five questions" in txt and f"{icon_layers}1. Five questions" not in txt:
-            txt = txt.replace("<h2>1. Five questions", f"<h2>{icon_layers}1. Five questions", 1)
-        if icon_shield and "2. Exact engineering" in txt and f"{icon_shield}2. Exact engineering" not in txt:
-            txt = txt.replace("<h2>2. Exact engineering", f"<h2>{icon_shield}2. Exact engineering", 1)
-        if icon_gauge and "3. Where current practice" in txt and f"{icon_gauge}3. Where current practice" not in txt:
-            txt = txt.replace("<h2>3. Where current practice", f"<h2>{icon_gauge}3. Where current practice", 1)
-        if icon_code and "4. What each technical" in txt and f"{icon_code}4. What each technical" not in txt:
-            txt = txt.replace("<h2>4. What each technical", f"<h2>{icon_code}4. What each technical", 1)
+        if icon_layers:
+            txt = re.sub(r'<h2>(1\. [^<]+)</h2>', lambda m: f'<h2>{icon_layers}{m.group(1)}</h2>', txt, count=1)
+        if icon_shield:
+            txt = re.sub(r'<h2>(2\. [^<]+)</h2>', lambda m: f'<h2>{icon_shield}{m.group(1)}</h2>', txt, count=1)
+        if icon_gauge:
+            txt = re.sub(r'<h2>(3\. [^<]+)</h2>', lambda m: f'<h2>{icon_gauge}{m.group(1)}</h2>', txt, count=1)
+        if icon_code:
+            txt = re.sub(r'<h2>(4\. [^<]+)</h2>', lambda m: f'<h2>{icon_code}{m.group(1)}</h2>', txt, count=1)
 
         lp.write_text(txt, encoding="utf-8")
         count += 1

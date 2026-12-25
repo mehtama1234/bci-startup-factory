@@ -1,60 +1,39 @@
 # SpikeLink OS
 
-> **Category:** Hardware Engineering Studio
-> **Summary:** Coupled electrochemical, bioheat, and decoder-drift verification studio for an intracortical typing and speech implant with hard-stop thermal lockouts.
-> **Primary API Endpoint:** `POST /api/physics/evaluate` (paired with `POST /api/signals/qc`, `POST /api/decoders/pccp`, `GET /api/regulatory/dhf`, and `GET /api/dataroom.zip`)
-> **Live Path:** /apps/spikelink-os
+> **Summary:** Safety checker for brain chips placed directly inside movement and speech tissue, enforcing strict electrical, heat, and two-person lock limits to protect living cells.
 
-## 1. Step-by-step questions behind hard-stop intracortical typing and speech implants
+## 1. Placing a microchip directly inside the brain enables fast speech, yet even a two-degree warm-up can injure nearby cells
 
-- **Why 1 — Why do people with severe paralysis or advanced ALS still lack fast, reliable communication tools?** Eye-tracking cameras and cheek switches tire out remaining muscles and break down in bright light or as paralysis progresses. Reading motor and speech intent directly from single neurons inside the motor cortex offers much higher communication speed than scalp sensors, which blur signals through the skull.
-- **Why 2 — Why is placing active electronics and microelectrodes directly inside brain tissue physically hazardous?** Every electrical pulse injected into cortex risks driving irreversible chemical reactions at the metal-tissue boundary that corrode the electrode and injure nearby neurons. At the same time, the implanted amplifier chip and wireless link dissipate heat directly into enclosed brain tissue that has limited cooling capacity.
-- **Why 3 — Why do small surface temperature increases matter so much inside the skull?** Brain cells suffer thermal injury and accelerated scarring when surrounding tissue warms more than 2.0 °C above normal 37.0 °C core temperature. Because an implanted housing sits flush against living cortex, even tens of milliwatts of excess chip power or wireless coil loss can push local temperature past safe regulatory bounds.
-- **Why 4 — Why is a simple software warning insufficient when an implanted decoder or stimulation loop faults?** Home users with severe paralysis cannot unplug an implanted chip themselves, and a remote restart after a thermal or electrochemical fault could mask an ongoing hardware short or tissue inflammation. A latching stop that stays off until two qualified team members inspect the system in person prevents repeated injury.
-- **Why 5 — Why does SpikeLink OS couple Shannon electrochemistry, Pennes bioheat, and decoder drift into one auditable gate?** In a real Class III implant, stimulation safety, chip heating, and adaptive decoding interact continuously. Evaluating all three deterministically behind a single policy gate ensures that no parameter combination exceeding water-window voltage, Shannon damage bounds, or cortical heating limits can ever pass into clinical test paperwork.
+- **Why 1 — Why do people with severe paralysis or advanced ALS still lack fast, reliable ways to communicate?** Eye-tracking cameras and cheek switches tire out remaining muscles and struggle in bright light or as paralysis worsens. Listening directly to individual nerve cells inside the brain's movement and speech centers delivers much faster typing and speech than scalp sensors, because skull bone blurs electrical signals from outside.
+- **Why 2 — Why is putting active electronics and tiny wires directly inside brain tissue physically risky?** Every electrical pulse pushed into brain tissue risks triggering unwanted chemical reactions at the metal tip that corrode the wire and harm nearby nerve cells. At the same time, the implanted amplifier chip and wireless link release heat straight into enclosed brain tissue that has very little room to cool down.
+- **Why 3 — Why do tiny surface temperature rises matter so much inside the skull?** Brain cells suffer heat damage and faster scarring when surrounding tissue warms more than 2.0 degrees Celsius above normal 37.0 degree body temperature. Because an implanted case rests right against living brain tissue, even a few dozen milliwatts of extra chip heat or wireless power loss can push local temperatures past safe limits.
+- **Why 4 — Why is a simple software warning not enough when an implanted chip faults at home?** Someone with severe paralysis cannot unplug an implanted chip on their own, and a quick remote restart after an overheat or electrical fault could hide a damaged wire or growing swelling. A physical shutoff that stays locked off until two trained team members inspect the system in person prevents repeated injury.
+- **Why 5 — Why does SpikeLink OS check electrical chemistry, tissue heating, and signal drift together in one gate?** Inside a real implanted chip, stimulation pulses, chip heat, and daily brain-signal shifts affect one another every second. Checking all three physical limits together ensures that no combination of settings that splits water, harms cells, or overheats the brain can pass into clinical test plans.
 
-## 2. Exact physical and regulatory limits verified by SpikeLink OS
+## 2. Six electrical and heat ceilings decide whether a brain chip stays safe or corrodes tissue
 
-Every call to `POST /api/physics/evaluate` merges incoming values with the default intracortical baseline (`current_ua = 30.0`, `pulse_width_us = 200.0`, `electrode_area_um2 = 1200.0`, `material = "SIROF"`, `biphasic_balanced = True`, `asic_power_mw = 22.0`, `rf_wireless_loss_mw = 8.0`, `housing_surface_area_cm2 = 4.5`) and runs two coupled verifiers.
+In a typical test setup—30 microamps of current, 200-microsecond pulses, a 1,200 square micrometer metal tip, 22 milliwatts of chip power, and 8 milliwatts of wireless heat spread over a 4.5 square centimeter case—six hard physical boundaries must all pass at once:
 
-First, the electrochemical safety calculator computes charge per phase `Q = current_ua × pulse_width_us × 1e-6` (µC) and charge density `D = Q / (electrode_area_um2 × 1e-8)` (µC/cm²), then checks four hard boundaries:
+- **Balanced pulses only:** Every electrical pulse must push equal positive and negative charge so no leftover charge builds up and breaks down water and salt in brain tissue.
+- **Cell-damage ceiling:** The combined score of total charge per pulse and how tightly that charge is packed onto the wire tip must stay at or below 1.85.
+- **Metal coating charge limits:** Each tip coating has a strict ceiling on how much charge it can safely deliver per square centimeter without corroding: 150 microcoulombs for platinum-iridium, 900 for titanium nitride, 2,000 for iridium oxide, and 2,500 for conductive polymer coatings.
+- **Water-splitting voltage ceiling:** Voltage at the metal tip must stay at or below 0.6 volts for platinum-iridium, iridium oxide, and polymer coatings, or 0.9 volts for titanium nitride, so electricity never splits body water into gas bubbles.
+- **Brain heating ceiling:** Steady heat from the implant must not warm brain tissue more than 2.0 degrees Celsius above 37.0 degrees Celsius, and the safety system rehearses an early shutoff at 1.8 degrees Celsius.
+- **Surface heat spread ceiling:** Total power leaving the outer case must stay at or below 40 milliwatts per square centimeter so no single hot spot forms against the brain.
 
-- **Charge balance:** Monophasic or net direct-current pulses (`biphasic_balanced = False`) are blocked immediately to prevent tissue electrolysis.
-- **Shannon tissue damage limit:** `k = log10(D) + log10(Q)` must stay at or below `1.85`.
-- **Material charge injection capacity (CIC):** Charge density `D` must stay within the coating limit (`PtIr`: `150 µC/cm²`, `TiN`: `900 µC/cm²`, `SIROF`: `2000 µC/cm²`, `PEDOT:PSS`: `2500 µC/cm²`).
-- **Water-window voltage ceiling:** Estimated polarization voltage (`current × typical_impedance`) must stay at or below the material water window (`0.6 V` for `PtIr`, `SIROF`, and `PEDOT:PSS`; `0.9 V` for `TiN`).
+Any plan that crosses one of these six limits stops automatically and waits for human safety review before anything moves forward.
 
-Second, the spherical Pennes bioheat model calculates steady-state cortical temperature rise `delta_T = P / (4 × pi × k × r0 × (1 + beta × r0))` using gray-matter thermal conductivity `0.51 W/(m·K)`, blood density `1050 kg/m³`, blood specific heat `3617 J/(kg·K)`, cortical blood perfusion `0.0085 /s`, and `37.0 °C` ambient brain temperature:
+## 3. Brain implants already decode speech at conversational speed in trials, yet scar tissue and decade-long waterproofing still block everyday use
 
-- **ISO 14708-3 outer-surface heating limit:** `delta_T` must stay at or below `2.0 °C` (the studio interface also rehearses an early lockout at `1.8 °C` above body heat).
-- **Surface heat flux ceiling:** Total power divided by housing surface area must stay at or below `40.0 mW/cm²`.
+University clinical trials using tiny wire arrays placed inside the brain have already enabled people with severe paralysis to control computer cursors and turn attempted speech into text at conversational speeds. SpikeLink OS itself is an untested design and software model: no wire array, implanted chip, or waterproof metal case has been built or tested in animals or people, and nothing has been filed with the FDA.
 
-Any violation fails closed through `bci-physics-fail-closed`, writes a SHA-256 entry to the SQLite audit ledger, and queues a high-severity human review item. Regulatory tracking covers Class III `FDA 21 CFR 812 IDE / PMA`, `ISO 14708-3`, `ISO 10993-1`, `IEC 62304 Class C`, and `NDT3` adaptive decoder updates.
-
-## 3. Where current research stands and what still blocks clinical adoption
-
-Academic clinical trials using implanted microelectrode arrays have enabled people with severe paralysis to control computer cursors and decode attempted speech at conversational rates. SpikeLink OS itself is an untested design and software model: no electrode array, implanted chip, or hermetic package has been built or tested in animals or humans, and nothing has been filed with the FDA.
-
-Long-term adoption of intracortical implants still faces three unsolved engineering barriers: chronic glial scarring and micro-motion that degrade single-neuron signal quality over years, hermetic feedthrough packaging that must keep body fluids out of thousands of channels for a decade, and daily neural signal drift that forces decoders to recalibrate safely without producing unintended actions.
+Three hard engineering barriers still stand between research trials and everyday home use: scar tissue wrapping around implanted wires and tiny brain movements slowly weakening signals over years, keeping warm salty body fluid out of waterproof wire seals for a full decade, and daily shifts in nerve activity that force decoding software to retune safely without triggering accidental clicks or words.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **ALS (Amyotrophic lateral sclerosis):** A progressive neurological disease that destroys motor neurons and gradually removes the ability to move or speak.
-- **ASIC (Application-specific integrated circuit):** A custom-built microchip designed to amplify and digitize tiny electrical signals from brain electrodes.
-- **Biphasic charge-balanced pulse:** An electrical pulse that delivers equal positive and negative charge so no net electric charge builds up in brain tissue.
-- **Charge injection capacity (CIC):** The maximum amount of electric charge per unit area an electrode coating can deliver safely without triggering harmful chemical reactions.
-- **Class III (IDE / PMA):** The highest-risk FDA medical device category, requiring an Investigational Device Exemption for human trials and Premarket Approval before commercial sale.
-- **Electrolysis:** An unwanted chemical breakdown of water and salts in body tissue caused by excessive electrical voltage or unbalanced current.
-- **Glial scarring:** The immune response in which support cells wrap around an implanted wire over time, pushing neurons farther away and weakening recorded signals.
-- **Hermetic feedthrough:** An airtight, waterproof electrical seal that passes wires from inside a metal implant case out to electrodes in the body.
-- **Intracortical implant:** A brain-computer interface whose microscopic probes sit directly inside the outer layer of brain tissue.
-- **ISO 10993-1:** The international standard framework for evaluating whether medical device materials are biologically safe inside the human body.
-- **ISO 14708-3:** The international safety standard for active implantable neurostimulators, including limits on outer-surface heating.
-- **NDT3:** A neural decoding software architecture tracked by the studio for translating spike patterns into cursor or speech outputs.
-- **PEDOT:PSS / PtIr / SIROF / TiN:** Four specialized electrode coating materials (conductive polymer, platinum-iridium, sputtered iridium oxide film, and titanium nitride) used to lower impedance and safely deliver charge.
-- **Pennes bioheat equation:** A standard physics equation that calculates how heat from an implant spreads through tissue while flowing blood carries heat away.
-- **Shannon limit (`k = 1.85`):** An empirical safety boundary relating total charge per pulse and charge density to predict whether electrical stimulation will damage neural tissue.
-- **Tetraplegia:** Paralysis affecting both arms and both legs, typically caused by a high spinal cord injury or motor neuron disease.
-- **Water window:** The safe voltage range within which an electrode can operate in body fluid without splitting water molecules into gas bubbles.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
+- **ALS:** Amyotrophic lateral sclerosis, a progressive nerve disease that destroys movement cells and gradually removes the ability to move or speak.
+- **FDA:** The U.S. Food and Drug Administration, the government agency that reviews safety and patient evidence before a medical device can be sold.
+- **Microamp:** One millionth of an amp, a tiny unit used to measure safe electrical current inside brain tissue.
+- **Microcoulomb:** One millionth of a coulomb, a small unit used to measure the total amount of electric charge delivered in one pulse.
+- **Microsecond:** One millionth of a second, the brief timescale of a single nerve stimulation pulse.
+- **Milliwatt:** One thousandth of a watt, a small unit used to measure the heat given off by an implanted microchip.

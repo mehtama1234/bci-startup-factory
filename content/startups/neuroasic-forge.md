@@ -1,44 +1,34 @@
 # NeuroASIC Forge
 
 > **Category:** Hardware Engineering Studio
-> **Summary:** Ultra-low-power 1,024+ channel implantable neural analog front-end ASIC sizer coupling weak-inversion CMOS thermal noise equations directly to Pennes bioheat limits.
-> **Primary API Endpoint:** `POST /api/physics/evaluate`
+> **Summary:** A sizing calculator for ultra-low-power 1,024-channel brain-implant microchips that checks electrical noise and brain-heating limits together before a company spends millions manufacturing silicon.
 > **Live Path:** `/apps/neuroasic-forge`
 
-## 1. Step-by-step questions on why implant makers repeat custom silicon work and why neural front-end chips hit a hard heat-noise wall
+## 1. Inside a sealed skull with no fan, a 1,024-channel brain chip hits a hard wall between electrical static and brain heat
 
-- **Why 1 — Why do implantable brain-computer interface companies spend years and millions of dollars designing custom front-end silicon chips?** Off-the-shelf electronics are too large, consume far too much power, and generate too much electrical noise to record neural action potentials measuring only a few tens of microvolts from hundreds or thousands of simultaneous brain channels inside a sealed cranial housing.
-- **Why 2 — Why can engineers not simply turn up amplifier bias current to lower electronic noise across 1,024 channels?** Increasing bias current reduces transistor thermal noise, but power dissipation rises linearly with channel count and current; inside the skull, every extra milliwatt turns directly into heat that cannot be vented with a fan.
-- **Why 3 — Why is a few degrees of chip warmth dangerous inside the brain?** Brain neurons are highly sensitive to sustained heating; international active implantable standards (`ISO 14708-3` and `ISO 14708-1` clause 17.1) cap outer implant surface temperature rise at `2.0 °C` above the `37.0 °C` core brain temperature to prevent thermal tissue damage and accelerated protein denaturation.
-- **Why 4 — Why does sizing the amplifier alone miss the real thermal budget of a wireless implant?** A complete implantable silicon subsystem burns power not only in the analog front-end amplifiers, analog-to-digital converters (ADCs), and multiplexers, but also in wireless radio-frequency (RF) power transfer and live readings losses, all of which must dissipate safely through a small titanium or ceramic housing area.
-- **Why 5 — Why does NeuroASIC Forge couple weak-inversion CMOS noise physics directly to the Pennes bioheat equation in one licensing studio?** Evaluating input-referred noise, Noise Efficiency Factor (NEF), multiplexer overhead, RF wireless loss, and steady-state cortical heating together lets implant teams verify whether a 1,024-channel design stays below both the `5.0 uV_rms` neural spike floor and the `2.0 °C` brain heating ceiling before committing to a multi-million-dollar semiconductor tape-out.
+- **Why 1 — Why do brain-implant companies spend years and millions of dollars building custom microchips?** Off-the-shelf electronic parts are too bulky, drain too much power, and produce too much internal static to pick up brain cell signals that measure only a few tens of microvolts across hundreds or thousands of channels inside a sealed skull case.
+- **Why 2 — Why can chip designers not just turn up the electrical current to quiet down the static across 1,024 channels?** Giving each tiny amplifier more steady electrical current reduces internal electronic static, yet power use grows directly with the number of channels and the current per channel. Inside a sealed skull with no fan, every extra milliwatt turns straight into heat against living brain tissue.
+- **Why 3 — Why is even a couple of degrees of chip warmth dangerous inside the brain?** Brain cells are highly sensitive to steady heat. International safety rules for active implants cap outer case warming at `2.0` degrees Celsius above normal `37.0` degrees Celsius brain temperature to prevent heat injury and damage to delicate cell proteins.
+- **Why 4 — Why does checking only the recording amplifiers miss the true heat load of a wireless implant?** A complete brain implant burns power not only in its tiny amplifiers, digital converters, and channel switches, but also in its wireless power coil and radio data link. All of that waste heat has to escape safely through a small titanium or ceramic case.
+- **Why 5 — Why does NeuroASIC Forge link amplifier noise physics directly to brain-heating math in one tool?** Checking electrical static, converter overhead, wireless heat loss, and steady brain warming together lets a hardware team see whether a `1,024`-channel chip stays below both the `5.0`-microvolt noise ceiling and the `2.0`-degree Celsius warming limit before paying millions to manufacture physical wafers.
 
-## 2. Exact physical and regulatory limits verified by NeuroASIC Forge
+## 2. Three strict noise, temperature, and heat-flow ceilings decide if a 1,024-channel chip can sit safely on the brain
 
-`POST /api/physics/evaluate` enforces strict finite positive validation on all sizing inputs (returning HTTP `400` on booleans, `NaN`, `Infinity`, or out-of-range values) and runs `evaluate_neural_afe` coupled with `evaluate_implant_bioheat`. Default parameters are `channels = 1024`, `bandwidth_hz = 7500.0`, `supply_v = 1.0`, `bias_current_ua = 1.8`, and `housing_surface_area_cm2 = 4.5`.
+Every chip layout evaluated by NeuroASIC Forge is checked against physical noise and tissue-heating equations at normal `37.0` degrees Celsius body temperature. A typical reference chip runs `1,024` channels at `7,500` cycles per second, a `1.0`-volt supply, and `1.8` microamps of steady current per channel inside a `4.5` square-centimeter case.
 
-- **Weak-inversion transconductance and input-referred thermal noise:** At body temperature `T = 310.15 K` (`37.0 °C`) with slope factor `n = 1.3` and thermal voltage `U_t = 0.0267 V`, transconductance is `gm = I_bias / (1.3 * 0.0267)`. Input-referred thermal noise is `vn_rms = sqrt((8 * k_B * T * 0.8 / gm) * (pi / 2) * bandwidth_hz * 2.2)` and must stay at or below `5.0 uV_rms` (`max_noise_uv_rms`) to resolve neural spikes cleanly.
-- **Per-channel power, total AFE power, and Noise Efficiency Factor (NEF):** Per-channel power is `supply_v * bias_current_ua * 2.2` (including ADC and multiplexer overhead), scaling linearly across `channels` (`1` to `1,000,000`). Steyaert's `NEF` quantifies how close the amplifier sits to the theoretical bipolar thermal noise limit.
-- **Coupled Pennes spherical bioheat thermal gate:** Total implant heat adds `35%` RF wireless loss (`total_power_mw * 0.35`) to total AFE power and solves `delta_T = P / (4 * pi * k * r0 * (1 + beta * r0))` using cortical gray-matter constants (`k = 0.51 W/m/K`, blood density `1050.0 kg/m^3`, blood specific heat `3617.0 J/kg/K`, perfusion rate `0.0085 1/s`).
-- **Hard thermal and flux ceilings:** Steady-state cortical temperature rise must stay at or below `2.0 °C` (`ISO 14708-3`), and surface heat flux must stay at or below `40.0 mW/cm^2`. Any non-finite metric in the output forces `safe = False`, blocks the `bci-physics-fail-closed` gate, enqueues a `HitlQueue` review item, and logs to `AuditLedger`.
+- **Electronic static ceiling:** Internal amplifier noise must stay at or below `5.0` microvolts across the recording band so faint individual nerve spikes stand out clearly above background static.
+- **Full-implant power and wireless heat allowance:** Per-channel power includes the amplifier plus digital conversion and channel-switching overhead (`2.2` times the basic amplifier current draw), and total implant heat adds an extra `35%` on top to account for wireless power and radio data losses.
+- **Steady brain-warming ceiling:** Using measured brain gray-matter heat flow and cooling from natural blood circulation, the outer case warming must stay at or below `2.0` degrees Celsius above `37.0` degrees Celsius.
+- **Case surface heat-flow ceiling:** Heat leaving the outer implant housing must stay at or below `40.0` milliwatts per square centimeter so no local hot spot forms against surrounding tissue.
 
-## 3. Where current research stands and what still blocks clinical adoption
+## 3. Thousand-channel brain chips already work in labs and early trials, yet this sizing model has never been built in real silicon
 
-Specialized neural silicon vendors (such as Intan Technologies for research chips and MintNeuro for implantable neurotechnology ASICs) and vertically integrated BCI companies (such as Neuralink and Paradromics) have demonstrated low-noise, multi-hundred-to-thousand-channel neural front-end silicon. NeuroASIC Forge itself is currently an untested computer model with no fabricated wafer, no evaluation board, and no licensing customers. Turning this sizing model into a licensable clinical subsystem requires tape-out on a medical-grade foundry node, bench verification across process-voltage-temperature (PVT) corners, stimulation-artifact recovery testing when large pacing pulses fire next to microvolt recording inputs, and full `ISO 14708-3` hermeticity and electromagnetic coexistence qualification.
+Specialized medical chip makers (such as Intan Technologies for lab chips and MintNeuro for implantable chips) and full-stack brain-implant companies (such as Neuralink and Paradromics) have already built low-noise custom chips spanning hundreds to thousands of channels. NeuroASIC Forge itself is currently an untested computer model with no manufactured silicon wafer, no circuit test board, and no licensing customers. Turning this calculator into a real clinical chip requires manufacturing test wafers at a medical-grade chip factory, testing them across battery-voltage and temperature swings, proving the amplifiers recover quickly after strong electrical stimulation pulses, and passing full moisture-seal and wireless-coexistence safety qualification.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **Analog Front-End (AFE):** The sensitive first electronic circuit inside a brain implant that amplifies faint biological voltage signals before converting them into digital numbers.
-- **Analog-to-Digital Converter (ADC):** A circuit that turns continuous electrical brain waveforms into digital bits that software can process.
-- **Application-Specific Integrated Circuit (ASIC):** A custom-engineered silicon microchip built to perform one specialized job with minimal size and power.
-- **Bias current:** The small steady electrical current supplied to a transistor to set its operating point and control its noise level.
-- **CMOS (Complementary Metal-Oxide-Semiconductor):** The standard silicon chip manufacturing technology used to build low-power integrated circuits.
-- **Input-referred noise (`uV_rms`):** The internal electronic static of an amplifier expressed as if it were a fake signal at the input, measured in root-mean-square microvolts.
-- **Multiplexer:** An electronic switch that shares one converter or data wire across many recording channels in rapid sequence.
-- **Noise Efficiency Factor (NEF):** A standard figure of merit comparing how efficiently a neural amplifier trades electrical current for low noise; lower values are more efficient.
-- **Pennes bioheat equation:** A mathematical model that predicts how much living tissue warms up from a heat source while accounting for heat carried away by blood flow (perfusion).
-- **PVT corners:** Process, voltage, and temperature variations tested during chip design to ensure silicon works reliably despite manufacturing differences and battery drift.
-- **Tape-out:** The final milestone in chip design when verified blueprints are sent to a semiconductor factory to manufacture physical silicon wafers.
-- **Transconductance (`gm`):** A measure of how strongly a transistor converts a tiny change in input voltage into a change in output current.
-- **Weak inversion:** Operating a transistor at very low current just below its turn-on threshold to achieve maximum amplification efficiency per unit of battery power.
-- **BCI:** Brain-computer interface — a device or software that reads electrical or optical signals from the brain or sends controlled pulses back to the nervous system.
+- **BCI (Brain-computer interface):** A device or software system that reads electrical signals from the brain or sends controlled pulses back to the nervous system.
+- **Custom microchip (ASIC):** A silicon chip engineered from scratch to do one specialized job using the smallest possible size and battery power.
+- **Microamp:** One-millionth of an amp, a tiny unit of electrical current used inside ultra-low-power brain amplifiers.
+- **Microvolt:** One-millionth of a volt; individual brain cell spikes typically measure only a few tens of microvolts.
+- **Milliwatt:** One-thousandth of a watt, a standard unit for measuring small amounts of electrical power or heat.

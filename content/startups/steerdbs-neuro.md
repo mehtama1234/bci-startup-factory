@@ -1,53 +1,38 @@
 # SteerDBS Neuro
 
-> **Category:** Hardware Engineering Studio
-> **Summary:** Directional current-steering verifier and hard-stop programming studio for segmented deep brain stimulation leads that block off-target capsular spillover.
-> **Primary API Endpoint:** `POST /api/physics/evaluate` (paired with `POST /api/signals/qc`, `POST /api/decoders/pccp`, `GET /api/regulatory/dhf`, and `GET /api/dataroom.zip`)
-> **Live Path:** /apps/steerdbs-neuro
+> **Summary:** Safety checker for directional deep brain stimulation wires that shapes electrical pulses onto movement centers while blocking spillover into nearby speech and muscle nerves.
 
-## 1. Step-by-step questions behind hard safety lines in directional deep brain stimulation
+## 1. Deep movement centers sit one millimeter from speech nerves, so round brain wires often trade tremor relief for slurred speech
 
-- **Why 1 — Why do many patients with Parkinson's disease or tremor still experience slurred speech or muscle pulling after deep brain stimulation?** Deep brain stimulation targets small nuclei such as the subthalamic nucleus (STN) or globus pallidus internus (GPi), which sit only one to two millimeters away from the internal capsule, a dense bundle of nerve fibers controlling speech and voluntary muscles. When electrical current spreads evenly in all directions around a cylindrical ring contact, raising amplitude enough to stop tremor often leaks into that neighboring fiber tract.
-- **Why 2 — Why does a segmented directional lead alone not eliminate programming errors in the clinic?** Splitting a ring electrode into directional segments allows current to lean toward the target nucleus and away from the internal capsule, but it multiplies the number of possible contact combinations and fractional current splits. Clinicians under tight appointment schedules must search a large parameter space by trial and error, where small imbalances across independent current sources can shift the active electric field into side-effect zones.
-- **Why 3 — Why are visual guidance maps on today's clinic tablets not sufficient as a hard safety barrier?** Visual overlays estimate the Volume of Tissue Activated (VTA), yet most clinical programmers still allow an operator to push current past the modeled anatomical boundary. If a clinic setting enters the internal capsule or narrows the margin between symptom relief and side effects, the patient discovers the error only when dysarthria or involuntary muscle contractions begin.
-- **Why 4 — Why must a separate hardware cut-off back up the programming tablet?** Software running on a clinician tablet or an implanted controller can encounter memory faults, live readings corruption, or unintended current imbalance across contacts. An independent hardware cut-off that pauses pulses and alerts the patient's home remote ensures a software fault cannot hold an unsafe stimulation pattern active.
-- **Why 5 — Why does SteerDBS Neuro enforce quantitative VTA overlap, spillover, window, and current-balance gates in software?** Making the anatomical and electrical thresholds explicit and hard-stop lets engineering and clinical teams test every proposed steering configuration against fixed numerical boundaries before a single pulse is delivered, while recording every blocked setting in a signed audit trail for regulatory review.
+- **Why 1 — Why do many people with Parkinson's disease or tremor still get slurred speech or muscle pulling after deep brain stimulation?** The small deep brain centers that control tremor sit only 1 to 2 millimeters away from a dense bundle of nerve fibers that control speech and voluntary muscles. When a standard round metal ring pushes electricity out evenly in all directions, turning up the current enough to stop shaking often leaks straight into that neighboring bundle.
+- **Why 2 — Why does splitting the metal ring into directional panels not automatically prevent clinic programming mistakes?** Dividing a round contact into separate directional panels lets doctors aim electricity toward the movement center and away from speech nerves, yet it also creates far more combinations to test. Under tight clinic appointment schedules, doctors still search settings by trial and error, where small power mismatches between panels can push the electric field into side-effect zones.
+- **Why 3 — Why are visual brain maps on today's clinic tablets not enough as a hard safety barrier?** Visual maps estimate which patch of brain tissue will be activated, yet most clinic tablets still allow an operator to push current past the modeled safety line. If a setting spills into the speech nerve bundle or leaves too little room between relief and side effects, the patient only finds out when slurred speech or involuntary muscle pulling begins.
+- **Why 4 — Why must a separate hardware shutoff back up the doctor's programming tablet?** Software on a clinic tablet or an implanted battery unit can suffer memory glitches, corrupted readings, or uneven current across metal panels. An independent hardware shutoff that pauses pulses and alerts the patient's home remote ensures a software bug cannot hold an unsafe pattern active.
+- **Why 5 — Why does SteerDBS Neuro enforce fixed numerical limits for target coverage, spillover, current cushion, and panel balance?** Turning anatomical and electrical margins into strict automatic stops lets engineering and clinical teams test every proposed steering setting before a single pulse reaches a patient, while keeping a permanent record of every blocked setting for medical safety review.
 
-## 2. Exact physical and regulatory limits verified by SteerDBS Neuro
+## 2. Four electrical boundaries keep steered brain pulses on the movement target and away from speech nerves
 
-Every request to `POST /api/physics/evaluate` merges caller inputs with default parameters (`segmented_contacts = 8`, `target_vta_overlap_pct = 82.0`, `internal_capsule_spillover_pct = 4.5`, `therapeutic_window_ma = 2.4`, `micc_imbalance_pct = 0.3`). Before evaluating steering physics, the server enforces strict input ranges (`segmented_contacts` integer in `[3, 64]`, percentages in `[0.0, 100.0]`, and `therapeutic_window_ma` in `[0.0, 20.0]`), returning `DIRECTIONAL_DBS_INVALID_INPUT_BLOCK` if any field is invalid.
+In a typical test setup—an 8-panel directional wire (supporting 3 to 64 panels), 82 percent coverage of the movement target, 4.5 percent spillover into the neighboring speech bundle, a 2.4 milliamp safe current cushion, and 0.3 percent power mismatch between panels—four hard limits must all pass:
 
-Valid configurations are checked against four repeatable pass/hold gates in `verify_directional_dbs_steering`:
+- **Target coverage floor:** At least 70 percent of the intended deep movement center must sit inside the active electric field so the setting actually suppresses tremor or stiffness.
+- **Speech-nerve spillover ceiling:** No more than 10 percent of the active electric field may leak into the neighboring speech and muscle nerve bundle, blocking settings likely to cause slurred speech or muscle pulling.
+- **Safe current cushion floor:** The gap between the lowest current that calms symptoms and the lowest current that triggers a side effect must be at least 1.5 milliamps.
+- **Panel current-balance ceiling:** When separate power channels divide current across directional panels, the mismatch between channels must stay at or below 1.0 percent.
 
-- **Target sweet-spot coverage:** `target_vta_overlap_pct` must be at least `70.0%` of the intended STN or GPi motor target. Lower coverage triggers `LOW_TARGET_VTA`.
-- **Internal capsule spillover cap:** `internal_capsule_spillover_pct` must stay at or below `10.0%`. Higher spillover triggers `CAPSULAR_SIDE_EFFECT_RISK` to block settings likely to cause dysarthria or muscle contractions.
-- **Clinical therapeutic window floor:** `therapeutic_window_ma` (the current gap between symptom suppression and the first side effect) must be at least `1.5 mA`. Narrower margins trigger `NARROW_THERAPEUTIC_WINDOW`.
-- **Independent current-source balance:** `micc_imbalance_pct` across segmented contacts must stay at or below `1.0%`. Larger charge-matching error triggers `MICC_IMBALANCE`.
+Any setting that crosses one of these four limits stops automatically and waits for a qualified clinician to review it. Future hardware must also pass 3-Tesla MRI scanner heating tests so metal wires never burn brain tissue during routine hospital scans.
 
-Only configurations passing all four checks return `DIRECTIONAL_DBS_VTA_PASS`. Any failure returns `DIRECTIONAL_DBS_SPILLOVER_BLOCK`, triggers the `bci-physics-fail-closed` policy gate, logs a SHA-256 entry in the audit ledger, and queues a high-severity review item. Regulatory tracking targets Class III `FDA 21 CFR 812 (IDE / PMA)`, `ISO 14708-3`, `ASTM F2182` (3-Tesla MRI conditional safety), `IEC 62304 Class C`, and `CBraMod` under a Predetermined Change Control Plan.
+## 3. Directional brain wires already help Parkinson's patients today, yet matching computer models to each shifting brain remains hard
 
-## 3. Where current research stands and what still blocks clinical adoption
+Commercial directional deep brain wires with separate current controls are already FDA-approved and widely implanted for Parkinson's disease and essential tremor. SteerDBS Neuro itself is an untested design concept and software checker: no physical wire, chest battery unit, hardware shutoff, or clinic tablet has been built, and no animal or human testing has occurred.
 
-Commercial directional deep brain stimulation leads with multiple independent current control are already approved and widely implanted for Parkinson's disease and essential tremor. SteerDBS Neuro is an untested design concept and software verifier: no physical lead, chest pulse generator, hardware cut-off, or clinical tablet has been built, and no animal or human testing has taken place.
-
-Three practical obstacles still constrain automated safety-bounded steering across the field: accurately registering post-operative brain scans to millimeter-scale subcortical anatomy despite brain shift during surgery; proving that computational VTA models match real individual tissue conductivity; and validating that automated programming constraints reduce clinic tuning time without locking clinicians out of effective custom settings.
+Three practical obstacles still limit automated safety-bounded steering across the field: lining up post-surgery brain scans to millimeter-scale targets after the brain shifts slightly during surgery, proving that computer models of electric spread match each person's real tissue, and showing that strict automatic limits cut clinic tuning time without locking doctors out of custom settings that help a specific patient.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **ASTM F2182:** A standard test method for measuring how much an implanted medical device heats up inside a magnetic resonance imaging (MRI) scanner.
-- **CBraMod:** A neural foundation software model referenced by the studio for decoding brain signal patterns.
-- **Deep brain stimulation (DBS):** A surgical therapy in which thin electrode leads placed deep inside the brain deliver controlled electrical pulses from a chest battery unit.
-- **Directional segmented lead:** A brain stimulation wire whose metal contacts are split into separate radial panels so electrical current can be pushed toward one side instead of evenly in a full circle.
-- **Dysarthria:** Slurred, slowed, or difficult speech caused by unintended electrical stimulation of nearby motor nerve fibers.
-- **Globus pallidus internus (GPi):** A deep brain structure involved in regulating voluntary movement, commonly targeted in deep brain stimulation.
-- **Internal capsule:** A tightly packed white-matter pathway next to deep movement nuclei that carries nerve signals for speech and muscle control.
-- **ISO 14708-3:** The international safety standard governing active implantable neurostimulators.
-- **Multiple independent current control (MICC):** Hardware circuitry that gives each electrode contact its own dedicated current source so current can be divided precisely across segments.
-- **Parkinson's disease:** A progressive movement disorder that causes tremor, muscle stiffness, and slowed motion.
-- **Subthalamic nucleus (STN):** A small, lens-shaped structure deep in the brain that is the primary stimulation target for relieving Parkinson's motor symptoms.
-- **Therapeutic window:** The electrical current range between the lowest setting that relieves symptoms and the lowest setting that causes an unwanted side effect.
-- **Volume of Tissue Activated (VTA):** A three-dimensional mathematical estimate of the exact region of brain tissue excited by a given electrical stimulation setting.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
-- **MRI:** Magnetic resonance imaging — a hospital scanner using strong magnets and radio waves that can dangerously heat metal implants if they are not tested.
+- **Deep brain stimulation:** A surgical treatment in which thin wires placed deep inside the brain deliver steady electrical pulses from a battery under the chest skin.
+- **Essential tremor:** A nerve condition that causes steady, involuntary shaking, most often in the hands.
+- **FDA:** The U.S. Food and Drug Administration, the government agency that reviews safety and patient evidence before a medical device can be sold.
+- **Milliamp:** One thousandth of an amp, the standard unit used to measure electrical current in deep brain stimulation.
+- **MRI:** Magnetic resonance imaging, a hospital scanner that uses strong magnets and radio waves and can heat metal implants if they are not tested.
+- **Parkinson's disease:** A progressive nerve disorder that causes shaking, stiff muscles, and slowed movement.
+- **Tesla:** A unit measuring magnetic field strength; most modern hospital MRI scanners operate at 1.5 or 3 Tesla.

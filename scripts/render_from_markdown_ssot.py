@@ -31,6 +31,14 @@ def _md_inline(s: str) -> str:
     return esc
 
 
+def _extract_h2_title(md_text: str, heading_prefix: str, fallback: str) -> str:
+    m = re.search(rf"^##\s+{re.escape(heading_prefix)}(.+)$", md_text, re.M)
+    if not m:
+        return fallback
+    title = m.group(1).strip()
+    return title if len(title) >= 15 else fallback
+
+
 def _extract_bullets(md_text: str, heading_prefix: str) -> List[str]:
     m = re.search(rf"^##\s+{re.escape(heading_prefix)}.*$", md_text, re.M)
     if not m:
@@ -354,9 +362,10 @@ def _sync_whitepaper_and_61_surveys_from_md() -> Tuple[bool, int, int, int]:
         txt = mdf.read_text(encoding="utf-8")
         whys = _extract_bullets(txt, "1. ")
         defs = _extract_bullets(txt, "Plain Definitions")
+        h1_aha = _extract_h2_title(txt, "1. ", "Why this physical problem stops most brain devices from working")
 
         s_block = (
-            '<h2>5. Why this engineering problem happens, explained step by step from the ground up</h2>\n'
+            f'<h2>5. {_e(h1_aha)}</h2>\n'
             '<ul style="list-style:none;padding:0;display:grid;gap:10px">'
             + "".join(f'<li style="background:#fbf8f2;border:1px solid #d8ccb9;border-left:4px solid #9b4019;border-radius:8px;padding:12px 14px">{w}</li>' for w in whys)
             + '</ul>\n'
@@ -365,12 +374,24 @@ def _sync_whitepaper_and_61_surveys_from_md() -> Tuple[bool, int, int, int]:
             + "".join(f"<li>{d}</li>" for d in defs)
             + "</ul>"
         )
-        if _inject_ssot_block(DOCS / "research" / f"{slug}.html", "NF_MD_SSOT", s_block):
+        res_path = DOCS / "research" / f"{slug}.html"
+        if res_path.is_file():
+            # Remove made-up internal patent score headlines (e.g. "holds 64/100 open patent white space")
+            rtxt = res_path.read_text(encoding="utf-8", errors="ignore")
+            h3_aha = _extract_h2_title(txt, "3. ", "What works in published studies today and what still blocks patients")
+            rtxt = re.sub(
+                r"<h2>1\. [^<]*?holds \d+/100 open patent white space[^<]*?</h2>",
+                f"<h2>1. {_e(h3_aha)}</h2>",
+                rtxt,
+                count=1,
+            )
+            res_path.write_text(rtxt, encoding="utf-8")
+        if _inject_ssot_block(res_path, "NF_MD_SSOT", s_block):
             n_surveys += 1
 
         p_block = (
             '<section style="margin-top:32px;padding-top:20px;border-top:1.5px solid #d8ccb9" aria-label="Step-by-step breakdown">\n'
-            '<h2>Why this engineering problem happens, explained step by step from the ground up</h2>\n'
+            f'<h2>{_e(h1_aha)}</h2>\n'
             '<ul style="list-style:none;padding:0;display:grid;gap:10px">'
             + "".join(f'<li style="background:#fbf8f2;border:1px solid #d8ccb9;border-left:4px solid #9b4019;border-radius:8px;padding:12px 14px">{w}</li>' for w in whys)
             + '</ul>\n'
@@ -383,9 +404,9 @@ def _sync_whitepaper_and_61_surveys_from_md() -> Tuple[bool, int, int, int]:
             n_papers += 1
 
         d_block = (
-            '<section class="hk-slide" data-hk-scope data-speaker-note="Walk through the five why-questions step by step so every reader follows why this problem happens and why our strict safety check prevents late rework.">\n'
-            '<p class="hk-kicker">STEP-BY-STEP CAUSE &amp; PLAIN WORD LIST</p>\n'
-            '<h2 class="hk-slide__head">Why this problem happens step by step and what each word means</h2>\n'
+            '<section class="hk-slide" data-hk-scope data-speaker-note="Walk through the five why-questions step by step so every reader follows why this problem happens and what physical limit decides safety.">\n'
+            '<p class="hk-kicker">WHY THIS HAPPENS &amp; WORD LIST</p>\n'
+            f'<h2 class="hk-slide__head">{_e(h1_aha)}</h2>\n'
             '<div class="hk-slide__body">\n'
             '<div><ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:13px">'
             + "".join(f"<li>{w}</li>" for w in whys)
@@ -446,11 +467,12 @@ def _sync_15_hardware_landings_from_md() -> int:
         txt = mdf.read_text(encoding="utf-8")
         whys = _extract_bullets(txt, "1. ")
         defs = _extract_bullets(txt, "Plain Definitions")
+        h1_aha = _extract_h2_title(txt, "1. ", "Why this physical problem stops most brain devices from working")
         block = (
             '<section data-ssot="content/startups/' + _e(slug) + '.md" aria-label="Step-by-step engineering breakdown" '
             'style="max-width:960px;margin:32px auto;padding:24px;background:#fbf8f2;border:1px solid #d8ccb9;border-radius:10px;color:#211a16">\n'
-            '  <p style="margin:0 0 6px;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9b4019">STEP-BY-STEP CAUSE &amp; SAFETY CHECKS</p>\n'
-            '  <h2 style="margin:0 0 12px;font-size:22px;color:#2a1f19">Five questions explaining the physical problem and our safety checks</h2>\n'
+            '  <p style="margin:0 0 6px;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9b4019">WHY THIS PROBLEM IS HARD</p>\n'
+            f'  <h2 style="margin:0 0 12px;font-size:22px;color:#2a1f19">{_e(h1_aha)}</h2>\n'
             '  <ul style="list-style:none;padding:0;margin:0 0 18px;display:grid;gap:10px">'
             + "".join(f'<li style="background:#f4ede1;border:1px solid #d8ccb9;border-left:4px solid #9b4019;border-radius:8px;padding:12px 14px;font-size:15px">{w}</li>' for w in whys)
             + '</ul>\n'
@@ -510,6 +532,9 @@ def _render_46_software_landings_from_md() -> int:
         limits = _extract_section_text(txt, "2. ")
         research = _extract_section_text(txt, "3. ")
         defs = _extract_bullets(txt, "Plain Definitions")
+        h1_aha = _extract_h2_title(txt, "1. ", "Why this medical and engineering problem stops teams today")
+        h2_aha = _extract_h2_title(txt, "2. ", "Exact safety and accuracy limits checked before release")
+        h3_aha = _extract_h2_title(txt, "3. ", "Where current practice stands and what still blocks hospital adoption")
 
         why_li = "".join(f'<li>{w}</li>' for w in whys)
         lim_li = "".join(f'<li>{x}</li>' for x in limits[:8])
@@ -568,17 +593,17 @@ footer{{max-width:960px;margin:0 auto;padding:0 18px 40px;font-family:system-ui,
   </div>
 
   <section aria-label="Step-by-step why questions">
-    <h2>1. Five questions explaining the medical or engineering problem</h2>
+    <h2>1. {_e(h1_aha)}</h2>
     <ul class="whys">{why_li}</ul>
   </section>
 
   <section aria-label="Checked safety and compliance limits">
-    <h2>2. Exact engineering, clinical, and regulatory limits checked before pass</h2>
+    <h2>2. {_e(h2_aha)}</h2>
     <div class="card"><ul class="limits">{lim_li}</ul></div>
   </section>
 
   <section aria-label="Research state and adoption barriers">
-    <h2>3. Where current practice stands and what still blocks hospital adoption</h2>
+    <h2>3. {_e(h3_aha)}</h2>
     <div class="card">{res_p}</div>
   </section>
 
@@ -647,7 +672,28 @@ def _sync_61_lean_briefs_from_md() -> int:
         whys = _extract_bullets(txt, "1. ")
         limits = _extract_section_text(txt, "2. ")
         defs = _extract_bullets(txt, "Plain Definitions")
+        h1_aha = _extract_h2_title(txt, "1. ", "Why this medical and engineering problem stops teams today")
+        h2_aha = _extract_h2_title(txt, "2. ", "Exact physical and safety limits checked before anything is built")
         raw = lean_path.read_text(encoding="utf-8", errors="ignore")
+        # Replace robotic cliché Lean Brief headlines with real Aha insight headlines
+        raw = re.sub(
+            r"<h2>1\. [^<]*?replaces manual spreadsheet checks[^<]*?</h2>",
+            f"<h2>1. {_e(h1_aha)}</h2>",
+            raw,
+            count=1,
+        )
+        raw = re.sub(
+            r"<h2>2\. Fourteen-day buyer test validates demand with 10 real teams before writing extra features</h2>",
+            "<h2>2. How we test whether real teams will use this before building more software</h2>",
+            raw,
+            count=1,
+        )
+        raw = re.sub(
+            r"<h2>4\. Five concrete technical, regulatory, and adoption risks have fixed verification budgets to retire them</h2>",
+            "<h2>4. What could still go wrong and how each risk is tested early</h2>",
+            raw,
+            count=1,
+        )
         if whys:
             first_why_clean = re.sub(r"^<strong>Why\s*1[^<]*</strong>\s*", "", whys[0]).strip()
             raw = re.sub(
@@ -660,7 +706,7 @@ def _sync_61_lean_briefs_from_md() -> int:
             first_lim = limits[0]
             raw = re.sub(
                 r"(<h3>What our tool does</h3>\s*<p>)Takes real numbers through the browser or.*?(</p>)",
-                lambda m: m.group(1) + first_lim + " Outputs a signed SHA-256 verification receipt on every run." + m.group(2),
+                lambda m: m.group(1) + first_lim + m.group(2),
                 raw,
                 count=1,
                 flags=re.S,
@@ -668,7 +714,7 @@ def _sync_61_lean_briefs_from_md() -> int:
         lean_path.write_text(raw, encoding="utf-8")
         lean_block = (
             '<section data-ssot="content/startups/' + _e(slug) + '.md" style="margin-top:28px" aria-label="Step-by-step cause and word list">\n'
-            '  <h2>6. Why this engineering problem happens, explained step by step from the ground up</h2>\n'
+            f'  <h2>6. {_e(h2_aha)}</h2>\n'
             '  <ul style="list-style:none;padding:0;display:grid;gap:10px">'
             + "".join(f'<li style="background:#fbf8f2;border:1px solid #d8ccb9;border-left:4px solid #9b4019;border-radius:8px;padding:12px 14px">{w}</li>' for w in whys)
             + '</ul>\n'

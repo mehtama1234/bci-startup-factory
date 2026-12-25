@@ -1,45 +1,34 @@
 # CortexFilm Studio
 
 > **Category:** Hardware Engineering Studio
-> **Summary:** Thin-film polyimide subdural micro-ECoG array design that conforms to cortical folds for intraoperative speech and motor mapping without penetrating brain tissue.
-> **Primary API Endpoint:** `POST /api/physics/evaluate`
+> **Summary:** An ultra-thin flexible plastic sheet of tiny metal sensors designed to drape gently over the brain's folds during surgery to map speech and movement without poking into brain tissue.
 > **Live Path:** `/apps/cortexfilm-studio`
 
-## 1. Step-by-step questions on why rigid surgical grids miss speech boundaries and why thin-film ECoG needs strict mechanical checks
+## 1. Making a brain-mapping sheet half as thick makes it eight times softer, letting it drape into brain folds without bruising tissue
 
-- **Why 1 — Why do neurosurgeons struggle to map speech and movement boundaries accurately during epilepsy and tumor operations?** Standard clinical electrocorticography (ECoG) grids use thick silicone sheets with wide, coarsely spaced metal discs that bridge across the curved folds (gyri and sulci) of the brain rather than resting flush against the tissue.
-- **Why 2 — Why does bridging across cortical folds degrade surgical mapping quality?** When an electrode contact floats over a fold filled with cerebrospinal fluid instead of touching the cortex, electrical signals smear across neighboring regions and lose high-frequency detail needed to pinpoint exact speech and motor edges.
-- **Why 3 — Why not simply push a thicker grid harder onto the brain or insert penetrating needles?** Pressing a stiff sheet against the brain compresses surface blood vessels and risks tissue bruising, while inserting penetrating needle arrays causes bleeding and local neural damage that is unacceptable during a temporary mapping procedure.
-- **Why 4 — Why is making the film thinner not enough by itself?** Reducing film thickness improves conformability dramatically because bending stiffness scales with the cube of thickness, but shrinking electrode contacts too far drives electrical impedance up above the amplifier noise floor, and spacing contacts too far apart misses millimeter-scale cortical columns.
-- **Why 5 — Why does CortexFilm Studio couple Kirchhoff plate mechanics, electrode impedance, and spatial Nyquist sampling in one hard-stop gate?** A surgical thin-film array only works if three physical constraints hold simultaneously: the polyimide sheet must bend gently onto cortical folds without compressing tissue, each platinum-iridium or PEDOT contact must maintain low impedance, and contact spacing must sample high-gamma brain signals without spatial aliasing.
+- **Why 1 — Why do brain surgeons struggle to find exact speech and movement borders during tumor and epilepsy operations?** Standard hospital brain-mapping grids are made from thick silicone sheets with wide, far-apart metal discs. Because the sheet is stiff, it bridges over the curved ridges and grooves of the brain instead of lying flat against the tissue.
+- **Why 2 — Why does a grid floating over a brain groove blur the surgical map?** Clear brain fluid collects in the gap between a floating metal disc and the folded tissue underneath. That fluid spreads electrical signals sideways, smearing neighboring brain areas together and washing out the fast signals surgeons need to pinpoint exact speech edges.
+- **Why 3 — Why not press a stiff sheet harder onto the brain or poke thin needles in instead?** Pushing a rigid sheet down onto the brain pinches delicate surface blood vessels and risks bruising healthy tissue. Poking tiny needles into the brain causes small bleeds and local cell damage that is unacceptable for a temporary mapping check.
+- **Why 4 — Why is making the plastic sheet thinner not enough by itself?** Bending stiffness drops with the cube of thickness, so cutting a sheet's thickness in half makes it eight times easier to bend into tight brain folds. However, if engineers also shrink the metal sensor pads too far, electrical resistance climbs and buries the signal in static, while spacing the pads too far apart misses millimeter-wide speech patches.
+- **Why 5 — Why does CortexFilm Studio check sheet stiffness, electrical resistance, and sensor spacing together?** A surface mapping sheet only works in the operating room when all three physical rules hold at the same time: the flexible plastic must drape gently without pressing on vessels, each metal contact must keep static low, and the contacts must sit close enough together to capture fine speech boundaries cleanly.
 
-## 2. Exact physical and regulatory limits verified by CortexFilm Studio
+## 2. Three strict size and spacing limits govern whether an ultra-thin sheet hears sharp speech boundaries or static
 
-`POST /api/physics/evaluate` validates positive finite geometry inputs (returning HTTP `400` on invalid values) and invokes `evaluate_ecog_surface_array`. Default studio parameters are `film_thickness_um = 12.0`, `electrode_diameter_um = 50.0`, `site_pitch_um = 400.0`, and polyimide `youngs_modulus_gpa = 2.8` (Poisson's ratio `0.34`).
+Every flexible brain-sheet layout checked by CortexFilm Studio must satisfy three physical ceilings at once. A typical design uses a `12`-micron thick flexible plastic sheet (roughly one-fifth the width of a human hair), `50`-micron wide metal contacts, and `400`-micron (`0.4`-millimeter) spacing from one contact center to the next.
 
-- **Kirchhoff plate bending stiffness and thickness ceiling:** Bending stiffness per unit width is calculated as `D = E * h^3 / (12 * (1 - nu^2))`. Film thickness must remain at or below `25.0 um`; thicker films fail the non-compressive subdural conformability gate.
-- **Electrode site impedance limit:** Approximate 1 kHz thin-film site impedance is computed inversely to contact area as `Z_kOhm = 45000.0 / (pi * (d / 2)^2)`. Impedance must remain at or below `150.0 kOhm` to stay under the micro-ECoG recording noise floor (at the `50.0 um` default diameter, estimated impedance is `22.92 kOhm`).
-- **High-gamma spatial Nyquist sampling:** Because cortical high-gamma (`70-150 Hz`) activity has a spatial correlation length of `1-2 mm`, center-to-center `site_pitch_um` must remain at or below `1000.0 um` (`1.0 mm`) to pass `high_gamma_nyquist_ok`.
-- **Hard-stop governance and regulatory pathway:** Any parameter violation trips `bci-physics-fail-closed`, enqueues a high-severity item in `HitlQueue`, and logs a SHA-256 record to `AuditLedger`. Regulatory planning targets a phased `Class II 510(k)` intraoperative clearance (single-operation use, removed before closing) followed by a `Class III 21 CFR 812 IDE` for chronic implants, tracked against `ISO 10993-1` and `IEC 62304 Class C`.
+- **Sheet thickness ceiling:** The flexible plastic film must be `25.0` microns thick or less. Thicker sheets become too stiff to drape smoothly into curved brain folds without pressing on surface blood vessels.
+- **Contact electrical resistance ceiling:** At `1,000` cycles per second, each metal sensor contact must stay at or below `150.0` kilo-ohms of electrical resistance so electronic static does not drown out faint brain waves. Smaller contacts have higher resistance; a `50`-micron wide contact lands safely near `23` kilo-ohms.
+- **Contact spacing ceiling for fast speech signals:** Fast brain signals tied to speech and movement (`70` to `150` cycles per second) change noticeably across just `1` to `2` millimeters of brain surface. Contacts must sit no more than `1.0` millimeter (`1,000` microns) apart center-to-center so fine speech borders are never missed or blurred.
+- **Phased safety approval path:** A temporary sheet used only during one surgery and removed before closing the skull follows a shorter FDA clearance path, whereas a sheet meant to stay implanted long term requires full high-risk human trial approval and long-term material safety testing.
 
-## 3. Where current research stands and what still blocks clinical adoption
+## 3. Ultra-thin surface sheets already map speech in operating rooms, yet handling a 12-micron film without tearing it remains hard
 
-Published human studies and FDA 510(k) clearances for temporary high-density thin-film surface arrays (such as Precision Neuroscience's Layer 7 Cortical Interface) demonstrate that ultra-thin polyimide grids can record high-resolution speech and motor signals from the cortical surface without penetrating parenchyma. For CortexFilm Studio, no physical film, sterile pack, or bedside cart has been manufactured yet. Key hurdles ahead include proving mechanical durability during surgical handling so a 12-micron sheet does not tear or fold on itself, verifying real-world impedance stability in blood and cerebrospinal fluid, and demonstrating in clinical studies that passive recording maps functional boundaries as reliably as direct electrical stimulation.
+Published human studies and FDA clearances for temporary high-density thin-film sheets (such as Precision Neuroscience's Layer 7 brain sheet) have already proven that ultra-thin plastic grids can record sharp speech and movement signals from the brain's surface without poking into tissue. CortexFilm Studio itself has not manufactured a physical sheet, sterile surgical pack, or bedside cart yet. Real-world hurdles ahead include making sure a `12`-micron sheet is tough enough that surgeons can place and remove it without tearing or folding it onto itself, proving that electrical resistance stays steady when bathed in blood and brain fluid, and showing in clinical trials that passive listening maps speech borders as reliably as direct electrical pulsing.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
-- **510(k) clearance:** An FDA regulatory pathway for Class II medical devices showing that a new device is substantially equivalent in safety and effectiveness to a legally marketed predicate device.
-- **Cerebrospinal fluid (CSF):** The clear liquid surrounding the brain and spinal cord that cushions tissue and carries electrical currents away if electrodes do not sit flush.
-- **Electrocorticography (ECoG):** Recording electrical brain activity directly from the surface of the cerebral cortex using a sheet of metal contacts.
-- **Gyri and sulci:** The raised ridges (gyri) and recessed grooves (sulci) that form the folded surface of the human brain.
-- **High-gamma activity (70-150 Hz):** Fast electrical brain waves tightly linked to local neuron firing during speech, movement, and sensory processing.
-- **Impedance:** The opposition an electrode contact presents to alternating electrical current, measured in kilo-ohms (`kOhm`); higher impedance introduces more thermal noise.
-- **Kirchhoff plate bending stiffness:** A mechanical measure of how hard it is to bend a thin sheet, which grows with the cube of thickness.
-- **Nyquist sampling:** Measuring a signal at spacing fine enough (at least twice per cycle) to capture its true detail without distortion or aliasing.
-- **Parenchyma:** The functional neural tissue of the brain itself, as opposed to its outer protective membranes.
-- **PEDOT and Platinum-Iridium (PtIr):** Conductive electrode coatings used on thin-film brain interfaces to keep electrical impedance low while remaining safe in tissue.
-- **Polyimide:** A flexible, heat-resistant, biocompatible polymer used to manufacture ultra-thin microelectronic films.
-- **Subdural:** Positioned directly on the brain surface beneath the dura mater, the tough outer membrane covering the brain.
-- **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
-- **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.
-- **SHA-256:** A 64-character mathematical fingerprint computed from a file or check result; changing even one digit produces a completely different fingerprint.
+- **Brain fluid (cerebrospinal fluid):** The clear liquid that surrounds and cushions the brain and spinal cord.
+- **FDA:** U.S. Food and Drug Administration, the government agency that reviews safety and human trial evidence before a medical device can be sold in the United States.
+- **Kilo-ohm:** A standard unit measuring how strongly a metal contact resists electrical current; higher resistance adds more electronic static.
+- **Micron:** One-thousandth of a millimeter; a typical human hair is roughly `60` to `80` microns wide.
+- **Polyimide:** A strong, flexible, heat-resistant plastic widely used to build ultra-thin medical electronics.
