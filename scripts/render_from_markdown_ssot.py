@@ -199,16 +199,39 @@ def _inject_ssot_block(html_path: Path, block_marker: str, block_html: str) -> b
     return True
 
 
+def _extract_section_text(md_text: str, heading_prefix: str) -> List[str]:
+    m = re.search(rf"^##\s+{re.escape(heading_prefix)}.*$", md_text, re.M)
+    if not m:
+        return []
+    rest = md_text[m.end():]
+    nxt = re.search(r"^##\s+", rest, re.M)
+    block = rest[: nxt.start()] if nxt else rest
+    paras: List[str] = []
+    for ln in block.splitlines():
+        ln = ln.strip()
+        if not ln:
+            continue
+        if ln.startswith("- "):
+            paras.append(_md_inline(ln[2:].strip()))
+        else:
+            paras.append(_md_inline(ln))
+    return paras
+
+
 def _build_fleet_hub_deck_and_paper() -> None:
     mdf = CONTENT / "startups" / "fleet-hub.md"
     txt = mdf.read_text(encoding="utf-8")
     whys = _extract_bullets(txt, "1. Deep five-whys")
+    limits = _extract_section_text(txt, "2. ")
+    research = _extract_section_text(txt, "3. ")
     defs = _extract_bullets(txt, "Plain Definitions")
     m_sum = re.search(r"\*\*Summary:\*\*\s*(.+)$", txt, re.M)
     summary = m_sum.group(1).strip() if m_sum else "Unified command hub monitoring health, billing, receipts, and verification across all 61 NeuroForge services."
 
     # 1. docs/papers/fleet-hub.html
     paper_path = DOCS / "papers" / "fleet-hub.html"
+    limits_html = "".join(f"<li>{x}</li>" for x in limits) if limits else "<li>Enforces 1 MB body cap, 0 to 100,000 account bounds, and positive ARR/gross-profit checks on <code>POST /api/fleet/simulate-arr</code>.</li>"
+    research_html = "".join(f"<p>{x}</p>" for x in research) if research else "<p>Consolidates live health, billing, and SHA-256 receipt verification across all 61 standalone NeuroForge services.</p>"
     paper_html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -221,25 +244,31 @@ def _build_fleet_hub_deck_and_paper() -> None:
 *{{box-sizing:border-box}}
 body{{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.6}}
 header{{background:var(--espresso);color:#fbf8f2;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}}
-header a{{color:#fbf8f2;text-decoration:none;font-family:system-ui,sans-serif;font-size:13px;padding:8px 12px;border:1px solid rgba(251,248,242,.3);border-radius:6px}}
+header a{{color:#fbf8f2;text-decoration:none;font-family:system-ui,sans-serif;font-size:13px;padding:8px 12px;border:1px solid rgba(251,248,242,.3);border-radius:6px;min-height:44px;display:inline-flex;align-items:center}}
 main{{max-width:940px;margin:0 auto;padding:28px 18px 64px}}
 .kicker{{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--rust);font-weight:700}}
 h1{{margin:8px 0 12px;font-size:clamp(26px,4vw,38px);color:var(--espresso)}}
 h2{{margin:28px 0 10px;font-size:22px;color:var(--espresso);border-bottom:1px solid var(--line);padding-bottom:6px}}
 p.lead{{font-size:18px;color:var(--muted);margin:0 0 18px}}
+.card{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:14px 0}}
+ul.limits{{padding-left:20px;display:grid;gap:8px;font-size:15px}}
 </style>
 </head>
 <body>
 <header>
   <div><strong>Fleet Hub</strong> &middot; White Paper</div>
-  <nav style="display:flex;gap:8px"><a href="../decks/fleet-hub.html">Slide Deck</a><a href="../lean/fleet-hub.html">Lean Brief</a><a href="../research/fleet-hub.html">SOTA Survey</a></nav>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px"><a href="/products/fleet-hub/landing">Landing Page</a><a href="../decks/fleet-hub.html">Slide Deck</a><a href="../lean/fleet-hub.html">Lean Brief</a><a href="../research/fleet-hub.html">SOTA Survey</a></nav>
 </header>
 <main>
-  <div class="kicker">PLATFORM CONTROL PLANE &middot; FLEET-HUB</div>
+  <div class="kicker">PLATFORM CONTROL PLANE &middot; SOURCE: content/startups/fleet-hub.md</div>
   <h1>Fleet Hub: Unified Health, Receipt Verification, and Metering Across All 61 Startups</h1>
   <p class="lead">{_e(summary)}</p>
   <h2>1. Fleet Hub aggregates live health, signed receipts, and usage metering across 61 standalone services</h2>
   <p>Operating 61 independent brain-computer interface engineering studios and clinical software tools requires one central health, billing, and cryptographic receipt verification hub so operators detect failures immediately and prove audit readiness.</p>
+  <h2>2. Exact engineering and commercial limits verified by Fleet Hub before every release</h2>
+  <div class="card"><ul class="limits">{limits_html}</ul></div>
+  <h2>3. Current industry state and remaining barriers to multi-product clinical fleet operations</h2>
+  <div class="card">{research_html}</div>
 </main>
 </body>
 </html>
@@ -264,7 +293,7 @@ p.lead{{font-size:18px;color:var(--muted);margin:0 0 18px}}
 <body>
 <header class="hk-appbar" style="position:sticky;top:0;z-index:40;background:#2a1f19;color:#fbf8f2;padding:10px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
   <div style="font:700 14px/1.2 system-ui,sans-serif">Fleet Hub &middot; Platform Control Plane Deck</div>
-  <nav style="display:flex;gap:8px;font:600 13px/1 system-ui,sans-serif"><a href="../papers/fleet-hub.html" style="color:#fbf8f2;text-decoration:none;padding:8px 10px;border:1px solid rgba(251,248,242,.3);border-radius:6px">White Paper</a><a href="../lean/fleet-hub.html" style="color:#fbf8f2;text-decoration:none;padding:8px 10px;border:1px solid rgba(251,248,242,.3);border-radius:6px">Lean Brief</a></nav>
+  <nav style="display:flex;gap:8px;font:600 13px/1 system-ui,sans-serif"><a href="../papers/fleet-hub.html" style="color:#fbf8f2;text-decoration:none;padding:8px 10px;border:1px solid rgba(251,248,242,.3);border-radius:6px">White Paper</a><a href="../lean/fleet-hub.html" style="color:#fbf8f2;text-decoration:none;padding:8px 10px;border:1px solid rgba(251,248,242,.3);border-radius:6px">Lean Brief</a><a href="../research/fleet-hub.html" style="color:#fbf8f2;text-decoration:none;padding:8px 10px;border:1px solid rgba(251,248,242,.3);border-radius:6px">SOTA Survey</a></nav>
 </header>
 <main class="hk-deck">
   <section class="hk-slide hk-slide--title" data-hk-scope data-speaker-note="Introduce Fleet Hub as the single operational control plane monitoring health, usage, and SHA-256 receipts across all 61 NeuroForge products.">
@@ -272,7 +301,21 @@ p.lead{{font-size:18px;color:var(--muted);margin:0 0 18px}}
     <h1 class="hk-slide__head">Fleet Hub: One Control Plane for 61 Verified NeuroForge Services</h1>
     <p class="hk-slide__lede">{_e(summary)}</p>
     <p class="hk-slide__foot">Press P for presenter notes and timers.</p>
-    <p class="hk-slide__plate">01 <span>/ 02</span></p>
+    <p class="hk-slide__plate">01 <span>/ 04</span></p>
+  </section>
+  <section class="hk-slide" data-hk-scope data-speaker-note="Explain the exact fail-closed limits enforced by Fleet Hub on every ARR and fleet telemetry run.">
+    <p class="hk-kicker">VERIFIED LIMITS &middot; SOURCE: content/startups/fleet-hub.md</p>
+    <h2 class="hk-slide__head">Exact operational and financial verification limits enforced fail-closed</h2>
+    <div class="hk-slide__body"><ul style="font-size:14px;display:grid;gap:8px">{limits_html}</ul></div>
+    <p class="hk-slide__foot">Live endpoint: <code>POST /api/fleet/simulate-arr</code> on port <code>8300</code>.</p>
+    <p class="hk-slide__plate">02 <span>/ 04</span></p>
+  </section>
+  <section class="hk-slide" data-hk-scope data-speaker-note="Summarize current fleet operations practice and what still blocks clinical multi-service adoption.">
+    <p class="hk-kicker">INDUSTRY STATE &middot; FLEET OPERATIONS</p>
+    <h2 class="hk-slide__head">Where multi-product medical software operations stand today</h2>
+    <div class="hk-slide__body" style="font-size:14px">{research_html}</div>
+    <p class="hk-slide__foot">Zero external database required; signed SQLite receipts across all 61 services.</p>
+    <p class="hk-slide__plate">03 <span>/ 04</span></p>
   </section>
 </main>
 <script>document.documentElement.classList.add('hk-js');</script>
@@ -440,6 +483,159 @@ def _sync_15_hardware_landings_from_md() -> int:
     return n_landings
 
 
+def _render_46_software_landings_from_md() -> int:
+    n_sw = 0
+    for prod_dir in sorted((ROOT / "products").iterdir()):
+        if not prod_dir.is_dir() or not (prod_dir / "server.py").is_file():
+            continue
+        slug = prod_dir.name
+        mdf = CONTENT / "startups" / f"{slug}.md"
+        if not mdf.is_file():
+            continue
+        txt = mdf.read_text(encoding="utf-8")
+        m_h1 = re.search(r"^#\s+(.+)$", txt, re.M)
+        title = m_h1.group(1).strip() if m_h1 else slug
+        m_sum = re.search(r"\*\*Summary:\*\*\s*(.+)$", txt, re.M)
+        summary = m_sum.group(1).strip() if m_sum else ""
+        if not summary:
+            # fall back to first non-empty paragraph in README.md
+            rm = prod_dir / "README.md"
+            if rm.is_file():
+                for ln in rm.read_text(encoding="utf-8").splitlines()[1:]:
+                    s = ln.strip()
+                    if s and not s.startswith("#"):
+                        summary = s
+                        break
+        whys = _extract_bullets(txt, "1. Deep five-whys")
+        limits = _extract_section_text(txt, "2. ")
+        research = _extract_section_text(txt, "3. ")
+        defs = _extract_bullets(txt, "Plain Definitions")
+
+        why_li = "".join(f'<li>{w}</li>' for w in whys)
+        lim_li = "".join(f'<li>{x}</li>' for x in limits[:8])
+        res_p = "".join(f'<p>{x}</p>' for x in research[:4])
+        def_li = "".join(f'<li>{d}</li>' for d in defs[:8])
+
+        landing_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{_e(title)} — Landing Page</title>
+<meta name="description" content="{_e(summary[:220])}">
+<style>
+:root{{--bg:#f4ede1;--card:#fbf8f2;--ink:#211a16;--espresso:#2a1f19;--muted:#5c4b40;--line:#d8ccb9;--rust:#9b4019;--rust-soft:#f3e1d6}}
+*{{box-sizing:border-box}}
+body{{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.6}}
+header.top{{background:var(--espresso);color:#fbf8f2;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}}
+header.top a{{color:#fbf8f2;text-decoration:none;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;padding:8px 12px;border:1px solid rgba(251,248,242,.3);border-radius:6px;min-height:44px;display:inline-flex;align-items:center}}
+header.top a.cta{{background:var(--rust);border-color:var(--rust);font-weight:700}}
+main{{max-width:960px;margin:0 auto;padding:28px 18px 64px}}
+.kicker{{font-family:system-ui,-apple-system,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--rust);font-weight:700}}
+h1{{margin:8px 0 12px;font-size:clamp(28px,4vw,42px);line-height:1.15;color:var(--espresso)}}
+h2{{margin:30px 0 12px;font-size:22px;color:var(--espresso);border-bottom:1px solid var(--line);padding-bottom:6px}}
+p.lead{{font-size:18px;color:var(--muted);margin:0 0 20px}}
+.actions{{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px;font-family:system-ui,-apple-system,sans-serif}}
+.actions a{{padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card);color:var(--espresso)}}
+.actions a.primary{{background:var(--rust);color:#fbf8f2;border-color:var(--rust)}}
+ul.whys{{list-style:none;padding:0;margin:0;display:grid;gap:10px}}
+ul.whys li{{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--rust);border-radius:8px;padding:13px 15px;font-size:15px}}
+.card{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:14px 0}}
+ul.limits,ul.defs{{padding-left:20px;margin:0;display:grid;gap:8px;font-family:system-ui,-apple-system,sans-serif;font-size:14.5px}}
+footer{{max-width:960px;margin:0 auto;padding:0 18px 40px;font-family:system-ui,-apple-system,sans-serif;font-size:13px;color:var(--muted)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><strong>{_e(title)}</strong> &middot; Regulated BCI Software</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px" aria-label="Product navigation">
+    <a class="cta" href="/">Open live tool</a>
+    <a href="/docs/papers/{_e(slug)}.html">White paper</a>
+    <a href="/docs/decks/{_e(slug)}.html">Slide deck</a>
+    <a href="/docs/research/{_e(slug)}.html">SOTA &amp; patents</a>
+    <a href="/docs/lean/{_e(slug)}.html">Lean canvas</a>
+  </nav>
+</header>
+<main data-ssot="content/startups/{_e(slug)}.md">
+  <div class="kicker">SOFTWARE PRODUCT &middot; {_e(slug)} &middot; SOURCE: content/startups/{_e(slug)}.md</div>
+  <h1>{_e(title)}</h1>
+  <p class="lead">{_md_inline(summary)}</p>
+  <div class="actions">
+    <a class="primary" href="/">Run live verification tool</a>
+    <a href="#pilot-intake">Request 60-day pilot</a>
+    <a href="/openapi.json">OpenAPI 3.1 spec</a>
+    <a href="/llms.txt">Agent llms.txt</a>
+  </div>
+
+  <section aria-label="First-principles five whys">
+    <h2>1. Five why-questions explaining the clinical or engineering bottleneck</h2>
+    <ul class="whys">{why_li}</ul>
+  </section>
+
+  <section aria-label="Verified safety and compliance limits">
+    <h2>2. Exact engineering, clinical, and regulatory limits verified fail-closed</h2>
+    <div class="card"><ul class="limits">{lim_li}</ul></div>
+  </section>
+
+  <section aria-label="Research state and adoption barriers">
+    <h2>3. Where current practice stands and what still blocks hospital adoption</h2>
+    <div class="card">{res_p}</div>
+  </section>
+
+  <section aria-label="Plain term definitions">
+    <h2>4. Plain definitions for every technical and regulatory term on this page</h2>
+    <div class="card"><ul class="defs">{def_li}</ul></div>
+  </section>
+
+<!-- NF_PILOT_INTAKE_V1 -->
+<section id="pilot-intake" aria-label="Request a 60-day pilot" style="margin:36px 0;padding:24px;background:#fbf8f2;border:1px solid #d8ccb9;border-radius:10px;color:#211a16">
+  <h2 style="margin:0 0 8px;border:none;padding:0;font-size:22px;color:#2a1f19">Request a 60-day pilot for {_e(title)}</h2>
+  <p style="margin:0 0 14px;font-size:15px;color:#5c4b40">Leave your work email to run this verifier with your own real device or trial files, or read the <a href="/docs/lean/{_e(slug)}.html" style="color:#9b4019">Lean Canvas and 5-year plan</a>.</p>
+  <form id="nfPilotForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px" novalidate>
+    <input type="email" name="email" required aria-label="Work email" placeholder="name@organization.org" style="padding:10px 12px;border:1px solid #d8ccb9;border-radius:6px;min-height:44px;background:#fff;color:#211a16">
+    <input type="text" name="organization" aria-label="Organization" placeholder="Hospital, lab, or company" style="padding:10px 12px;border:1px solid #d8ccb9;border-radius:6px;min-height:44px;background:#fff;color:#211a16">
+    <select name="role" aria-label="Role" style="padding:10px 12px;border:1px solid #d8ccb9;border-radius:6px;min-height:44px;background:#fff;color:#211a16">
+      <option value="engineer">Engineer</option>
+      <option value="clinician">Clinician</option>
+      <option value="founder">Founder</option>
+      <option value="investor">Investor</option>
+      <option value="regulator">Regulatory / Quality</option>
+      <option value="hospital_buyer">Hospital Buyer</option>
+      <option value="researcher">Researcher</option>
+    </select>
+    <button type="submit" style="background:#9b4019;color:#fbf8f2;border:none;border-radius:6px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px">Request pilot</button>
+  </form>
+  <p id="nfPilotMsg" role="status" aria-live="polite" style="margin:10px 0 0;font-size:14px;color:#2a1f19"></p>
+</section>
+<script>
+(function(){{
+  var f = document.getElementById("nfPilotForm");
+  var m = document.getElementById("nfPilotMsg");
+  if(!f) return;
+  f.addEventListener("submit", function(e){{
+    e.preventDefault();
+    var fd = new FormData(f);
+    var p = {{ startup_slug: "{_e(slug)}", email: String(fd.get("email")||"").trim(), organization: String(fd.get("organization")||"").trim(), role: String(fd.get("role")||"engineer"), consent: true }};
+    fetch("/api/leads", {{ method:"POST", headers:{{"Content-Type":"application/json"}}, body: JSON.stringify(p) }})
+      .then(function(r){{ return r.json().then(function(d){{ return {{ok:r.ok, data:d}}; }}); }})
+      .then(function(res){{
+        m.textContent = res.ok ? ("Pilot request recorded (" + res.data.lead_id + ").") : ("Please enter a valid work email (" + (res.data.error || "invalid") + ").");
+        if(res.ok) f.reset();
+      }})
+      .catch(function(){{ m.textContent = "Start the local server to submit live pilot requests."; }});
+  }});
+}})();
+</script>
+</main>
+<footer>{_e(title)} &middot; NeuroForge OS regulated verification software. Canonical source: <code>content/startups/{_e(slug)}.md</code>.</footer>
+</body>
+</html>
+"""
+        (prod_dir / "landing.html").write_text(landing_html, encoding="utf-8")
+        n_sw += 1
+    return n_sw
+
+
 def _sync_61_lean_briefs_from_md() -> int:
     n_lean = 0
     for mdf in sorted((CONTENT / "startups").glob("*.md")):
@@ -449,18 +645,27 @@ def _sync_61_lean_briefs_from_md() -> int:
             continue
         txt = mdf.read_text(encoding="utf-8")
         whys = _extract_bullets(txt, "1. Deep five-whys")
+        limits = _extract_section_text(txt, "2. ")
         defs = _extract_bullets(txt, "Plain Definitions")
-        # Replace generic "What breaks today" copy with the startup's real Why 1 from canonical MD
         raw = lean_path.read_text(encoding="utf-8", errors="ignore")
         if whys:
             first_why_clean = re.sub(r"^<strong>Why\s*1[^<]*</strong>\s*", "", whys[0]).strip()
             raw = re.sub(
-                r"(<h3>What breaks today</h3>\s*<p>)(?:6 to 12 months of manual bench re-work[^<]*)(</p>)",
+                r"(<h3>What breaks today</h3>\s*<p>)(?:6 to 12 months of manual bench re-work[^<]*|Manual chart review, custom one-off scripts[^<]*)(</p>)",
                 lambda m: m.group(1) + first_why_clean + m.group(2),
                 raw,
                 count=1,
             )
-            lean_path.write_text(raw, encoding="utf-8")
+        if limits:
+            first_lim = limits[0]
+            raw = re.sub(
+                r"(<h3>What our tool does</h3>\s*<p>)Takes real numbers through the browser or.*?(</p>)",
+                lambda m: m.group(1) + first_lim + " Outputs a signed SHA-256 verification receipt on every run." + m.group(2),
+                raw,
+                count=1,
+                flags=re.S,
+            )
+        lean_path.write_text(raw, encoding="utf-8")
         lean_block = (
             '<section data-ssot="content/startups/' + _e(slug) + '.md" style="margin-top:28px" aria-label="First-principles five whys from canonical Markdown">\n'
             '  <h2>5. Deep five-whys root-cause breakdown pulled directly from canonical Markdown source</h2>\n'
@@ -506,6 +711,7 @@ def main() -> None:
     wp_ok, n_surveys, n_papers, n_decks = _sync_whitepaper_and_61_surveys_from_md()
     n_peers = _sync_23_peer_decks_from_md()
     n_landings = _sync_15_hardware_landings_from_md()
+    n_sw_landings = _render_46_software_landings_from_md()
     n_lean = _sync_61_lean_briefs_from_md()
     keynote_ok = _sync_keynote_from_md()
     print(
@@ -520,6 +726,7 @@ def main() -> None:
                 "startup_decks_synced_from_md": n_decks,
                 "peer_decks_synced_from_md": n_peers,
                 "hardware_landings_synced_from_md": n_landings,
+                "software_landings_rendered_from_md": n_sw_landings,
                 "lean_briefs_synced_from_md": n_lean,
             },
             indent=2,

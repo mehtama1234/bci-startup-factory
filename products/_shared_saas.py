@@ -223,6 +223,13 @@ def build_standalone_product_server(
                 self._send_html(200, ui_html_path.read_bytes(), req_id)
                 return
 
+            if method == "GET" and path in ("/landing", "/landing.html"):
+                landing_path = app_dir / "landing.html"
+                if landing_path.is_file():
+                    rt_metrics.record(200, (time.perf_counter() - t0) * 1000.0)
+                    self._send_html(200, landing_path.read_bytes(), req_id)
+                    return
+
             if method == "GET" and path == "/metrics":
                 rt_metrics.record(200, (time.perf_counter() - t0) * 1000.0)
                 self._send_text(200, rt_metrics.render_prometheus(), "text/plain; version=0.0.4; charset=utf-8", req_id)

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroCochlear Hear — Landing Page</title>
+<meta name="description" content="Design-check software that verifies cochlear implant insertion push force and cranial skin-pad stimulator current density against fixed safety bounds before bench testing.">
+<style>
+:root{--bg:#f4ede1;--card:#fbf8f2;--ink:#211a16;--espresso:#2a1f19;--muted:#5c4b40;--line:#d8ccb9;--rust:#9b4019;--rust-soft:#f3e1d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.6}
+header.top{background:var(--espresso);color:#fbf8f2;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header.top a{color:#fbf8f2;text-decoration:none;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;padding:8px 12px;border:1px solid rgba(251,248,242,.3);border-radius:6px;min-height:44px;display:inline-flex;align-items:center}
+header.top a.cta{background:var(--rust);border-color:var(--rust);font-weight:700}
+main{max-width:960px;margin:0 auto;padding:28px 18px 64px}
+.kicker{font-family:system-ui,-apple-system,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--rust);font-weight:700}
+h1{margin:8px 0 12px;font-size:clamp(28px,4vw,42px);line-height:1.15;color:var(--espresso)}
+h2{margin:30px 0 12px;font-size:22px;color:var(--espresso);border-bottom:1px solid var(--line);padding-bottom:6px}
+p.lead{font-size:18px;color:var(--muted);margin:0 0 20px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px;font-family:system-ui,-apple-system,sans-serif}
+.actions a{padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card);color:var(--espresso)}
+.actions a.primary{background:var(--rust);color:#fbf8f2;border-color:var(--rust)}
+ul.whys{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.whys li{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--rust);border-radius:8px;padding:13px 15px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:14px 0}
+ul.limits,ul.defs{padding-left:20px;margin:0;display:grid;gap:8px;font-family:system-ui,-apple-system,sans-serif;font-size:14.5px}
+footer{max-width:960px;margin:0 auto;padding:0 18px 40px;font-family:system-ui,-apple-system,sans-serif;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><strong>NeuroCochlear Hear</strong> &middot; Regulated BCI Software</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px" aria-label="Product navigation">
+    <a class="cta" href="/">Open live tool</a>
+    <a href="/docs/papers/neurocochlear-hear.html">White paper</a>
+    <a href="/docs/decks/neurocochlear-hear.html">Slide deck</a>
+    <a href="/docs/research/neurocochlear-hear.html">SOTA &amp; patents</a>
+    <a href="/docs/lean/neurocochlear-hear.html">Lean canvas</a>
+  </nav>
+</header>
+<main data-ssot="content/startups/neurocochlear-hear.md">
+  <div class="kicker">SOFTWARE PRODUCT &middot; neurocochlear-hear &middot; SOURCE: content/startups/neurocochlear-hear.md</div>
+  <h1>NeuroCochlear Hear</h1>
+  <p class="lead">Design-check software that verifies cochlear implant insertion push force and cranial skin-pad stimulator current density against fixed safety bounds before bench testing.</p>
+  <div class="actions">
+    <a class="primary" href="/">Run live verification tool</a>
+    <a href="#pilot-intake">Request 60-day pilot</a>
+    <a href="/openapi.json">OpenAPI 3.1 spec</a>
+    <a href="/llms.txt">Agent llms.txt</a>
+  </div>
+
+  <section aria-label="First-principles five whys">
+    <h2>1. Five why-questions explaining the clinical or engineering bottleneck</h2>
+    <ul class="whys"><li><strong>Why 1 — Why do patients lose remaining natural hearing during cochlear implant surgery or stop using cranial nerve skin stimulators?</strong></li><li><strong>Why 2 — Why do these mechanical and electrical overloads reach late-stage prototypes?</strong></li><li><strong>Why 3 — Why can&#x27;t visual inspection or basic continuity tests catch the failure?</strong></li><li><strong>Why 4 — Why does catching these limits before cadaver and clinical testing matter economically?</strong></li><li><strong>Why 5 — Why does NeuroCochlear Hear pair both checks under a single deterministic gate?</strong></li></ul>
+  </section>
+
+  <section aria-label="Verified safety and compliance limits">
+    <h2>2. Exact engineering, clinical, and regulatory limits verified fail-closed</h2>
+    <div class="card"><ul class="limits"><li>Every request to <code>POST /api/cochlear/verify</code> requires a non-empty <code>device_name</code> (1 to 80 characters) and positive finite numbers for <code>insertion_peak_force_mn</code> (default 18.5 mN) and <code>peak_current_ma</code> (default 4.2 mA). The gate returns <code>auditory_safe = true</code> only when every cochlear and cranial REN check passes simultaneously:</li><li><strong>Cochlear insertion peak force (<code>insertion_peak_force_mn</code>):</strong> Must be <code>&lt;= 30.0 mN</code>. Values above 30.0 mN trigger <code>SCALAR_TRANSLOCATION_RISK</code> and hold the run.</li><li><strong>Skin-pad pulsed current density (<code>pulsed_current_density_ma_cm2</code>):</strong> Computed as <code>peak_current_ma / 16.0 cm²</code> and must be <code>&lt;= 0.50 mA/cm²</code> (an effective ceiling of 8.0 mA on a 16 cm² pad). Values above 0.50 mA/cm² trigger <code>DERMAL_IRRITATION_RISK</code>.</li><li><strong>Sound processing delay (<code>cis_processing_latency_ms</code>):</strong> Fixed prototype baseline of <code>6.2 ms</code> against a ceiling of <code>&lt;= 10.0 ms</code> (<code>AUDIO_SYNC_LAG</code>).</li><li><strong>Electrode contact overlap (<code>channel_crosstalk_pct</code>):</strong> Fixed prototype baseline of <code>14%</code> against a ceiling of <code>&lt;= 25%</code> (<code>CURRENT_SPREAD_HIGH</code>).</li><li><strong>Subcutaneous microphone signal-to-noise ratio (<code>subcutaneous_mic_snr_db</code>):</strong> Fixed prototype baseline of <code>22 dB</code> against a floor of <code>&gt;= 15 dB</code> (<code>MIC_SNR_LOW</code>).</li><li><strong>Cranial REN adherence and response benchmarks:</strong> Fixed prototype baselines of <code>86%</code> nightly use (<code>&gt;= 70%</code> floor, <code>LOW_ADHERENCE</code>) and <code>64%</code> symptom responder rate (<code>&gt;= 45%</code> floor, <code>RESPONDER_BELOW_BENCHMARK</code>).</li></ul></div>
+  </section>
+
+  <section aria-label="Research state and adoption barriers">
+    <h2>3. Where current practice stands and what still blocks hospital adoption</h2>
+    <div class="card"><p>Early acoustic and neuromodulation teams frequently track insertion force logs, sound-processor timing, and patch electrical calculations in disconnected design notes that do not enforce a hard stop when a single parameter drifts over limit. A software pre-check cannot substitute for physical verification. Before clinical use, FDA reviewers and institutional review boards (IRBs) require bench-top force-gauge measurements in human temporal bones, post-insertion micro-CT imaging confirming no scalar translocation, IEC 60601-2-10 electrical safety testing for skin stimulators, and prospective clinical efficacy data.</p></div>
+  </section>
+
+  <section aria-label="Plain term definitions">
+    <h2>4. Plain definitions for every technical and regulatory term on this page</h2>
+    <div class="card"><ul class="defs"><li><strong>ADHD (Attention Deficit Hyperactivity Disorder):</strong> A neurological condition involving persistent difficulty with attention, impulse control, or hyperactivity.</li><li><strong>Basilar membrane:</strong> The thin tissue floor inside the inner ear spiral that supports the sensory cells responsible for hearing.</li><li><strong>Class II 510(k) / Class III PMA:</strong> FDA clearance and approval pathways for medical devices; Class III Premarket Approval requires clinical evidence of safety and effectiveness for high-risk implants.</li><li><strong>Cochlear implant:</strong> A surgically implanted electronic hearing device that bypasses damaged inner-ear hair cells and directly stimulates the auditory nerve.</li><li><strong>Current density (mA/cm²):</strong> The amount of electrical current flowing through each square centimeter of skin contact area.</li><li><strong>Decibel (dB):</strong> A logarithmic unit measuring the strength of a desired signal relative to background noise.</li><li><strong>Dermal irritation / erythema:</strong> Redness, heat, or tissue injury on the skin caused by excessive electrical charge or chemical reactions under a pad.</li><li><strong>eTNS (External Trigeminal Nerve Stimulation):</strong> Mild electrical pulses delivered through a forehead skin pad to stimulate branches of the trigeminal nerve.</li></ul></div>
+  </section>
+
+<!-- NF_PILOT_INTAKE_V1 -->
+<section id="pilot-intake" aria-label="Request a 60-day pilot" style="margin:36px 0;padding:24px;background:#fbf8f2;border:1px solid #d8ccb9;border-radius:10px;color:#211a16">
+  <h2 style="margin:0 0 8px;border:none;padding:0;font-size:22px;color:#2a1f19">Request a 60-day pilot for NeuroCochlear Hear</h2>
+  <p style="margin:0 0 14px;font-size:15px;color:#5c4b40">Leave your work email to run this verifier with your own real device or trial files, or read the <a href="/docs/lean/neurocochlear-hear.html" style="color:#9b4019">Lean Canvas and 5-year plan</a>.</p>
+  <form id="nfPilotForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px" novalidate>
+    <input type="email" name="email" required aria-label="Work email" placeholder="name@organization.org" style="padding:10px 12px;border:1px solid #d8ccb9;border-radius:6px;min-height:44px;background:#fff;color:#211a16">
+    <input type="text" name="organization" aria-label="Organization" placeholder="Hospital, lab, or company" style="padding:10px 12px;border:1px solid #d8ccb9;border-radius:6px;min-height:44px;background:#fff;color:#211a16">
+    <select name="role" aria-label="Role" style="padding:10px 12px;border:1px solid #d8ccb9;border-radius:6px;min-height:44px;background:#fff;color:#211a16">
+      <option value="engineer">Engineer</option>
+      <option value="clinician">Clinician</option>
+      <option value="founder">Founder</option>
+      <option value="investor">Investor</option>
+      <option value="regulator">Regulatory / Quality</option>
+      <option value="hospital_buyer">Hospital Buyer</option>
+      <option value="researcher">Researcher</option>
+    </select>
+    <button type="submit" style="background:#9b4019;color:#fbf8f2;border:none;border-radius:6px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px">Request pilot</button>
+  </form>
+  <p id="nfPilotMsg" role="status" aria-live="polite" style="margin:10px 0 0;font-size:14px;color:#2a1f19"></p>
+</section>
+<script>
+(function(){
+  var f = document.getElementById("nfPilotForm");
+  var m = document.getElementById("nfPilotMsg");
+  if(!f) return;
+  f.addEventListener("submit", function(e){
+    e.preventDefault();
+    var fd = new FormData(f);
+    var p = { startup_slug: "neurocochlear-hear", email: String(fd.get("email")||"").trim(), organization: String(fd.get("organization")||"").trim(), role: String(fd.get("role")||"engineer"), consent: true };
+    fetch("/api/leads", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(p) })
+      .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, data:d}; }); })
+      .then(function(res){
+        m.textContent = res.ok ? ("Pilot request recorded (" + res.data.lead_id + ").") : ("Please enter a valid work email (" + (res.data.error || "invalid") + ").");
+        if(res.ok) f.reset();
+      })
+      .catch(function(){ m.textContent = "Start the local server to submit live pilot requests."; });
+  });
+})();
+</script>
+</main>
+<footer>NeuroCochlear Hear &middot; NeuroForge OS regulated verification software. Canonical source: <code>content/startups/neurocochlear-hear.md</code>.</footer>
+</body>
+</html>
