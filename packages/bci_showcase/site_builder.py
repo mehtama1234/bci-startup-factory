@@ -71,7 +71,7 @@ def _make_standalone_site_doc(raw_html: str, active: str) -> str:
     txt = txt.replace("src='/assets/", "src='assets/")
 
     link_map = {
-        'href="/signal-desk-app/"': 'href="holdings.html"',
+        'href="/house-app/"': 'href="holdings.html"',
         'href="/whitepaper"': 'href="whitepaper.html"',
         'href="/deck"': 'href="deck.html"',
         'href="/one-pager"': 'href="one-pager.html"',

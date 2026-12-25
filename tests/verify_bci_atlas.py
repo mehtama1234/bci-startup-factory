@@ -695,7 +695,7 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
             for required_token in (
                 "sd-kit/tokens.css",
                 "sd-kit/fonts.css",
-                "sd-kit/signal-desk-ui.css",
+                "sd-kit/house-kit.css",
                 "data-sd-toggle-theme",
                 "atlas-search",
                 "svg-modality-2x2",
@@ -815,8 +815,8 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
             assert st_pb == 200, f"GET /playbooks expected 200, got {st_pb}"
             assert 'href="/atlas"' in html_pb, "GET /playbooks missing cross-link href='/atlas'"
             assert "sd-kit/core.css" not in html_pb, "GET /playbooks still references missing sd-kit/core.css"
-            assert "sd-kit/tokens.css" in html_pb and "sd-kit/signal-desk-ui.css" in html_pb, (
-                "GET /playbooks must load sd-kit/tokens.css and sd-kit/signal-desk-ui.css"
+            assert "sd-kit/tokens.css" in html_pb and "sd-kit/house-kit.css" in html_pb, (
+                "GET /playbooks must load sd-kit/tokens.css and sd-kit/house-kit.css"
             )
             assert "fonts.googleapis.com" not in html_pb, "GET /playbooks must not load Google Fonts CDN"
             assert not FORBIDDEN_GREEN_HEX_RE.search(html_pb), "Forbidden green hex detected in /playbooks"

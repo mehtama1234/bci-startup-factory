@@ -1,19 +1,19 @@
 import React from "react";
-import { BoundaryNote, Card, StatusTag } from "@mehtama1234/signal-desk-ui";
+import { BoundaryNote, Card, StatusTag } from "house-ui";
 import {
   AlarmList,
   CheckStrip,
   InspectionChecklist,
   ProcessSchematic,
   SensorTiles,
-} from "@mehtama1234/signal-desk-ui/industrial";
-import { CheckList, ClaimMark } from "@mehtama1234/signal-desk-ui/finance";
+} from "house-ui/industrial";
+import { CheckList, ClaimMark } from "house-ui/finance";
 import {
   ABSENCE_LABELS,
   STATUS_LABELS,
   durationInWords,
   shareInWords,
-} from "@mehtama1234/signal-desk-ui/words";
+} from "house-ui/words";
 
 export interface ProofViewProps {
   techMode: boolean;

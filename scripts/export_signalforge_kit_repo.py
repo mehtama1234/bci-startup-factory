@@ -55,8 +55,8 @@ include = ["signalforge*"]
         "types": "./signalforge/sdk.d.ts",
         "exports": {
             ".": {"import": "./signalforge/sdk.mjs", "types": "./signalforge/sdk.d.ts"},
-            "./ui/signal-desk.css": "./signalforge/ui/signal-desk.css",
-            "./ui/signal-desk.js": "./signalforge/ui/signal-desk.js",
+            "./ui/house-ui.css": "./signalforge/ui/house-ui.css",
+            "./ui/house-ui.js": "./signalforge/ui/house-ui.js",
         },
         "files": ["signalforge/sdk.mjs", "signalforge/sdk.d.ts", "signalforge/ui/"],
         "license": "MIT",
@@ -666,8 +666,8 @@ signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
     )
 
     # 8c. Export Self-Contained Live Interactive Previews for All 5 Startups into docs/previews/<slug>/
-    css_inline = (target_dir / "signalforge" / "ui" / "signal-desk.css").read_text(encoding="utf-8")
-    js_inline = (target_dir / "signalforge" / "ui" / "signal-desk.js").read_text(encoding="utf-8")
+    css_inline = (target_dir / "signalforge" / "ui" / "house-ui.css").read_text(encoding="utf-8")
+    js_inline = (target_dir / "signalforge" / "ui" / "house-ui.js").read_text(encoding="utf-8")
     previews_root = docs_dir / "previews"
     if previews_root.exists():
         shutil.rmtree(previews_root)
@@ -676,8 +676,8 @@ signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
         p_out.mkdir(parents=True, exist_ok=True)
         for fn in ("index.html", "landing.html", "whitepaper.html", "deck.html"):
             src_html = (ex_dir / slug / fn).read_text(encoding="utf-8")
-            src_html = src_html.replace('<link rel="stylesheet" href="/ui/signal-desk.css" />', f"<style>\n{css_inline}\n</style>")
-            src_html = src_html.replace('<script defer src="/ui/signal-desk.js"></script>', f"<script>\n{js_inline}\n</script>")
+            src_html = src_html.replace('<link rel="stylesheet" href="/ui/house-ui.css" />', f"<style>\n{css_inline}\n</style>")
+            src_html = src_html.replace('<script defer src="/ui/house-ui.js"></script>', f"<script>\n{js_inline}\n</script>")
             src_html = src_html.replace('href="/landing"', 'href="landing.html"')
             src_html = src_html.replace('href="/whitepaper"', 'href="whitepaper.html"')
             src_html = src_html.replace('href="/deck"', 'href="deck.html"')

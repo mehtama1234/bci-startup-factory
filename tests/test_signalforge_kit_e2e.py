@@ -65,7 +65,7 @@ def main() -> None:
         for fn in ("openapi.json", "client.py", "client.mjs", "client.d.ts"):
             assert (sdk_out / fn).is_file(), f"Missing exported SDK file: {fn}"
 
-        # 3. Verify live /portal and /ui/signal-desk.{css,js} mounted on the 41-service Unified Fleet Server
+        # 3. Verify live /portal and /ui/house-ui.{css,js} mounted on the 41-service Unified Fleet Server
         srv = build_unified_fleet_server(host="127.0.0.1", port=0, data_dir=tmp_path / "fleet_data")
         port = srv.server_address[1]
         t = threading.Thread(target=srv.serve_forever, daemon=True)
@@ -77,12 +77,12 @@ def main() -> None:
             portal_html = r1.read().decode("utf-8")
             assert r1.status == 200 and "Signal Desk Enterprise Developer Console" in portal_html
 
-            conn.request("GET", "/ui/signal-desk.css")
+            conn.request("GET", "/ui/house-ui.css")
             r2 = conn.getresponse()
             css = r2.read().decode("utf-8")
             assert r2.status == 200 and "--sf-bg: #f3ede2" in css
 
-            conn.request("GET", "/ui/signal-desk.js")
+            conn.request("GET", "/ui/house-ui.js")
             r3 = conn.getresponse()
             js = r3.read().decode("utf-8")
             assert r3.status == 200 and "mountAuthBar" in js

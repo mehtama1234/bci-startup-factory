@@ -113,7 +113,7 @@ def main() -> None:
                     conn.request("GET", f"/v/{vslug}{sub}")
                     rv = conn.getresponse()
                     body_txt = rv.read().decode("utf-8")
-                    assert rv.status == 200 and "signal-desk.css" in body_txt, f"/v/{vslug}{sub} failed: {rv.status}"
+                    assert rv.status == 200 and "house-ui.css" in body_txt, f"/v/{vslug}{sub} failed: {rv.status}"
             conn.close()
         finally:
             fleet_srv.shutdown()

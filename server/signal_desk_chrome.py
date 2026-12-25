@@ -1,6 +1,6 @@
 """Shared Signal Desk Chrome Helpers for NeuroForge OS Gateway & Static HTML Pages.
 
-Provides server-side HTML helpers that inject the self-hosted `@mehtama1234/signal-desk-ui`
+Provides server-side HTML helpers that inject the self-hosted `house-ui`
 assets (`/sd-kit/*`) and gateway adapter chrome (`/ux-kit/sd-gateway.{css,js}`) with:
   - Archival-paper light (`#f3ede2`/`#fbf7f0`/`#2b2622`/`#9a4a22`, zero green)
   - Native Warm Dark Mode (`data-theme="research-dark"` persisted in `localStorage`)
@@ -22,14 +22,14 @@ SD_KIT_HEAD_TAGS = (
     '<link rel="stylesheet" href="/kit/tokens.css" />\n'
     '<link rel="stylesheet" href="/sd-kit/kit-bridge-sd.css" />\n'
     '<link rel="stylesheet" href="/sd-kit/fonts.css" />\n'
-    '<link rel="stylesheet" href="/sd-kit/signal-desk-ui.css" />\n'
+    '<link rel="stylesheet" href="/sd-kit/house-kit.css" />\n'
     '<link rel="stylesheet" href="/ux-kit/sd-gateway.css" />\n'
     '<script defer src="/ux-kit/sd-gateway.js"></script>'
 )
 
 DEFAULT_TOPBAR_LINKS: Tuple[Tuple[str, str], ...] = (
     ("/", "Portal"),
-    ("/signal-desk-app/", "Signal Desk App"),
+    ("/house-app/", "Signal Desk App"),
     ("/bci-ops/matrix/ui", "15-Startup Matrix"),
     ("/bci-ops/interactive-lab", "Cutaway Lab"),
     ("/docs", "OpenAPI & MCP"),

@@ -7,9 +7,9 @@ import {
   StatusTag,
   Button,
   Card,
-} from "@mehtama1234/signal-desk-ui";
-import { SankeyFlow } from "@mehtama1234/signal-desk-ui/charts";
-import { RevealPair } from "@mehtama1234/signal-desk-ui/story";
+} from "house-ui";
+import { SankeyFlow } from "house-ui/charts";
+import { RevealPair } from "house-ui/story";
 import type { RouteKey } from "../data/bciData";
 
 export interface OverviewViewProps {

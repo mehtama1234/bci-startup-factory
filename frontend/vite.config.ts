@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   base: "./",
   build: {
-    outDir: "../docs/signal-desk-app",
+    outDir: "../docs/house-app",
     emptyOutDir: true,
     sourcemap: false,
   },

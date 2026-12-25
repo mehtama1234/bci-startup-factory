@@ -30,7 +30,7 @@
   - **38 Standalone Diligence Memos** in `docs/memos/` (`15` studio + `23` peers) + `docs/memos/index.html`
   - **Canonical Data:** `docs/atlas_data/startups.json` (all 38 companies with `coordinates_2x2`, `playbook`, `regulatory_pathway`, `stage_summary`, `provenance`) plus patent, literature, clinical trial, and CMS billing JSON datasets in `docs/atlas_data/`.
   - **Shared Frontend Kit (`docs/sd-kit/`):**
-    - `tokens.css`, `fonts.css`, `signal-desk-ui.css`, `bci-sense-board.css`
+    - `tokens.css`, `fonts.css`, `house-kit.css`, `bci-sense-board.css`
     - `sense-cmdk.js` (universal `New Here? 6 Plain Facts` zero-background drawer + `⌘K` Quick Jump)
     - `sense-cloud.js` (persistent Live Workspace Account Pill, Visual Save & Share Modal, `?run=<id>` Shared Run Banner + 1-click Forking, cross-tab theme sync, live footer status)
     - **160+ SVG Icons** in `docs/sd-kit/icons/` (e.g., `cpu.svg`, `compass.svg`, `scale.svg`, `shield-check.svg`, `chart.svg`, `line-chart.svg`, `scatter.svg`, `gauge.svg`, `flow.svg`, `layers.svg`, `pulse.svg`, `thermometer.svg`, `building.svg`, `briefcase.svg`, `team.svg`, `verified.svg`, `warning.svg`, `view-3d.svg`, etc.)

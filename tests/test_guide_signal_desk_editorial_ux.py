@@ -28,10 +28,10 @@ def _get(port: int, path: str) -> tuple[int, str]:
 
 
 def test_signal_desk_css_and_gtm_editorial_laws() -> None:
-    css = (FACTORY_ROOT / "signalforge" / "ui" / "signal-desk.css").read_text(encoding="utf-8")
-    assert not FORBIDDEN_GREEN_RE.search(css), "Forbidden green color detected in signal-desk.css!"
+    css = (FACTORY_ROOT / "signalforge" / "ui" / "house-ui.css").read_text(encoding="utf-8")
+    assert not FORBIDDEN_GREEN_RE.search(css), "Forbidden green color detected in house-ui.css!"
     for token in ("#f4ede1", "#fbf8f2", "#9b4019", "#3a2e26", '[data-theme="dark"]', "@media print", "--sf-hit: 44px", ".sf-state-waiting", ".sf-state-conflict", ".sf-stamp"):
-        assert token in css, f"Missing editorial token in signal-desk.css: {token}"
+        assert token in css, f"Missing editorial token in house-ui.css: {token}"
 
     bundle = build_gtm_bundle(
         slug="veritas-check",
@@ -97,8 +97,8 @@ def test_live_experience_route_and_assets() -> None:
             assert "Test a Failure" in html_ex
             assert "PLATE I" in html_ex
 
-            st_c, css_raw = _get(port, "/ui/signal-desk.css")
-            st_j, js_raw = _get(port, "/ui/signal-desk.js")
+            st_c, css_raw = _get(port, "/ui/house-ui.css")
+            st_j, js_raw = _get(port, "/ui/house-ui.js")
             assert st_c == 200 and ".sf-appbar" in css_raw
             assert st_j == 200 and "initEditorialChrome" in js_raw
         finally:

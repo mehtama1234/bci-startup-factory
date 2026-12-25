@@ -583,7 +583,7 @@ def build_unified_fleet_server(
                 self._send_html(200, ex_file.read_bytes(), req_id)
                 return
 
-            if method == "GET" and full_path in ("/ui/signal-desk.css", "/ui/signal-desk.js"):
+            if method == "GET" and full_path in ("/ui/house-ui.css", "/ui/house-ui.js"):
                 fname = full_path.split("/")[-1]
                 asset = FACTORY_ROOT / "signalforge" / "ui" / fname
                 ctype = "text/css; charset=utf-8" if fname.endswith(".css") else "application/javascript; charset=utf-8"
@@ -1271,8 +1271,8 @@ def build_unified_fleet_server(
                 self._send_binary(200, zbytes, "application/zip", fname, req_id)
                 return
 
-            if method == "GET" and full_path == "/ui/signal-desk.css":
-                c_bytes = (FACTORY_ROOT / "signalforge" / "ui" / "signal-desk.css").read_bytes()
+            if method == "GET" and full_path == "/ui/house-ui.css":
+                c_bytes = (FACTORY_ROOT / "signalforge" / "ui" / "house-ui.css").read_bytes()
                 self.send_response(200)
                 for k, v in build_security_headers(req_id).items():
                     self.send_header(k, v)
@@ -1282,8 +1282,8 @@ def build_unified_fleet_server(
                 self.wfile.write(c_bytes)
                 return
 
-            if method == "GET" and full_path == "/ui/signal-desk.js":
-                j_bytes = (FACTORY_ROOT / "signalforge" / "ui" / "signal-desk.js").read_bytes()
+            if method == "GET" and full_path == "/ui/house-ui.js":
+                j_bytes = (FACTORY_ROOT / "signalforge" / "ui" / "house-ui.js").read_bytes()
                 self.send_response(200)
                 for k, v in build_security_headers(req_id).items():
                     self.send_header(k, v)

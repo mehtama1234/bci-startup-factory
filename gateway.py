@@ -563,7 +563,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
         <p class="sd-portal-sub" id="pitch-copy" data-plain="A brain-computer interface is a device that reads or sends brain signals. Each example startup below began as a short written idea. From that idea, our software drafted a design, a bench test plan and draft paperwork. None of it has been tested on a lab bench, in animals or in people." data-tech="Startup builder, automatic design-rule checks and tools that AI assistants can call. Outputs are our calculations, not measurements. No bench, animal or human testing has been done.">A brain-computer interface is a device that reads or sends brain signals. Each example startup below began as a short written idea. From that idea, our software drafted a design, a bench test plan and draft paperwork. None of it has been tested on a lab bench, in animals or in people.</p>
         <div class="sd-portal-cta">
           <a class="sd-gw-action sd-gw-action--rust" href="#startups">Browse the example startups</a>
-          <a class="sd-gw-action" href="/signal-desk-app/">Open the Signal Desk workbench</a>
+          <a class="sd-gw-action" href="/house-app/">Open the Signal Desk workbench</a>
           <a class="sd-gw-action" href="/bci-ops/interactive-lab">See the cutaway drawings</a>
         </div>
       </div>
@@ -599,7 +599,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <p class="sd-dir-note">OpenAPI is a standard format that describes how programs talk to this server.</p>
       <div class="nav">
         <a class="primary" href="/atlas">Atlas: brain-computer interface companies, patents and science</a>
-        <a class="primary" href="/signal-desk-app/">Signal Desk workbench: cutaway drawings and slide decks</a>
+        <a class="primary" href="/house-app/">Signal Desk workbench: cutaway drawings and slide decks</a>
         <a class="primary" href="/workspace-v4">Founder workspace (version 4.0)</a>
         <a class="primary" href="/bci-ops/audit-warroom">Simulated safety stress test and EU medical-device rules checklist</a>
         <a class="primary" href="/bci-ops/mcp-explorer">Tool explorer and draft FDA electronic form (not submitted)</a>
@@ -610,7 +610,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
         <a class="primary" href="/bci-ops/venture-studio">Software helpers for startup planning</a>
         <a class="primary" href="/bci-ops/3d-model">3D head model you can turn</a>
         <a class="primary" href="/bci-ops/interactive-lab">Cutaway drawing with sliders</a>
-        <a class="primary" href="/signal-desk">Signal Desk research pages</a>
+        <a class="primary" href="/house-desk">Signal Desk research pages</a>
         <a class="primary" href="/whitepaper">Technical paper (printable page)</a>
         <a class="ink" href="/deck">Main slide deck</a>
         <a href="/one-pager">One-page summary</a>
@@ -1748,13 +1748,13 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_bytes(200, lab_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
-            if method == "GET" and path == "/signal-desk-app":
-                self._send_bytes(301, b"", "text/plain; charset=utf-8", {"Location": "/signal-desk-app/"})
+            if method == "GET" and path == "/house-app":
+                self._send_bytes(301, b"", "text/plain; charset=utf-8", {"Location": "/house-app/"})
                 return
 
-            if method == "GET" and (path == "/signal-desk-app/" or path.startswith("/signal-desk-app/")):
-                sda_root = (FACTORY_ROOT / "docs" / "signal-desk-app").resolve()
-                rel = path[len("/signal-desk-app/"):].lstrip("/") or "index.html"
+            if method == "GET" and (path == "/house-app/" or path.startswith("/house-app/")):
+                sda_root = (FACTORY_ROOT / "docs" / "house-app").resolve()
+                rel = path[len("/house-app/"):].lstrip("/") or "index.html"
                 target = (sda_root / rel).resolve()
                 if (sda_root in target.parents or target == sda_root / "index.html") and target.is_file():
                     ctypes = {
@@ -1793,17 +1793,17 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_json(404, {"error": "not_found", "path": path})
                 return
 
-            if method == "GET" and path == "/signal-desk":
+            if method == "GET" and path == "/house-desk":
                 sd_file = FACTORY_ROOT / "docs" / "SIGNAL_DESK.html"
                 if sd_file.is_file():
                     sd_text = sd_file.read_text(encoding="utf-8")
-                    if "/signal-desk-app/" not in sd_text:
+                    if "/house-app/" not in sd_text:
                         banner = (
                             '<div class="sd-gw-no-print" style="background:#3a2e26;color:#f3ede2;'
                             'padding:8px 20px;display:flex;justify-content:space-between;align-items:center;'
                             'gap:12px;flex-wrap:wrap;font-size:13px;border-bottom:1px solid #5a4a3e;">'
                             '<span><strong>Signal Desk Workbench</strong> · Interactive BCI cutaways, 24 ops modules &amp; printable decks</span>'
-                            '<a href="/signal-desk-app/" style="background:#9a4a22;color:#fbf7f0;padding:6px 12px;'
+                            '<a href="/house-app/" style="background:#9a4a22;color:#fbf7f0;padding:6px 12px;'
                             'border-radius:4px;text-decoration:none;font-weight:700;">Open Signal Desk App &rarr;</a>'
                             '</div>\n'
                         )

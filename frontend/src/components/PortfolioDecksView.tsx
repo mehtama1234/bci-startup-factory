@@ -6,8 +6,8 @@ import {
   StatusTag,
   Table,
   type TableColumn,
-} from "@mehtama1234/signal-desk-ui";
-import { BarChart } from "@mehtama1234/signal-desk-ui/charts";
+} from "house-ui";
+import { BarChart } from "house-ui/charts";
 import {
   ChartSlide,
   DoesNotShowSlide,
@@ -15,8 +15,8 @@ import {
   SlideDeck,
   TitleSlide,
   type DeckSlide,
-} from "@mehtama1234/signal-desk-ui/exports";
-import { ScopeApproval } from "@mehtama1234/signal-desk-ui/finance";
+} from "house-ui/exports";
+import { ScopeApproval } from "house-ui/finance";
 import { FALLBACK_STARTUPS, SME_ROLES, type StartupRow } from "../data/bciData";
 
 export interface PortfolioViewProps {

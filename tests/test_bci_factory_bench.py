@@ -881,7 +881,7 @@ def test_live_single_entry_gateway() -> None:
                 ("/bci-ops/3d-model", "Rotatable 3D Cranial &amp; Implant"),
                 ("/bci-ops/interactive-lab", "Interactive 2.5D Exploded Cutaway"),
                 ("/whitepaper", "Technical Monograph"),
-                ("/signal-desk", "Signal Desk Research UI"),
+                ("/house-desk", "Signal Desk Research UI"),
                 ("/deck", "12-Slide Master Deck"),
                 ("/one-pager", "1-Page Executive Leave-Behind"),
                 ("/docs", "Interactive OpenAPI 3.1 &amp; Live BCI MCP Explorer"),
