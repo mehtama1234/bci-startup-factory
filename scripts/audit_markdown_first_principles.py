@@ -47,10 +47,12 @@ BANNED = [
 def audit_all_markdown() -> Dict[str, object]:
     all_mds = sorted(CONTENT.rglob("*.md"))
     lean_mds = [p for p in all_mds if p.parent.name == "lean"]
-    md_files = [p for p in all_mds if p.name != "README.md" and p.parent.name != "lean"]
+    research_mds = [p for p in all_mds if p.parent.name == "research"]
+    md_files = [p for p in all_mds if p.name != "README.md" and p.parent.name not in ("lean", "research")]
     assert (CONTENT / "README.md").is_file(), "Missing content/README.md"
     assert len(md_files) == 92, f"Expected 92 canonical .md files under content/ (1 field + 1 keynote + 6 course + 61 startups + 23 peers), found {len(md_files)}"
     assert len(lean_mds) == 61, f"Expected 61 Lean Startup .md files under content/lean/, found {len(lean_mds)}"
+    assert len(research_mds) == 3, f"Expected 3 Academic/Nature research .md files under content/research/, found {len(research_mds)}"
 
     errors: List[str] = []
     total_h2 = 0
