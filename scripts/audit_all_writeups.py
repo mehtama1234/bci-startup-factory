@@ -135,9 +135,35 @@ def main() -> None:
             if re.search(pat, low):
                 errors.append(f"{r.relative_to(ROOT)}: banned phrase {pat}")
 
+    # Audit all 31 remaining public Markdown docs (root, docs/, deploy/, ventures_generated/, skills/, okf/)
+    public_mds = [
+        p
+        for p in [
+            ROOT / "README.md",
+            ROOT / "ARCHITECTURE.md",
+            ROOT / "AGENTS.md",
+            ROOT / "products" / "README.md",
+            *sorted((ROOT / "docs").rglob("*.md")),
+            *sorted((ROOT / "deploy").rglob("*.md")),
+            *sorted((ROOT / "ventures_generated").rglob("*.md")),
+            *sorted((ROOT / "skills").rglob("*.md")),
+            *sorted((ROOT / "okf").rglob("*.md")),
+        ]
+        if p.is_file()
+    ]
+    for mdf in public_mds:
+        raw = mdf.read_text(encoding="utf-8", errors="ignore")
+        prose = re.sub(r"```.*?```", "", raw, flags=re.S)
+        low = prose.lower()
+        for pat in BANNED_PATTERNS:
+            if re.search(pat, low):
+                errors.append(f"{mdf.relative_to(ROOT)}: banned phrase {pat}")
+        if " -> " in prose:
+            errors.append(f"{mdf.relative_to(ROOT)}: contains raw ASCII arrow ' -> '")
+
     report = {
         "status": "PASS" if not errors else "FAIL",
-        "writeups_audited": len(html_targets) + len([f for f in root_docs if f not in seen]) + len(readmes),
+        "writeups_audited": len(html_targets) + len([f for f in root_docs if f not in seen]) + len(readmes) + len(public_mds),
         "breakdown": {
             "decks": len(decks),
             "papers": len(papers),
@@ -146,6 +172,7 @@ def main() -> None:
             "sota_surveys": len(surveys),
             "lean_briefs": len(leans),
             "readmes": len(readmes),
+            "public_markdown_docs": len(public_mds),
         },
         "ssot_synced_61_of_61": {"research": 61, "papers": 61, "decks": 61},
         "standalone_h2_headers_verified": h2_checked,

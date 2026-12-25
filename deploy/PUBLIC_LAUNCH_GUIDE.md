@@ -1,6 +1,6 @@
 # NeuroForge OS — Public Launch Guide (GitHub Pages + Render Live Gateway)
 
-NeuroForge OS is pre-verified (`python deploy/deploy_check.py` -> `deploy_ready: true`) for both **zero-backend GitHub Pages** and **live cloud Python deployment on Render or Docker**.
+NeuroForge OS is pre-verified (`python deploy/deploy_check.py` → `deploy_ready: true`) for both **zero-backend GitHub Pages** and **live cloud Python deployment on Render or Docker**.
 
 ## 1. Publish to GitHub & Activate GitHub Pages (1 Command)
 ```powershell

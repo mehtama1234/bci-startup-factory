@@ -238,7 +238,7 @@
 | 47 | `bci_verify_clinical_site_readiness` | `clinical_ops` | Verify hospital Site Initiation Visit (SIV) & FPI readiness: government human safety trial, hospital ethics review board, US medical safety rules Part 11 eCRF, >=3 surgeon OR dry-runs (RMSE <=1.5 mm), OR EMI <=5 uV, and ICH E6(R3) GCP. |
 | 48 | `bci_compile_edge_nfm_budget` | `edge_ai` | Verify distilled/quantized Neural Foundation Model (INT4/INT8) fits target BCI silicon SRAM, <=20ms causal latency, power/bioheat <=2.0 C, and <=3% accuracy drop. |
 | 49 | `bci_optimize_studio_portfolio` | `portfolio` | Optimize multi-modality BCI venture studio capital allocation across invasive, non-invasive, and picks-and-shovels startups using real-options PTRS & TVPI. |
-| 50 | `bci_run_master_foundry_audit` | `orchestrator` | Master 10-Gate Capstone Orchestrator: runs Idea -> Pareto -> Edge-ASIC -> RF -> HIL -> DHR -> certified lab safety -> SIV -> Payer -> Post-Market in one atomic SHA-256 certificate. |
+| 50 | `bci_run_master_foundry_audit` | `orchestrator` | Master 10-Gate Capstone Orchestrator: runs Idea → Pareto → Edge-ASIC → RF → HIL → DHR → certified lab safety → SIV → Payer → Post-Market in one atomic SHA-256 certificate. |
 | 51 | `bci_verify_iec62366_human_factors` | `human_factors` | Verify IEC 62366-1 & FDA Human Factors summative usability (n>=15 per user group, >=95% critical task success, 0 safety-critical use errors, <=2.0s emergency mute). |
 | 52 | `bci_export_openapi_spec` | `openapi` | Dynamically export a complete OpenAPI 3.1.0 specification JSON covering the NeuroForge OS Gateway and all BCI MCP tools. |
 | 53 | `bci_verify_implant_materials` | `materials` | Verify biocompatible implant materials (ISO 10993-5/18), reversible electrode coating CIC (SIROF/PEDOT/TiN/PtIr), thin-film bending stiffness, and 5-yr WVTR moisture barrier. |
@@ -252,7 +252,7 @@
 | 61 | `bci_stream_closed_loop_telemetry` | `live_stream` | Generate physics-grounded closed-loop BCI telemetry frames with live fault injection (thermal spike, confidence drop, electrical resistance open) and fail-closed pre-approved software update rules interlock verification. |
 | 62 | `bci_generate_informed_consent_pack` | `consent_ethics` | Generate and audit a patient-facing FDA US medical safety rules 50.25 BCI Informed Consent Form with Flesch-Kincaid <=9.0 readability, explant escrow disclosure, and zero hype. |
 | 63 | `bci_run_cross_modality_stress_test` | `stress_bench` | Execute 8 paired nominal-PASS + adversarial-BLOCK cross-modality boundary stress tests (HIL, DHR, RF/SAR, CIC, Pediatric, Sleep, Blood-vein, Speech) in one sweep. |
-| 64 | `bci_model_strategic_exit_fit` | `strategic_exits` | Model strategic MedTech/NeuroTech M&A acquirer fit, clinical milestone exit valuation curves (Pre-human safety trial -> early human safety study -> permanent-implant approval -> Commercial), and diligence readiness premium. |
+| 64 | `bci_model_strategic_exit_fit` | `strategic_exits` | Model strategic MedTech/NeuroTech M&A acquirer fit, clinical milestone exit valuation curves (Pre-human safety trial → early human safety study → permanent-implant approval → Commercial), and diligence readiness premium. |
 | 65 | `bci_audit_supply_chain_resilience` | `supply_resilience` | Audit BCI implantable BOM dual-sourcing (ASIC foundry, watertight feedthrough), battery buffer runway, ISO 13485 supplier qualification, and geopolitical concentration. |
 | 66 | `bci_generate_investor_pitch_room` | `pitchroom` | Synthesize a complete BCI Investor Pitch-Room & Diligence Q&A pack chaining 10-Gate Master Foundry, Strategic Exit Fit, and Supply-Chain Resilience. |
 | 67 | `bci_verify_opm_meg_wearable` | `quantum_opm` | Verify wearable quantum OPM-MEG (Rb-87 vapor cell): active magnetic nulling (<=5 nT), scalp surface temp (<=41 C), noise floor (<=15 fT/rtHz), and crosstalk (<=3%). |
@@ -384,15 +384,15 @@
 | :---: | :--- | :--- | :--- | :--- | :---: |
 | 1 | **BarrierSonix BBB** | `/barriersonix-bbb/` | `bbb_fus` | Class III (US human-trial safety rules human safety trial / Combo Drug-Device) | `6/6` |
 | 2 | **BioMerge Lab** | `/biomerge-lab/` | `biohybrid` | Combination Product (US device and living-cell safety reviewers / IND + human safety trial) | `6/6` |
-| 3 | **CortexFilm Studio** | `/cortexfilm-studio/` | `ecog` | Class II/III (1-to-2-year US safety review Intraop -> human safety trial Chronic) | `6/6` |
+| 3 | **CortexFilm Studio** | `/cortexfilm-studio/` | `ecog` | Class II/III (1-to-2-year US safety review Intraop → human safety trial Chronic) | `6/6` |
 | 4 | **IDE-Pilot QMS** | `/ide-pilot-qms/` | `cmos_afe` | Cross-Modality Regulatory & Preclinical OS (US human-trial and quality rules) | `6/6` |
 | 5 | **NeuroASIC Forge** | `/neuroasic-forge/` | `cmos_afe` | Implantable Active Silicon Subsystem (international implant heat-safety law (max +2 °C)) | `6/6` |
 | 6 | **NeuroShield RNS** | `/neuroshield-rns/` | `closed_loop_rns` | Class III (US human-trial safety rules human safety trial / permanent-implant approval) | `6/6` |
 | 7 | **OptiNeuro ICU** | `/optineuro-icu/` | `td-fnirs` | Class II (1-to-2-year US safety review / 3-to-4-year new-device safety review Neuromonitoring) | `6/6` |
 | 8 | **PulseDot Neuro** | `/pulsedot-neuro/` | `wireless_me` | Class III (US human-trial safety rules human safety trial / permanent-implant approval) | `6/6` |
 | 9 | **RapidEEG ICU** | `/rapideeg-icu/` | `rapid_icu_eeg` | Class II (1-to-2-year US safety review Cleared Pathway) | `6/6` |
-| 10 | **RetinaPulse Clinical** | `/retinapulse-clinical/` | `retinal` | Class III (CE Mark / FDA HDE -> permanent-implant approval) | `6/6` |
-| 11 | **SonoFocus OS** | `/sonofocus-os/` | `tfus` | Class II/III (NSR/SR human safety trial -> 3-to-4-year new-device safety review) | `6/6` |
+| 10 | **RetinaPulse Clinical** | `/retinapulse-clinical/` | `retinal` | Class III (CE Mark / FDA HDE → permanent-implant approval) | `6/6` |
+| 11 | **SonoFocus OS** | `/sonofocus-os/` | `tfus` | Class II/III (NSR/SR human safety trial → 3-to-4-year new-device safety review) | `6/6` |
 | 12 | **SpikeLink OS** | `/spikelink-os/` | `intracortical` | Class III (US human-trial safety rules human safety trial / permanent-implant approval) | `6/6` |
 | 13 | **SteerDBS Neuro** | `/steerdbs-neuro/` | `directional_dbs` | Class III (US human-trial safety rules human safety trial / permanent-implant approval) | `6/6` |
 | 14 | **VagusPulse Bio** | `/vaguspulse-bio/` | `bioelectronic_vns` | Class III (US human-trial safety rules human safety trial / permanent-implant approval) | `6/6` |
