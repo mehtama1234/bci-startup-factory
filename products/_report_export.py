@@ -26,7 +26,7 @@ def build_branded_pdf(
     findings: List[str],
     charter_note: str,
 ) -> bytes:
-    """Generate a valid single-page PDF 1.4 executive/regulatory report with Signal Desk typography."""
+    """Generate a valid single-page PDF 1.4 executive/regulatory report with House Desk typography."""
     ops: List[str] = []
     # Warm archival paper header band
     ops.append("0.953 0.929 0.886 rg 0 710 612 82 re f")

@@ -1,7 +1,7 @@
-"""DPR-2 Playwright Audit & Screenshot Suite for bci-startup-factory Signal Desk UI Upgrade.
+"""DPR-2 Playwright Audit & Screenshot Suite for bci-startup-factory House Desk UI Upgrade.
 
 Verifies all web UI surfaces across gateway.py and products/unified_fleet_server.py:
-- /, /docs, /signal-desk, /signal-desk-app/, /deck, /one-pager, /whitepaper
+- /, /docs, /house-desk, /house-app/, /deck, /one-pager, /whitepaper
 - /bci-ops/interactive-lab, /bci-ops/3d-model
 - ALL 24 /bci-ops/* dashboards
 - /spikelink-os/, /spikelink-os/app, /spikelink-os/deck, /spikelink-os/dossier
@@ -67,8 +67,8 @@ BCI_OPS_24_DASHBOARDS = [
 GATEWAY_CORE_ROUTES = [
     "/",
     "/docs",
-    "/signal-desk",
-    "/signal-desk-app/",
+    "/house-desk",
+    "/house-app/",
     "/deck",
     "/one-pager",
     "/whitepaper",
@@ -196,7 +196,7 @@ def main() -> int:
         shot_dir = Path(shot_dir_env)
         shot_dir.mkdir(parents=True, exist_ok=True)
     else:
-        shot_dir = Path(tempfile.mkdtemp(prefix="bci_signal_desk_dpr2_"))
+        shot_dir = Path(tempfile.mkdtemp(prefix="bci_house_desk_dpr2_"))
 
     gw_base = os.environ.get("BASE_URL", "").strip().rstrip("/")
     fleet_base = os.environ.get("FLEET_BASE_URL", "").strip().rstrip("/")
@@ -242,8 +242,8 @@ def main() -> int:
         # Key routes for multi-viewport DPR-2 screenshots & interactive theme/jargon checks
         featured_shots = {
             "/",
-            "/signal-desk",
-            "/signal-desk-app/",
+            "/house-desk",
+            "/house-app/",
             "/deck",
             "/one-pager",
             "/whitepaper",
@@ -258,7 +258,7 @@ def main() -> int:
             "/v/neurocaregiver-ops/",
             "/portal",
         }
-        print_routes = {"/deck", "/spikelink-os/deck", "/signal-desk-app/#decks"}
+        print_routes = {"/deck", "/spikelink-os/deck", "/house-app/#decks"}
 
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
@@ -324,7 +324,7 @@ def main() -> int:
                             # Toggle back to plain words before screenshot/dark check
                             _click_first(page, JARGON_TOGGLE_SELECTORS)
                             page.wait_for_timeout(120)
-                        elif route in {"/signal-desk", "/signal-desk-app/", "/bci-ops/ui", "/bci-ops/interactive-lab"}:
+                        elif route in {"/house-desk", "/house-app/", "/bci-ops/ui", "/bci-ops/interactive-lab"}:
                             failures.append(f"{route}: missing Plain words <-> Technical codes toggle button")
 
                         # 2. Test research-dark toggle
@@ -372,7 +372,7 @@ def main() -> int:
                         visit(base, route, 390, 844, shot_tag="390_mobile", check_toggles=False)
 
                 # 2. Interactive cutaway click / slider verification
-                for cutaway_route in ("/bci-ops/interactive-lab", "/signal-desk-app/#cutaways"):
+                for cutaway_route in ("/bci-ops/interactive-lab", "/house-app/#cutaways"):
                     ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
                     page = ctx.new_page()
                     c_errs: List[str] = []
@@ -472,7 +472,7 @@ def main() -> int:
         print(json.dumps(summary, indent=2))
         if failures:
             return 1
-        print(f"[PASS] bci-startup-factory Signal Desk UI DPR-2 verification passed ({len(checked_routes)} routes, {len(screenshots)} screenshots)")
+        print(f"[PASS] bci-startup-factory House Desk UI DPR-2 verification passed ({len(checked_routes)} routes, {len(screenshots)} screenshots)")
         return 0
     finally:
         if gw_srv is not None:

@@ -1,6 +1,6 @@
-"""Shared Signal Desk Chrome Helpers for NeuroForge OS Gateway & Static HTML Pages.
+"""Shared House Desk Chrome Helpers for NeuroForge OS Gateway & Static HTML Pages.
 
-Provides server-side HTML helpers that inject the self-hosted `@mehtama1234/signal-desk-ui`
+Provides server-side HTML helpers that inject the self-hosted `house-ui`
 assets (`/sd-kit/*`) and gateway adapter chrome (`/ux-kit/sd-gateway.{css,js}`) with:
   - Archival-paper light (`#f3ede2`/`#fbf7f0`/`#2b2622`/`#9a4a22`, zero green)
   - Native Warm Dark Mode (`data-theme="research-dark"` persisted in `localStorage`)
@@ -22,14 +22,14 @@ SD_KIT_HEAD_TAGS = (
     '<link rel="stylesheet" href="/kit/tokens.css" />\n'
     '<link rel="stylesheet" href="/sd-kit/kit-bridge-sd.css" />\n'
     '<link rel="stylesheet" href="/sd-kit/fonts.css" />\n'
-    '<link rel="stylesheet" href="/sd-kit/signal-desk-ui.css" />\n'
+    '<link rel="stylesheet" href="/sd-kit/house-kit.css" />\n'
     '<link rel="stylesheet" href="/ux-kit/sd-gateway.css" />\n'
     '<script defer src="/ux-kit/sd-gateway.js"></script>'
 )
 
 DEFAULT_TOPBAR_LINKS: Tuple[Tuple[str, str], ...] = (
     ("/", "Portal"),
-    ("/signal-desk-app/", "Signal Desk App"),
+    ("/house-app/", "House Desk App"),
     ("/bci-ops/matrix/ui", "15-Startup Matrix"),
     ("/bci-ops/interactive-lab", "Cutaway Lab"),
     ("/docs", "OpenAPI & MCP"),
@@ -118,8 +118,8 @@ def render_topbar(
         for href, label in links
     )
     return (
-        '<header class="sd-gw-bar sd-gw-no-print" aria-label="Signal Desk navigation">'
-        '<a class="sd-gw-brand" href="/">Signal Desk <em>NeuroForge</em></a>'
+        '<header class="sd-gw-bar sd-gw-no-print" aria-label="House Desk navigation">'
+        '<a class="sd-gw-brand" href="/">House Desk <em>NeuroForge</em></a>'
         f'<nav class="sd-gw-nav" aria-label="Primary">{nav_html}</nav>'
         '<div class="sd-gw-tools">'
         '<button type="button" class="sd-gw-btn" data-sd-jargon>Plain words</button>'
@@ -230,7 +230,7 @@ def wrap_gateway_page(
     title: str,
     body_html: str,
     active_path: str = "/",
-    kicker: str = "NeuroForge OS · Signal Desk",
+    kicker: str = "NeuroForge OS · House Desk",
     plain_title: str = "",
     plain_summary: str = "",
     tech_summary: str = "",
@@ -239,7 +239,7 @@ def wrap_gateway_page(
     include_sme_strip: bool = True,
     boundary_text: str = "Automated engineering checks are in-silico verification outputs only — never FDA clearance or clinical efficacy.",
 ) -> str:
-    """Render a complete standalone Signal Desk HTML page for gateway routes."""
+    """Render a complete standalone House Desk HTML page for gateway routes."""
     parts = [render_topbar(active_path=active_path), '<main class="sd-gw-shell">']
     if plain_title or plain_summary:
         parts.append(
@@ -283,7 +283,7 @@ def upgrade_inline_html(
     include_sme_strip: bool = False,
     boundary_text: str = "Automated checks verify engineering models only — never FDA clearance or human surgical safety.",
 ) -> str:
-    """Upgrade an existing inline HTML page with Signal Desk kit CSS/JS, top bar, cutaway & zero-green tokens."""
+    """Upgrade an existing inline HTML page with House Desk kit CSS/JS, top bar, cutaway & zero-green tokens."""
     cleaned = sanitize_legacy_colors(raw_html)
     if 'data-theme=' not in cleaned[:240]:
         cleaned = cleaned.replace("<html", '<html data-theme="research-light"', 1)

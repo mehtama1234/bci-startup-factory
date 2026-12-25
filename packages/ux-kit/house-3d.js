@@ -1,4 +1,4 @@
-/* Signal Desk Interactive 3D Canvas Viewport (zero-CDN, pure Canvas 2D + DOM APIs, WCAG 2.1 AA, 390px-safe)
+/* House Desk Interactive 3D Canvas Viewport (zero-CDN, pure Canvas 2D + DOM APIs, WCAG 2.1 AA, 390px-safe)
    Exposes: window.sfRender3DScene(container, spec)
 */
 (() => {

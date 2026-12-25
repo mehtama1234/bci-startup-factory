@@ -935,7 +935,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p_init = sub.add_parser("init", help="Scaffold a production-ready Signal Desk SaaS app")
+    p_init = sub.add_parser("init", help="Scaffold a production-ready House Desk SaaS app")
     p_init.add_argument("slug", help="App slug (e.g., finaudit-desk)")
     p_init.add_argument("--name", default="", help="Human-readable app name")
     p_init.add_argument("--template", default="compliance", choices=["compliance", "telemetry", "finance"])

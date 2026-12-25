@@ -1,7 +1,7 @@
-/* Signal Desk Global Foundry Command Palette (Ctrl+K / Cmd+K)
+/* House Desk Global Foundry Command Palette (Ctrl+K / Cmd+K)
    Zero-dependency, zero-CDN, pure DOM APIs, WCAG 2.1 AA, 390px-safe.
    Exposes:
-     window.SignalDeskCmdK = { open, close, toggle, mount }
+     window.HouseDeskCmdK = { open, close, toggle, mount }
 */
 (function () {
   "use strict";
@@ -1059,7 +1059,7 @@
     }
   }
 
-  window.SignalDeskCmdK = {
+  window.HouseDeskCmdK = {
     open: open,
     close: close,
     toggle: toggle,

@@ -15,7 +15,7 @@ Everything in this repository is zero-dependency Python 3.11+ and verified acros
    - `DATABASE_URL`: `postgresql://...` (optional managed Postgres; SQLite WAL works out-of-the-box for single-node deploys)
 4. Verify live deployment:
    - `https://<your-domain>/healthz` → `total_services: 46`
-   - `https://<your-domain>/studio` → Visual Signal Desk App Studio
+   - `https://<your-domain>/studio` → Visual House Desk App Studio
    - `https://<your-domain>/portal` → Enterprise Developer Console
    - `https://<your-domain>/p/neuroreg-copilot/` → Flagship #1 (CycloneDX full software parts list CVE Scanner + PDF/ZIP)
    - `https://<your-domain>/p/signalqc-cloud/` → Flagship #2 (Full 16-bit EDF + Goertzel 60 Hz QC + SVG)

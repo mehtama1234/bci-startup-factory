@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { BoundaryNote, Button, Card, StatusTag } from "@mehtama1234/signal-desk-ui";
+import { BoundaryNote, Button, Card, StatusTag } from "house-ui";
 import { BCI_MODALITIES, type ModalityId, type ModalitySpec } from "../data/bciData";
 
 export interface CutawayExplorerProps {

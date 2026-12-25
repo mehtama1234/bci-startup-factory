@@ -101,7 +101,7 @@ class TestGate2StandaloneHttpAndFleetRegressions(unittest.TestCase):
                     import json
                     tok = json.loads(tbody.decode("utf-8")).get("token", "")
 
-                for api_path in re.findall(r'SignalDesk\.apiFetch\("([^"]+)"', html):
+                for api_path in re.findall(r'HouseDesk\.apiFetch\("([^"]+)"', html):
                     if api_path == "/api/audit/upload":
                         hdrs = {"Content-Type": "application/json"}
                         if tok:

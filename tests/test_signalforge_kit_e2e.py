@@ -1,4 +1,4 @@
-"""29th Verification Suite: SignalForge Kit — Zero-Coupling Boundary, CLI Scaffolder (init/verify/export-sdk), Signal Desk UI Kit & Live /portal Developer Console."""
+"""29th Verification Suite: SignalForge Kit — Zero-Coupling Boundary, CLI Scaffolder (init/verify/export-sdk), House Desk UI Kit & Live /portal Developer Console."""
 from __future__ import annotations
 
 import http.client
@@ -65,7 +65,7 @@ def main() -> None:
         for fn in ("openapi.json", "client.py", "client.mjs", "client.d.ts"):
             assert (sdk_out / fn).is_file(), f"Missing exported SDK file: {fn}"
 
-        # 3. Verify live /portal and /ui/signal-desk.{css,js} mounted on the 41-service Unified Fleet Server
+        # 3. Verify live /portal and /ui/house-ui.{css,js} mounted on the 41-service Unified Fleet Server
         srv = build_unified_fleet_server(host="127.0.0.1", port=0, data_dir=tmp_path / "fleet_data")
         port = srv.server_address[1]
         t = threading.Thread(target=srv.serve_forever, daemon=True)
@@ -75,14 +75,14 @@ def main() -> None:
             conn.request("GET", "/portal")
             r1 = conn.getresponse()
             portal_html = r1.read().decode("utf-8")
-            assert r1.status == 200 and "Signal Desk Enterprise Developer Console" in portal_html
+            assert r1.status == 200 and "House Desk Enterprise Developer Console" in portal_html
 
-            conn.request("GET", "/ui/signal-desk.css")
+            conn.request("GET", "/ui/house-ui.css")
             r2 = conn.getresponse()
             css = r2.read().decode("utf-8")
             assert r2.status == 200 and "--sf-bg: #f3ede2" in css
 
-            conn.request("GET", "/ui/signal-desk.js")
+            conn.request("GET", "/ui/house-ui.js")
             r3 = conn.getresponse()
             js = r3.read().decode("utf-8")
             assert r3.status == 200 and "mountAuthBar" in js
@@ -91,7 +91,7 @@ def main() -> None:
             srv.shutdown()
             srv.server_close()
 
-    print("[PASS] 29th suite passed: SignalForge Kit (zero BCI coupling, CLI init/verify/export-sdk dogfood, Signal Desk UI Kit & live /portal console) verified E2E.")
+    print("[PASS] 29th suite passed: SignalForge Kit (zero BCI coupling, CLI init/verify/export-sdk dogfood, House Desk UI Kit & live /portal console) verified E2E.")
 
 
 if __name__ == "__main__":

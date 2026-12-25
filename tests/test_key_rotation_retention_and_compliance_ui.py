@@ -1,4 +1,4 @@
-"""39th Verification Suite: Zero-Downtime Key Rotation Ring, Legal-Hold Retention Archival & Signal Desk /compliance UI."""
+"""39th Verification Suite: Zero-Downtime Key Rotation Ring, Legal-Hold Retention Archival & House Desk /compliance UI."""
 from __future__ import annotations
 
 import http.client
@@ -223,7 +223,7 @@ def main() -> int:
     test_zero_downtime_key_rotation_and_revocation()
     test_legal_hold_and_retention_archival()
     test_live_compliance_console_and_jwks()
-    print("[PASS] 39th Suite: Zero-Downtime Key Rotation Ring, Legal-Hold Retention Archival & Signal Desk /compliance UI verified!")
+    print("[PASS] 39th Suite: Zero-Downtime Key Rotation Ring, Legal-Hold Retention Archival & House Desk /compliance UI verified!")
     return 0
 
 

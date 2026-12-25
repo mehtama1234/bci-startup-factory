@@ -4,7 +4,7 @@ Composes deterministic fleet-wide audit telemetry (``cli.fleet_audit``),
 cross-startup dual-control governance attestations (``GovernanceHubService``),
 and multi-tenant commercial licensing/metering snapshots (``CommercialBillingService``)
 into:
-  1. A structured JSON Data Room summary for the Signal Desk portal.
+  1. A structured JSON Data Room summary for the House Desk portal.
   2. A 1-click Master Foundry Diligence & Security Bundle (``.zip``) containing
      9 verifiable artifacts with per-file SHA-256 checksums and an HMAC-SHA256
      signed ``manifest.json``.
@@ -178,8 +178,8 @@ def _build_security_controls(
             "evidence_ref": "packages/eval/ · tests/test_production_hardening.py",
         },
         {
-            "id": "signal_desk_ui_hygiene",
-            "title": "Signal Desk UI Hygiene (Zero Unsafe DOM / Zero CDN)",
+            "id": "house_desk_ui_hygiene",
+            "title": "House Desk UI Hygiene (Zero Unsafe DOM / Zero CDN)",
             "category": "Frontend Security & Accessibility",
             "status": "VERIFIED" if ui_clean_all else "PARTIAL",
             "control_code": "CTRL-UI-05",
@@ -475,7 +475,7 @@ def _render_architecture_overview_md(summary: Dict[str, Any]) -> str:
         "2. **Domain Standard Library (`packages/`):** Reusable engines across "
         "computational chemistry, structural biology, formal verification, spatial 3D, "
         "read-only external adapters (`external_writes: 0`), and evaluation harnesses.",
-        "3. **Signal Desk UI Kit (`packages/ux-kit/`):** Archival warm design tokens, "
+        "3. **House Desk UI Kit (`packages/ux-kit/`):** Archival warm design tokens, "
         "WCAG 2.1 AA landmarks, zero raw HTML DOM injection sinks, zero external CDNs, "
         "and responsive 390px mobile layout.",
         "4. **Mounted Startup Fleet (`apps/`):** Self-contained vertical applications "

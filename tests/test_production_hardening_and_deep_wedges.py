@@ -90,8 +90,8 @@ def _build_full_edf_bytes(channels: List[Tuple[str, List[float]]], fs_hz: int = 
 
 
 def main() -> None:
-    # 0. Verify Zero-PHI client-side helpers exist in signal-desk.js
-    sd_js = (ROOT / "signalforge" / "ui" / "signal-desk.js").read_text(encoding="utf-8")
+    # 0. Verify Zero-PHI client-side helpers exist in house-ui.js
+    sd_js = (ROOT / "signalforge" / "ui" / "house-ui.js").read_text(encoding="utf-8")
     assert "scrubEdfHeader" in sd_js and "scrubCsvPhi" in sd_js
 
     with tempfile.TemporaryDirectory() as tmp:

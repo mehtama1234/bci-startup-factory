@@ -1,6 +1,6 @@
 # 1-Click Cloud Deploy Bundle — NeuroForge Holdings Flagships & Enterprise Control Plane
 
-Deploys all **46 live services**, **14 Signal Desk enterprise consoles** (`/control-plane`, `/trust`, `/compliance`, `/approvals`, `/incidents`, `/flags`, `/onboard`, `/billing`, `/agent-guard`, `/residency`, `/orchestrator`, `/status`, `/portal`, `/studio`), and the **policy-governed Fleet `POST /mcp`** runtime in a single zero-dependency container (non-root UID `10001`).
+Deploys all **46 live services**, **14 House Desk enterprise consoles** (`/control-plane`, `/trust`, `/compliance`, `/approvals`, `/incidents`, `/flags`, `/onboard`, `/billing`, `/agent-guard`, `/residency`, `/orchestrator`, `/status`, `/portal`, `/studio`), and the **policy-governed Fleet `POST /mcp`** runtime in a single zero-dependency container (non-root UID `10001`).
 
 ## Deploy to Render (1-Click Blueprint)
 1. Push repository to GitHub and open Render Dashboard -> **New Blueprint Instance**.

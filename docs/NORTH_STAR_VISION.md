@@ -53,7 +53,7 @@ NeuroForge OS must be **modality-agnostic at the kernel** and **physics-grounded
 ## 3. North Star Vision: Composing Your Existing Stack into NeuroForge OS
 
 Rather than building from zero, **NeuroForge OS** directly unifies and extends three battle-tested platforms already in your ecosystem:
-1. **`platform-kernel`** — Layer 0 Platform Kernel, Enterprise Governance, AI Mesh, Signal Desk UI, Deck Kit, Single-Entry Gateway, and `from-vision` Startup Scaffolder.
+1. **`platform-kernel`** — Layer 0 Platform Kernel, Enterprise Governance, AI Mesh, House Desk UI, Deck Kit, Single-Entry Gateway, and `from-vision` Startup Scaffolder.
 2. **`science-safety-gate` (SDL-OS)** — Layer 1 Scientific Safety Gate, 100 MCP Tools, 40 Calibrated Science Calculators (low-power silicon circuits, DNA biosecurity, protein stability, PDEs, robotics sim-to-real), and Offline-Verifiable Tamper-Evident `.zip` Lab Receipts.
 3. **`neuro-foundation-platform` (NeuroFlow v0.2)** — Layer 2 Neural Physics & Foundation Model Backbone (timed light brain-oxygen sensing DTOF diffusion solver, `.snirf` + OpenNeuro ingestion, MNI-152 canonicalizer, Criss-Cross + Sparse MoE `NeuroFlow-FM`, `ICC(2,1)` reliability suite, 3D WebGL Cortical Atlas).
 
@@ -95,7 +95,7 @@ flowchart TB
         SF1["AuditLedger (SHA-256/HMAC) & PG17-RLS"]
         SF2["PolicyGate, HitlQueue (409 Halt), ShadowDiff"]
         SF3["ReleaseEvalGate, AI Mesh, Canonical Contracts"]
-        SF4["Signal Desk UX Kit, 16:9 Deck Kit, Gateway"]
+        SF4["House Desk UX Kit, 16:9 Deck Kit, Gateway"]
     end
 
     L4 --> L3
@@ -150,7 +150,7 @@ Eliminates 12–18 months of manual regulatory boilerplate by generating live, h
 Extends `platform-kernel/cli/sf.py from-vision <spec.json>` specifically for BCI startups:
 - Given a `bci_vision.json` (modality, target indication, channel count, stimulation/recording parameters, regulatory class, target latency, business model), generates in <60 seconds:
   1. **Live Vertical Workbench (`server.py` + `app.html`)** wired to the relevant `bci_physics`, `bci_signals`, `bci_decoders`, and `HitlQueue` gates, plus a 3D MNI-152 cortical visualization pane.
-  2. **Landing Page (`landing.html`)** with WCAG 2.1 AA Signal Desk styling and honest *Measured vs. Simulated* disclosures.
+  2. **Landing Page (`landing.html`)** with WCAG 2.1 AA House Desk styling and honest *Measured vs. Simulated* disclosures.
   3. **10-Slide Investor & FDA early FDA feedback meeting Deck (`deck.html`)** with live physics/benchmark metrics, clinical roadmap, and existing hospital billing code reimbursement economics.
   4. **Starter Regulatory design safety record folder & human safety trial Gap Tracker (`dhf_manifest.json`)**.
   5. **Automated E2E & Safety Verification Suite (`test_app.py`)** registered directly into `gateway.py`, `/bci-ops`, and CI (`BCIFactoryBench`).

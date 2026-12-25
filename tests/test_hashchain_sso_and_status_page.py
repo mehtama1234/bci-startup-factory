@@ -68,7 +68,7 @@ def main() -> None:
             srv.shutdown()
             srv.server_close()
 
-        # 2. Test Live Signal Desk System Status & SLA Telemetry (/status + /api/status/summary)
+        # 2. Test Live House Desk System Status & SLA Telemetry (/status + /api/status/summary)
         fsrv = build_unified_fleet_server(host="127.0.0.1", port=0, data_dir=tmp_path / "fleet")
         fport = fsrv.server_address[1]
         threading.Thread(target=fsrv.serve_forever, daemon=True).start()

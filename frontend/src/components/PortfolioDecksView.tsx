@@ -6,8 +6,8 @@ import {
   StatusTag,
   Table,
   type TableColumn,
-} from "@mehtama1234/signal-desk-ui";
-import { BarChart } from "@mehtama1234/signal-desk-ui/charts";
+} from "house-ui";
+import { BarChart } from "house-ui/charts";
 import {
   ChartSlide,
   DoesNotShowSlide,
@@ -15,8 +15,8 @@ import {
   SlideDeck,
   TitleSlide,
   type DeckSlide,
-} from "@mehtama1234/signal-desk-ui/exports";
-import { ScopeApproval } from "@mehtama1234/signal-desk-ui/finance";
+} from "house-ui/exports";
+import { ScopeApproval } from "house-ui/finance";
 import { FALLBACK_STARTUPS, SME_ROLES, type StartupRow } from "../data/bciData";
 
 export interface PortfolioViewProps {
@@ -365,7 +365,7 @@ export const PortfolioDecksView: React.FC<PortfolioViewProps> = ({ mode, techMod
       {/* Printable Executive Handout Document */}
       <div className="bci-plate" style={{ marginTop: 18 }}>
         <PrintDocument
-          area={techMode ? "NEUROFORGE OS · DHF HANDOUT" : "SIGNAL DESK · EXECUTIVE HANDOUT"}
+          area={techMode ? "NEUROFORGE OS · DHF HANDOUT" : "HOUSE DESK · EXECUTIVE HANDOUT"}
           title={`${selectedStartup.name} — Safety & Readiness Summary`}
           status="reading"
           sections={[
@@ -387,7 +387,7 @@ export const PortfolioDecksView: React.FC<PortfolioViewProps> = ({ mode, techMod
             "Computer safety checks never replace animal tissue testing or human surgical trials.",
             "This handout summarizes in-silico engineering checks, not FDA approval.",
           ]}
-          provenance={`bci-startup-factory · ${selectedStartup.slug} · Signal Desk v0.5.0`}
+          provenance={`bci-startup-factory · ${selectedStartup.slug} · House Desk v0.5.0`}
         />
       </div>
     </section>
