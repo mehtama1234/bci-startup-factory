@@ -16,7 +16,7 @@ DOCS = ROOT / "docs"
 SHOWCASE = ROOT / "site"
 OUT = ROOT / "_site"
 
-ABS_KIT = re.compile(r'((?:href|src)=")/((?:sd-kit|ux-kit)/)')
+ABS_KIT = re.compile(r'((?:href|src)=")/((?:sd-kit|ux-kit|kit)/)')
 
 
 def main() -> int:

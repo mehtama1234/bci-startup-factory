@@ -1,0 +1,29 @@
+/* Phone fit: no sideways scroll at 390 px.
+   Linked last in the head by scripts/move_to_kit.py on the pages listed in PHONE_FIT there, so it wins over a
+   page's own rules of the same weight. The first block holds at every width (two of these pages also pushed past
+   1440 px); the rest is inside the phone query.
+   It changes no colour, size or text: it only lets grid columns shrink, lets wide tables and code scroll inside
+   their own box, and lets rows of chips and links wrap. */
+/* every width: a grid cell, card or badge may shrink, so one long word or control cannot push the page */
+.grid > *, .atlas-cards-grid > *, .card { min-width: 0; }
+.atlas-badge { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.card input, .card textarea, .card select { max-width: 100%; }
+
+@media (max-width: 640px) {
+  /* a grid column must be able to shrink below its widest word or control */
+  .layout, .grid, .lab-grid2, .qs-grid, .cr-layout, .wp-layout, .atlas-grid-2, .atlas-cards-grid, .bci-grid-2 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .layout > *, .grid > *, .lab-grid2 > *, .qs-grid > *, .cr-layout > *, .wp-layout > *,
+  .atlas-grid-2 > *, .atlas-cards-grid > *, .bci-grid-2 > *, .card, .lab-card, .qs-card { min-width: 0; }
+  /* form controls, code and media never wider than their box */
+  input, select, textarea, pre, img, svg, canvas, video { max-width: 100%; }
+  pre { overflow-x: auto; }
+  /* a wide table scrolls inside its own box instead of pushing the page */
+  table { display: block; max-width: 100%; overflow-x: auto; }
+  /* rows of chips, filters and links wrap */
+  .atlas-chip-row, .filter-bar, .filter-bar > div { flex-wrap: wrap; min-width: 0; }
+  .atlas-badge, .atlas-chip-link, .atlas-pill { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .atlas-filter-group { flex-wrap: wrap; min-width: 0; }
+  .slider-row, .slider-row > label { flex-wrap: wrap; min-width: 0; }
+}

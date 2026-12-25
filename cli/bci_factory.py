@@ -1360,7 +1360,7 @@ def _render_deck_html(spec: Dict[str, Any]) -> str:
   </header>
   <main class="deck-wrap">
     <div class="deck-ctl no-print">
-      <div style="display:flex;gap:8px;align-items:center;">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <button type="button" class="sd-btn" onclick="stepSlide(-1)">&larr; Prev</button>
         <span id="slideCounter" class="sd-state sd-state--verified">1 / {len(slides)}</span>
         <button type="button" class="sd-btn sd-btn-primary" onclick="stepSlide(1)">Next &rarr;</button>

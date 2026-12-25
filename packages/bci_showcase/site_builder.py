@@ -50,6 +50,7 @@ def _make_standalone_site_doc(raw_html: str, active: str) -> str:
     txt = raw_html
     for pat in (
         r'<link[^>]+href="/sd-kit/[^"]*"[^>]*>\s*',
+        r'<link[^>]+href="/kit/[^"]*"[^>]*>\s*',
         r'<link[^>]+href="/ux-kit/[^"]*"[^>]*>\s*',
         r'<script[^>]+src="/ux-kit/[^"]*"[^>]*></script>\s*',
         r'<header class="sd-gw-bar[\s\S]*?</header>\s*',

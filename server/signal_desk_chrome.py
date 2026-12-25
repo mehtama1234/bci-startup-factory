@@ -19,6 +19,8 @@ from typing import Iterable, Tuple
 
 SD_KIT_HEAD_TAGS = (
     '<link rel="stylesheet" href="/sd-kit/tokens.css" />\n'
+    '<link rel="stylesheet" href="/kit/tokens.css" />\n'
+    '<link rel="stylesheet" href="/sd-kit/kit-bridge-sd.css" />\n'
     '<link rel="stylesheet" href="/sd-kit/fonts.css" />\n'
     '<link rel="stylesheet" href="/sd-kit/signal-desk-ui.css" />\n'
     '<link rel="stylesheet" href="/ux-kit/sd-gateway.css" />\n'
