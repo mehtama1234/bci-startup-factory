@@ -93,4 +93,4 @@ CAPTION = ("A runs out along B. The cash summary must pass C. The runway check n
            "which is in colour. It also needs grants to be at least 20% of cash plus grants. D is a fixed guess. F mixes your price with fixed costs and insurer figures. G is shown only. H is a gap.")
 
 if __name__ == "__main__":
-    print(runway_ruler().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(runway_ruler().figure(TITLE, "Assumed", 1, CAPTION))

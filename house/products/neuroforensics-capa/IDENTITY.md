@@ -76,7 +76,7 @@ FIG. 1, from `scripts/products/neuroforensics-capa_drawing.py`: a bench with two
 removed implant on a tray with its custody tag tied on, then the four-slot implant check. On the field side, a problem
 form, then three steps for the recall-class guess. Both lines run into one gate, the only rust part. After the gate, a
 stack of saved records. Two ghosts are gaps: lab images and reports, which the tool never reads, and the report to the
-regulator, which it never sends. Label: Teaching picture.
+regulator, which it never sends. Label: Assumed.
 
 ## Signature interaction
 
@@ -93,7 +93,7 @@ Ink only; the screen's one rust mark is the "you are here" step.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance, revenue, customers, users or measured results. Keep every "not tested" line.

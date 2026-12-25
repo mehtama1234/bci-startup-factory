@@ -74,11 +74,11 @@ FIG. 1, from `scripts/products/neuroseizure-guard_drawing.py`: two rulers on a d
 at a burst of spikes and carries a short window block (100 ms). The pairing ruler starts at a small block for the arm
 movement and carries a longer window block (500 ms). Each ruler has one upright post: the typed timing. Both rulers
 feed one gate (both must pass, plus seven fixed values), then a saved record with a receipt. A ghost box stands for
-real device data, which is not connected. The one rust part is the detection-time post. Label: Teaching picture.
+real device data, which is not connected. The one rust part is the detection-time post. Label: Assumed.
 
 FIG. 2, drawn by hand in the landing page (inline SVG, kit tokens only, ink only): one ruler as the product screen
 draws it. The seizure window head with a hatched "Not run" pill, the 100 ms window shaded, a dashed limit line, a post
-at 62 ms, and the line "62 ms: 38 ms inside the 100 ms window." Label: Teaching picture. It uses the same ruler
+at 62 ms, and the line "62 ms: 38 ms inside the 100 ms window." Label: Assumed. It uses the same ruler
 geometry as the product screen, so the page and the screen read as one company.
 
 ## Limit names: one name for each limit, on both surfaces
@@ -123,7 +123,7 @@ screen's one rust mark is the "you are here" step.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link. No pilot has run.
 - Example prices are marked "example price, not live". Plans speak to device makers, the same reader as the landing
   page: "Team" for a small implant maker with one design team, "Company" for a device company with several implant

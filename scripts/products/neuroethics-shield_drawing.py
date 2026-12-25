@@ -76,4 +76,4 @@ CAPTION = ("A to F follow one policy. C is in colour: the removal fund is the pr
            "B and F are gaps. A pass covers only what you enter.")
 
 if __name__ == "__main__":
-    print(promise_sheet().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(promise_sheet().figure(TITLE, "Assumed", 1, CAPTION))

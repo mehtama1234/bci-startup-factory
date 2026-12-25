@@ -84,4 +84,4 @@ CAPTION = ("A to E show how our planned parts would stack, not to scale. C is in
 
 if __name__ == "__main__":
     # The value already says "not built yet"; the kit's "(not run)" would repeat it.
-    print(stack().figure(TITLE, "Teaching picture", 1, CAPTION).replace(" (not run)", ""))
+    print(stack().figure(TITLE, "Illustrative", 1, CAPTION).replace(" (not run)", ""))

@@ -75,4 +75,4 @@ TITLE = ("One NeuroBio Autonomic desk check: design numbers feed a nerve side an
 CAPTION = "A diagram, not a screenshot. A to G follow one check. E is in colour: one gate reads both sides. D is faint because those inputs cannot be edited yet. G is a gap."
 
 if __name__ == "__main__":
-    print(desk_check().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(desk_check().figure(TITLE, "Illustrative", 1, CAPTION))

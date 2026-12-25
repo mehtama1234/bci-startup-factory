@@ -50,8 +50,8 @@ small mark glyph alone, with no wordmark, set inside its kicker, so that section
    "not a neutral judge" disclosure sits in the side column, under the three labels.
 2. **Why a good cancer drug can miss a brain tumor.** The patient's problem, in our words, not a quote.
 3. **Others have opened the barrier; our cap has opened nothing yet.** Real records first, then our gaps. Each
-   trial registry number sits beside the study it belongs to, and each real record is marked Public record.
-   Every outside claim, here and in the nearby-tests list, ends with Public record and gives its source in one form:
+   trial registry number sits beside the study it belongs to, and each real record is marked Measured.
+   Every outside claim, here and in the nearby-tests list, ends with Measured and gives its source in one form:
    authors, journal, year, or the trial registry number.
 4. **The one part we would build first (signature drawing).** Sound down, echo up, the listener in rust.
 5. **One visit, from drip to drug.** Bubbles, sound, listening.
@@ -71,7 +71,7 @@ small mark glyph alone, with no wordmark, set inside its kicker, so that section
 FIG. 1, kept from the drawkit script `scripts/startups/barriersonix-bbb_drawing.py`: the cap over scalp, skull and
 brain, lifted apart, with the console, the bubble kit and a ghost box for the test in people not yet run. The sound
 paths go down to the tumor spot; the echo path comes back up the middle. The one rust part is the echo listener.
-Label: Teaching picture.
+Label: Assumed.
 
 ## Signature interaction
 
@@ -92,11 +92,11 @@ Status is a word and a shape, never colour alone. The shape is drawn as a small 
 status row, at the top right of the gauge and in the status list: Ready (circle), Running (triangle), Turned down
 (down arrow), Paused (two bars), Stopped (square). The shape name is also kept in words for screen readers. For each moment the page shows the status word and shape, what the echo means, the nurse's console words, the
 patient tablet words and what happens next. All words come from the screen designs already on the page. Ink only, no
-rust. Label: Teaching picture. No measured data.
+rust. Label: Assumed. No measured data.
 
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark on the page, and it belongs to FIG. 1.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".

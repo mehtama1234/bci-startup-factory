@@ -80,4 +80,4 @@ CAPTION = ("The vein is drawn as four segments of different widths. The stent, C
            "Only B and C use your vein file. D uses fixed numbers in the main check; the separate try-out panel does not change B's result. E and G are gaps: not built yet.")
 
 if __name__ == "__main__":
-    print(fit_path().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(fit_path().figure(TITLE, "Illustrative", 1, CAPTION))

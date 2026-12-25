@@ -83,7 +83,7 @@ bring the treatment to a clinic chair. The sections follow that argument.
 The head drawn as lifted layers: scalp and headset, skull, brain. **The skull is the one rust part**, because the
 bending happens there. Three solid paths are the corrected aim and would meet at the deep spot. One faint dotted path is the
 same sound with no correction, and it lands wide of the spot. The gap (no tests in people) is a ghost box.
-Label: Teaching picture. Callouts run A to G in reading order, top to bottom: A emitter, B scalp and gel pad, C skull, D console,
+Label: Assumed. Callouts run A to G in reading order, top to bottom: A emitter, B scalp and gel pad, C skull, D console,
 E deep spot, F no correction, G tests in people. Callout words use "would" for anything not built or tested.
 
 ## Signature interaction
@@ -104,5 +104,5 @@ proposal, not built, and the exact limits are not known yet.
 
 ## Label key in the opening block
 
-Written as plain sentences, not a template line: Labels: "Public record" means it comes from a public source.
-"Teaching picture" means example numbers or drawings for planning, not real prices, sales or results.
+Written as plain sentences, not a template line: Labels: "Measured" means it comes from a public source.
+"Assumed" means example numbers for planning, not real prices, sales or results. "Illustrative" means a drawing with no numbers.

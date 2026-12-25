@@ -6,9 +6,9 @@ people. It is not allowed for sale by the US regulator (FDA).
 
 Every figure carries one evidence label:
 
-- **Public record**: from a public source, such as a public list of tests in people or a published study.
-- **Our calculation**: our own engineering model, never measured in a person.
-- **Teaching picture**: example numbers or drawings for planning, not real hardware, sales or prices.
+- **Measured**: from a public source, such as a public list of tests in people or a published study.
+- **Planning estimate**: our own engineering model, never measured in a person.
+- **Assumed**: example numbers or drawings for planning, not real hardware, sales or prices.
 
 Sources used: the `barriersonix-bbb` entry in `docs/atlas_data/startups.json`, other `docs/atlas_data/*.json` files
 that mention it, `docs/memos/barriersonix-bbb.html` and `docs/decks/barriersonix-bbb.html`. Anything else is marked
@@ -16,7 +16,7 @@ that mention it, `docs/memos/barriersonix-bbb.html` and `docs/decks/barriersonix
 
 ## 1. What it is, in one line
 
-A sound cap and a pack of tiny gas bubbles that open the brain's blood barrier for about 12 hours (**Our calculation**; never measured in a person). A cancer drug can then
+A sound cap and a pack of tiny gas bubbles that open the brain's blood barrier for about 12 hours (**Planning estimate**; never measured in a person). A cancer drug can then
 reach a brain tumor. A listener in the cap is meant to hear the bubbles and turn the sound down before it becomes unsafe (not built).
 
 ## 2. Who it is for, and the problem
@@ -52,8 +52,8 @@ and small bleeds in the brain can happen.
 
 - Control software that would turn the sound down at once, or stops it, when the echo shows bubbles near bursting.
 - By our model, the planned software would aim to keep a sound-strength score, the mechanical index, between 0.30
-  and 0.80 (**Our calculation**). This has never been tested. The mechanical index measures how hard the sound pushes on the bubbles.
-- Our model estimates the barrier closes again about 12 hours after treatment (**Our calculation**; never measured in
+  and 0.80 (**Planning estimate**). This has never been tested. The mechanical index measures how hard the sound pushes on the bubbles.
+- Our model estimates the barrier closes again about 12 hours after treatment (**Planning estimate**; never measured in
   a person).
 - Treatment logs for the clinic, the drug maker and the test in people.
 
@@ -204,7 +204,7 @@ Action: **Close the visit**.
 
 The exact words on screen are our proposal. The safe fallback is what the system does without being asked.
 The drug window is the time in which the drug must be given. "[window]" means its length, which is not known yet. The 12-hour figure is an unmeasured model output
-(**Our calculation**), so it cannot set the window.
+(**Planning estimate**), so it cannot set the window.
 "[minutes left]" means the time left in the drug window.
 
 | What happens | Nurse console says | Patient tablet says | Safe fallback |
@@ -300,19 +300,19 @@ regulator (FDA). It could also count as a drug and a device used together, depen
 - Animal safety data showing no bleeding.
 - A large test in people that shows longer life or another clear gain, run with a drug maker.
 
-**Real tests nearby (Public record).**
+**Real tests nearby (Measured).**
 
 - Carthera, SonoCloud-9: a skull implant in a large test against usual care for returning brain cancer. About 560
   people planned.
 - Insightec, Exablate: finished an early barrier-opening test in Alzheimer's (US trial registry number NCT03671889).
-  Still testing it in lung cancer that has spread to the brain (NCT05317858). Public record.
+  Still testing it in lung cancer that has spread to the brain (NCT05317858). Measured.
 - A 2016 published study: pulsed sound and bubbles opened the barrier for a short time in people with brain tumors.
 
 **Who would pay.** An existing payment code covers sound that destroys tissue, not barrier opening (**Public
 record**). A new or wider code would be needed. Our view, not public record: extra short-term payments for new outpatient
 devices may help in the meantime.
 
-**Real companies, for comparison only (Public record).**
+**Real companies, for comparison only (Measured).**
 
 - Insightec: allowed for sale by the US regulator (FDA) for essential tremor, and for tremor and some movement symptoms of
   Parkinson's. Barrier opening is still being tested.
@@ -323,12 +323,12 @@ devices may help in the meantime.
 
 **Known.**
 
-- The barrier can be opened for a while in people with sound and bubbles, shown by others (**Public record**).
-- A large test by Carthera, and a further test by Insightec, are under way (**Public record**).
+- The barrier can be opened for a while in people with sound and bubbles, shown by others (**Measured**).
+- A large test by Carthera, and a further test by Insightec, are under way (**Measured**).
 
 **Our design target, not a result.**
 
-- Our model is designed to hold the score between 0.30 and 0.80 in software (**Our calculation**; never tested).
+- Our model is designed to hold the score between 0.30 and 0.80 in software (**Planning estimate**; never tested).
 
 **Not known yet.**
 
@@ -339,7 +339,7 @@ devices may help in the meantime.
 - Which hospitals would run a test. None has been asked.
 - The public source for the 98% figure.
 
-**Example money (Teaching picture; not sales).** A $120,000 system plus $1,800 for each treatment's bubble kit (example price, not live). In
+**Example money (Assumed; not sales).** A $120,000 system plus $1,800 for each treatment's bubble kit (example price, not live). In
 our example, $68 million is spent and 68 months pass before any income. There are no customers, sales or partners.
 
 ## 8. Top risks and a cheap first test for each
@@ -379,7 +379,7 @@ our example, $68 million is spent and 68 months pass before any income. There ar
 The page `docs/startups/barriersonix-bbb.html` follows the identity brief in `IDENTITY.md` (voice: careful, plain,
 candid). It opens with the problem, then what others have shown and what is not known for our cap, then the drawing
 (FIG. 1, the echo listener in rust), one visit, and "Drive the echo": a made-up visit in seven moments on the nurse's
-console (FIG. 2, Teaching picture), including the pointer settling back into the safe band after a turn-down,
+console (FIG. 2, Assumed), including the pointer settling back into the safe band after a turn-down,
 and every near-line event shown, so the count goes one, two, three. Its
 heading says how the machine "is meant to" back off, because none of it is built. FIG. 2 carries small labels on the
 drawing itself ("silent", "safe band", "the line", "past the line", "near the line"), and the strip past the line is hatched. Each status word on the page, in the status row,
@@ -387,4 +387,4 @@ on the gauge and in the status list, has its shape drawn beside it in ink. Its w
 designs in section 4. It is a demo of our design proposal, not built, not tested and not measured.
 The opening says where the idea stands (a paper plan and screen designs; no customers, sales or partners) and the
 first step (months 0 to 3). The full mark and wordmark appear once, in the opening; the echo section shows the mark glyph alone in its kicker.
-Every outside claim in the nearby-tests list ends with Public record and its source (authors, journal, year, or registry number). The money panel shows the example price, not live, and the billing-code gap without a fold.
+Every outside claim in the nearby-tests list ends with Measured and its source (authors, journal, year, or registry number). The money panel shows the example price, not live, and the billing-code gap without a fold.

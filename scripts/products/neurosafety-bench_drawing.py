@@ -118,6 +118,6 @@ RACK_CAPTION = "A still of the headroom rack. Each ruler puts its limit line at 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["rack"]:
-        print(rack().figure(RACK_TITLE, "Teaching picture", 2, RACK_CAPTION, loupe=False, first=False))
+        print(rack().figure(RACK_TITLE, "Illustrative", 2, RACK_CAPTION, loupe=False, first=False))
     else:
-        print(four_peaks().figure(TITLE, "Teaching picture", 1, CAPTION))
+        print(four_peaks().figure(TITLE, "Illustrative", 1, CAPTION))

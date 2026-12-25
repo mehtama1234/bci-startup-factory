@@ -94,4 +94,4 @@ CAPTION = ("A to F are planned parts and places. H is the safety line the tablet
 
 if __name__ == "__main__":
     print(defs())
-    print(scene().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(scene().figure(TITLE, "Illustrative", 1, CAPTION))

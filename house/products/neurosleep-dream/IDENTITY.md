@@ -43,7 +43,7 @@ house mono. The same SVG is used in the landing page's opening and in the produc
 ## Story: the order of the argument
 
 1. **Opening.** A stimulator's breathing number has to pass under two bars, and the lower one counts. FIG. 1.
-2. **Counts.** Two checks, eight limits, two that use typed numbers, real-device tests not yet. Our calculation.
+2. **Counts.** Two checks, eight limits, two that use typed numbers, real-device tests not yet. Planning estimate.
 3. **A sleep apnea implant's result has to clear two bars at once.** Apnea, the implant, AHI, the STAR rule, dream
    sleep. The engineer's words are ours, not a quote.
 4. **Below 40 events an hour before treatment, the halfway bar is the lower one.** The three worked cases (34, 40,
@@ -69,11 +69,11 @@ FIG. 1, from `scripts/products/neurosleep-dream_drawing.py`: a drafting slab wit
 two pairs of posts holding crossbars like a limbo bar, one at half the before number (17) and one at 20, and a short
 column with the stimulator on (9.5) passing under both. That short column is the one rust part. A dashed line carries
 half of the before column to the halfway bar. A ghost box stands for real sleep studies, which are not connected.
-Label: Teaching picture.
+Label: Assumed.
 
 FIG. 2, from the same script (`three_cases()`): the three worked cases, 34, 40 and 60 before, side by side on one
 scale. One solid 20 bar runs through all three, because it never moves. Each case has its own dashed halfway bar, an
-after column (9.5, 20 and 22), the lower bar drawn heavier and hatching above it. Ink only. Label: Teaching picture.
+after column (9.5, 20 and 22), the lower bar drawn heavier and hatching above it. Ink only. Label: Assumed.
 
 FIG. 3, from the same script (`board_still()`): a flat still of the check screen's chart at 34 and 9.5, on the
 screen's own scale. Before column, after column, a solid 20 bar, a heavier dashed halfway bar (the lower one) and
@@ -122,7 +122,7 @@ the screen's one rust mark is the "you are here" step.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

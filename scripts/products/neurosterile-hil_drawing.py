@@ -145,6 +145,6 @@ CAPTION = "A and C are the two clocks. D is in colour because both must pass. F 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["timeline"]:
-        print(screen_timeline().figure(TL_TITLE, "Teaching picture", 2, TL_CAPTION, loupe=False, first=False))
+        print(screen_timeline().figure(TL_TITLE, "Assumed", 2, TL_CAPTION, loupe=False, first=False))
     else:
-        print(two_clocks().figure(TITLE, "Teaching picture", 1, CAPTION))
+        print(two_clocks().figure(TITLE, "Assumed", 1, CAPTION))

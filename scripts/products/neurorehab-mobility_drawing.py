@@ -80,4 +80,4 @@ CAPTION = ("Each lane is one device. Its gate is our own deadline, not a publish
            "tightest. F is a gap.")
 
 if __name__ == "__main__":
-    print(three_deadlines().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(three_deadlines().figure(TITLE, "Assumed", 1, CAPTION))

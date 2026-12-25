@@ -87,13 +87,13 @@ FIG. 1, from `scripts/products/neuroreimburse-pro_drawing.py`: a drafting slab h
 made-up example. Each column's height is the money billed. One claim was denied and paid nothing, so it lies flat: it is
 the one rust part. Behind the claims stand two blocks for the hospital money check: the device price and the standard
 payment plus add-on. A ghost box stands for review by a certified coder and real insurer contracts, which are not built.
-Label: Teaching picture.
+Label: Assumed.
 
 FIG. 2, from the same script (`still` argument): a flat ink still of the screen's denial line, so the page and the
 screen read as one product. A ruler from 0 to 100% with a solid mark at 25%, a dashed mark at 35% and a hatch past the
 25% line; a pointer at 25% (1 of 4 claims denied); four claim bars below, the denied one hatched. Ink and hatch only,
 because the page's one rust mark is the denied claim in FIG. 1. It is drawn at its own 300px width so no label falls
-under 14px. Label: Teaching picture.
+under 14px. Label: Assumed.
 
 ## Signature interaction
 
@@ -112,7 +112,7 @@ the screen's one rust mark is the "you are here" step.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

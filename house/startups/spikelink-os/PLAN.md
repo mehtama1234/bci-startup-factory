@@ -5,9 +5,9 @@ It is not a company with products. It has not been tested in people. It is not a
 
 Every figure carries one evidence label:
 
-- **Public record**: from a public source, such as a public list of tests in people or a published study.
-- **Our calculation**: our own engineering model, never measured in a person.
-- **Teaching picture**: example numbers for planning, not real sales or prices.
+- **Measured**: from a public source, such as a public list of tests in people or a published study.
+- **Planning estimate**: our own engineering model, never measured in a person.
+- **Assumed**: example numbers for planning, not real sales or prices.
 
 Sources used: the `spikelink-os` entry in `docs/atlas_data/startups.json`, other `docs/atlas_data/*.json` files that
 mention it, `docs/memos/spikelink-os.html` and `docs/decks/spikelink-os.html`. Anything else is marked "not known yet".
@@ -32,11 +32,11 @@ The signal loss and the years are our summary. We have not checked a source for 
 
 **Why it is hard.** Three design rules pull against each other:
 
-- the implant's outer surface may warm at most 2.0 °C above body temperature, a limit in the safety standard ISO 14708-1 for active implants (**Public record**, source not checked here);
+- the implant's outer surface may warm at most 2.0 °C above body temperature, a limit in the safety standard ISO 14708-1 for active implants (**Measured**, source not checked here);
 - the electric charge sent into tissue must stay inside known safety limits;
 - the software must read over 1,000 channels (separate wire contacts) with under 15 thousandths of a second of delay.
 
-The channel count and delay are goals from our engineering model (**Our calculation**).
+The channel count and delay are goals from our engineering model (**Planning estimate**).
 
 ## 3. The product
 
@@ -51,8 +51,8 @@ The channel count and delay are goals from our engineering model (**Our calculat
 
 - A decoder: software that turns brain signals into commands, such as moving a cursor or picking a letter.
 - The decoder adapts as signals slowly change from day to day (drift). Changes stay inside limits set in advance.
-- Eight automatic safety checks (**Our calculation**) that would stop the device, for example when the implant warms too much.
-- Our own list of 14 documents (**Our calculation**), laid out the way submissions to the US regulator (FDA) are, for before a test in people.
+- Eight automatic safety checks (**Planning estimate**) that would stop the device, for example when the implant warms too much.
+- Our own list of 14 documents (**Planning estimate**), laid out the way submissions to the US regulator (FDA) are, for before a test in people.
 
 **How it is used.** A surgeon places the wires and housing in one operation. After healing, a research team tunes the
 decoder with the patient. The patient then uses a screen to type or move a cursor by trying to move.
@@ -250,14 +250,14 @@ Our own records (the atlas data) put this idea in Class III: the US regulator's 
 1. **Bench tests.** Heat, electric charge, sealing and software safety, all tested outside the body.
 2. **Animal tests.** Tests that tissue tolerates the materials, and 90-day and 180-day studies in large animals.
    These must follow the FDA lab rule for animal safety studies: Good Laboratory Practice, US rule 21 CFR 58
-   (**Public record**). Only a few labs can run them (our summary; source not checked here).
+   (**Measured**). Only a few labs can run them (our summary; source not checked here).
 3. **Permission to test in people.** An IDE (investigational device exemption: permission to test an unapproved device in
    people) from the US regulator (FDA).
 4. **A small early test in a few people.** Mainly to check safety.
 5. **A larger test at several hospitals.** To show real benefit to patients.
 6. **Full approval.** A PMA (premarket approval: the US regulator's full review for highest-risk devices).
 
-**A rough example of length and cost for this path:** about 6.5 years and about $65 million (**Teaching picture**, not from
+**A rough example of length and cost for this path:** about 6.5 years and about $65 million (**Assumed**, not from
 a named data set; real programmes vary widely).
 
 **Evidence it needs:** bench heat and charge data, animal safety data and a written software change plan.
@@ -266,24 +266,24 @@ self-updating software may change) would be needed for the adapting decoder.
 
 **Getting paid.** Existing payment routes include a Medicare payment group (a DRG, diagnosis-related group) for brain surgery with a major implant
 (MS-DRG 023), and an extra new-technology payment.
-The extra amount is set device by device; one recent device, Ceribell's delirium monitor, won up to $2,171 per case from October 2026 (**Public record**). It is not an implant; it only shows how the add-on works. Source: CMS FY 2027 IPPS final rule page, https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/fy-2027-ipps-final-rule-home-page.
+The extra amount is set device by device; one recent device, Ceribell's delirium monitor, won up to $2,171 per case from October 2026 (**Measured**). It is not an implant; it only shows how the add-on works. Source: CMS FY 2027 IPPS final rule page, https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/fy-2027-ipps-final-rule-home-page.
 No lasting Medicare payment category for brain implants of this kind exists yet; that is the main payment hurdle (our summary; source not checked here).
 
 ## 7. Known vs not known yet
 
-**Known (Public record, about others, not us):**
+**Known (Measured, about others, not us):**
 
 - Research teams have decoded speech from wires in brain tissue in tests in people. In one study of a man with ALS, the first
   30-minute session reached 99.6% accuracy on a 50-word set. Over about 8 months with a large vocabulary, word accuracy
-  held near 97.5% (**Public record**; Card and others, NEJM 2024, https://doi.org/10.1056/NEJMoa2314132).
+  held near 97.5% (**Measured**; Card and others, NEJM 2024, https://doi.org/10.1056/NEJMoa2314132).
   That was speech, not typing, and it does not predict our results.
 - Real companies are further ahead. Neuralink and Paradromics are in early tests in people under US regulator (FDA)
-  permission; neither is allowed for sale (**Public record**).
+  permission; neither is allowed for sale (**Measured**).
 - Blackrock Neurotech's NeuroPort array was cleared by the US regulator (FDA) through the 510(k) route, for recording
-  under 30 days (**Public record**). Clearance means the FDA judged it similar to a device already on sale. Long-term
+  under 30 days (**Measured**). Clearance means the FDA judged it similar to a device already on sale. Long-term
   implant use still runs under research permission (an IDE, investigational device exemption).
 
-**Our model says (not checked) (Our calculation):** the design rules in section 2, eight safety checks, a 14-document folder.
+**Our model says (not checked) (Planning estimate):** the design rules in section 2, eight safety checks, a 14-document folder.
 
 **Not known yet:**
 
@@ -300,14 +300,14 @@ No lasting Medicare payment category for brain implants of this kind exists yet;
 | Risk | Cheapest first test |
 |---|---|
 | Signal fades as scar tissue grows round the wires | Review published long-term recordings first; then a bench soak test of the wire coating. |
-| The implant surface warms more than 2.0 °C above body temperature, the limit in ISO 14708-1 (**Public record**, source not checked here) | A bench model in warm salt gel with temperature probes. |
+| The implant surface warms more than 2.0 °C above body temperature, the limit in ISO 14708-1 (**Measured**, source not checked here) | A bench model in warm salt gel with temperature probes. |
 | The adapting decoder changes in an unsafe way | Replay recorded brain signals through it and check it never crosses its limits. Suitable public data: not known yet. |
-| Sealed housing parts have few makers; our supply model guesses about 26 weeks to arrive, not a maker's quote (**Our calculation**) | Ask three makers for quotes and lead times now. |
-| Crowded patents. Our rough patent screen of 13 patent families gave wire arrays a crowding score of 86 out of 100. The score is our rough measure of how many of those families cover the same area. (**Our calculation**) | A patent lawyer's review of the three most crowded areas. |
+| Sealed housing parts have few makers; our supply model guesses about 26 weeks to arrive, not a maker's quote (**Planning estimate**) | Ask three makers for quotes and lead times now. |
+| Crowded patents. Our rough patent screen of 13 patent families gave wire arrays a crowding score of 86 out of 100. The score is our rough measure of how many of those families cover the same area. (**Planning estimate**) | A patent lawyer's review of the three most crowded areas. |
 | No lasting payment for the device | Short talks with payment advisers to map it to existing payment groups. |
 | Competitors are years ahead | Write down plainly what the safety checks and folder add that others lack; test it with five surgeons. |
 
-**Money picture (Teaching picture, examples only):** $45,000 to $65,000 per implant kit, plus $600 a month for
+**Money picture (Assumed, examples only):** $45,000 to $65,000 per implant kit, plus $600 a month for
 decoder software updates and support (example price, not live). About $78 million and about 72 months before any first income.
 That total is our example for the whole company, not only the studies. The $65 million and 6.5 years in section 6 are a
 general example for the studies alone. Our 72 months is shorter than that, which may be hopeful. On the page, this money
@@ -320,7 +320,7 @@ paragraph sits in the six-gates section, just after the $65 million example.
 - **Months 6 to 12.** Build bench prototypes of the wire array and housing. Run heat and charge tests. Ask the US regulator
   (FDA) for an early pre-submission meeting.
 - **Months 12 to 18.** Choose how the signal leaves the head. Book animal safety studies, since slots take months.
-  Our supply model guesses about 22 weeks; that is not a lab's quote (**Our calculation**).
+  Our supply model guesses about 22 weeks; that is not a lab's quote (**Planning estimate**).
 
 ## 10. Open questions for the owner
 
@@ -328,7 +328,7 @@ paragraph sits in the six-gates section, just after the $65 million example.
 2. Wireless link or cable through the skin for the first version?
 3. Cursor and typing first, or speech first?
 4. Which teaching hospital do we approach first, and who makes that contact? What we want now is only a talk about hosting the first test in people. That test would come years later, after bench and animal tests.
-5. How do we fund the roughly $78 million picture (**Teaching picture**): grants, investors, or both?
+5. How do we fund the roughly $78 million picture (**Assumed**): grants, investors, or both?
 6. Should "OS" stay in the working name, since it needs explaining every time?
 7. Who can see the patient's typed words? This gap must be closed before any test in people.
 
@@ -341,7 +341,7 @@ a first build on the bench; every screen; six choices not made.
 The reading-progress bar has 11 parts, one per section. The hero names the "8 safety checks and 14-document folder";
 the page uses "14-document folder" everywhere for the same thing.
 
-**Safety-stop rehearsal (Teaching picture, our design, not built).** The reader warms the implant surface in 0.1 °C steps.
+**Safety-stop rehearsal (Assumed, our design, not built).** The reader warms the implant surface in 0.1 °C steps.
 Check 3 of 8 stops the device at 1.8 °C, before the 2.0 °C limit, using the words in section 4.2 and 4.1.
 Once the device is off, warming stops at the stop point: the off device adds no more heat. Cooling does not restart it. Only the research team can restart it, in person, with a second person confirming; a night nurse may not.
 Check 3 has not been tested on a bench, in an animal or in a person.

@@ -5,9 +5,9 @@ No outside team has used it. Nothing here is a sales, approval or results claim.
 
 Evidence labels used below (one per figure):
 
-- **Public record**: from a public source, such as the public list of tests in people.
-- **Our calculation**: our own design or engineering numbers, never measured with a real team.
-- **Teaching picture**: a drawing, or example money and time numbers from our planning model, not real sales or measured results.
+- **Measured**: from a public source, such as the public list of tests in people.
+- **Planning estimate**: our own design or engineering numbers, never measured with a real team.
+- **Assumed**: a drawing, or example money and time numbers from our planning model, not real sales or measured results.
 
 Words used in the name:
 
@@ -37,16 +37,16 @@ Software that ties each safety requirement of a brain device to its lab test and
 
 **The problem.** Before a first test in people, a device team must hand the US regulator (FDA) a large, linked paper trail. Our reading; source not checked here. Our notes say teams often build it in loose spreadsheets.
 
-- Time teams may lose on this paperwork: 12 to 18 months. **Teaching picture** (from our planning notes, not measured).
-- Adviser fees per team: about $500,000. **Teaching picture** (from our planning notes, not measured).
-- Another note says the software would remove those 12 to 18 months of paperwork. **Teaching picture** (a claim in our notes, not measured).
+- Time teams may lose on this paperwork: 12 to 18 months. **Assumed** (from our planning notes, not measured).
+- Adviser fees per team: about $500,000. **Assumed** (from our planning notes, not measured).
+- Another note says the software would remove those 12 to 18 months of paperwork. **Assumed** (a claim in our notes, not measured).
 - An earlier draft also gave "6 to 12 months". We could not find that figure in our sources, so we dropped it.
 
 **Why it is hard.** Our reading: three sets of rules ask for links that show if anything was changed. Source not checked here.
 
 The three sets of rules:
 
-- US quality rules for device makers (21 CFR 820). Since 2 February 2026 this is the QMSR (Quality Management System Regulation). It builds in ISO 13485, the international quality standard. **Public record** (the FDA's final rule, US Federal Register, 2 February 2024).
+- US quality rules for device makers (21 CFR 820). Since 2 February 2026 this is the QMSR (Quality Management System Regulation). It builds in ISO 13485, the international quality standard. **Measured** (the FDA's final rule, US Federal Register, 2 February 2024).
 - An international standard for how medical-device software is built (IEC 62304). Source not checked here.
 - US rules for electronic records and signatures (21 CFR Part 11). Source not checked here.
 
@@ -65,7 +65,7 @@ Every requirement must point to a lab test and a named person's sign-off. A chan
 
 The seal is a digital fingerprint. If anyone edits a file after sealing, the fingerprint no longer matches (planned; the outside test of seals is not done).
 
-- Documents in one bundle: 14, a placeholder. **Our calculation** (our design; the list is not known yet).
+- Documents in one bundle: 14, a placeholder. **Planning estimate** (our design; the list is not known yet).
 - Only an early bundle builder exists, in our own code. Only we have tried it, on test data. No outside team has used it. The product seal is planned, not built. The seal in the trace map on the page is a page sketch, not the product. There is nothing for anyone outside to inspect yet.
 - Which 14 documents are in the bundle: not known yet. Our source data does not list them.
 
@@ -302,7 +302,7 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 4. A sample bundle, built for a made-up device, read by an independent regulatory adviser.
 5. A pack that helps each buying team check the software for its own use.
 
-**Payment.** Our plan: the buyer pays from its own budget; no insurer is involved. **Teaching picture** for the prices below.
+**Payment.** Our plan: the buyer pays from its own budget; no insurer is involved. **Assumed** for the prices below.
 
 ## 7. Known vs not known yet
 
@@ -323,12 +323,12 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 - What tools teams use today, and how ours compares.
 - Whether the time and fee figures in section 2 hold for real teams. Our notes give 12 to 18 months and about $500,000; neither is measured.
 
-**Money, all Teaching picture (examples from our planning model, not sales or forecasts)**
+**Money, all Assumed (examples from our planning model, not sales or forecasts)**
 
-- Subscription: $2,500 to $6,000 a month per device program (example price, not live). **Teaching picture**
-- One-time package to prepare for an early feedback meeting with the US regulator (FDA): $15,000 (example price, not live). **Teaching picture**
-- Money needed before first income: $2.5 million (example figure from our planning model, not checked). **Teaching picture**
-- Months to first income: not before month 9, when the milestones in section 9 hold the first price test. **Teaching picture** An older model input said 6; we no longer use it, because first volunteer use is months 6 to 9.
+- Subscription: $2,500 to $6,000 a month per device program (example price, not live). **Assumed**
+- One-time package to prepare for an early feedback meeting with the US regulator (FDA): $15,000 (example price, not live). **Assumed**
+- Money needed before first income: $2.5 million (example figure from our planning model, not checked). **Assumed**
+- Months to first income: not before month 9, when the milestones in section 9 hold the first price test. **Assumed** An older model input said 6; we no longer use it, because first volunteer use is months 6 to 9.
 
 We dropped the model's five-year income figure. It had no customers, prices or uptake behind it, and nobody has paid for this idea.
 
@@ -373,5 +373,5 @@ The page at docs/startups/ide-pilot-qms.html follows the identity brief in IDENT
 - **Change shown where it happens.** When the seal breaks, the added words "within one second" in requirement 2 are bold and underlined, as are the changed fingerprint characters.
 - **Who touches a record.** A short path in words, then two folds only: the quality lead's day and what errors say. A short note keeps the not-tested statements (screens, set-up time, signing words against 21 CFR Part 11) and names the nine cheap tests. The other screens, handovers and full test list stay in this plan, which is not published.
 - **Left out on purpose** sits in the smallest first version: lab instrument links, sending to the FDA, a phone app, automatic writing of records.
-- **Evidence labels.** The "where a paper trail breaks" section carries no label; its lines are marked "our reading; source not checked here". The example prices carry Teaching picture. On the page, the side panel names two labels: Public record (example: the FDA's final rule, US Federal Register, 2 February 2024) and Teaching picture. It says Our calculation is not used on the page. Our unmeasured guesses (adviser fees, 12 to 18 months, the 14 documents, one afternoon) carry no pill there; each sentence names them as a guess or placeholder.
-- **Drawing.** The bench drawing, with the sealed bundle as the one part in colour and regulator review drawn as not done. Evidence label: Teaching picture.
+- **Evidence labels.** The "where a paper trail breaks" section carries no label; its lines are marked "our reading; source not checked here". The example prices carry Assumed. On the page, the side panel names two labels: Measured (example: the FDA's final rule, US Federal Register, 2 February 2024) and Assumed. It says Planning estimate is not used on the page. Our unmeasured guesses (adviser fees, 12 to 18 months, the 14 documents, one afternoon) carry no pill there; each sentence names them as a guess or placeholder.
+- **Drawing.** The bench drawing, with the sealed bundle as the one part in colour and regulator review drawn as not done. Evidence label: Assumed.

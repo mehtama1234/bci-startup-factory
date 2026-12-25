@@ -54,7 +54,7 @@ and in the product screen's app bar. Page CSS sets its type with kit tokens only
    - Status and next step read together, in one paragraph: prototype, not tested, not approved; who is who
      (NeuroForge OS built it and any offer is theirs; NeuroForge only describes it); "Can I see the screen?
      Not yet."; no pilot has run; no sign-up or contact route.
-   - Sample result, labelled Our calculation because it is real output: the built-in example with problems
+   - Sample result, labelled Planning estimate because it is real output: the built-in example with problems
      (60 days, 4,096 channels, 60 mW, compression 50, $5,000) gave "Not ready yet: 3 problems found" twice on
      22 December 2026: study length, data rate and margin; heat passes at 0.965 °C. All three are fixable by a
      box. Re-run it if the formulas change.
@@ -77,7 +77,7 @@ and in the product screen's app bar. Page CSS sets its type with kit tokens only
 FIG. 1, from `scripts/products/neuroscale-bench_drawing.py`: an animal study card and an implant design sheet with
 four round boxes on a drafting slab. Two tubes run from one box, compression, to two of five check posts: heat and
 data rate. A checklist card follows. A ghost box stands for real animal tissue reports and the human trial permit,
-which the tool does not make. The one rust part is the compression box. Label: Teaching picture.
+which the tool does not make. The one rust part is the compression box. Label: Assumed.
 
 FIG. 2, from the same script with the `board` argument: a flat, hand-drawn still of the trade-off board. Five bars,
 each against its own dashed limit. "Compression" is pressed, and the heat and data rate rows carry a dot. The data
@@ -122,7 +122,7 @@ Before any run, every bar and the Part 1 row is a hatched "Not run" gap, never a
 - Fix lines that state a link from the code say it is the prototype's formula, not a measured or general fact:
   "In this prototype's formula, surface sheets (ECoG) send less data than needle arrays." Where cheap and true,
   a fix line names the other checks a box moves ("Price moves only this margin check").
-- In the landing list of six checks, the Our calculation label sits after the trial safety estimate, not on the
+- In the landing list of six checks, the Planning estimate label sits after the trial safety estimate, not on the
   85% limit. The limit is called a rule of thumb; the share is the calculation.
 - "Truth-in-Evidence Charter" is our name for one rule: every line says whether it is built, planned or unknown. The
   screen says the rule plainly first, names it second, and says the reader does not need to do anything about it.
@@ -132,7 +132,7 @@ Before any run, every bar and the Part 1 row is a hatched "Not run" gap, never a
 
 - Coffee, cream and ink only. At most one rust mark per page or screen: FIG. 1's compression box on the landing
   page, the "you are here" step on the screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link. No pilot has run.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance, revenue, customers, users or measured results. Keep every "not tested" line.

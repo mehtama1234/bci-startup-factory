@@ -34,7 +34,7 @@ TOOLS = [
     ("labs", "BCI_REIMBURSEMENT_PAYER.html", "Will health insurers pay?", "Real treatments health insurers already pay for, with our step-by-step examples of what proof each asks for."),
     ("labs", "BCI_FDA_TRIAL_PLANNER.html", "Steps to US approval (FDA)", "See the US regulator's review steps, the papers it needs and the hospitals that test new devices."),
     ("labs", "BCI_VENTURE_GRADER.html", "Score a company idea", "Score an idea against our own seven questions and download the result."),
-    ("labs", "BCI_DECODER_DRIFT_LAB.html", "Does the device still read the brain after a year?", "Our calculation of how reading gets worse as the body heals around a device, and how often doctors might need to adjust it again."),
+    ("labs", "BCI_DECODER_DRIFT_LAB.html", "Does the device still read the brain after a year?", "Planning estimate of how reading gets worse as the body heals around a device, and how often doctors might need to adjust it again."),
     ("labs", "BCI_CYBER_PRIVACY_AUDITOR.html", "Hacking and privacy checks", "A checklist for each way a device sends data, and what the regulator asks for."),
     ("labs", "BCI_CLINICAL_OR_LIFECYCLE.html", "Surgery and device removal", "Time an operation and see our estimate of how long a device closed inside the body lasts."),
     ("dealroom", "BCI_INTELLIGENCE_ATLAS.html", "Map of all 23 companies and 15 ideas", "Each one placed by how deep it sits, with charts, tests in people and money over time."),
@@ -113,9 +113,9 @@ def fill(name, fig):
 
 def build():
     """Home is the guide only; the role picker, tool table, search and heat check live on explore.html."""
-    fig = L.depths().figure(L.TITLE, "Teaching picture", 1, L.CAPTION, labels_ok=LABELS)
+    fig = L.depths().figure(L.TITLE, "Illustrative", 1, L.CAPTION, labels_ok=LABELS)
     home, counts = fill("index.src.html", fig)
-    explore, _ = fill("explore.src.html", X.heat().figure(X.TITLE, "Teaching picture", 1, X.CAPTION, labels_ok=LABELS))
+    explore, _ = fill("explore.src.html", X.heat().figure(X.TITLE, "Illustrative", 1, X.CAPTION, labels_ok=LABELS))
     (ROOT / "docs" / "index.html").write_text(home, encoding="utf-8")
     (ROOT / "docs" / "explore.html").write_text(explore, encoding="utf-8")
     return {"status": "PASS", "pages": ["index.html", "explore.html"], "tools": len(TOOLS), "groups": counts}

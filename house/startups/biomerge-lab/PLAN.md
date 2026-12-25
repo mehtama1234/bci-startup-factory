@@ -4,10 +4,10 @@ BioMerge Lab is one of 15 studio ideas by NeuroForge OS, the small team behind t
 computer models. It has not been tested in people. No regulator has allowed it for sale. It has no revenue, no
 customers, no sales and no signed partners. Every figure below carries one evidence label:
 
-- **Public record** — from a public source.
-- **Our calculation** — our own engineering model or planning file. Not checked by anyone outside us, and never
+- **Measured** — from a public source.
+- **Planning estimate** — our own engineering model or planning file. Not checked by anyone outside us, and never
   measured in a person.
-- **Teaching picture** — an example figure for teaching, not real money.
+- **Assumed** — an example figure for teaching, not real money.
 
 ## 1. One line
 
@@ -200,7 +200,7 @@ fit or new weakness. The number is at the top of this sheet. In an emergency, ca
 
 | # | Screen | What it shows | Main button |
 |---|---|---|---|
-| 1 | Example folder | One worked folder, marked Teaching picture, with its gaps shown | "Open" on a section |
+| 1 | Example folder | One worked folder, marked Assumed, with its gaps shown | "Open" on a section |
 | 2 | Site record | Batches held, batches released, checks outstanding | "Open" on a batch |
 | 3 | Audit export | One folder per batch, as a plain document and a spreadsheet that open without our software | "Export" |
 
@@ -229,14 +229,14 @@ Every failure stops forward movement at the step it affects. Nothing is ever sho
 | Q | The patient asks to stop mid-reading | Patient screen: "We have stopped. Thank you. Stopping is always fine." | The session is saved as "Stopped at the patient's request". Nothing is guessed from the part read |
 | R | The audit export fails | "Export did not finish. Nothing was saved. Try again." | No half-made folder is kept. The folder can still be read on screen |
 
-The dates, names, numbers and batch code above are made-up examples (Teaching picture).
+The dates, names, numbers and batch code above are made-up examples (Assumed).
 
 ### The release gate on the page (a demonstration, not built software)
 
 The page has one working demonstration of the core job: the release gate. A reader sets four checks on made-up batch
 BM-0412 (gene sequence safety check, protein stability, clean-room record, who releases it). The gate lists what
 blocks release, gaps before flags. The page's no-script default lists the missing clean-room record first, then the
-low stability flag, matching what the script shows. It runs in the browser only and saves nothing. Label: Teaching picture.
+low stability flag, matching what the script shows. It runs in the browser only and saves nothing. Label: Assumed.
 
 On the page it is set out as a batch record sheet: a ruled header (batch record BM-0412, living patch, asked by a lab
 scientist, made-up example), then one ruled row per check, check name left and choice right.
@@ -319,20 +319,20 @@ reading. A sound reader test rig.
 **Out.** Any use in a person. Any claim of a medical benefit. Hospital billing. A built, sterile, regulator-grade
 manufacturing line. Any named illness as the first target.
 
-Why (Our calculation, untested): our data says early income, before any patient use, could come from selling the checking and
+Why (Planning estimate, untested): our data says early income, before any patient use, could come from selling the checking and
 screening work. No buyer has agreed to this.
 
 ## 6. Path to approval, in plain words
 
 This idea sits in the hardest lane, because it is both a living thing and a device.
 
-- **The lane** (Our calculation: our own planning file, quoted in `docs/atlas_data/regulatory_reimbursement.json`): a
+- **The lane** (Planning estimate: our own planning file, quoted in `docs/atlas_data/regulatory_reimbursement.json`): a
   combination product. The US regulator, the FDA (Food and Drug Administration), would review it as both a device and
   a living or biological product. Such mixed products usually go in as one application, led by one part of the FDA.
   Two sets of rules, one application.
 - **Precedent** (a claim in our planning file, source not checked here): our file notes that no living brain device has yet been approved
   by the US regulator (FDA) as a combined living product and device. The earliest step is an early feedback meeting with the regulator, before any application.
-- **Typical length and cost on this lane** (Our calculation, from the same planning file): about 8.5 years to
+- **Typical length and cost on this lane** (Planning estimate, from the same planning file): about 8.5 years to
   clearance and about 95 million US dollars of evidence cost. Source not checked here: the file calls these typical
   figures for this kind of product and names no outside source. They were not worked out for this idea. No regulator
   has told us this, and it is not a promise.
@@ -348,24 +348,24 @@ people. Then, much later, an approval application.
 
 - The problem it targets (Not sourced: a claim from our own idea file, as in section 2): scar round stiff electrodes
   weakens the signal.
-- The lane (Our calculation): a combination product, reviewed as both device and living product in one application,
+- The lane (Planning estimate): a combination product, reviewed as both device and living product in one application,
   with no approved living brain device precedent.
-- Patent picture (Our calculation): the electrode and bio-material area scores 86 out of 100 for crowding (high means many patents already exist there). The sound
+- Patent picture (Planning estimate): the electrode and bio-material area scores 86 out of 100 for crowding (high means many patents already exist there). The sound
   area scores 74 out of 100 for open room (high means room is left to patent). Both are our scores on our own 0-to-100 scales, not legal advice.
   The 74 is for the focused ultrasound area as a whole. The next item is one crowded corner inside it, so both hold.
-- The sound area is not empty (Our calculation): our patent file lists gas-vesicle reporter genes in a crowded zone.
+- The sound area is not empty (Planning estimate): our patent file lists gas-vesicle reporter genes in a crowded zone.
   Those are the proteins this idea relies on. Thin sheets laid on the brain surface are also in a crowded zone.
-- Design-around note on file (Our calculation): avoid hooked mechanical needles that push a thread into tissue. Favour
+- Design-around note on file (Planning estimate): avoid hooked mechanical needles that push a thread into tissue. Favour
   surface placement without cutting the brain's covering.
-- Supply chain (Our calculation, planning estimates, not vendor quotes): the animal safety laboratory slot is the
+- Supply chain (Planning estimate, planning estimates, not vendor quotes): the animal safety laboratory slot is the
   slowest step at about 22 weeks. Sound transducer arrays take about 16 weeks. A transducer is the part that turns
   electricity into sound.
-- Science on file (Public record): 1 related paper, not clinic-ready, which does not test this patch. It is Farhadi,
+- Science on file (Measured): 1 related paper, not clinic-ready, which does not test this patch. It is Farhadi,
   Ho, Sawyer, Bourdeau and Shapiro, "Ultrasound imaging of gene expression in mammalian cells", Science, 2019 (doi
   10.1126/science.aax4804). Also on file, not counted as support: the curated brain-interface track of the Society for
   Neuroscience meeting, Neuroscience 2025, a list of early abstracts. Source:
   https://www.sfn.org/meetings/neuroscience-2025. Gap: we hold no abstract numbers from it, so it is unchecked.
-- Threatening papers on file (Public record): 3, because they show faster or competing routes.
+- Threatening papers on file (Measured): 3, because they show faster or competing routes.
   - Carpentier, Canney, Vignot and others, "Clinical trial of blood-brain barrier disruption by pulsed ultrasound",
     Science Translational Medicine, 2016. Its doi is 10.1126/scitranslmed.aaf6086. A test in people with brain tumours.
   - Li, Jiang, Fu, Sun, Yan, Li and Liu, "Nanorobot-based Direct Implantation of Flexible Neural Electrode for BCI".
@@ -375,7 +375,7 @@ people. Then, much later, an approval application.
   - Holz, Palanker, Sahel and others, "Subretinal Photovoltaic Implant to Restore Vision in Geographic Atrophy Due to
     AMD". New England Journal of Medicine, 2025. Its doi is 10.1056/NEJMoa2501396. An eye implant study in people with
     macular disease. AMD means age-related macular degeneration.
-- Nearest real companies named in our data (Public record): Cortical Labs and Science Corp. Their status is only what
+- Nearest real companies named in our data (Measured): Cortical Labs and Science Corp. Their status is only what
   each company says on its own website, as our file checked it on 18 December 2026.
   Cortical Labs ships living-neuron computers for research, which our data says are not human medical implants.
   Source: corticallabs.com.
@@ -395,10 +395,10 @@ people. Then, much later, an approval application.
 - Whether the patch can be removed, and what leaving the study after placement would involve, is not known yet.
   The plain explainer will cover this before anyone consents.
 
-Money figures in our data are **Teaching picture** examples: about 160 million US dollars of peak yearly income within
+Money figures in our data are **Assumed** examples: about 160 million US dollars of peak yearly income within
 five years, and 75 thousand US dollars per patch and delivery kit. They are not sales, orders, or quotes from anyone.
 Our money file also gives about 95 million US dollars before first income. That is the same typical lane figure as in
-section 6, so it carries the same label there: Our calculation.
+section 6, so it carries the same label there: Planning estimate.
 
 ## 8. Top risks, and the cheap test for each
 

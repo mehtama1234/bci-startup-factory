@@ -88,4 +88,4 @@ TITLE = ("Three senses, one verdict: typed settings go to a sight check (light d
 CAPTION = "A to G follow one run. E is the idea: one verdict, only if sight, touch and hearing all pass. H is a gap."
 
 if __name__ == "__main__":
-    print(check_flow().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(check_flow().figure(TITLE, "Illustrative", 1, CAPTION))

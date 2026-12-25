@@ -80,7 +80,7 @@ fixed example values feed three therapy check blocks, each called out with its t
 15 mC cap; pain: 0.82 floor and a 30% pain drop; child: a 4.0 mm skull). Callout A reads "one therapy's numbers"; callout B says the fixed values are not measured data and run the
 other two checks. All three feed one gate, then a result sheet
 and a saved record with a receipt. Ghost boxes stand for editing fixed values and for real device data, neither built.
-The one rust part is the gate. Label: Teaching picture.
+The one rust part is the gate. Label: Assumed.
 
 ## Signature interaction
 
@@ -103,7 +103,7 @@ screen's one rust mark is the "you are here" step.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route of our own yet. The shared pilot request form already linked stays; no new email, form, phone
   number or booking link. No pilot has run.
 - Example prices are marked "example price, not live".

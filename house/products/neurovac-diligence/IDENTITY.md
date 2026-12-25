@@ -74,7 +74,7 @@ paths are used in the landing page's opening and in the product screen's app bar
 
 1. **Opening.** The question, the mark, who it is for, the status line, and FIG. 1.
 2. **Counts row.** The four fixed rules: 20% founder and common share, 18 months of cash, 20% grant share, 500
-   simulated runs. Label: Our calculation.
+   simulated runs. Label: Planning estimate.
 3. **Three blunt questions.** The buyer's worry in our words, marked as our guess, not an interview.
 4. **Three gates and one verdict.** The steps, including all three runway rules and the five hospital rules. A fold under the steps holds the fixed hospital numbers, the passing price range and the fingerprint, to keep the page within 12 phone screens.
 5. **The runway ruler.** What only the server decides; a fold holds what moves as you drag, and the hospital gap.
@@ -87,7 +87,7 @@ paths are used in the landing page's opening and in the product screen's app bar
 FIG. 1, from `scripts/products/neurovac-diligence_drawing.py`: a stack of cash and grants drawn down block by block
 along a ruler of months, past an 18-month gate, to a flag at the assumed month-20 go-ahead. The three months to spare
 after the flag are the one rust part. A hospital payment check and the 500 runs stand to the side. Comparison with
-other startups is a ghost box: not built. The caption names the grant rule. Label: Teaching picture.
+other startups is a ghost box: not built. The caption names the grant rule. Label: Assumed.
 
 ## Signature interaction
 
@@ -126,6 +126,6 @@ month. The screen shows two drafts ($399 and $1,499) and says another draft goes
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

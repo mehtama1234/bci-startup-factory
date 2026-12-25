@@ -67,4 +67,4 @@ if __name__ == "__main__":
     if "--defs" in sys.argv:
         print(defs())
     else:
-        print(vein_route().figure(TITLE, "Teaching picture", 1, CAPTION))
+        print(vein_route().figure(TITLE, "Assumed", 1, CAPTION))

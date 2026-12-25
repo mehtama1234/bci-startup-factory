@@ -57,16 +57,16 @@ The same SVG is used in the landing page's opening and in the product screen's a
    willingness to pay all shown as gaps.
 3. **One word, like "treats", can lead the FDA to treat a calm-focus headband as a medical device.** Only a regulator
    decides that, so the page never states it as fact in its own voice. The worry in our words (not an
-   interview) and the FDA general wellness guidance (Public record).
+   interview) and the FDA general wellness guidance (Measured).
 4. **Paste the ad, see the marked words, swap in gentler words, check again.** The three steps, then the rewrite tray in
    miniature, drawn like the screen's tray: numbered rows with the word struck, its gentler wording and a Swap pill
    (solid once pressed, dashed while not pressed), then a "Before" / "After your swaps" pair with the marked words in
    bold and the swapped words underlined. Then "2 of 5 swapped", "5 → 0", the "clinically proven" warning (labelled
-   Teaching picture), and the saved-record caveat.
+   Assumed), and the saved-record caveat.
 5. **A word list catches "treats" but not "reduces anxiety".** What is settled, then the gaps numbered 2 to 5 as hatched
    rows, each with a dashed pill ("Not measured", "Not known", "Not tested", "Not asked"), never a "?" in place of a
    number. Two folds: extra
-   checks that do not read the ad (with Our calculation), and the rules named in the code.
+   checks that do not read the ad (with Planning estimate), and the rules named in the code.
 6. **One screen and one word list are built; sign-up, payment and lawyer exports are not.** With the example prices
    marked not live.
 7. **Side column.** Where it stands (not tested, no legal advice, no sales, no pilots, no contact address), the three
@@ -126,7 +126,7 @@ If the re-check fails, the original goes back into the text box.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

@@ -77,7 +77,7 @@ The same SVG is used in the landing page's opening and in the product screen's a
 4. **Three deadlines, counted in thousandths of a second.** The three timing limits, the other three typed numbers,
    and where the limits come from (our own choice, not checked).
 5. **The timing bench on the check screen.** The product screen's lanes: what moves, and what only the server decides.
-6. **Nine of the fifteen limits use numbers you cannot type.** What runs, the arm guess labelled Our calculation, and
+6. **Nine of the fifteen limits use numbers you cannot type.** What runs, the arm guess labelled Planning estimate, and
    the open gaps drawn as gaps.
 7. **Built so far, and left for later.** In and out, and the example prices marked not live.
 8. **Side column.** Where it stands (not a medical device, not approved, no sales), and three open choices.
@@ -88,7 +88,7 @@ FIG. 1, from `scripts/products/neurorehab-mobility_drawing.py`: a drafting slab 
 "wish to move" post (time zero). Each lane has a gate at its deadline: 80 ms for walking, 200 ms for the arm pulse,
 250 ms for the brake. A small block on each lane marks the example planned delay. At the far end sit a spine, an arm
 with a cuff and a wheel. The 80 ms walking gate is the one rust part: the tightest deadline. A ghost box stands for real
-patient and device data, which is never connected. Label: Teaching picture.
+patient and device data, which is never connected. Label: Assumed.
 
 ## Signature interaction
 
@@ -106,7 +106,7 @@ after a check, the answer is marked "numbers changed since this check". Ink only
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link. No pilot sign-up link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

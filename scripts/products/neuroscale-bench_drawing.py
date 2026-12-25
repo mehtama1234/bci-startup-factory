@@ -139,6 +139,6 @@ CAPTION = ("C, the compression box, feeds two of the five checks in D: heat and 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["board"]:
-        print(the_board().figure(BOARD_TITLE, "Teaching picture", 2, BOARD_CAPTION, loupe=False, first=False))
+        print(the_board().figure(BOARD_TITLE, "Illustrative", 2, BOARD_CAPTION, loupe=False, first=False))
         sys.exit()
-    print(one_box_two_checks().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(one_box_two_checks().figure(TITLE, "Illustrative", 1, CAPTION))

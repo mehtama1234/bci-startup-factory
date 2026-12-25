@@ -69,7 +69,7 @@ The same SVG is used in the landing page's opening and in the product screen's a
 ## Story: the order of the argument
 
 1. **Opening.** Find the flat or overloaded channel before the analysis starts. One example result under the lede
-   (the sample with problems: "6 of 8 usable: 75%, under 85%", labelled Teaching picture), and right beside it a small
+   (the sample with problems: "6 of 8 usable: 75%, under 85%", labelled Assumed), and right beside it a small
    fix-list drawing, so the signature interaction is the first thing a reader sees. Status. The main button is
    "What a pilot could involve" (to the pilot note); "Explore the other ideas" is a secondary ghost button.
 2. **A loose sensor can cost an afternoon of analysis.** The researcher's problem, in our words, marked as a guess.
@@ -78,25 +78,25 @@ The same SVG is used in the landing page's opening and in the product screen's a
 5. **A fix list: which sensors to re-seat to clear the line.** The product screen's signature interaction, with FIG. 2.
 6. **Two checks in the report do not read your file.** Known and not known, gaps drawn as gaps.
 7. **Checks, reports and demo sign-in work today; payments wait.** In and out. Prices lead with the tag "Example price,
-   not live", never with "Our calculation" (they are figures we set, not worked out). Then the pilot note (`#pilot`):
+   not live", never with "Planning estimate" (they are figures we set, not worked out). Then the pilot note (`#pilot`):
    no pilot on offer, no contact address yet.
 8. **Side column.** Where it stands, the three labels, four open choices.
 
 ## Signature drawing
 
 Small fix list, from the same script (`fix_list_small()`): the opening's drawing. The FIG. 2 bar and eight tiles, two
-callouts only (usable now, 85% pass line), no FIG number. Ink only. Label: Teaching picture.
+callouts only (usable now, 85% pass line), no FIG number. Ink only. Label: Assumed.
 
 FIG. 1, from `scripts/products/signalqc-cloud_drawing.py`: a drafting slab. A recording file feeds a tray of eight
 channel bars, like the eight-channel sample. One bar is flat: the one rust part, in a dashed halo. One bar is far too tall:
 overloaded. A dashed rail marks the pass line. The verdict reads 6 of 8 usable: 75%, under 85%. The two simulated checks
-are a ghost box, labelled "Drift and biomarker checks". Then the report, and the trained reviewer you still need. Label: Teaching picture.
+are a ghost box, labelled "Drift and biomarker checks". Then the report, and the trained reviewer you still need. Label: Assumed.
 
 FIG. 2, from the same script (`fix_list()`): a face-on still of the screen's fix list, drawn from the sample with
 problems. A bar filled to 75% (6 of 8), a hatched stretch on to 87.5% because C3 is marked, and the 85% pass line as a
 heavy ink rule. Below, eight tiles: C3 flat, with a dashed edge (marked to fix); O1 overloaded, hatched (not marked).
 Ink only: the landing page's one rust mark stays on FIG. 1, so the pass line is not rust on the landing. (On the screen
-itself the pass line is the one rust mark.) Label: Teaching picture.
+itself the pass line is the one rust mark.) Label: Assumed.
 
 ## Signature interaction
 
@@ -116,7 +116,7 @@ fix list nothing to mark.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live". Screen tiers: "Lab" and "Multi-site (planned)". Never name a
   tier after clinical use ("Clinical trial" stays only in the server's own plan list, which this brief does not change).

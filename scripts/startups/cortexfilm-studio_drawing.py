@@ -2,7 +2,7 @@
 A block of brain with its folds, seen in surgery. On the left, the planned thin film lies on the folds and follows their
 curve. On the right, for comparison, a thick stiff grid rests on the high points and leaves gaps over the low ones.
 Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the thin film. Whether a real film settles
-this way is not tested, so the caption says so and the label is "Teaching picture"."""
+this way is not tested, so the caption says so and the label is "Assumed"."""
 import math
 import sys
 from pathlib import Path
@@ -88,4 +88,4 @@ CAPTION = ("B is in colour: the film is what this idea is about. C and D show th
            "Not to scale. How a real film settles is not tested.")
 
 if __name__ == "__main__":
-    print(folds().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(folds().figure(TITLE, "Illustrative", 1, CAPTION))

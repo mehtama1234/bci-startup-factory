@@ -5,11 +5,11 @@ We have no customers, sales, partners or approval from any regulator.
 
 Every figure carries one evidence label:
 
-- **Public record**: from a public source, such as a published study or the public list of tests in people.
-- **Our calculation**: our own score or rough estimate, never measured.
-- **Teaching picture**: drawings that explain how the idea would work.
-- Example money numbers for planning, not real sales, carry **Our calculation**.
-- On the page, each example money figure sits under one **Our calculation** label. Our rough guesses and rough counts carry no label of their own on each line. One shared **Our calculation** note under the evidence list says they are rough estimates, not worked out in detail.
+- **Measured**: from a public source, such as a published study or the public list of tests in people.
+- **Planning estimate**: our own score or rough estimate, never measured.
+- **Assumed**: drawings that explain how the idea would work.
+- Example money numbers for planning, not real sales, carry **Planning estimate**.
+- On the page, each example money figure sits under one **Planning estimate** label. Our rough guesses and rough counts carry no label of their own on each line. One shared **Planning estimate** note under the evidence list says they are rough estimates, not worked out in detail.
 
 Sources used: the `retinapulse-clinical` entries in `docs/atlas_data/*.json`, `docs/memos/retinapulse-clinical.html` and
 `docs/decks/retinapulse-clinical.html`. Anything else is marked "not known yet".
@@ -270,7 +270,7 @@ Our notes name two such payment types: a payment group for device-heavy procedur
 Whether either would cover our kit is not known yet.
 
 **Nearest real example.** Science Corp's PRIMA chip is the closest real device. Science Corp's own website reports that it has a CE Mark in Europe.
-The website also lists two US regulator (FDA) designations, Breakthrough and Humanitarian Use Device, not approval. We checked it on 18 December 2026. **Public record**
+The website also lists two US regulator (FDA) designations, Breakthrough and Humanitarian Use Device, not approval. We checked it on 18 December 2026. **Measured**
 The dates of these designations are not in our records.
 Breakthrough means the FDA may review it faster. Humanitarian Use Device means it is meant for a condition that affects few people in the US.
 Which condition or patient group that label covers is not checked here.
@@ -279,13 +279,13 @@ Which condition or patient group that label covers is not checked here.
 
 | Item | Status | Label |
 |---|---|---|
-| In a 2025 published study of a similar chip in 38 people with late dry AMD (geographic atrophy), 32 were checked at 12 months. 26 of those 32 read clearly more letters, about 2 more lines on the eye chart. 19 of the 38 had serious side effects, most within 2 months of surgery. No result here is for retinitis pigmentosa | Known | Public record |
-| The larger test of Science Corp's PRIMA chip (PRIMAvera) had 38 people with late dry AMD at European eye centres | Known | Public record |
-| An earlier US test of the PRIMA chip had 5 people with dry AMD (the common, slow-moving form), and is completed | Known | Public record |
-| Our rough keyword count suggests many patents already cover chip seals, the most crowded of three patent areas we scored (our score 76 out of 100). Not a legal search | Our estimate | Our calculation |
-| Open room for new patents in chip circuits, the most open of the three areas: 72 out of 100 | Our estimate | Our calculation |
-| Our score for how risky tests in people would be: 68 out of 100 (100 is riskiest) | Our estimate | Our calculation |
-| About 18 weeks from ordering thin flexible chip parts to delivery, a rough guess; no maker asked; supply risk 86 out of 100 | Our estimate | Our calculation |
+| In a 2025 published study of a similar chip in 38 people with late dry AMD (geographic atrophy), 32 were checked at 12 months. 26 of those 32 read clearly more letters, about 2 more lines on the eye chart. 19 of the 38 had serious side effects, most within 2 months of surgery. No result here is for retinitis pigmentosa | Known | Measured |
+| The larger test of Science Corp's PRIMA chip (PRIMAvera) had 38 people with late dry AMD at European eye centres | Known | Measured |
+| An earlier US test of the PRIMA chip had 5 people with dry AMD (the common, slow-moving form), and is completed | Known | Measured |
+| Our rough keyword count suggests many patents already cover chip seals, the most crowded of three patent areas we scored (our score 76 out of 100). Not a legal search | Our estimate | Planning estimate |
+| Open room for new patents in chip circuits, the most open of the three areas: 72 out of 100 | Our estimate | Planning estimate |
+| Our score for how risky tests in people would be: 68 out of 100 (100 is riskiest) | Our estimate | Planning estimate |
+| About 18 weeks from ordering thin flexible chip parts to delivery, a rough guess; no maker asked; supply risk 86 out of 100 | Our estimate | Planning estimate |
 | Light power limit for our glasses | Not known yet | |
 | How warm the retina gets | Not known yet | |
 | Chip size and number of pixels | Not known yet | |
@@ -294,12 +294,12 @@ Which condition or patient group that label covers is not checked here.
 | Surgery time and training visits for our chip | Not known yet | |
 | Which hospital payment would apply | Not known yet | |
 
-**Money examples (Our calculation, examples, not sales):**
-- $95,000 per chip and camera-glasses kit; example price, not live. **Our calculation**
-- $2,500 a year for the clinic tuning software; example price, not live. **Our calculation**
-- $34 million needed before the first sale. **Our calculation**
-- 54 months before any money comes in. **Our calculation**
-- $85 million a year in sales by year five, as an upper example. **Our calculation**
+**Money examples (Planning estimate, examples, not sales):**
+- $95,000 per chip and camera-glasses kit; example price, not live. **Planning estimate**
+- $2,500 a year for the clinic tuning software; example price, not live. **Planning estimate**
+- $34 million needed before the first sale. **Planning estimate**
+- 54 months before any money comes in. **Planning estimate**
+- $85 million a year in sales by year five, as an upper example. **Planning estimate**
 
 **Places we might approach (none has agreed to anything):** university eye centres such as Bascom Palmer and Wills Eye,
 patient registries such as the Foundation Fighting Blindness, and specialty insurers. Stanford Health Care is named in our notes as a possible test site.

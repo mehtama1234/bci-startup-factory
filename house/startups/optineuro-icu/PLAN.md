@@ -5,9 +5,9 @@ sale. It has not been tested in people. No regulator has allowed it for sale.
 
 Every figure below carries one evidence label:
 
-- **Public record**: from a public source, such as the public US list of tests in people.
-- **Our calculation**: our own engineering model, never measured in a person.
-- **Teaching picture**: an example number or drawing for teaching, not a sale, a price list or a measured result.
+- **Measured**: from a public source, such as the public US list of tests in people.
+- **Planning estimate**: our own engineering model, never measured in a person.
+- **Assumed**: an example number or drawing for teaching, not a sale, a price list or a measured result.
 
 Facts come only from our data files (`docs/atlas_data/*.json`), the idea's memo (`docs/memos/optineuro-icu.html`) and
 its slide show (`docs/decks/optineuro-icu.html`). Anything else is marked "not known yet".
@@ -151,7 +151,7 @@ is back, End of stay. During Watching, four more can appear: Shift check, Skin c
   "Go on with sensor 3 weak", and that sensor's part shows a striped gap. Two or more weak sensors: only "Check again".
 - **Each sensor's number** is printed large on the cap itself, so at 3 a.m. a nurse can find sensor 3 without counting.
 
-**Watching screen layout (our proposal, not decided; the page shows it as FIG. 3, a Teaching picture, draft, not built; FIG. 2 on the page is the "Step through one stay" interaction, a made-up stay drawn from the screens in this section).**
+**Watching screen layout (our proposal, not decided; the page shows it as FIG. 3, a Assumed, draft, not built; FIG. 2 on the page is the "Step through one stay" interaction, a made-up stay drawn from the screens in this section).**
 
 - A light bar along the top of the monitor flashes with any alert.
 - While the starting level is set, a banner across the top reads "Setting the starting level: no alerts yet, 18 minutes
@@ -396,17 +396,17 @@ hospital has been asked yet. Our data names this as the main barrier to getting 
 
 - The idea exists only as computer models of how light travels through the head, timed in picoseconds. **Our
   calculation.**
-- The model uses limits from the laser safety standard named in our notes. **Our calculation.** Which standard the
+- The model uses limits from the laser safety standard named in our notes. **Planning estimate.** Which standard the
   regulator would require is not known yet.
-- A real company, Kernel, sells timed-light headsets for research, not for diagnosis. **Public record.**
+- A real company, Kernel, sells timed-light headsets for research, not for diagnosis. **Measured.**
 - A real company, Ceribell, makes a quick intensive care brainwave (EEG) system. It is allowed for sale by the US
   regulator (FDA) through several 510(k) clearances: K241589, K251936 and K261101 in the FDA's public 510(k) database
   (https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K241589,
   https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K251936 and
   https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K261101).
-  **Public record.**
+  **Measured.**
 - Ceribell's multi-centre intensive care study, NCT03534258 on the public US list of tests in people, is marked
-  completed. It tests a brainwave device, not a light cap, and is not our study. **Public record.**
+  completed. It tests a brainwave device, not a light cap, and is not our study. **Measured.**
 - Our data links three research items, one paper and two conference sessions, and all are lab work only. **Public
   record.** They are listed in our file docs/atlas_data/literature.json:
   - "EEG Conformer: Convolutional Transformer for EEG Decoding and Visualization", IEEE TNSRE, 2023
@@ -414,7 +414,7 @@ hospital has been asked yet. Our data names this as the main barrier to getting 
   - Society for Neuroscience, Neuroscience 2025, neuroengineering track (https://www.sfn.org/meetings/neuroscience-2025).
   - Cognitive Neuroscience Society 2025 symposium on decoding thought states (https://www.cogneurosociety.org).
     Same light method, different use.
-- One 2019 lab paper on imaging deep inside the body with sound could one day compete. **Public record.**
+- One 2019 lab paper on imaging deep inside the body with sound could one day compete. **Measured.**
   It is "Ultrasound imaging of gene expression in mammalian cells", Science, 2019
   (https://doi.org/10.1126/science.aax4804), as listed in docs/atlas_data/literature.json.
 
@@ -429,14 +429,14 @@ hospital has been asked yet. Our data names this as the main barrier to getting 
 - Test sites. No hospital has agreed to anything.
 - Whether patents block it. Our patent check covered chips and wireless power, not light timing.
 
-**Example numbers (Teaching picture only):**
+**Example numbers (Assumed only):**
 
-- Bedside monitor: $35,000 each. Example price, not live. **Teaching picture.**
-- Single-use cap: $220 per intensive care stay. Example price, not live. **Teaching picture.**
-- Possible hospital saving: $6,000 to $12,000 per monitored patient. **Teaching picture.**
-- Money to first sale: about $14 million. An example for teaching, not a budget or a forecast. **Teaching picture.**
-- Time to first sale: about 22 months. **Teaching picture.**
-- Single-use cap supply time: about 10 weeks. **Teaching picture.**
+- Bedside monitor: $35,000 each. Example price, not live. **Assumed.**
+- Single-use cap: $220 per intensive care stay. Example price, not live. **Assumed.**
+- Possible hospital saving: $6,000 to $12,000 per monitored patient. **Assumed.**
+- Money to first sale: about $14 million. An example for teaching, not a budget or a forecast. **Assumed.**
+- Time to first sale: about 22 months. **Assumed.**
+- Single-use cap supply time: about 10 weeks. **Assumed.**
 
 **A real figure that is not ours:**
 
@@ -444,7 +444,7 @@ hospital has been asked yet. Our data names this as the main barrier to getting 
   Medicare agency's (CMS, Centers for Medicare & Medicaid Services) public page on new technology add-on payments for
   hospital stays
   (https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/new-medical-services-and-new-technologies),
-  as listed in docs/atlas_data/regulatory_reimbursement.json. **Public record.** We have not applied for this payment. Whether OptiNeuro ICU could ever qualify is not known yet.
+  as listed in docs/atlas_data/regulatory_reimbursement.json. **Measured.** We have not applied for this payment. Whether OptiNeuro ICU could ever qualify is not known yet.
 
 ## 8. Top risks, and a cheap first test for each
 

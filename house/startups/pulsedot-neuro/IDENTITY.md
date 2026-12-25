@@ -70,7 +70,7 @@ kit tokens only. The same SVG is used in the page's opening and at the top of th
 FIG. 1, kept from the drawkit script `scripts/startups/pulsedot-neuro_drawing.py`: cap, skull, node, dura and brain
 surface, lifted apart, with dashed power lines broken where they pass the skull, and a ghost box for the clinic
 software that is not built. The one rust part is the node, which has no battery and is fed only through the bone.
-Label: Teaching picture.
+Label: Assumed.
 
 ## Signature interaction
 
@@ -85,13 +85,13 @@ brackets stay undecided. Three cells are marked as gaps: cap off before a sessio
 during a heat pause shows the heat-pause words plus the cap-moved prompt, saying no screen joins the two yet.
 And cap off during a heat pause shows the pause words plus the cap-off prompt from the heat-limit draft. Its clinic line
 says whether this counts towards the three-pause limit is not drafted yet; a gap.
-No two choices show the same words. Ink only, no rust. Label: Teaching picture. No measured data.
+No two choices show the same words. Ink only, no rust. Label: Assumed. No measured data.
 
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark on the page, and it belongs to FIG. 1.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
-- On the page, "Teaching picture" marks drawings only. Example prices carry their own words, "example price, not live".
+- Evidence labels only: Measured, Planning estimate, Assumed.
+- On the page, "Illustrative" marks drawings only. Example prices carry their own words, "example price, not live".
 - Evidence is described no further than it goes: published work shows parts of the idea have worked in other designs,
   not that ours works. Buyers are "the buyers we have in mind", never stated as demand.
 - No contact route yet. No email, form, phone number or booking link.

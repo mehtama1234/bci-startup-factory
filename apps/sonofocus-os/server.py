@@ -661,7 +661,7 @@ def build_app() -> FactoryAppServer:
   <pre>{json.dumps({"physics": physics, "benchmark": bench}, indent=2)}</pre>
   <h2>3. Unit Economics, CPT Reimbursement &amp; NeuroForge OS Acceleration</h2>
   <p><strong>Payer Pathway:</strong> {econ['payer_pathway']}<br/>
-     <strong>Gross margin (example for planning, not a forecast):</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Break-even (example for planning, not a forecast):</strong> {econ['unit_economics']['annual_breakeven_units']} units a year. Our calculation from a shared template; there are no customers or sales.<br/>
+     <strong>Gross margin (example for planning, not a forecast):</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Break-even (example for planning, not a forecast):</strong> {econ['unit_economics']['annual_breakeven_units']} units a year. Planning estimate from a shared template; there are no customers or sales.<br/>
      <strong>Shared-software saving (example for planning, not a forecast):</strong> about ${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and {econ['neuroforge_acceleration']['months_accelerated']} months less than building from scratch.</p>
   <h2>4. Cryptographic Audit Ledger Provenance</h2>
   <p>Log chain check by our software (SHA-256): <strong>{chain['valid']}</strong> · Entries checked: <strong>{chain.get('checked', 0)}</strong></p>

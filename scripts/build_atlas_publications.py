@@ -385,7 +385,7 @@ def build_whitepaper(data: Dict[str, Any]) -> str:
     <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
       <a href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> 7-Layer Atlas</a>
       <a href="BCI_KNOWLEDGE_GRAPH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/flow.svg');mask-image:url('sd-kit/icons/flow.svg');" aria-hidden="true"></span> Knowledge Graph</a>
-      <a href="decks/index.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/columns.svg');mask-image:url('sd-kit/icons/columns.svg');" aria-hidden="true"></span> 90 Decks <span class="hk-pill hk-label">Our calculation</span></a>
+      <a href="decks/index.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/columns.svg');mask-image:url('sd-kit/icons/columns.svg');" aria-hidden="true"></span> 90 Decks <span class="hk-pill hk-label">Planning estimate</span></a>
       <a href="BCI_PLAIN_GLOSSARY.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/reading.svg');mask-image:url('sd-kit/icons/reading.svg');" aria-hidden="true"></span> Glossary</a>
     </div>
     <div style="display:flex;gap:8px;">
@@ -775,7 +775,7 @@ def _render_deck_html(title: str, subtitle: str, slides: List[Dict[str, str]], s
 <body class="stage-mode">
   <header class="pub-top sd-espresso-bar no-print">
     <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
-      <a href="index.html"><span class="sd-ico sm" style="-webkit-mask-image:url('{sd_prefix}sd-kit/icons/columns.svg');mask-image:url('{sd_prefix}sd-kit/icons/columns.svg');" aria-hidden="true"></span> All 90 Decks <span class="hk-pill hk-label">Our calculation</span></a>
+      <a href="index.html"><span class="sd-ico sm" style="-webkit-mask-image:url('{sd_prefix}sd-kit/icons/columns.svg');mask-image:url('{sd_prefix}sd-kit/icons/columns.svg');" aria-hidden="true"></span> All 90 Decks <span class="hk-pill hk-label">Planning estimate</span></a>
       <a href="{sd_prefix}BCI_ATLAS_WHITEPAPER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('{sd_prefix}sd-kit/icons/document.svg');mask-image:url('{sd_prefix}sd-kit/icons/document.svg');" aria-hidden="true"></span> White Paper</a>
       <a href="{sd_prefix}BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('{sd_prefix}sd-kit/icons/compass.svg');mask-image:url('{sd_prefix}sd-kit/icons/compass.svg');" aria-hidden="true"></span> 7-Layer Atlas</a>
       <a href="{sd_prefix}BCI_KNOWLEDGE_GRAPH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('{sd_prefix}sd-kit/icons/flow.svg');mask-image:url('{sd_prefix}sd-kit/icons/flow.svg');" aria-hidden="true"></span> Knowledge Graph</a>

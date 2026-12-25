@@ -69,4 +69,4 @@ TITLE = ("The millisecond track in NeuroOS Interop: a decoder, a ruler of input 
 CAPTION = "A decoded intent travels along B to E. C, in colour, is the fixed limit the check compares your numbers with. D and F are gaps."
 
 if __name__ == "__main__":
-    print(millisecond_track().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(millisecond_track().figure(TITLE, "Assumed", 1, CAPTION))

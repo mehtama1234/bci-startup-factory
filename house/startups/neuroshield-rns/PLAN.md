@@ -5,10 +5,10 @@ sale. It has not been tested in people. No regulator has allowed it for sale.
 
 Every figure below carries one evidence label:
 
-- **Public record**: from a public source, such as the US regulator's public list of approvals or the public US list
+- **Measured**: from a public source, such as the US regulator's public list of approvals or the public US list
   of tests in people.
-- **Our calculation**: our own engineering model, never measured in a person or built as hardware.
-- **Teaching picture**: an example number for planning, not a sale, a price list or a measured result.
+- **Planning estimate**: our own engineering model, never measured in a person or built as hardware.
+- **Assumed**: an example number for planning, not a sale, a price list or a measured result.
 
 Facts come from our data files (`docs/atlas_data/*.json`), the idea's memo (`docs/memos/neuroshield-rns.html`)
 and its slide show (`docs/decks/neuroshield-rns.html`). Two published sources are also named where they are used: the
@@ -39,7 +39,7 @@ National Association of Epilepsy Centers.
 **The problem.** Many people with epilepsy keep having unpredictable seizures even with drugs. Our notes put this at
 roughly one in three. The public source behind that figure is not linked in our data yet, so we treat it as not known
 yet. Seizures that keep coming bring a risk of injury, and a rare risk of sudden unexpected death in epilepsy. Source: the 2017
-guideline on this from the American Academy of Neurology. (Public record)
+guideline on this from the American Academy of Neurology. (Measured)
 
 **Why it is hard.** Three demands pull against each other:
 
@@ -220,7 +220,7 @@ The idea page lets a reader try a draft of this screen: one made-up listen-only 
 seizure, false alarm or unsure, with the count and the ready check words updating as they go. If a mark clashes
 with the diary (Event 2 or Event 5 marked false alarm), or any event is left unsure, the screen says "Not ready yet"
 and that the doctor would look at those events again, beside the diary, before the ready check. Otherwise it shows the
-ready check words. The week, times and diary entries are made up (Teaching picture). It cannot turn pulses on. The look
+ready check words. The week, times and diary entries are made up (Assumed). It cannot turn pulses on. The look
 and voice are set in `IDENTITY.md`.
 
 ### Brain surgeon and theatre nurse: in the operation
@@ -339,10 +339,10 @@ US regulator (FDA). The route has five steps:
 5. **Full approval.** Called premarket approval (PMA) by the US regulator (FDA).
 
 **A real example of this route.** The NeuroPace RNS System was approved by the US regulator (FDA) in 2013, as approval
-P100026. (Public record)
+P100026. (Measured)
 
 **Typical time and cost of this route.** About 6.5 years and about $65 million of evidence. These are historical
-middle values for planning; real programmes vary widely. (Teaching picture)
+middle values for planning; real programmes vary widely. (Assumed)
 
 ### Evidence it would need
 
@@ -355,7 +355,7 @@ middle values for planning; real programmes vary widely. (Teaching picture)
 - Results from the early and the large test in people.
 
 **Getting paid.** Medicare already pays hospitals for this kind of skull implant surgery, under payment group MS-DRG
-023. (Public record) Our implant would still need its own approval before any payment. Our data names the main barrier: paying for a large test against NeuroPace's more than 10 years
+023. (Measured) Our implant would still need its own approval before any payment. Our data names the main barrier: paying for a large test against NeuroPace's more than 10 years
 of data after approval.
 
 ## 7. Known and not known yet
@@ -364,18 +364,18 @@ of data after approval.
 
 | What | Figure | Label |
 |---|---|---|
-| Time to spot a seizure | 62 thousandths of a second (62 ms) or less, on a computer model only. Not run on real brain recordings, so the false alarm rate at this speed is not known yet | Our calculation |
-| Scanner heating | A rise of under half a degree Celsius near the leads, in a 3 tesla scanner, in our model only. Not run to the ASTM F2182 test method; the scan settings behind it are not stated | Our calculation |
-| Battery life | 10 years, in our model; no battery has been built. It depends on a false alarm rate not known yet, since each false alarm uses power | Our calculation |
-| NeuroPace RNS System | Approved by the US regulator (FDA) for adults with focal epilepsy drugs do not control (P100026) | Public record |
-| NeuroPace's later study | Study NCT02403843 followed 324 patients after approval | Public record |
-| NeuroPace's reported result, from a separate review | A review of 150 patients at 8 US epilepsy centres, published in 2020 (Razavi and others, in the journal Epilepsia). Among those followed 3 years or more, half had their seizures cut by 82% or more. This was a different, approved device, not ours. | Public record |
-| Inbrain Neuroelectronics | Uses graphene. Holds a US regulator (FDA) Breakthrough Device designation for Parkinson's disease, which speeds review; it is not an approval | Public record |
-| Hospital payment group | MS-DRG 023 already covers this kind of skull implant surgery | Public record |
-| Example system price | $42,000 (example price, not live) | Teaching picture |
-| Example review software price | $1,200 a year per clinician (example price, not live) | Teaching picture |
-| Example money to first sale | About $58 million | Teaching picture |
-| Example time to first sale | About 64 months | Teaching picture |
+| Time to spot a seizure | 62 thousandths of a second (62 ms) or less, on a computer model only. Not run on real brain recordings, so the false alarm rate at this speed is not known yet | Planning estimate |
+| Scanner heating | A rise of under half a degree Celsius near the leads, in a 3 tesla scanner, in our model only. Not run to the ASTM F2182 test method; the scan settings behind it are not stated | Planning estimate |
+| Battery life | 10 years, in our model; no battery has been built. It depends on a false alarm rate not known yet, since each false alarm uses power | Planning estimate |
+| NeuroPace RNS System | Approved by the US regulator (FDA) for adults with focal epilepsy drugs do not control (P100026) | Measured |
+| NeuroPace's later study | Study NCT02403843 followed 324 patients after approval | Measured |
+| NeuroPace's reported result, from a separate review | A review of 150 patients at 8 US epilepsy centres, published in 2020 (Razavi and others, in the journal Epilepsia). Among those followed 3 years or more, half had their seizures cut by 82% or more. This was a different, approved device, not ours. | Measured |
+| Inbrain Neuroelectronics | Uses graphene. Holds a US regulator (FDA) Breakthrough Device designation for Parkinson's disease, which speeds review; it is not an approval | Measured |
+| Hospital payment group | MS-DRG 023 already covers this kind of skull implant surgery | Measured |
+| Example system price | $42,000 (example price, not live) | Assumed |
+| Example review software price | $1,200 a year per clinician (example price, not live) | Assumed |
+| Example money to first sale | About $58 million | Assumed |
+| Example time to first sale | About 64 months | Assumed |
 
 The 64 months and $58 million are below the typical 6.5 years (78 months) and $65 million in section 6. That is only
 because our example plan guesses a faster route; we have not checked that guess. Nothing can be sold before full approval, so a slower route pushes the first sale
@@ -403,7 +403,7 @@ later.
 | Battery may not last 10 years | Feed the power model with the false alarm counts from the first test. |
 | Doctors may not switch | Ten interviews with epilepsy doctors who already use the NeuroPace system. |
 | Patents may block us | A professional search on detection, sealing and chip designs before building. |
-| Parts take too long to get | Ask two suppliers of sealed wire openings (feedthroughs) for lead times. Our notes say about 26 weeks (Teaching picture). |
+| Parts take too long to get | Ask two suppliers of sealed wire openings (feedthroughs) for lead times. Our notes say about 26 weeks (Assumed). |
 
 ## 9. Milestones, 0 to 18 months (plans, not promises)
 

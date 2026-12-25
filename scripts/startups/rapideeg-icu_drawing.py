@@ -80,4 +80,4 @@ TITLE = "An intensive care bed with a dry headband lifted above the patient's he
 CAPTION = "The nurse fits A, the hub C asks, the doctor D answers. A is in colour: the part the idea is built round."
 
 if __name__ == "__main__":
-    print(bed_scene().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(bed_scene().figure(TITLE, "Illustrative", 1, CAPTION))

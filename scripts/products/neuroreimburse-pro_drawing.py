@@ -110,4 +110,4 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["still"]:
         print(denial_line_still())
     else:
-        print(claims_and_gap().figure(TITLE, "Teaching picture", 1, CAPTION))
+        print(claims_and_gap().figure(TITLE, "Assumed", 1, CAPTION))

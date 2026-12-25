@@ -101,12 +101,12 @@ its "TARGET" label at the house's smallest text size.
 4. **Seven limits written into the code, in four checks: five we chose, and two deadlines from US law.** Every limit
    the code checks is counted: 45% did not qualify, target month 18, grade 9 plain summary, 85% followed and 90% of
    implants in place (ours); listing within 21 days and results within 12 months (FDAAA 801, source not checked here).
-   The listing cell says it bundles three limits, the follow-up cell two. Count row, labelled Our calculation, with
+   The listing cell says it bundles three limits, the follow-up cell two. Count row, labelled Planning estimate, with
    the "not yet tried in a real trial" gap. Month 18 is "fixed for an upload; the planning form lets you choose 1 to 48", never "cannot be changed".
 5. **Where the numbers come from, and where they stop.** Three short items, each said once: the counts are plain
    arithmetic (with the file rule), the forecast uses fixed guesses (with the raise to 6 and 20), and "only the screen
    warns, never the server" (missing columns, the raised numbers; a gap). Then the three open questions drawn as
-   gaps, and the rules fold (Public record). Do not repeat here the "built-in example numbers" line from step 5 of
+   gaps, and the rules fold (Measured). Do not repeat here the "built-in example numbers" line from step 5 of
    the steps, or the "cannot tell you if the list is big enough" line from step 3.
 6. **What you can run today, and what waits.** In and out, FIG. 2 (a small static climb with its readout, drawn in
    the screen's style), and the example prices marked not live, named by team size ("a team of up to 10", "up to 10 team members"), never
@@ -119,13 +119,13 @@ FIG. 1, from `scripts/products/neurotrial-ops_drawing.py`: on a drafting slab, a
 counting box (B). From it rises a row of month blocks that climb step by step (C, the forecast). They meet a tall
 post at the target month (D), the one rust part, because every check is judged against that month. A ghost box stands
 for the real approvals (ethics board, safety board, FDA permission to test a device), which are a gap. Label:
-Teaching picture.
+Assumed.
 
 FIG. 2, drawn by hand in the landing page (no drawkit): the screen's own stepped climb for the made-up example list
 (28 qualified at 8 hospitals, all enrolled by month 8), the dotted full-number level, the dashed target month 18, the
 hatched months past it, and a marker at month 5. The caption names where 28 comes from: "Dotted: all 28 who
 qualified (of 32 screened)". The marker carries the screen's readout: "By month 5: about 13 of 28 enrolled. 8
-hospitals open. 13 months before the target month." Ink only. Label: Our calculation.
+hospitals open. 13 months before the target month." Ink only. Label: Planning estimate.
 
 ## Signature interaction
 
@@ -144,7 +144,7 @@ the climb is drawn as a gap ("Not run"), never as zero. Only the existing `/api/
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No new email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

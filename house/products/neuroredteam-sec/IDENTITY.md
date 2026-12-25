@@ -92,7 +92,7 @@ set with kit tokens only. The same SVG is used in the landing page's opening and
 
 FIG. 1, from `scripts/products/neuroredteam-sec_drawing.py`: eight lanes on a drafting slab, each with a small block
 that stops against one tall wall, labelled "NeuroForge OS safety checks". The wall is the one rust part. Behind the wall, a ghost box stands for the user's own
-device, which is never connected. A thin receipt sheet sits at the end of the run. Label: Teaching picture.
+device, which is never connected. A thin receipt sheet sits at the end of the run. Label: Assumed.
 
 ## Signature interaction
 
@@ -115,7 +115,7 @@ The device type changes the example encryption method, wireless link and threats
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance, revenue, customers, users or measured results. Keep every "not tested" line.

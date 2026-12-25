@@ -5,9 +5,9 @@ sale. It has not been tested in people. No regulator has allowed it for sale.
 
 Every figure below carries one evidence label:
 
-- **Public record**: from a public source, such as the public US list of tests in people.
-- **Our calculation**: our own engineering model, never measured in a person.
-- **Teaching picture**: an example number or goal for planning, not a sale, a price list or a measured result.
+- **Measured**: from a public source, such as the public US list of tests in people.
+- **Planning estimate**: our own engineering model, never measured in a person.
+- **Assumed**: an example number or goal for planning, not a sale, a price list or a measured result.
 
 A few items come only from our data file and we have not rechecked them. Those are marked "reported in our data
 file, not yet rechecked" instead of a label.
@@ -361,15 +361,15 @@ per-patient band price.
 
 | Item | Value | Label |
 |---|---|---|
-| Fitting time in a computer model of a nurse | 4.2 minutes; no nurse has tried it | Our calculation |
-| Detection target for long silent seizures (non-convulsive status epilepticus) | 94 in 100; a goal, not a result | Teaching picture |
-| False alarm limit | No more than 0.25 per hour (one every four hours); a goal, not a result | Teaching picture |
-| Ceribell's study NCT03534258 (DECIDE) | Marked completed on the public US list of tests in people; not ours | Public record |
-| Example hub price | $12,000 (example price, not live) | Teaching picture |
-| Example band price | $145 per patient (example price, not live) | Teaching picture |
-| Example cost of a helicopter transfer the band might avoid | $25,000 or more; not sourced or measured | Teaching picture |
-| Example money needed to first sale | About $8 million | Teaching picture |
-| Example lead time to make hospital single-use sensors | 10 weeks | Teaching picture |
+| Fitting time in a computer model of a nurse | 4.2 minutes; no nurse has tried it | Planning estimate |
+| Detection target for long silent seizures (non-convulsive status epilepticus) | 94 in 100; a goal, not a result | Assumed |
+| False alarm limit | No more than 0.25 per hour (one every four hours); a goal, not a result | Assumed |
+| Ceribell's study NCT03534258 (DECIDE) | Marked completed on the public US list of tests in people; not ours | Measured |
+| Example hub price | $12,000 (example price, not live) | Assumed |
+| Example band price | $145 per patient (example price, not live) | Assumed |
+| Example cost of a helicopter transfer the band might avoid | $25,000 or more; not sourced or measured | Assumed |
+| Example money needed to first sale | About $8 million | Assumed |
+| Example lead time to make hospital single-use sensors | 10 weeks | Assumed |
 
 **Reported in our data file, not yet rechecked.** Ceribell, a real company, has quick bedside brainwave systems
 allowed for sale by the US regulator (FDA). We have not checked the FDA database ourselves.

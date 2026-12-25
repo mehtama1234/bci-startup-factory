@@ -60,4 +60,4 @@ CAPTION = "A batch of 20 meets the line if 17 pass. C is in colour: it is the 85
 
 if __name__ == "__main__":
     # the kit adds "(not run)" to gap labels for screen readers; on a drawing that reads oddly, so "a gap" says it here
-    print(batch_against_the_line().figure(TITLE, "Teaching picture", 1, CAPTION).replace(" (not run)</li>", "</li>"))
+    print(batch_against_the_line().figure(TITLE, "Assumed", 1, CAPTION).replace(" (not run)</li>", "</li>"))

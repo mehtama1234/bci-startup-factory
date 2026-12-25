@@ -74,4 +74,4 @@ CAPTION = ("Each design sends up two numbers. Each number is held against one li
            "E is a gap: 8 more rules use fixed values set to pass.")
 
 if __name__ == "__main__":
-    print(limit_bar().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(limit_bar().figure(TITLE, "Assumed", 1, CAPTION))

@@ -85,4 +85,4 @@ CAPTION = ("C is the warning band, our own limit. At the fixed 22% dimming, E, t
            "F is a gap.")
 
 if __name__ == "__main__":
-    print(blink_ruler().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(blink_ruler().figure(TITLE, "Assumed", 1, CAPTION))

@@ -52,7 +52,7 @@ A pass or fail only says whether a number crossed a guessed limit. It never says
 The devices are the engineer's, never ours: "your tiny robot", "your DBS lead". NeuroForge OS makes software only.
 
 The screen's count row says what the four idle rules do, in plain words: "4 more rules use made-up values, so they
-always pass and tell you nothing". The row carries the "Our calculation" pill; the warning panel above it carries no
+always pass and tell you nothing". The row carries the "Planning estimate" pill; the warning panel above it carries no
 label, since a warning is not a calculation.
 
 Room and overshoot words drop trailing zeros, so they match what the user typed: a typed 0.3 against 0.5 reads
@@ -81,7 +81,7 @@ mono. The same SVG is used in the landing page's opening and in the product scre
 1. **Opening.** NeuroMicro: two brain devices, one gate of four guessed limits. Status, try today, what you can do now
    (read how the check works; the screen opens to pilots once terms are set), pilots (no contact route yet). FIG. 1:
    two lanes, one gate.
-2. **The four guessed limits inside the gate.** Count row, labelled Our calculation. A number on its limit passes.
+2. **The four guessed limits inside the gate.** Count row, labelled Planning estimate. A number on its limit passes.
 3. **Too fast through tissue, or current in the wrong place.** The engineer's worry about their own device ("your
    tiny robot"), in our words, not a quote.
 4. **Two numbers per device, and both parts must pass.** A, B, C, D, then where runs go and what is not
@@ -97,12 +97,12 @@ mono. The same SVG is used in the landing page's opening and in the product scre
 FIG. 1, from `scripts/products/neuromicro-robot_drawing.py`: a drafting slab with two lanes. On one, a micro-robot
 capsule with a corkscrew tail on a dashed path. On the other, an upright directional lead with three contact bands over
 a target ring. Both lanes run through one gate, the single rust part, into a two-part result card. A ghost box stands
-for a live scanner or stimulator feed, which is not built. Label: Teaching picture.
+for a live scanner or stimulator feed, which is not built. Label: Assumed.
 
 FIG. 2, from the same script (`python3 scripts/products/neuromicro-robot_drawing.py track`): a flat still of one track
 of the headroom bench, travel speed on a 0 to 5 mm/s scale. The limit at 2.0 mm/s is a dark tick, the side past it a
 hatched band, the marker sits at 1.2 mm/s with "0.8 mm/s of room", and the two edge buttons, "On the line" and "One
-step past", sit below. No rust part, so FIG. 1's gate stays the page's one rust mark. Label: Teaching picture. It lets
+step past", sit below. No rust part, so FIG. 1's gate stays the page's one rust mark. Label: Assumed. It lets
 a reader see the interaction, since the prototype is not on the landing page.
 
 ## Signature interaction
@@ -118,7 +118,7 @@ the receipt come only from the existing `/api/micro/verify` call. If a number ch
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

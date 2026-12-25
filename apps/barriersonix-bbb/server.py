@@ -745,7 +745,7 @@ def build_app() -> FactoryAppServer:
   <h2>3. Unit Economics, CPT Reimbursement &amp; NeuroForge OS Acceleration</h2>
   <p><strong>Payer Pathway:</strong> {econ['payer_pathway']}<br/>
      <strong>Example for planning, not a forecast. Gross Margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Annual Break-Even:</strong> {econ['unit_economics']['annual_breakeven_units']} units<br/>
-     <strong>Example for planning, not a forecast:</strong> a template model guesses ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months saved before a first test in people. Our calculation, not measured.</p>
+     <strong>Example for planning, not a forecast:</strong> a template model guesses ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months saved before a first test in people. Planning estimate, not measured.</p>
   <h2>4. Cryptographic Audit Ledger Provenance</h2>
   <p>SHA-256 chain check passed: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
   </main>

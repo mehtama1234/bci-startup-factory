@@ -57,7 +57,7 @@ The same SVG is used in the landing page's opening and in the product screen's a
 ## Story: the order of the argument
 
 1. **Opening.** One quick brain-wave kit, checked at the bed, across the shift and at home. FIG. 1: one kit, three places.
-2. **Counts.** The four planning limits, labelled Our calculation.
+2. **Counts.** The four planning limits, labelled Planning estimate.
 3. **Some seizures make no movement at all.** The nurse's worry, in our words, and the gap: not an interview.
 4. **One kit has to pass at the bed, across the shift and at home.** Type, check, read one answer, a receipt code is saved.
 5. **Two stopwatches and two rulers.** The product screen's live board: what moves, and what only the server decides.
@@ -72,12 +72,12 @@ The same SVG is used in the landing page's opening and in the product screen's a
 FIG. 1, from `scripts/products/neuroicu-critical_drawing.py`: a drafting slab holding an ICU bed, a nurses' desk with a
 shift clock, and a small house. In front sits one kit, a case with a headset, joined to all three by dashed paths. The
 kit is the one rust part. A ghost box stands for tests with nurses and carers, which have not been done. Label:
-Teaching picture.
+Assumed.
 
 FIG. 2, from the same script (`python3 scripts/products/neuroicu-critical_drawing.py board`): a flat still of the
 stopwatch board in the screen's ink. One stopwatch face (setup at the bed, 4.2 min, limit tick at 6, hatched band past
 the limit) and one ruler (silent seizures caught, 94%, dashed limit at 90, hatched band below it). HTML callouts carry
-the words. No rust: the page's one rust mark stays FIG. 1's kit. Label: Teaching picture.
+the words. No rust: the page's one rust mark stays FIG. 1's kit. Label: Assumed.
 
 ## Signature interaction
 
@@ -91,7 +91,7 @@ changed since this check" until it runs again. Ink only; the screen's one rust m
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

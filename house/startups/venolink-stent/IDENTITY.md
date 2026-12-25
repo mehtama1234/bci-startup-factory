@@ -50,7 +50,7 @@ check).
    labelled lines (Who we want, What we would ask of you, Next step), then one call to action.
 2. **The problem.** Clear thoughts, but no way to press a call button; today's implants need the skull opened.
 3. **The route (signature drawing).** Neck vein, brain vein, home computer. One rust part: the stent-electrode.
-4. **The trade.** No skull opening, but the vein must stay open: the 25% line (Our calculation) and the 180-day
+4. **The trade.** No skull opening, but the vein must stay open: the 25% line (Planning estimate) and the 180-day
    blood-thinner period (an assumption, not a calculation, and labelled apart from the 25% line).
 5. **The catheter lab screen (signature interaction).** Try the vein-fill check before the stent opens.
 6. **What others have shown on this route.** Four public sources (a trial record, one company talk, two journal
@@ -70,7 +70,7 @@ check).
 FIG. 1, from the drawkit script `scripts/startups/venolink-stent_drawing.py`: a block of brain with the large vein on
 top, the stent-electrode inside it, the dotted catheter route up from the neck vein, a ghost box for the unchosen
 electronics, and the home computer. Its caption says "No skull opening is planned for the stent", never "the skull
-stays closed" as a fact. The one rust part is the stent-electrode. Label: Teaching picture.
+stays closed" as a fact. The one rust part is the stent-electrode. Label: Assumed.
 
 ## Signature interaction
 
@@ -82,13 +82,13 @@ so far marked "limit not set" (drawn as a gap). The doctor picks a made-up predi
 shows two big numbers everywhere we describe it: predicted vein fill against the 25% line, and X-ray time so far. At 25%
 the words say "on the line" and call 25% our model's target, not a measured safe limit. Over the line,
 the Accept button stays locked until the doctor marks that a reason is typed. Pressing Accept shows the confirm words.
-All words come from the catheter lab screen designs already on the page. Ink only, no rust. Label: Teaching picture.
+All words come from the catheter lab screen designs already on the page. Ink only, no rust. Label: Assumed.
 No measured data.
 
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark on the page, and it belongs to FIG. 1.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Source headings name one finding each, or say plainly when a study reported two separate outcomes.

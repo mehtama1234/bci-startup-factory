@@ -1,6 +1,6 @@
 """The Platform page's signature drawing: the four steps of the tour as four stations in a row on one floor, in the order
 a design meets them. Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: station 2, the body-limit check.
-The callouts carry the step numbers and the step names the page already uses. No numbers, so the label is "Teaching picture"."""
+The callouts carry the step numbers and the step names the page already uses. No numbers, so the label is "Assumed"."""
 import sys
 from pathlib import Path
 
@@ -43,4 +43,4 @@ TITLE = "Four stations in a row on one floor: pick a goal, check body limits, ch
 CAPTION = "The four steps, left to right. Step 2 is the check for heat and electric safety."
 
 if __name__ == "__main__":
-    print(tour().figure(TITLE, "Teaching picture", 1, CAPTION, loupe=False, first=False))
+    print(tour().figure(TITLE, "Illustrative", 1, CAPTION, loupe=False, first=False))

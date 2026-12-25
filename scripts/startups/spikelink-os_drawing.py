@@ -73,4 +73,4 @@ CAPTION = ("A to F follow one signal. E is in colour: in our design, every comma
            "Others may already have similar checks (see risk 6). C is a gap.")
 
 if __name__ == "__main__":
-    print(signal_path().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(signal_path().figure(TITLE, "Illustrative", 1, CAPTION))

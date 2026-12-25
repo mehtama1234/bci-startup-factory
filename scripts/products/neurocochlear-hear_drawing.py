@@ -93,4 +93,4 @@ CAPTION = ("A simplified drawing, not a device. The bar across the wire is the s
            "applies. D and E are gaps.")
 
 if __name__ == "__main__":
-    print(coil_and_stop().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(coil_and_stop().figure(TITLE, "Assumed", 1, CAPTION))

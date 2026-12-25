@@ -59,7 +59,7 @@ mono, set with kit tokens only. The same SVG sits in the landing page's opening 
    open questions. Never write that withdrawn or blank rows "pass" without saying the screen marks them.
 7. **The consent check is built; the co-op around it is not.** Built and later, example prices marked not live.
    The screen offers a PDF report only; a ZIP bundle on the screen is in the Later list.
-8. **Side column.** Where it stands, why both drawings carry one label each (Teaching picture), three choices
+8. **Side column.** Where it stands, why both drawings carry one label each (Assumed), three choices
    still open.
 
 ## Signature drawing
@@ -79,7 +79,7 @@ above it redraw from the server's answer: "Clear to share" or "Hold: do not shar
 solid-crossed and rows the server does not know (withdrawn, blank) drawn hatched as "check needed", never as clear.
 It uses only the existing call and the list on screen. Ink only; the screen's one rust mark is the "you are here" step.
 
-It looks the same on both pages. The landing page draws it as FIG. 2 (Teaching picture, made-up rows), with the
+It looks the same on both pages. The landing page draws it as FIG. 2 (Assumed, made-up rows), with the
 screen's own styling in ink: the gate line "Hold: do not share" in a double border with the shut gate bars and
 "1 row blocks, so all 5 rows wait."; five tiles below, each a row ID in mono and a status word in the serif.
 REC-003 has a double border and a cross, "denied". REC-004 is dashed and hatched, "? withdrawn". The rest are
@@ -116,7 +116,7 @@ single-ruled with a tick, "pass". If the screen's tile or gate styling changes, 
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No new contact route. No email, form, phone number or booking link is added.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance, revenue, customers, users or measured results. Keep every "not tested" line.

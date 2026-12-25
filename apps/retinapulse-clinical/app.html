@@ -204,18 +204,18 @@
             <div class="meter__track" aria-hidden="true"><div class="meter__fill" id="rp-k-bar"></div><div class="meter__limit" id="rp-k-lim"></div></div>
           </div>
           <p class="said" id="rp-said" aria-live="polite"><span>The glasses would say</span>"Your chip is getting light."</p>
-          <canvas id="rp-letter" width="300" height="300" style="max-width:300px;" role="img" aria-label="Teaching picture: the letter E drawn with one dot per chip pixel"></canvas>
+          <canvas id="rp-letter" width="300" height="300" style="max-width:300px;" role="img" aria-label="Illustrative: the letter E drawn with one dot per chip pixel"></canvas>
           <p class="note" id="rp-room" style="margin-top:8px;"></p>
         </div>
       </div>
-      <p class="note">This model shows what the glasses would do on their own, moment to moment. Card 1 below sends one setting to the same check on our server, as a therapist would before saving it. Our calculation, not measured. The dashed line on each bar is our model's limit. The real light limit for our glasses is not known yet, and nor is how warm the retina gets. The charge check uses the Shannon formula, a common rule for how much electric charge per pulse tissue can take. It gives one score; lower is gentler.</p>
+      <p class="note">This model shows what the glasses would do on their own, moment to moment. Card 1 below sends one setting to the same check on our server, as a therapist would before saving it. Planning estimate, not measured. The dashed line on each bar is our model's limit. The real light limit for our glasses is not known yet, and nor is how warm the retina gets. The charge check uses the Shannon formula, a common rule for how much electric charge per pulse tissue can take. It gives one score; lower is gentler.</p>
       <p class="note"><b>Where our limits come from.</b> The light limit of 2.0 mW/mm² is our placeholder. The server's reply names it "ansi_ocular_mpe_mw_mm2", after ANSI, the US laser eye-safety standard, but we have not checked 2.0 against that standard. The charge limit of 1.85 (the Shannon "k" score) is also our assumption. It assumes each pixel's electrode covers 20% of the pixel, about 980 µm² at 70 µm spacing, and a pulse of 4 thousandths of a second.</p>
     </section>
 
     <section class="panel" data-sd-cutaway data-sd-selected-layer="4" aria-labelledby="cut-h" data-sd-fail-msg="Our design: if anything fails, light and pulses stop. This is a design goal; nothing is built or tested.">
       <div class="panel__head">
         <div>
-          <p class="kicker">Teaching picture</p>
+          <p class="kicker">Assumed</p>
           <h2 id="cut-h">The light path, layer by layer</h2>
         </div>
         <span class="sd-state sd-state--ok" data-sd-cutaway-badge>SAFE IN OUR MODEL</span>
@@ -555,7 +555,7 @@
         var n = Math.floor(CHIP_MM * 1000 / px);
         drawLetter(n);
         var why = ok ? "Both checks are under our limits." : (hot ? "Too much light on average could heat the retina. Our software refuses this setting and keeps the light low." : "Too much charge in each pulse. Our software refuses this setting and keeps the light low.");
-        document.getElementById("rp-room").textContent = why + " On an example 2 mm chip, these pixels give " + n + " by " + n + " dots, as in the letter above. The real chip size is not known yet. Teaching picture, not what a patient would see.";
+        document.getElementById("rp-room").textContent = why + " On an example 2 mm chip, these pixels give " + n + " by " + n + " dots, as in the letter above. The real chip size is not known yet. Assumed, not what a patient would see.";
       }
       [irEl, dutyEl, pxEl].forEach(function (el) { el.addEventListener("input", draw); });
       document.getElementById("rp-ex-safe").addEventListener("click", function () { irEl.value = 3.5; dutyEl.value = 15; pxEl.value = 70; draw(); });
@@ -722,7 +722,7 @@
         html += '<p>Charge check: <b>' + esc(res.shannon_k) + '</b>, our limit 1.85 (a score with no unit).</p>';
         html += '<p class="note">Both limits are our assumptions. In the reply below, "ansi_ocular_mpe_mw_mm2" holds our 2.0 placeholder, not a figure checked against the ANSI standard.</p>';
       }
-      html += safe ? '<p>Both are under our limits. Our calculation, not measured.</p>'
+      html += safe ? '<p>Both are under our limits. Planning estimate, not measured.</p>'
                    : '<p>Our software refuses this setting, keeps the light low and adds it to the clinician sign-off list. The glasses would say: \u201cThat setting is too strong, so I kept the light low.\u201d</p>';
       html += rawBlock('The model\u2019s full reply', data);
       document.getElementById('out-physics').innerHTML = html;
@@ -755,7 +755,7 @@
       drawWave(data.samples || [], passed);
       var html = passed ? '<p>Steady reading: our check trusts it, so the glasses could keep using the chosen setting.</p>'
                         : '<p>Jumpy reading: our check does not trust it, so the glasses would keep the light low until the reading is steady again.</p>';
-      html += '<p class="note">Our calculation on a made-up reading. No sensor or glasses exist.</p>';
+      html += '<p class="note">Planning estimate on a made-up reading. No sensor or glasses exist.</p>';
       html += rawBlock('The model\u2019s figures', { snr_db: data.estimated_snr_db, qc: data.qc, edge_latency: data.edge_latency });
       document.getElementById('out-pccp').innerHTML = html;
     }

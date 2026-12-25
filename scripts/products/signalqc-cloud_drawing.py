@@ -174,6 +174,6 @@ CAPTION3 = ("The fix list, small. 6 of 8 usable: 75%, under 85%. Mark C3 and the
             "result; FIG. 2 has the full drawing.")
 
 if __name__ == "__main__":
-    print(fix_list_small().figure(TITLE3, "Teaching picture", None, CAPTION3, loupe=False))
-    print(recording_path().figure(TITLE, "Teaching picture", 1, CAPTION, first=False))
-    print(fix_list().figure(TITLE2, "Teaching picture", 2, CAPTION2, first=False))
+    print(fix_list_small().figure(TITLE3, "Assumed", None, CAPTION3, loupe=False))
+    print(recording_path().figure(TITLE, "Assumed", 1, CAPTION, first=False))
+    print(fix_list().figure(TITLE2, "Assumed", 2, CAPTION2, first=False))

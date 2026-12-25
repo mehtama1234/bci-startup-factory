@@ -149,7 +149,7 @@ def render_peer_deck(s: dict) -> str:
 <body class="stage-mode">
   <header class="pub-top no-print">
     <div>
-      <a href="index.html">&larr; All 90 Decks <span class="hk-pill hk-label">Our calculation</span></a>
+      <a href="index.html">&larr; All 90 Decks <span class="hk-pill hk-label">Planning estimate</span></a>
       <a href="../memos/{esc(sid)}.html">Full Diligence Memo</a>
       <a href="../BCI_HEAD_TO_HEAD.html">Head-to-Head Comparator</a>
       <a href="../index.html">Home</a>
@@ -166,7 +166,7 @@ def render_peer_deck(s: dict) -> str:
   <main class="deck-shell" id="deck-shell">
     <section class="slide slide--cover is-active">
       <div>
-        <p class="slide-kicker">PEER INTELLIGENCE BRIEFING · VERIFIED PUBLIC RECORD · ZERO BACKGROUND ASSUMED</p>
+        <p class="slide-kicker">PEER INTELLIGENCE BRIEFING · VERIFIED MEASURED · ZERO BACKGROUND ASSUMED</p>
         <h1 class="slide-h" style="font-size:38px;">{esc(name)}</h1>
         <p style="font-size:17px;max-width:68ch;">{esc(stage)}</p>
         <div style="margin-top:14px;">

@@ -59,7 +59,7 @@ The same SVG is used in the landing page's opening and in the product screen's a
 4. **Two numbers in, pass or hold out.** Name the bridge, type two numbers, read the result, keep the run ID and the
    12-character fingerprint. A way to check the fingerprint later is not built yet.
 5. **The millisecond ruler on the check screen.** The signature interaction, a direct link to the check screen, and
-   the Our calculation example.
+   the Planning estimate example.
 6. **What the check skips: two safety questions and more.** Gaps drawn as gaps, the public sources, the fold on how to
    measure.
 7. **Built, planned and left out.** In, Later, Out, and the example prices marked not live. Saved history of runs
@@ -73,7 +73,7 @@ FIG. 1, from `scripts/products/neuroos-interop_drawing.py`: "the millisecond tra
 block on the left and a screen with a cursor on the right. Between them runs a long ruler with millisecond ticks. A gate
 stands across the ruler at the 15 ms mark: the fixed limit, and the one rust part. Two ghost boxes stand for what is
 not done: the two safety questions (raw-signal access and offline control), and a test on real devices. Label:
-Teaching picture.
+Assumed.
 
 ## Signature interaction
 
@@ -88,7 +88,7 @@ until it runs again. Ink only; the screen's one rust mark is the "you are here" 
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.

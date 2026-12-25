@@ -75,4 +75,4 @@ CAPTION = ("A to C are the steps. D is the thread our software would keep betwee
            "E, the sealed bundle a team would send on, is the one part in colour. F has not happened.")
 
 if __name__ == "__main__":
-    print(bench().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(bench().figure(TITLE, "Illustrative", 1, CAPTION))

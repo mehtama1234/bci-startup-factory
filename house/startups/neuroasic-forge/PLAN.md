@@ -3,9 +3,9 @@
 NeuroASIC Forge is a working name for one of our own ideas. It is a plan, not a company with products. Nothing here has
 been made, sold or tested in people. Every figure carries one evidence label:
 
-- **Public record**: from a public source, such as a published paper or a public list of tests in people.
-- **Our calculation**: our own engineering model, run on a computer, never measured in a person.
-- **Teaching picture**: example money or time figures for planning, not real sales or contracts.
+- **Measured**: from a public source, such as a published paper or a public list of tests in people.
+- **Planning estimate**: our own engineering model, run on a computer, never measured in a person.
+- **Assumed**: example money or time figures for planning, not real sales or contracts.
 
 Sources used: the `neuroasic-forge` entries in `docs/atlas_data/*.json`, the memo `docs/memos/neuroasic-forge.html` and the
 deck `docs/decks/neuroasic-forge.html`. Anything not in those sources is marked **not known yet**. The product design and
@@ -37,9 +37,9 @@ If you have an implant, this plan is not about your device. Ask your clinic abou
 - A brain signal is measured in millionths of a volt. A stimulation pulse next to it is measured in thousandths of a volt or more.
 - The chip must pick up the faint signal beside that pulse, on a tiny power budget, without warming the brain.
 - Our planning notes estimate each implant team spends about two years and $5M to $10M or more on such a chip
-  (**Teaching picture**). The same notes say such chips often run too hot or drain small implant batteries.
+  (**Assumed**). The same notes say such chips often run too hot or drain small implant batteries.
   These are our notes, not a survey of real teams.
-- A custom chip run at a chip factory takes about 24 weeks per round (**Teaching picture**).
+- A custom chip run at a chip factory takes about 24 weeks per round (**Assumed**).
 
 ## 3. The product
 
@@ -47,15 +47,15 @@ If you have an implant, this plan is not about your device. Ask your clinic abou
 
 1. **Amplifier rows**: many identical circuits that make faint brain signals bigger. Our model sizes it for
    1,024 channels on the brain's surface, meaning 1,024 separate recording points, and 256 channels for deep
-   implants (**Our calculation**).
+   implants (**Planning estimate**).
 2. **Digitizer**: turns each signal into numbers.
 3. **Decoder** (not in the first version): would find patterns on the chip itself, so less data has to leave the head.
 4. **Heat and leak watcher**: checks warming and stray electric current.
 
 **The safety checks that would come with it.** Each design would ship with our heat and electric-leakage checks. The
 heat limit is from ISO 14708-1 clause 17.1, a safety standard for active implants. It says the implant's outer surface
-must stay within 2 °C of body temperature (**Public record**). Our heat model is set to a target of under 2.0 °C
-surface warming (**Our calculation**). This is the most warming the design would allow, not how much it would warm. No chip exists
+must stay within 2 °C of body temperature (**Measured**). Our heat model is set to a target of under 2.0 °C
+surface warming (**Planning estimate**). This is the most warming the design would allow, not how much it would warm. No chip exists
 yet, so none has been measured against it. The model uses the Pennes bioheat equation, a standard formula for how
 living tissue carries heat.
 
@@ -74,13 +74,13 @@ None of this has been tested on a real chip.
 **How it would be used.** An engineer would check fit online and test the evaluation board on the bench. Then the
 engineer would design the chip into the implant and order screened chips for the customer's own tests.
 
-**How it would make money (Teaching picture).** About $250,000 per customer program, for engineering work and the
+**How it would make money (Assumed).** About $250,000 per customer program, for engineering work and the
 licence. Then $45 to $120 per packaged medical-grade chip.
 
-**How it would reach buyers (Teaching picture).** Direct sales to funded implant teams; through chip factories and
+**How it would reach buyers (Assumed).** Direct sales to funded implant teams; through chip factories and
 chip-packaging firms; and through medical-device start-up programmes.
 
-**Shared chip across our ideas (Teaching picture).** Our planning notes say one shared chip could serve seven of our
+**Shared chip across our ideas (Assumed).** Our planning notes say one shared chip could serve seven of our
 implant ideas. That would save six separate chip designs. No one has checked this yet.
 
 ## 4. Product UX (our proposal)
@@ -103,7 +103,7 @@ real users yet; part 4k lists what we would test first and how.
 
 - One main action per screen, shown as one primary button. Everything else is a plain link.
 - States are shown in words and patterns, never colour alone. Missing data is hatched and says "not known yet".
-- Every number carries its label: Our calculation, a bench result, or Teaching picture. A model figure never looks
+- Every number carries its label: Planning estimate, a bench result, or Assumed. A model figure never looks
   like a measured one.
 - A test that was not run shows as "not run yet", never as zero or a blank.
 - Units show both ways: the symbol for experts, then plain words, such as "4.1 ms (thousandths of a second)". An
@@ -118,8 +118,8 @@ real users yet; part 4k lists what we would test first and how.
 0. **Fit check, open to anyone (web, no account).** Usually an engineer at the implant firm fills it in first (inputs in
    4d step 1). Action: "Share this result". This makes a read-only link that works for 30 days.
 1. **Fit check result, opened from the shared link.** Shows our heat estimate for their implant as a range (4d step 1).
-   It is set against the 2.0 °C surface warming target and marked Our calculation. Action: "Ask for an evaluation kit".
-2. **One-page summary.** Shows what the kit holds, the example price (Teaching picture) and what is not known yet.
+   It is set against the 2.0 °C surface warming target and marked Planning estimate. Action: "Ask for an evaluation kit".
+2. **One-page summary.** Shows what the kit holds, the example price (Assumed) and what is not known yet.
    Action: "Send to my engineer".
 3. **Agreement.** A plain summary of the evaluation licence and confidentiality terms, with the full text one link away.
    Action: "Sign and request the kit". This needs a second press on "Confirm and sign" before anything is sent.
@@ -137,7 +137,7 @@ without an account. The result states our model's limits in plain words, so sign
      planned and not checked yet.
    - Where the implant sits: a picker, not free text. Choices: "On the brain's surface", "Deep inside the brain", "Under
      the scalp, outside the skull".
-   Output: our heat estimate as a range of surface warming, such as "about 0.8 to 1.4 °C, Our calculation" (example
+   Output: our heat estimate as a range of surface warming, such as "about 0.8 to 1.4 °C, Planning estimate" (example
    numbers). The whole range is always shown, never cut off at 2.0 °C. If the range is wholly under 2.0 °C, it says
    "Under our 2.0 °C target". If part of the range is above 2.0 °C, that part is hatched. The screen then says "Part
    of this range is above our 2.0 °C target. Try fewer channels or a lower power budget". If the whole range is above,
@@ -333,19 +333,19 @@ None of this evidence exists yet.
 **Known:**
 
 - A 2019 paper by Benabid and others reports a paralysed patient moving an exoskeleton over about two years
-  (**Public record**, The Lancet Neurology, doi:10.1016/S1474-4422(19)30321-7). The patient had two 64-channel
+  (**Measured**, The Lancet Neurology, doi:10.1016/S1474-4422(19)30321-7). The patient had two 64-channel
   wireless implants resting on the brain's tough outer covering, not inside the brain. It was an
   early study, not an approved product. We read it as a sign of need for low-power chips; that reading is ours.
 - Nearest real chip company: MintNeuro, a UK firm spun out of Imperial College London in 2022. It designs chips that
-  record from and stimulate nerves (**Public record**). We have no link with MintNeuro. Neuralink and Paradromics are being tested in people and are
-  not allowed for sale by the US regulator (FDA) (**Public record**).
-- ISO 14708-1 clause 17.1 limits warming at an active implant's outer surface to 2 °C (**Public record**).
-- Our choice to design to that limit, with a heat model target of under 2.0 °C (**Our calculation**). This is the
+  record from and stimulate nerves (**Measured**). We have no link with MintNeuro. Neuralink and Paradromics are being tested in people and are
+  not allowed for sale by the US regulator (FDA) (**Measured**).
+- ISO 14708-1 clause 17.1 limits warming at an active implant's outer surface to 2 °C (**Measured**).
+- Our choice to design to that limit, with a heat model target of under 2.0 °C (**Planning estimate**). This is the
   most warming the design would allow, not a measured result.
-- Our own patent scan scores room to design around at 72 out of 100 (**Our calculation**). Its highest crowding
-  score, across the two patent areas scanned, is 68 out of 100 (**Our calculation**). These are our scores, not a
+- Our own patent scan scores room to design around at 72 out of 100 (**Planning estimate**). Its highest crowding
+  score, across the two patent areas scanned, is 68 out of 100 (**Planning estimate**). These are our scores, not a
   lawyer's opinion. On the page this reads "our own reading, not checked by a lawyer", and the side panel defines
-  **Our calculation** as our own computer model or scoring, never measured in a person and never checked by a lawyer.
+  **Planning estimate** as our own computer model or scoring, never measured in a person and never checked by a lawyer.
 
 **Not known yet:**
 
@@ -364,21 +364,21 @@ None of this evidence exists yet.
 | Implant teams prefer to design their own chip to keep control. | Interview ten implant teams about their last chip project before writing more designs. |
 | Long design-in time: income waits until customers' devices reach late tests in people. | Ask interviewed teams when they freeze their chip choice; plan cash around the slowest answer. |
 | Patent conflict with existing chip designs. | A paid search by a patent lawyer on the amplifier and digitizer designs we pick. |
-| Factory delay: about 24 weeks per chip run (**Teaching picture**). | Book a shared test run early; design the first chip to need only one run. |
+| Factory delay: about 24 weeks per chip run (**Assumed**). | Book a shared test run early; design the first chip to need only one run. |
 | One shared chip cannot fit seven different implants. | List each idea's channel count, power and size needs on one page before design starts. |
 
 ## 9. Milestones, 0 to 18 months (plans, not promises)
 
-None started yet. Example first income: a $250,000 program fee (example price, not live) in months 12 to 18 (**Teaching picture**), only if a customer signs.
+None started yet. Example first income: a $250,000 program fee (example price, not live) in months 12 to 18 (**Assumed**), only if a customer signs.
 
 | When | Plan |
 |---|---|
 | Months 0 to 3 | Interview implant teams. Check our heat and noise model against published chips. Choose the first chip's scope. |
 | Months 3 to 6 | Finish the first design. Build the fit check tool. Book a shared test chip run. |
-| Months 6 to 12 | Chips back from the factory, about 24 weeks after booking (**Teaching picture**). Bench tests on the evaluation board. |
-| Months 12 to 18 | First evidence pack. Offer evaluation kits to interested teams. First income in this window would be a $250,000 program fee (example price, not live; **Teaching picture**). This depends on a signed customer, which we do not have. |
+| Months 6 to 12 | Chips back from the factory, about 24 weeks after booking (**Assumed**). Bench tests on the evaluation board. |
+| Months 12 to 18 | First evidence pack. Offer evaluation kits to interested teams. First income in this window would be a $250,000 program fee (example price, not live; **Assumed**). This depends on a signed customer, which we do not have. |
 
-Example budget to first income: about $6.0M (**Teaching picture**).
+Example budget to first income: about $6.0M (**Assumed**).
 
 ## 10. Open questions for the owner
 
@@ -408,9 +408,9 @@ sections, in order:
    example, not a real quote.
 3. One chip, many implants: the parts we would design once (part 3, with the signature drawing and three counts).
    The warming count reads "The design limit: the implant's surface may warm by no more than 2.0 °C. Set by an
-   implant safety standard. Not measured; no chip exists." It carries Public record, because the limit is from
+   implant safety standard. Not measured; no chip exists." It carries Measured, because the limit is from
    ISO 14708-1 clause 17.1. The third count is the power budget, "5 to 50 mW", the range the fit map takes
-   (planned, not checked; Our calculation). The 24-week factory round stays in the plan only (section 9).
+   (planned, not checked; Planning estimate). The 24-week factory round stays in the plan only (section 9).
 4. Fit map: a working preview of the fit check in 4d step 1. It shows only the "Outside what our model covers" rule
    from 4h (deep: above 256 channels or 20 mW; under the scalp: above 30 mW; our proposal, not checked). It shows no
    heat number, because no chip exists and nothing has been measured. Only the picked square carries a word ("in" or

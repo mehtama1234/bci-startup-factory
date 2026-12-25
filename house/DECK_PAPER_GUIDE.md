@@ -48,7 +48,7 @@ page's only `h1` (the landing page headline). The drawing slide is `hk-slide--fi
 | 5 | What exists and what does not | two columns; not-yet rows `data-state="notrun"`; a gates row, each "not started" |
 | 6 | Why now and the alternatives | others' public record (only if on our site), today's alternatives as "our summary" |
 | 7 | Risks and what would prove us wrong | six rows, each with a cheapest test |
-| 8 | The plan | next three steps, each `hk-pill--notrun` "Not started" or plain pill "In progress"; example money as Teaching picture |
+| 8 | The plan | next three steps, each `hk-pill--notrun` "Not started" or plain pill "In progress"; example money as Assumed |
 | 9 | What we ask for | a meeting or a pilot conversation; no amount. Ideas: an `hk-zone` "No contact route yet". Products: reuse only a route the landing page already links |
 
 ## Paper skeleton (1,500 to 2,500 words in the article)
@@ -57,7 +57,7 @@ page's only `h1` (the landing page headline). The drawing slide is `hk-slide--fi
 `article.hk-paper__body` with 8 `section[data-hk-step]`, each starting with an `h2` that stands alone (numbers come from CSS) > `footer.hk-paper__foot`
 with `ul.hk-related` and the three-label line. Sections, in order:
 1 summary as `ol.hk-paper__summary` (exactly 5 `li`) · 2 the problem · 3 how it works: FIG. 1 signature drawing (`loupe=True, first=False`) plus at least
-one more figure (a no-rust drawkit drawing or an `hk-table` in `div.hk-plate`) · 4 evidence, three `h3`: Public record / Our calculation / Teaching picture
+one more figure (a no-rust drawkit drawing or an `hk-table` in `div.hk-plate`) · 4 evidence, three `h3`: Measured / Planning estimate / Assumed
 (if a tier is empty, say so in an `hk-zone`) · 5 not tested and how we would test it (`li[data-state=notrun]`) · 6 safety, privacy, regulation:
 "our reading, not advice", name the likely FDA route · 7 open questions · 8 glossary as `dl.hk-gloss`.
 A paper has one rust mark in total: the signature drawing. Extra figures stay ink.
@@ -65,10 +65,10 @@ A paper has one rust mark in total: the signature drawing. Extra figures stay in
 ## Labels
 
 - Every `figure` ends with `figcaption.hk-figplate`: `b.hk-figplate__n` "FIG. n", `span.hk-figplate__t`, then
-  `<span class="hk-pill hk-label" data-hk-label>Teaching picture</span>`. Exactly one label, nothing after it, no other label word in the figure.
-- A number outside a figure sits in an `hk-rows` row with one plain `<span class="hk-pill">Our calculation</span>` (no `data-hk-label`).
-- Public record = a public source already cited on our site. Our calculation = our model or code. Teaching picture = drawings, example prices.
-- Prices: "example price, not live". Money totals are Teaching picture, never a forecast.
+  `<span class="hk-pill hk-label" data-hk-label>Illustrative</span>`. Exactly one label, nothing after it, no other label word in the figure.
+- A number outside a figure sits in an `hk-rows` row with one plain `<span class="hk-pill">Planning estimate</span>` (no `data-hk-label`).
+- Measured = a public source already cited on our site. Planning estimate = our model or code. Illustrative = drawings; Assumed = example prices.
+- Prices: "example price, not live". Money totals are Assumed, never a forecast.
 
 ## Words
 

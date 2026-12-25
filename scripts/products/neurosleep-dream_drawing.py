@@ -160,8 +160,8 @@ CAPTION = ("D, the number with the stimulator on, must pass under both bars. B m
            "The lower bar is the one that counts. E is a gap.")
 
 if __name__ == "__main__":
-    print(two_bars().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(two_bars().figure(TITLE, "Assumed", 1, CAPTION))
     print()
-    print(three_cases().figure(TITLE3, "Teaching picture", 2, CAPTION3, first=False))
+    print(three_cases().figure(TITLE3, "Assumed", 2, CAPTION3, first=False))
     print()
-    print(board_still().figure(TITLE2, "Teaching picture", 3, CAPTION2, first=False))
+    print(board_still().figure(TITLE2, "Assumed", 3, CAPTION2, first=False))

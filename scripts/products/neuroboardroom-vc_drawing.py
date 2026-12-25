@@ -78,4 +78,4 @@ CAPTION = ("Made-up safe example. Cash drops one step every two months. The scre
            "numbers. D is in colour: the months left after the FDA flag.")
 
 if __name__ == "__main__":
-    print(staircase().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(staircase().figure(TITLE, "Assumed", 1, CAPTION))

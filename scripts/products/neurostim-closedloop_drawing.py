@@ -100,4 +100,4 @@ CAPTION = ("A, B, D to I follow one check. Only the therapy you pick sees your n
            "G is in colour: one crossed line blocks the design. C and J are not built yet. Every line is our own draft.")
 
 if __name__ == "__main__":
-    print(check_flow().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(check_flow().figure(TITLE, "Assumed", 1, CAPTION))

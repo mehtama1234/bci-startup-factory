@@ -87,4 +87,4 @@ CAPTION = ("A simplified drawing, not a screenshot. B is in colour: the listenin
            "F is a gap. The bladder check is not drawn.")
 
 if __name__ == "__main__":
-    print(listening_gap().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(listening_gap().figure(TITLE, "Assumed", 1, CAPTION))

@@ -5,9 +5,9 @@ OS means operating system, the software that runs the device. Nothing here has b
 
 Every figure carries one evidence label:
 
-- **Public record**: from a public source, such as a public list of tests in people or a regulator's database.
-- **Our calculation**: our own engineering model or score, never measured in a person.
-- **Teaching picture**: example numbers or drawings for planning, not real prices, sales or results.
+- **Measured**: from a public source, such as a public list of tests in people or a regulator's database.
+- **Planning estimate**: our own engineering model or score, never measured in a person.
+- **Assumed**: example numbers or drawings for planning, not real prices, sales or results.
 
 Facts come only from `docs/atlas_data/*.json`, `docs/memos/sonofocus-os.html` and `docs/decks/sonofocus-os.html`.
 Where those files say nothing, this plan says "not known yet".
@@ -48,9 +48,9 @@ differently in every person. Too little sound misses the spot. Too much can heat
 | Planning software | Is planned to work out how one person's skull bends the sound, then correct the aim for that skull. |
 | Two hard limits | One on sound pressure strong enough to form tiny bubbles (the "mechanical index"). One on tissue warming (the "thermal index"). |
 
-**How it is used.** About 20 minutes per session in an outpatient clinic (Teaching picture: a design goal, never measured).
+**How it is used.** About 20 minutes per session in an outpatient clinic (Assumed: a design goal, never measured).
 No large magnet scanner is needed in the room. Our notes compare this with a magnet scanner suite costing about
-$3 million (Teaching picture: a rough planning figure).
+$3 million (Assumed: a rough planning figure).
 
 The exact limit values are not known yet. How the skull is mapped (an existing head scan, or another way) is not known yet.
 
@@ -281,7 +281,7 @@ The US regulator (FDA) has not approved or cleared this idea; nothing has been f
 - A small test in people focused on safety.
 - A larger test against a sham, a fake session that looks real.
 
-**Nearby real examples (Public record)**
+**Nearby real examples (Measured)**
 
 - ONWARD Medical's ARC-EX got a De Novo decision from the US regulator (FDA) in 2024 (record DEN240014: https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/denovo.cfm?id=DEN240014).
   It stimulates the spinal cord through the skin, with no surgery. The decision followed a 65-patient test.
@@ -290,14 +290,14 @@ The US regulator (FDA) has not approved or cleared this idea; nothing has been f
   FDA record P150038: https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P150038.
   It works inside a large magnet scanner. It works by destroying a small spot of tissue, unlike the gentle sound in this plan. Our notes say its other uses are still being tested; source not checked here.
 
-**Other real groups working on sound and the brain (Public record)**
+**Other real groups working on sound and the brain (Measured)**
 
 - Nudge: a company. Its own site (https://nudge.com) describes early research studies in people. Not allowed for sale.
 - Forest Neurotech, now named Arbor Neuroscience: a non-profit research group.
   Its own site (https://www.arborneuroscience.org), checked 18 December 2026, gives the new name.
   Our notes say it runs an early UK study through an opening in the skull; source not checked here. Not allowed for sale.
 
-**Who would pay (Teaching picture)**
+**Who would pay (Assumed)**
 
 - In our example, patients would pay the clinic directly at first.
 - Next, a temporary insurer code that tracks new procedures (a "Category III" code).
@@ -308,10 +308,10 @@ The US regulator (FDA) has not approved or cleared this idea; nothing has been f
 
 | Known | Label |
 |---|---|
-| Two 2025 papers relate to the approach. Our notes describe both as lab-only, with no tests in people; we have not re-read the papers here. Estrada and others shaped sound across several brain spots (https://doi.org/10.1038/s41551-025-01449-x). Yuan and others mapped brain responses to sound in animals (https://doi.org/10.1109/TBME.2025.3612200) | Public record |
-| A high bar for evidence: a 2020 sham-controlled trial of implanted stimulation in Parkinson's, the INTREPID study (https://doi.org/10.1016/S1474-4422(20)30108-3) | Public record |
-| A test in people of low-intensity sound for opioid addiction is listed on ClinicalTrials.gov: NCT04197921 (status not checked) | Public record |
-| An Alzheimer's test of focused ultrasound to open the brain's drug barrier is listed on ClinicalTrials.gov as completed: NCT03671889 | Public record |
+| Two 2025 papers relate to the approach. Our notes describe both as lab-only, with no tests in people; we have not re-read the papers here. Estrada and others shaped sound across several brain spots (https://doi.org/10.1038/s41551-025-01449-x). Yuan and others mapped brain responses to sound in animals (https://doi.org/10.1109/TBME.2025.3612200) | Measured |
+| A high bar for evidence: a 2020 sham-controlled trial of implanted stimulation in Parkinson's, the INTREPID study (https://doi.org/10.1016/S1474-4422(20)30108-3) | Measured |
+| A test in people of low-intensity sound for opioid addiction is listed on ClinicalTrials.gov: NCT04197921 (status not checked) | Measured |
+| An Alzheimer's test of focused ultrasound to open the brain's drug barrier is listed on ClinicalTrials.gov as completed: NCT03671889 | Measured |
 
 | Not known yet |
 |---|
@@ -348,7 +348,7 @@ The US regulator (FDA) has not approved or cleared this idea; nothing has been f
 | 9 to 12 | Ask for an early meeting with the US regulator (FDA). |
 | 12 to 18 | Pick the first illness. Prepare the request to test in people. |
 
-**Example money (Teaching picture).** $85,000 per console plus $180 per session for the pad and software.
+**Example money (Assumed).** $85,000 per console plus $180 per session for the pad and software.
 About $22 million spent before any income. About 34 months to first income. A peak yearly income of $64 million within five years.
 There are no customers, sales or partners.
 

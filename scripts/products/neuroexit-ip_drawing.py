@@ -122,6 +122,6 @@ CAPTION = ("One example date, not a real case. C is in colour because the days l
 if __name__ == "__main__":
     which = sys.argv[1:] or ["1", "2"]
     if "1" in which:
-        print(year_ruler().figure(TITLE, "Teaching picture", 1, CAPTION))
+        print(year_ruler().figure(TITLE, "Assumed", 1, CAPTION))
     if "2" in which:
-        print(screen_ruler().figure(SCREEN_TITLE, "Teaching picture", 2, SCREEN_CAPTION, first=False))
+        print(screen_ruler().figure(SCREEN_TITLE, "Assumed", 2, SCREEN_CAPTION, first=False))

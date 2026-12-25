@@ -6,9 +6,9 @@ a neutral judge.
 
 Evidence labels (from `house/bci-labels.txt`), one per figure:
 
-- **Public record**: from a public source, such as a published study or a public test registry.
-- **Our calculation**: our own engineering model, never measured in a person or an animal.
-- **Teaching picture**: example numbers for planning, not real sales or contracts.
+- **Measured**: from a public source, such as a published study or a public test registry.
+- **Planning estimate**: our own engineering model, never measured in a person or an animal.
+- **Assumed**: example numbers for planning, not real sales or contracts.
 
 Sources used: the `venolink-stent` entry in `docs/atlas_data/startups.json`, the other `docs/atlas_data/*.json` files
 that mention it, `docs/memos/venolink-stent.html` and `docs/decks/venolink-stent.html`. Nothing else.
@@ -59,7 +59,7 @@ Planned, not built.
 
 **Design limits in our model.** Not measured:
 
-- The stent may fill 25% or less of the vein's open space. This target is **Our calculation**.
+- The stent may fill 25% or less of the vein's open space. This target is **Planning estimate**.
 - The model uses 180 days of two blood-thinning medicines taken together. The 180 days is an assumption, not a
   calculation: an assumed treatment plan, not yet matched to a published one.
 - The model also covers the stent's outward push on the vein wall, and X-ray dose during placement. Their limits are
@@ -246,30 +246,30 @@ and tissue stays healthy. Early data in people on harm, open veins and daily use
 **Payment.** Example only: an extra payment for new technology might pay a hospital about $2,000 per case. We have not
 checked this figure against the real programme. Our understanding, not yet checked against payer records: no lasting payment category for vein-based brain implants exists yet. That would be the main payment hurdle.
 
-**Example money.** About $62 million and 66 months before any income. **Teaching picture.**
+**Example money.** About $62 million and 66 months before any income. **Assumed.**
 
 **Example price.** $55,000 per stent and delivery kit, plus $500 a month for the home decoder. Example price, not live.
-**Teaching picture.** On the page it sits in the same fold as the cost, time and payment examples.
+**Assumed.** On the page it sits in the same fold as the cost, time and payment examples.
 
 ## 7. Known vs not known yet
 
 **Known**
 
 - Synchron, a real company, is testing a vein-based brain implant in people with US regulator (FDA) permission. It is
-  not allowed for sale. **Public record.**
+  not allowed for sale. **Measured.**
 - Synchron's US test (registry number NCT05035823) in 6 people reported no device-related harm causing death or lasting
   disability at one year. Source: Synchron's results talk at the Congress of
   Neurological Surgeons, September 2024, reported by the company and not yet in a journal. Report: University at
   Buffalo news, September 2024 (https://medicine.buffalo.edu/news_and_events/news/2024/09/levy-synchron-trial-results-20715.html).
-  The trial record NCT05035823 lists this as the goal. **Public record, company-reported.**
+  The trial record NCT05035823 lists this as the goal. **Measured, company-reported.**
 - Veins stayed open; patients used home computers (4 people, 12 months). An earlier Australian test (NCT03834857) in
   4 people with ALS reported both: open veins on scans, and home computer use, as separate outcomes. Source: Mitchell and others, JAMA Neurology, 2023 (https://doi.org/10.1001/jamaneurol.2022.4847).
-  **Public record.**
+  **Measured.**
 - A 2025 study recorded movement signals from inside this vein in two people with ALS. Source: Kacker and others,
-  Journal of Neural Engineering, 2025 (https://doi.org/10.1088/1741-2552/adbd78). **Public record.**
+  Journal of Neural Engineering, 2025 (https://doi.org/10.1088/1741-2552/adbd78). **Measured.**
 - A published speech implant study, with sensors placed in the brain, reached over 60 words a minute. It had one
   person, in a lab. Source: Willett and others, Nature, 2023 (https://doi.org/10.1038/s41586-023-06377-x).
-  None of the published vein-implant studies listed here reports speech. **Public record.**
+  None of the published vein-implant studies listed here reports speech. **Measured.**
 
 **Not known yet**
 
@@ -324,10 +324,10 @@ The page `docs/startups/venolink-stent.html` follows the identity brief `house/s
 1. A brain implant that would travel up a neck vein, so the skull stays closed. Under the headline: one compact
    status block (stage, tests, FDA, contact address, our stake), three short labelled lines (Who we want, What we would ask of you, Next step), then one call to action (the full notes, with the slide show beside it). The kicker says the 16 in the working name is a placeholder.
 2. Clear thoughts, but no way to press the call button.
-3. The route: up a neck vein, into a brain vein, out to a home computer (FIG. 1, Teaching picture).
-4. The trade: no skull opening, but the vein must stay open (the 25% line, Our calculation; 180 days, an
+3. The route: up a neck vein, into a brain vein, out to a home computer (FIG. 1, Assumed).
+4. The trade: no skull opening, but the vein must stay open (the 25% line, Planning estimate; 180 days, an
    assumption, not a calculation).
-5. Try the vein-fill check the doctor sees before the stent opens (FIG. 2, Teaching picture). The doctor picks a
+5. Try the vein-fill check the doctor sees before the stent opens (FIG. 2, Assumed). The doctor picks a
    made-up predicted fill (14%, 25%, 31%) or "Check lost". The page shows the Position check words from section 4's
    catheter lab screens. A small clock is drawn above the gauge, and a two-cell readout under the drawing shows both big
    numbers: predicted vein fill, and X-ray time so far marked "limit not set". The 25% ring is the only dashed shape. Over the line, Accept stays locked until a reason is typed. No measured data.

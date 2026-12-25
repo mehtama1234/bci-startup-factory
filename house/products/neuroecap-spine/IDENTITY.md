@@ -59,7 +59,7 @@ set with kit tokens only. The same SVG is used in the landing page's opening and
 FIG. 1, from `scripts/products/neuroecap-spine_drawing.py`: two upright trace cards on a drafting slab. The front card
 shows one pulse, the listening gap after it, the dashed 150 microsecond limit, and the nerve's reply arriving after.
 The back card shows the reply's size over time inside a dashed target band. A ghost box stands for a real device,
-which is not read. The one rust part is the listening gap. Label: Teaching picture. Example numbers only.
+which is not read. The one rust part is the listening gap. Label: Assumed. Example numbers only.
 
 ## Signature interaction
 
@@ -95,7 +95,7 @@ the main button, labelled "Run the check", never "safety check".
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark per page or screen.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance, revenue, customers, users or measured results. Keep every "not tested" line.

@@ -88,4 +88,4 @@ CAPTION = ("Bar heights follow the example log's delays. C is in colour: the che
            "The last bar, the slowest trial at 26.1 ms, does not decide. F is a gap.")
 
 if __name__ == "__main__":
-    print(slow_end().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(slow_end().figure(TITLE, "Assumed", 1, CAPTION))

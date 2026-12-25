@@ -192,7 +192,7 @@ form.pilot button:hover{{background:var(--espresso)}}
     </div>
   </div>
 
-  <h2>3. Five-year planning model targets {_fmt_usd(fin[0]['acv'])} annual site contracts with break-even in {breakeven_yr} (Our calculation)</h2>
+  <h2>3. Five-year planning model targets {_fmt_usd(fin[0]['acv'])} annual site contracts with break-even in {breakeven_yr} (Planning estimate)</h2>
   <div class="tbl-wrap">
     <table>
       <thead>
@@ -203,7 +203,7 @@ form.pilot button:hover{{background:var(--espresso)}}
       </tbody>
     </table>
   </div>
-  <p class="note">Our calculation: illustrative planning model based on target contract size ({_fmt_usd(fin[0]['acv'])}/year) and estimated break-even in {breakeven_yr}. Replace with live pilot numbers after the first 10 buyer interviews.</p>
+  <p class="note">Planning estimate: illustrative planning model based on target contract size ({_fmt_usd(fin[0]['acv'])}/year) and estimated break-even in {breakeven_yr}. Replace with live pilot numbers after the first 10 buyer interviews.</p>
 
   <h2>4. Five concrete technical, regulatory, and adoption risks have fixed verification budgets to retire them</h2>
   <div class="tbl-wrap">

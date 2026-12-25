@@ -70,4 +70,4 @@ TITLE = "A cuff on the vagus nerve in the neck, wired to a small implant with a 
 CAPTION = "B is in colour: the cuff sends a pulse, then listens for the nerve's reply before the next dose."
 
 if __name__ == "__main__":
-    print(nerve_scene().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(nerve_scene().figure(TITLE, "Illustrative", 1, CAPTION))

@@ -57,7 +57,7 @@ tokens only. The same SVG is used in the page's opening and at the top of the "o
 FIG. 1, from the drawkit script `scripts/startups/rapideeg-icu_drawing.py`: an intensive care bed, the dry band lifted
 above the patient's head, the bedside hub that asks, the remote doctor's screen that answers, and a ghost box for the
 test in people not yet run. The one rust part is the band's dry sensor pods, the part a nurse fits without gel.
-Label: Teaching picture.
+Label: Assumed.
 
 ## Signature interaction
 
@@ -68,11 +68,11 @@ seizure in this stretch" answer draws a bracket over 02:05 to 02:20 only. The an
 words: "Seizure seen", "No seizure in this stretch", "Cannot tell". No chip, line or caption ever says a bare "no
 seizure". The night stays consistent: the doctor is asked at 02:14, and when the link breaks at 02:16 the hub says
 "Remote review paused". The doctor already has the flag; only the recording since 02:16 waits for the link. Every line comes from the screen designs
-already on the page. Ink only, no rust. Label: Teaching picture. No measured data.
+already on the page. Ink only, no rust. Label: Assumed. No measured data.
 
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark on the page, and it belongs to FIG. 1.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link.
 - Example prices are marked "example price, not live".

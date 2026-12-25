@@ -76,4 +76,4 @@ CAPTION = ("Diagram, not a screenshot. B is the one idea: the field you type mus
            "D is the time limit. E, the head model, is not built.")
 
 if __name__ == "__main__":
-    print(field_window().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(field_window().figure(TITLE, "Assumed", 1, CAPTION))

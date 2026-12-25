@@ -79,7 +79,7 @@ Each panel carries a short drawn label in the house mono ("reply", "dose window"
 "45 a minute"), so the drawing reads without its caption. The labels are sized in a small page-scoped style from
 kit tokens so they never drop under 14px as the drawing shrinks. When the next dose stays the same, the dashed line
 sits just beside the solid one with a drawn "same" mark, so "this dose" and "the next" are both visible.
-The dosing rule is our proposal, not decided. Ink only, no rust. Label: Teaching picture. No measured data.
+The dosing rule is our proposal, not decided. Ink only, no rust. Label: Assumed. No measured data.
 
 ## Folds, used sparingly
 
@@ -89,6 +89,6 @@ count. The patient's safety-stop screen and the access promises stay open.
 ## Rules carried from the house
 
 - Coffee, cream and ink only. At most one rust mark on the page, and it belongs to FIG. 1.
-- Evidence labels only: Public record, Our calculation, Teaching picture.
+- Evidence labels only: Measured, Planning estimate, Assumed.
 - No contact route yet. No email, form, phone number or booking link. "[clinic number]" stays a placeholder.
 - Example prices are marked as example prices, not real or live prices.
