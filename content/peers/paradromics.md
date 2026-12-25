@@ -1,4 +1,4 @@
-# Paradromics (paradromics) — First-Principles Peer Profile & Benchmark
+# Paradromics (paradromics) — Ground-Up Peer Profile & Benchmark
 
 > **Category:** Implant
 > **Modality:** High-Data-Rate Intracortical Microwire BCI
@@ -6,13 +6,13 @@
 > **Current Stage:** Completed first-in-human Connexus BCI implantation and real-time speech demonstration; FDA approved recruitment expansion across three U.S. academic centers.
 > **Peer Briefing Deck:** `docs/decks/paradromics.html`
 
-## 1. Deep five-whys breakdown of why Paradromics uses rigid microwires and a chest transceiver for speech
+## 1. Step-by-step questions breakdown of why Paradromics uses rigid microwires and a chest transceiver for speech
 
 - **Why 1 — What patient problem is Paradromics built to solve?** People who lose intelligible speech from ALS, brainstem stroke, or high spinal cord injury cannot hold normal conversations using eye trackers or binary switches. Eye-gaze keyboards require constant visual focus, tire the eyes, and output text far slower than natural human speech.
 - **Why 2 — Why penetrate the speech-motor cortex with microwires instead of placing sensors on the brain surface or inside a blood vessel?** Spoken words depend on rapid, overlapping movements of the tongue, lips, jaw, and vocal cords. Neurons in the speech-motor cortex encode those fine movements through fast electrical impulses called action potentials. Penetrating microwires sit within tens of micrometers of individual cells so they can separate high-rate signals that average together across the brain surface or across a vein wall.
 - **Why 3 — Why choose rigid platinum-iridium microwires and a chest transceiver instead of flexible polymer threads or a skull-mounted battery?** Rigid platinum-iridium microwires resist chemical breakdown in warm body fluid and stay anchored in brain tissue without retracting out of position after surgery. Routing the electrical cable under the skin to a hermetically sealed transceiver in the chest moves power-receiving and radio-transmission heat away from the brain, helping keep cortical tissue temperature safely below the 2.0 degrees C thermal ceiling while supporting high-bandwidth wireless data transfer.
 - **Why 4 — Why does the Class III IDE pathway require years of evidence before commercial hospital approval?** The Connect-One Early Feasibility Study (`NCT07357428`) tracks 12-month safety and real-time speech synthesis in a small group of U.S. patients across three academic centers. Winning full FDA PMA requires proving that brain scar tissue (gliosis) does not silence the microwires past year one, confirming that ceramic-metal feedthroughs remain watertight over multi-year use, and passing a larger pivotal trial.
-- **Why 5 — Why do hospital billing and surgical workflows remain a separate barrier even if speech decoding succeeds?** Open-skull craniotomy requires a specialized neurosurgical operating room, inpatient recovery, and ongoing home decoder support. Without dedicated Medicare MS-DRG surgical payment rates or temporary NTAP add-on funding, hospitals cannot cover the cost of the implant kit, surgical team, and multi-year patient follow-up.
+- **Why 5 — Why do hospital billing and surgical daily steps remain a separate barrier even if speech decoding succeeds?** Open-skull craniotomy requires a specialized neurosurgical operating room, inpatient recovery, and ongoing home decoder support. Without dedicated Medicare MS-DRG surgical payment rates or temporary NTAP add-on funding, hospitals cannot cover the cost of the implant kit, surgical team, and multi-year patient follow-up.
 
 ## 2. Clinical evidence, regulatory track, and open engineering questions for Paradromics
 
@@ -31,7 +31,7 @@
 - **BCI:** Brain-computer interface — a device and software system that reads signals from the nervous system or delivers controlled electrical pulses to restore lost function.
 - **Brainstem stroke:** A blocked or ruptured blood vessel in the base of the brain that can cut off speech and limb movement while leaving awareness intact.
 - **Ceramic-metal feedthrough:** A tightly sealed electrical pass-through made of fused ceramic and metal that lets hundreds of wires cross an implant casing without letting body fluid leak inside.
-- **Class III:** The highest-risk FDA medical device category, covering permanent life-sustaining or brain-implanted devices that require rigorous human clinical trials before sale.
+- **Class III:** The highest-risk FDA medical device category, covering permanent life-sustaining or brain-implanted devices that require strict human clinical trials before sale.
 - **Craniotomy:** A surgical procedure in which a neurosurgeon temporarily removes a section of skull bone to access the brain surface or cortex.
 - **EFS:** Early Feasibility Study — a small first-in-human FDA clinical trial used to test basic device safety and early function before designing a larger approval trial.
 - **FDA:** U.S. Food and Drug Administration — the federal agency that reviews safety and clinical evidence before medical devices can be tested or sold in the United States.

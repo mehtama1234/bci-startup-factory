@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/trial/orchestrate` (plus `POST /api/trial/upload-cohort`, `GET /api/trial/export.pdf`, `GET /api/trial/export.zip`)
 > **Live Path:** `/p/neurotrial-ops/`
 
-## 1. Deep five-whys analysis of why multi-center brain-implant trials slip past enrollment and compliance deadlines
+## 1. Step-by-step questions analysis of why multi-center brain-implant trials slip past enrollment and compliance deadlines
 
 - **Why 1 — Why do pivotal brain-implant trials routinely miss their Last-Patient-In target by a year or more?** Sponsors size enrollment timelines around total hospital headcount while ignoring staggered site activation lags and high anatomical or clinical screen-failure rates, so actual monthly accruals fall below plan before the team opens backup hospitals.
 - **Why 2 — Why do neurosurgical sites activate months apart instead of on day one?** Each academic hospital requires its own Institutional Review Board (IRB) approval, Clinical Trial Agreement (CTA), surgical suite clearance, and Site Initiation Visit (SIV), creating a staggered ramp centered months after trial launch where only a fraction of sites can screen patients early on.
 - **Why 3 — Why does a single missed registry deadline or unreadable patient summary halt trial credibility?** Under FDAAA 801 (42 CFR Part 11), sponsors face statutory penalties and journal publication bars if they register a trial more than 21 days after First-Patient-In, leave primary safety or efficacy endpoints incomplete, fail to maintain an independent Data Safety Monitoring Board (DSMB), or publish results more than 12 months after Primary Completion Date.
 - **Why 4 — Why does post-approval surveillance matter before a device even reaches commercial sale?** High-risk Class III brain implants carry mandatory FDA Section 522 (21 CFR 822) Post-Approval Study commitments; if 5-year follow-up retention, explant-free survival, or Unique Device Identification (UDI) traceability drops below floor limits, the FDA can restrict labeling or order corrective action.
-- **Why 5 — How does NeuroTrial Ops surface these four failure modes in one repeatable check?** It parses screening CSV files or planning parameters fail-closed, simulates staggered site activation month by month, checks ClinicalTrials.gov PRS and FDA Section 522 thresholds against hard numeric bounds, and stores a SHA-256 receipt with downloadable PDF and ZIP reports.
+- **Why 5 — How does NeuroTrial Ops surface these four failure modes in one repeatable check?** It parses screening CSV files or planning parameters hard-stop, simulates staggered site activation month by month, checks ClinicalTrials.gov PRS and FDA Section 522 thresholds against hard numeric bounds, and stores a SHA-256 receipt with downloadable PDF and ZIP reports.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroTrial Ops
 
@@ -24,7 +24,7 @@
 ## 3. Where current practice fails and what evidence reviewers require
 
 - **Unlinked operational silos:** Clinical operations teams track screening logs in local spreadsheets while regulatory affairs tracks ClinicalTrials.gov PRS deadlines and medical safety tracks post-approval registries separately, so an early screen-failure spike never triggers a site-addition or budget review until months of runway are gone.
-- **Required real-world evidence beyond this prototype:** NeuroTrial Ops is a deterministic computer model using fixed screening and activation assumptions. Real trial execution still requires hospital-by-hospital IRB approval, an executed independent DSMB charter, formal FDA Investigational Device Exemption (IDE) authorization before enrolling patients, direct submission through the National Library of Medicine PRS portal, and live Electronic Data Capture (EDC) adjudication for Section 522 reporting.
+- **Required real-world evidence beyond this prototype:** NeuroTrial Ops is a repeatable computer model using fixed screening and activation assumptions. Real trial execution still requires hospital-by-hospital IRB approval, an executed independent DSMB charter, formal FDA Investigational Device Exemption (IDE) authorization before enrolling patients, direct submission through the National Library of Medicine PRS portal, and live Electronic Data Capture (EDC) adjudication for Section 522 reporting.
 
 ## Plain Definitions for Every Term Used in This Writeup
 

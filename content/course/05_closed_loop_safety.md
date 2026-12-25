@@ -14,7 +14,7 @@ Safe stimulation is bounded by two hard physical laws:
 - **Charge-balanced biphasic pulses:** Every negative (cathodic) pulse that activates neurons must be followed immediately by an equal-and-opposite positive (anodic) recovery pulse so net charge injected per cycle equals zero. A physical direct-current (DC) blocking capacitor sits in series with every stimulating channel, guaranteeing net DC leakage stays below 100 nanoamperes (nA) even if a software bug freezes a transistor open.
 - **Stimulation artifact blanking:** Delivering a 1 to 10 volt stimulation pulse right next to a recording contact trying to listen for 50 microvolt (µV) neural signals swamps the amplifier by a factor of 20,000 to 200,000. Closed-loop chips use synchronized front-end blanking, fast amplifier recovery (< 2 ms), and real-time template subtraction so the detector does not mistake its own stimulation echo for a new seizure.
 
-## Deep Five-Whys Analysis From First Electrochemical and Control Principles
+## Step-by-Step Cause Breakdown From First Electrochemical and Control Principles
 
 - **Why 1 — Why can a brain stimulator not simply deliver a steady direct-current (DC) voltage?** Continuous DC current drives irreversible chemical reactions at the electrode surface, splitting water, altering local acidity, corroding the metal contact, and killing nearby neurons within minutes.
 - **Why 2 — Why is software charge balancing alone insufficient to protect brain tissue?** A software crash, memory corruption, or transistor failure could leave a current source stuck on; placing a physical series blocking capacitor and independent analog current-clamp hardware in the circuit path guarantees zero sustained DC current even during a complete processor failure.
@@ -22,9 +22,9 @@ Safe stimulation is bounded by two hard physical laws:
 - **Why 4 — Why can closed-loop stimulation trigger a dangerous feedback runaway loop?** If the recording amplifier mistakes its own leftover electrical stimulation artifact for an oncoming seizure or tremor burst, the controller immediately fires another pulse, locking the brain into continuous high-frequency stimulation that can itself provoke a seizure.
 - **Why 5 — What control-system architecture prevents closed-loop runaway?** Separate sensing intelligence from safety enforcement: allow adaptive algorithms to adjust therapy inside clinician-prescribed bounds, while an independent, non-software hardware watchdog strictly caps pulse amplitude, pulse width, repetition rate, duty cycle, and maximum bursts per hour.
 
-## Hard Engineering Limit and Fail-Closed Verification Rule
+## Hard Engineering Limit and Hard-Stop Verification Rule
 
-Verified stimulation safety gate: All clinical stimulation protocols must stay strictly within `k <= 1.5` on the Shannon curve, remain below the electrode coating's verified water-window charge injection limit, enforce biphasic charge imbalance < 1% per pulse, and hold net DC leakage strictly below 100 nA via hardware blocking capacitors. Every closed-loop controller must incorporate an independent hardware watchdog enforcing absolute ceilings on current amplitude, pulse duration, maximum charge per phase, and refractory lockout time between bursts; any out-of-range command, electrode impedance fault, or clock anomaly triggers an immediate fail-closed stimulation disconnect and logs a fault event.
+Verified stimulation safety gate: All clinical stimulation protocols must stay strictly within `k <= 1.5` on the Shannon curve, remain below the electrode coating's verified water-window charge injection limit, enforce biphasic charge imbalance < 1% per pulse, and hold net DC leakage strictly below 100 nA via hardware blocking capacitors. Every closed-loop controller must incorporate an independent hardware watchdog enforcing absolute ceilings on current amplitude, pulse duration, maximum charge per phase, and refractory lockout time between bursts; any out-of-range command, electrode impedance fault, or clock anomaly triggers an immediate hard-stop stimulation disconnect and logs a fault event.
 
 ## Plain Definitions for Every Term Used in This Lecture
 

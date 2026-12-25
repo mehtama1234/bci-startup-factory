@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/rehab/evaluate`
 > **Live Path:** /p/neurorehab-mobility/
 
-## 1. Deep five-whys behind closed-loop timing and safety checks for neural rehabilitation
+## 1. Step-by-step questions behind closed-loop timing and safety checks for neural rehabilitation
 
 - **Why 1 — Why do brain-controlled rehabilitation prototypes fail to improve movement in human trials?** Motor recovery after stroke or spinal cord injury depends on tight timing between a person's movement attempt and the resulting muscle or spinal pulse. When signal decoding and wireless transmission add hundreds of milliseconds of delay, the nervous system does not link the intention to the physical movement.
 - **Why 2 — Why does a delay longer than 200 milliseconds weaken stroke arm recovery?** Strengthening spared nerve connections in the motor cortex relies on Hebbian plasticity, where brain activity and sensory feedback from the moving limb must arrive together within roughly 200 milliseconds. If functional electrical stimulation fires too late or triggers falsely when the patient is resting, therapy sessions fail to produce measurable arm-score gains.
 - **Why 3 — Why does spinal walking stimulation require an even tighter 80-millisecond deadline?** During a human stride, leg muscles must activate at exact phases of the gait cycle to lift the foot and bear weight safely. If epidural electrical stimulation lags the decoded step command by more than 80 milliseconds, left-right step asymmetry rises and the user risks stumbling or triggering dangerous blood-pressure spikes.
 - **Why 4 — Why must brain-steered wheelchairs combine neural steering with automatic braking?** Non-invasive or implanted brain decoders cannot guarantee instant, error-free stop commands in crowded indoor hallways. Pairing brain steering with onboard obstacle sensors and a 250-millisecond emergency brake path prevents collisions and stair drops when neural signal quality dips.
-- **Why 5 — Why does evaluating all three rehabilitation pathways together catch design flaws before clinical builds?** Teams building modular neural decoders often reuse the same signal-processing pipeline across arm therapy, gait stimulation, and wheelchair control. Checking latency, functional gain, and safety interlocks against explicit numeric ceilings early exposes processing bottlenecks before hardware enters patient trials.
+- **Why 5 — Why does evaluating all three rehabilitation pathways together catch design flaws before clinical builds?** Teams building modular neural decoders often reuse the same signal-processing check sequence across arm therapy, gait stimulation, and wheelchair control. Checking latency, functional gain, and safety interlocks against explicit numeric ceilings early exposes processing main blockers before hardware enters patient trials.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroRehab & Mobility OS
 
@@ -39,5 +39,5 @@ Rehabilitation device teams often measure decoder accuracy offline on prerecorde
 - **mmHg (Millimeters of Mercury):** The standard unit used to measure blood pressure.
 - **Motor Cortex:** The region of the brain's outer layer that plans and initiates voluntary movement.
 - **ms (Millisecond):** One thousandth of a second (`1,000` ms equals `1` second).
-- **SHA-256:** A cryptographic hash function that produces a 64-character digital fingerprint of a run record so later edits can be detected.
+- **SHA-256:** A tamper-proof hash function that produces a 64-character digital fingerprint of a run record so later edits can be detected.
 - **SQLite:** A local single-file database used by the server to store evaluation runs and receipts.

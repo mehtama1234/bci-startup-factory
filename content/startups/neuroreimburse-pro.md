@@ -5,7 +5,7 @@
 > **Primary API Endpoint:** `POST /api/reimburse/upload-claims`
 > **Live Path:** /p/neuroreimburse-pro/
 
-## 1. Deep five-whys behind automated claims audits and hospital margin modeling
+## 1. Step-by-step questions behind automated claims audits and hospital margin modeling
 
 - **Why 1 — Why do cleared brain implants stall commercially after FDA approval?** Regulatory clearance allows a company to sell an implant, but it does not force Medicare or private insurers to pay for the surgery. Without predictable insurance payment, hospitals refuse to stock the hardware even when physicians want to prescribe it.
 - **Why 2 — Why do hospital Value Analysis Committees block new neurotechnology implants?** Under Medicare's inpatient payment system, a hospital receives a fixed Diagnosis-Related Group base payment for the entire surgical stay. If the implant's selling price consumes almost all of that fixed payment, the hospital loses money on every patient once operating room time, nursing, and recovery beds are counted.
@@ -38,7 +38,7 @@ Early neurotechnology teams routinely estimate reimbursement from optimistic lis
 - **MS-DRG (Medicare Severity Diagnosis-Related Group):** A fixed lump-sum payment Medicare pays a hospital for an entire inpatient stay based on the diagnosis and procedure.
 - **NTAP (New Technology Add-on Payment):** A temporary extra Medicare payment helping hospitals cover the cost of newly approved, high-cost medical devices.
 - **Prior Authorization:** Written approval required from an insurer before a hospital performs an expensive procedure to confirm the insurer will pay.
-- **SHA-256:** A cryptographic hash function that generates a 64-character fingerprint of a report so later edits can be detected.
+- **SHA-256:** A tamper-proof hash function that generates a 64-character fingerprint of a report so later edits can be detected.
 - **SQLite:** A local single-file database used by the server to store audit runs and receipts.
 - **TCET (Transitional Coverage for Emerging Technologies):** A Medicare pathway providing faster national coverage review for eligible FDA Breakthrough devices.
 - **VAC (Value Analysis Committee):** A hospital board of clinicians and finance leaders that approves or rejects new medical devices based on clinical benefit and financial impact.

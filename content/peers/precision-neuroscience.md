@@ -1,4 +1,4 @@
-# Precision Neuroscience (precision-neuroscience) — First-Principles Peer Profile & Benchmark
+# Precision Neuroscience (precision-neuroscience) — Ground-Up Peer Profile & Benchmark
 
 > **Category:** Implant
 > **Modality:** Thin-Film Subdural Micro-ECoG
@@ -6,7 +6,7 @@
 > **Current Stage:** Layer 7-T temporary cortical electrode holds FDA 510(k) clearance (K242618) for recording and stimulation; chronic BCI remains investigational; $250M Series D announced.
 > **Peer Briefing Deck:** `docs/decks/precision-neuroscience.html`
 
-## 1. Deep five-whys breakdown of why Precision Neuroscience pairs a cranial micro-slit film with a 510(k) hospital wedge
+## 1. Step-by-step questions breakdown of why Precision Neuroscience pairs a cranial micro-slit film with a 510(k) hospital wedge
 
 - **Why 1 — What clinical problem is Precision Neuroscience solving today and long term?** During epilepsy and brain-tumor operations, standard silicone surface grids are thick and space their metal contacts centimeters apart, leaving coarse maps of speech and motor borders. For paralyzed patients seeking a permanent BCI, penetrating needle arrays injure cortical tissue and blood vessels, creating surgical hesitation among both patients and neurosurgeons.
 - **Why 2 — Why place 1,024 microelectrodes on a subdural thin film instead of penetrating brain tissue or recording from the scalp?** Scalp EEG signals weaken and blur as they pass through skull bone and skin, erasing fine speech and finger-movement patterns. Penetrating needles reach single neurons but pierce cortical blood vessels and trigger local scarring. A subdural micro-ECoG film rests directly on the pial surface beneath the dura mater, capturing localized high-gamma electrical waves linked to speech and limb intent without puncturing brain tissue.
@@ -20,9 +20,9 @@
 - **Regulatory and commercial status:** Layer 7-T is legally cleared for temporary hospital intraoperative and monitoring use under `K242618`. The permanent, wireless chronic BCI system remains strictly investigational, is not FDA approved for home use, and has no published commercial pricing.
 - **Open engineering and clinical questions:**
   - **Multi-year polymer moisture barrier:** Whether an ultra-thin polymer film can resist delamination, moisture permeation, and electrical current leakage for five or more years inside warm, salty cerebrospinal fluid.
-  - **High-channel cranial wireless telemetry:** How a permanent version will digitize and transmit 1,024 channels of micro-ECoG data wirelessly while keeping local skull and cortical heating below the 2.0 degrees C safety ceiling.
+  - **High-channel cranial wireless live readings:** How a permanent version will digitize and transmit 1,024 channels of micro-ECoG data wirelessly while keeping local skull and cortical heating below the 2.0 degrees C safety ceiling.
   - **Surface versus penetrating speech accuracy:** Whether subdural high-gamma signals alone match penetrating single-neuron arrays for fast, open-vocabulary conversational speech in severely paralyzed users.
-  - **Micro-slit placement repeatability:** Whether the sub-millimeter cranial slit workflow remains safe and accurate across varied patient brain anatomy outside top academic neurosurgery centers.
+  - **Micro-slit placement repeatability:** Whether the sub-millimeter cranial slit daily steps remains safe and accurate across varied patient brain anatomy outside top academic neurosurgery centers.
 
 ## Plain Definitions for Every Term Used in This Peer Profile
 
@@ -47,4 +47,4 @@
 - **PMA:** Premarket Approval — the strictest FDA scientific review required before a Class III permanent medical implant can be sold commercially.
 - **Polymer film:** A flexible, engineered plastic sheet used to carry microscopic metal electrodes and electrical traces.
 - **Subdural:** Positioned beneath the dura mater directly on top of the brain surface.
-- **Telemetry:** Wireless transmission of recorded measurements or status data from an internal implant to an external receiver.
+- **Live readings:** Wireless transmission of recorded measurements or status data from an internal implant to an external receiver.

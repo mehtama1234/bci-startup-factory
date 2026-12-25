@@ -1,4 +1,4 @@
-# Science Corp (science-corp) — First-Principles Peer Profile & Benchmark
+# Science Corp (science-corp) — Ground-Up Peer Profile & Benchmark
 
 > **Category:** Implant
 > **Modality:** Subretinal Photovoltaic BCI (+ Biohybrid & Foundry)
@@ -6,7 +6,7 @@
 > **Current Stage:** Achieved EU CE Mark authorization for the PRIMA subretinal implant in geographic atrophy (AMD), alongside Science Foundry MEMS/CMOS services and biohybrid R&D.
 > **Peer Briefing Deck:** `docs/decks/science-corp.html`
 
-## 1. Deep five-whys breakdown of why Science Corp targets wireless subretinal vision alongside wafer foundry operations
+## 1. Step-by-step questions breakdown of why Science Corp targets wireless subretinal vision alongside wafer foundry operations
 
 - **Why 1 — What patient problem does Science Corp's PRIMA system solve?** Older adults with geographic atrophy caused by dry AMD lose the photoreceptor cells in the center of the retina, eliminating their ability to read letters or recognize faces. No approved medication can regrow dead photoreceptors, leaving a permanent blind spot in central vision even though peripheral sight remains intact.
 - **Why 2 — Why implant a 2x2 mm chip beneath the retina instead of stimulating the visual cortex inside the skull?** In dry AMD, the deeper retinal bipolar and ganglion cells and the optic nerve survive even after photoreceptors die. Placing a microchip directly in the subretinal space activates the eye's natural retinal wiring through standard vitreoretinal surgery, avoiding open-skull brain surgery entirely.

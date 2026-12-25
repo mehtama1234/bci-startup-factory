@@ -5,17 +5,17 @@
 > **Primary API Endpoint:** `POST /api/stim/audit`
 > **Live Path:** `/p/neurostim-closedloop/`
 
-## 1. Deep five-whys: adaptive brain stimulators fail clinical translation when biomarker drift, overstimulation, and child anatomy are checked too late
+## 1. Step-by-step questions: adaptive brain stimulators fail clinical translation when biomarker drift, overstimulation, and child anatomy are checked too late
 
 - **Why 1:** Open-loop brain stimulators deliver constant electrical pulses regardless of a patient's symptoms, which drains implant batteries quickly, causes side effects during calm periods, and loses effectiveness as brain circuits adapt.
 - **Why 2:** Switching to closed-loop stimulation solves continuous pulsing only if the onboard biomarker detector is accurate; a noisy mood detector fires false pulses that can trigger insomnia or hypomania, while an insensitive pain detector misses breakthrough pain episodes.
 - **Why 3:** Psychiatric, chronic pain, and pediatric epilepsy teams face completely different failure modes: mood implants require daily charge limits and nighttime sleep lockouts, pain implants must reduce opioid reliance without uncomfortable tingling, and child epilepsy implants must fit thin developing skulls without tethering leads as the child grows.
 - **Why 4:** Hardware engineers designing a single adaptive pulse generator often test one indication's electrical limits while leaving safety interlocks—such as circadian lockouts, hypomania watchdogs, or pediatric consent boards—to late-stage clinical protocol drafts.
-- **Why 5:** Putting all three closed-loop therapy profiles behind one fail-closed audit forces design teams to check biomarker reliability, charge delivery, symptom responder floors, and anatomical margins before entering animal studies or FDA pre-submission meetings.
+- **Why 5:** Putting all three closed-loop therapy profiles behind one hard-stop audit forces design teams to check biomarker reliability, charge delivery, symptom responder floors, and anatomical margins before entering animal studies or FDA pre-submission meetings.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroStim Closed-Loop
 
-Calling `POST /api/stim/audit` validates all numeric inputs fail-closed (rejecting non-finite values, strings, or out-of-range numbers) and evaluates three therapy modules. The combined `therapy_safe` gate passes only when all three pass, and each run stores a SHA-256 receipt. In the web interface, a user edits one therapy at a time while the other two run on server defaults.
+Calling `POST /api/stim/audit` validates all numeric inputs hard-stop (rejecting non-finite values, strings, or out-of-range numbers) and evaluates three therapy modules. The combined `therapy_safe` gate passes only when all three pass, and each run stores a SHA-256 receipt. In the web interface, a user edits one therapy at a time while the other two run on server defaults.
 
 - **Psychiatric adaptive deep brain stimulation (`verify_psych_biomarker_dbs`):**
   - User-editable limits: personalized mood biomarker area under the curve (`biomarker_auc`, range `0.0` to `1.0`, default `0.87`) must be `>= 0.80`; cumulative daily electrical charge (`daily_charge_budget_mc`, range `0.0` to `100.0`, default `8.4`) must be `<= 15.0 mC/day`.

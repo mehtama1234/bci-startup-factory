@@ -1,11 +1,11 @@
-# Neuralink (neuralink) — First-Principles Peer Profile & Benchmark
+# Neuralink (neuralink) — Ground-Up Peer Profile & Benchmark
 
 > **Category:** implant | **Modality:** Intracortical Thread BCI
 > **Regulatory Pathway:** Class III IDE (US Telepathy/PRIME + UK GB-PRIME); FDA Speech Breakthrough Designation; Not FDA Approved
 > **Current Stage:** Clinical trials ongoing across US, Canada, and UK (21 Telepathy participants reported; transdural insertion milestone announced; $650M Series E in 2025).
 > **Peer Briefing Deck:** `docs/decks/neuralink.html`
 
-## 1. Deep five-whys analysis of Neuralink's robotic thread implant and chronic cortical hurdles
+## 1. Step-by-step questions analysis of Neuralink's robotic thread implant and chronic cortical hurdles
 
 - **Why 1 — What severe disability is Neuralink targeting with the N1 implant?** Adults with quadriplegia from cervical spinal cord injury or ALS lose voluntary hand movement and often intelligible speech, leaving them unable to operate phones, computers, or environmental controls independently. Non-invasive headsets and eye trackers are slower and fatiguing for continuous all-day work, so Neuralink aims to read movement and speech intent directly from motor and speech cortex to restore fast wireless cursor, click, and communication control.
 - **Why 2 — Why did Neuralink build flexible polymer threads and the R1 surgical robot instead of using rigid silicon needle arrays?** Rigid silicon needles placed in soft brain tissue create mechanical stiffness mismatches that drive local scar-tissue encapsulation over time, and older research implants relied on a metal pedestal protruding through the scalp, creating chronic infection risk. Neuralink engineered 1,024 channels across ultra-thin flexible polymer threads sealed inside a flush, battery-powered wireless cranial implant (N1) inserted by the R1 robot to steer around visible surface blood vessels, achieving top single-neuron signal bandwidth (97 out of 100 in our atlas) at high surgical invasiveness (93 out of 100).
@@ -21,7 +21,7 @@
 - **Regulatory and commercial boundary:** Neuralink is in the pre-commercial investigational stage; neither the N1 implant nor the R1 surgical robot holds FDA PMA commercial approval, and no commercial device pricing has been published.
 - **Open engineering and clinical questions:**
   - **Chronic thread stability past Year 1:** Demonstrating that revised insertion depth and transdural techniques eliminate thread retraction across multi-year follow-up without progressive loss of single-neuron spikes.
-  - **Hermetic longevity and thermal margin:** Keeping wireless telemetry, battery charging, and 1,024-channel amplification inside strict cortical heating limits across years of daily home use.
+  - **Hermetic longevity and thermal margin:** Keeping wireless live readings, battery charging, and 1,024-channel amplification inside strict cortical heating limits across years of daily home use.
   - **Pivotal efficacy and payer reimbursement:** Converting early cursor and gaming demonstrations into standardized functional-independence endpoints that convince Medicare and private insurers to pay for robotic brain surgery and ongoing device support.
 
 ## Plain Definitions for Every Term Used in This Peer Profile

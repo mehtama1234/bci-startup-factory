@@ -5,7 +5,7 @@
 > **Primary API Endpoint:** `POST /api/cochlear/verify`
 > **Live Path:** `/p/neurocochlear-hear/`
 
-## 1. Deep five-whys behind cochlear insertion trauma and cranial skin-pad burn risk
+## 1. Step-by-step questions behind cochlear insertion trauma and cranial skin-pad burn risk
 
 - **Why 1 — Why do patients lose remaining natural hearing during cochlear implant surgery or stop using cranial nerve skin stimulators?**
   During cochlear implantation, the surgeon threads a thin electrode lead into the fluid-filled spiral chamber of the inner ear called the scala tympani. If the insertion push force spikes too high, the tip punctures the basilar membrane and crosses into the adjacent chamber, destroying surviving hair cells. Separately, in external trigeminal nerve stimulation (eTNS) and remote electrical neuromodulation (REN) for migraine or attention deficit hyperactivity disorder (ADHD), concentrating too much electrical current through a small skin pad causes painful erythema and chemical skin burns.
@@ -15,8 +15,8 @@
   An electrode lead that looks straight and passes electrical continuity checks can still buckle against the spiral wall of the cochlea at forces above 30 millinewtons (mN). Likewise, a stimulator that delivers a valid milliamp (mA) pulse on an oscilloscope still burns skin if the pad contact area shrinks and pushes current density above 0.50 mA/cm².
 - **Why 4 — Why does catching these limits before cadaver and clinical testing matter economically?**
   Temporal bone cadaver insertion studies, biocompatibility tests, and Food and Drug Administration (FDA) Class II 510(k) or Class III Premarket Approval (PMA) submissions cost hundreds of thousands of dollars per design iteration. Discovering scalar translocation or dermal irritation after tooling freeze forces a full lead or patch redesign and delays hospital launch by a year or more.
-- **Why 5 — Why does NeuroCochlear Hear pair both checks under a single deterministic gate?**
-  The server enforces strict fail-closed validation on both `insertion_peak_force_mn` and `peak_current_ma`, rejects missing, negative, or non-finite inputs with HTTP 400, computes skin current density over a 16 cm² pad, and records an immutable SHA-256 verification receipt for every run.
+- **Why 5 — Why does NeuroCochlear Hear pair both checks under a single repeatable gate?**
+  The server enforces strict hard-stop validation on both `insertion_peak_force_mn` and `peak_current_ma`, rejects missing, negative, or non-finite inputs with HTTP 400, computes skin current density over a 16 cm² pad, and records an immutable SHA-256 verification receipt for every run.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroCochlear Hear
 
@@ -51,4 +51,4 @@ Early acoustic and neuromodulation teams frequently track insertion force logs, 
 - **REN (Remote Electrical Neuromodulation):** Wearable skin-pad nerve stimulation used to trigger pain-blocking pathways for migraine relief.
 - **Scala tympani:** The lower fluid-filled tunnel inside the spiral cochlea where a cochlear implant electrode array is placed.
 - **Scalar translocation:** Surgical puncture of the inner-ear partition when an implant lead crosses from the scala tympani into the adjacent chamber.
-- **SHA-256 receipt:** A 64-character cryptographic fingerprint computed from a run's inputs and outputs so later edits to the saved record can be detected.
+- **SHA-256 receipt:** A 64-character tamper-proof fingerprint computed from a run's inputs and outputs so later edits to the saved record can be detected.

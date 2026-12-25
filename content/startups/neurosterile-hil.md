@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/sterile/verify`
 > **Live Path:** `/p/neurosterile-hil/`
 
-## 1. Deep five-whys: active implants fail pre-clinical qualification when sterilization chemistry and battery aging are checked in isolation
+## 1. Step-by-step questions: active implants fail pre-clinical qualification when sterilization chemistry and battery aging are checked in isolation
 
 - **Why 1:** Active brain and nerve implants regularly lose six to twelve months before human trials when a sterilization cycle damages onboard electronics, leaves toxic gas residue on polymers, or pairs with a battery that cannot survive a decade in the body.
 - **Why 2:** Two separate clocks govern every implantable device: a shelf clock from the day the pouch is sealed until surgery, and a body clock from implantation through thousands of inductive recharges at `37 °C` body temperature.
 - **Why 3:** Gamma radiation sterilizes sealed packages quickly without gas residue, but doses above `15 kGy` can corrupt active CMOS circuits and degrade lithium-ion cells, pushing most active implants toward ethylene oxide (EtO) gas—which in turn demands strict aeration to remove toxic EtO and ethylene chlorohydrin (ECH) residues.
 - **Why 4:** Inside the body, frequent inductive charging warms nearby tissue and accelerates capacity loss and gas buildup inside the battery cell; if the cell swells past the headspace of its welded metal canister, internal pressure can crack hermetic feedthrough seals.
-- **Why 5:** Evaluating both clocks in one fail-closed check forces quality engineers to test whether their chosen sterilization method, shelf-life claim, battery chemistry, and weekly recharge schedule stay inside physical and regulatory bounds before booking accredited wet-lab aging chambers.
+- **Why 5:** Evaluating both clocks in one hard-stop check forces quality engineers to test whether their chosen sterilization method, shelf-life claim, battery chemistry, and weekly recharge schedule stay inside physical and regulatory bounds before booking accredited wet-lab aging chambers.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroSterile Verification Bench
 

@@ -1,11 +1,11 @@
-# OpenBCI (openbci) — First-Principles Peer Profile & Benchmark
+# OpenBCI (openbci) — Ground-Up Peer Profile & Benchmark
 
 > **Category:** noninvasive | **Modality:** Open-Source Biosensing & XR EEG/EMG Platform
 > **Regulatory Pathway:** Research & Developer Hardware (Non-Medical Open-Source Electronics)
 > **Current Stage:** Commercial research/developer hardware company shipping Cyton/Ganglion biosensing boards, Ultracortex headsets, and Galea XR biosensing rigs.
 > **Peer Briefing Deck:** `docs/decks/openbci.html`
 
-## 1. Deep five-whys analysis of OpenBCI's open-source biosensing hardware and XR expansion
+## 1. Step-by-step questions analysis of OpenBCI's open-source biosensing hardware and XR expansion
 
 - **Why 1 — What frustration in neurotech research and prototyping does OpenBCI solve?** University teaching labs, independent neurotech builders, and extended-reality developers frequently hit closed proprietary EEG systems that cost tens of thousands of dollars and lock raw brain-wave streams behind paid software licenses. OpenBCI sells transparent, modular open-source hardware boards (Cyton, Cyton+Daisy, and Ganglion) and headsets directly online so developers and students get full raw-data access at research-accessible prices.
 - **Why 2 — Why did OpenBCI pair open-source 8-to-16-channel scalp boards with the multi-modal Galea XR headset?** Basic scalp EEG alone offers modest spatial resolution (scored 44 out of 100 signal bandwidth at 6 out of 100 invasiveness in our atlas) and struggles to isolate emotional or cognitive states from noisy single-modality recordings. By extending from 3D-printed Ultracortex Mark IV scalp frames into Galea — which combines EEG, EMG, EDA, PPG, and eye tracking inside a virtual and augmented reality faceplate — OpenBCI lets XR researchers correlate brain activity with muscle tension, skin conductance, heart rate, and gaze simultaneously.

@@ -6,7 +6,7 @@
 > **Current Stage:** Operating under the name Arbor Neuroscience as a Convergent Research Focused Research Organization (FRO); conducting the Forest-1 UK exploratory clinical study to image brain states through a craniectomy window.
 > **Peer Briefing Deck:** `docs/decks/forest-neurotech.html`
 
-## 1. Deep five-whys breakdown of why Forest Neurotech builds acoustic-window brain ultrasound
+## 1. Step-by-step questions breakdown of why Forest Neurotech builds acoustic-window brain ultrasound
 
 - **Why 1 — What patient and research problem is Forest Neurotech trying to solve?** Psychiatric and neurological researchers lack a portable way to measure and adjust activity across deep brain circuits at the same time. Functional magnetic resonance imaging (fMRI) sees deep into the brain, but requires a multi-ton, multi-million-dollar hospital scanner that cannot be worn during daily life. Scalp electroencephalography (EEG) is portable, but it only detects blurry surface electrical fields and cannot localize deep mood or pain networks with millimeter precision.
 - **Why 2 — Why does Forest Neurotech use a skull opening instead of sending ultrasound through intact bone?** Adult human skull bone absorbs and scatters high-frequency ultrasound waves unevenly because bone thickness and density vary from millimeter to millimeter. That scattering destroys the spatial resolution needed to map tiny blood-vessel flow changes inside deep brain tissue. By placing a compact ultrasound probe over a sonolucent cranial window or an existing craniectomy defect (where a section of skull bone was already removed for medical reasons), acoustic waves travel directly into soft brain tissue with minimal distortion.

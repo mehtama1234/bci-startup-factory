@@ -1,4 +1,4 @@
-# NeuroForge Canonical First-Principles Markdown Library
+# NeuroForge Master Ground-Up Markdown Library
 
 Every flagship briefing, conference keynote script, course lecture, startup writeup, and peer benchmark lives here in simple everyday words with deep 5-Whys and plain term definitions.
 
@@ -6,7 +6,7 @@ Every flagship briefing, conference keynote script, course lecture, startup writ
 - [Where Brain-Computer Interfaces Are Headed (2026–2031) — Field Briefing](field/state-of-bci-2026.md)
 - [State of Brain-Computer Interfaces (2026–2031) — 12-Slide Keynote Script & Presenter Notes](decks/state-of-bci-2026-keynote.md)
 
-## 2. First-Principles Course Lectures (6 Lectures)
+## 2. Ground-Up Course Lectures (6 Lectures)
 - [01 Skull And Signal](course/01_skull_and_signal.md)
 - [02 Chip Heat Wall](course/02_chip_heat_wall.md)
 - [03 Soft Threads And Drift](course/03_soft_threads_and_drift.md)

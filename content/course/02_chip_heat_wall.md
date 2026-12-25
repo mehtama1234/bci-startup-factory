@@ -16,7 +16,7 @@ That hard power ceiling collides immediately with the math of high-channel-count
 - **Amplifier physics floor:** Every recording channel needs an analog front-end amplifier quiet enough to detect 50 µV neural spikes above Johnson-Nyquist thermal noise. Achieving an input-referred noise floor of 2 to 5 µVrms typically consumes 1 to 5 microwatts (µW) per channel, meaning 1,024 channels already spend 1 to 5 mW before digitization or radio transmission even begins.
 - **On-chip compression solution:** Instead of streaming raw 20 kHz waveforms off the head, the implanted application-specific integrated circuit (ASIC) detects spike threshold crossings or extracts binned band-power features directly on silicon. That reduces each channel from 200,000 bits per second down to 100 to 1,000 bits per second (a 200x to 2,000x reduction), dropping wireless radio power to 1 to 5 mW and bringing total implant dissipation safely inside the 10 to 40 mW envelope.
 
-## Deep Five-Whys Analysis From First Thermal and Circuit Principles
+## Step-by-Step Cause Breakdown From First Thermal and Circuit Principles
 
 - **Why 1 — Why does a +2.0 °C temperature rise matter so much in the brain?** Neurons and their protein channels operate inside a narrow biological temperature window; sustained local heating above 39 °C alters firing rates, stresses cell membranes, increases blood-brain barrier permeability, and triggers inflammatory tissue damage.
 - **Why 2 — Why can a larger battery not solve the implant power problem?** A larger battery stores more total energy (milliwatt-hours), extending hours between charges, but it does not change how fast tissue can safely carry away heat (milliwatts); burning 150 mW still cooks local tissue regardless of battery capacity.
@@ -24,9 +24,9 @@ That hard power ceiling collides immediately with the math of high-channel-count
 - **Why 4 — Why can engineers not simply lower amplifier current to zero to save power?** Random thermal motion of electrons in resistors and transistors creates fundamental Johnson-Nyquist noise; cutting amplifier bias current too far raises electronic noise until faint 50 µV neural spikes vanish beneath it.
 - **Why 5 — What architectural rule follows from the thermal wall?** Move data reduction as close to the electrodes as possible: filter, threshold, and compress neural signals inside an ultra-low-power custom ASIC before sending compact feature packets over the wireless link.
 
-## Hard Engineering Limit and Fail-Closed Verification Rule
+## Hard Engineering Limit and Hard-Stop Verification Rule
 
-Verified thermal limit: Under worst-case simultaneous full-channel recording, on-chip processing, wireless telemetry, and inductive battery charging, maximum outer surface temperature rise must remain strictly <= +2.0 °C (target engineering gate <= +1.5 °C) in calibrated gel-phantom and perfused-tissue testing per ISO 14708-3. Hardware must include independent on-chip temperature sensors wired to a fail-closed thermal governor: if package temperature reaches 38.5 °C (+1.5 °C rise), the implant automatically throttles wireless charging and non-essential telemetry; if it reaches 38.8 °C, the system enters low-power safe shutdown and logs a fault before crossing the 39.0 °C statutory ceiling.
+Verified thermal limit: Under worst-case simultaneous full-channel recording, on-chip processing, wireless live readings, and inductive battery charging, maximum outer surface temperature rise must remain strictly <= +2.0 °C (target engineering gate <= +1.5 °C) in calibrated gel-phantom and perfused-tissue testing per ISO 14708-3. Hardware must include independent on-chip temperature sensors wired to a hard-stop thermal governor: if package temperature reaches 38.5 °C (+1.5 °C rise), the implant automatically throttles wireless charging and non-essential live readings; if it reaches 38.8 °C, the system enters low-power safe shutdown and logs a fault before crossing the 39.0 °C statutory ceiling.
 
 ## Plain Definitions for Every Term Used in This Lecture
 
@@ -46,5 +46,5 @@ Verified thermal limit: Under worst-case simultaneous full-channel recording, on
 - **Sample rate (kHz):** How many thousand times per second an electronic circuit measures and records a voltage.
 - **Spike threshold crossing:** A compression method that records only the exact timestamp when a brain voltage crosses a preset trigger level, discarding quiet background waveform data.
 - **Thermal governor:** An automatic hardware safety circuit that reduces power or shuts down charging whenever implant temperature approaches a preset limit.
-- **Wireless telemetry:** Sending digital measurements wirelessly from an implanted device through the skin to an external receiver.
+- **Wireless live readings:** Sending digital measurements wirelessly from an implanted device through the skin to an external receiver.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.

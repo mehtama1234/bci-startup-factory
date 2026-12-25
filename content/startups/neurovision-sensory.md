@@ -1,17 +1,17 @@
 # NeuroVision & Sensory Restoration Suite
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Verifies 14 fail-closed stimulation safety, latency, thermal, and functional-benefit limits across V1 cortical vision, S1 tactile ICMS, and auditory-tinnitus brain implants in one unified API check.
+> **Summary:** Verifies 14 hard-stop stimulation safety, latency, thermal, and functional-benefit limits across V1 cortical vision, S1 tactile ICMS, and auditory-tinnitus brain implants in one unified API check.
 > **Primary API Endpoint:** `POST /api/sensory/verify`
 > **Live Path:** `/p/neurovision-sensory/`
 
-## 1. Deep five-whys analysis of why sensory brain implants trigger seizures, tissue injury, or unusable perception
+## 1. Step-by-step questions analysis of why sensory brain implants trigger seizures, tissue injury, or unusable perception
 
 - **Why 1 — Why do visual cortex (V1) implants risk focal seizures even when single-electrode currents look safe?** Pulsing too many V1 contacts simultaneously creates synchronous electrical depolarization across neighboring cortical columns, triggering after-discharges that can spread into a generalized seizure unless synchronous channel count is capped and an automatic after-discharge interlock cuts power.
 - **Why 2 — Why do patients with V1 visual implants struggle to navigate if phosphene count or refresh rate drops?** Functional obstacle avoidance requires at least 60 distinct, discriminable spots of light (phosphenes) refreshed fast enough to fuse into a stable scene without distracting flicker, while keeping cortical heating from total stimulation power at or below 1.5 °C.
 - **Why 3 — Why do bidirectional prosthetic hands lose grasp stability when touch stimulation is poorly timed or over-charged?** Pushing more than 40 nanocoulombs per pulse phase into primary somatosensory cortex (S1) risks neuronal damage, delays above 35 milliseconds break closed-loop grip reflexes, and long stimulation-artifact blanking pauses erase primary motor cortex (M1) movement spikes needed to keep steering the hand.
 - **Why 4 — Why do auditory and brainstem implants fail speech comprehension or cause involuntary face twitching?** Binaural sound localization and speech-in-noise clarity break down when acoustic-to-pulse latency exceeds 8 milliseconds, delicate auditory nerve fibers tolerate much lower charge density than cortex, and stray current spreading to the adjacent facial nerve causes painful facial muscle spasms.
-- **Why 5 — How does NeuroVision & Sensory Restoration Suite catch these cross-sensory limit violations early?** It validates all six tunable stimulation and latency inputs fail-closed against 14 explicit physical and clinical thresholds across V1, S1, and auditory subsystems simultaneously, returning exact violation codes and a SHA-256 receipt.
+- **Why 5 — How does NeuroVision & Sensory Restoration Suite catch these cross-sensory limit violations early?** It validates all six tunable stimulation and latency inputs hard-stop against 14 explicit physical and clinical thresholds across V1, S1, and auditory subsystems simultaneously, returning exact violation codes and a SHA-256 receipt.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroVision & Sensory Restoration Suite
 

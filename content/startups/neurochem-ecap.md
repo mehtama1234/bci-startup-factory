@@ -5,7 +5,7 @@
 > **Primary API Endpoint:** `POST /api/neurochem/verify`
 > **Live Path:** `/p/neurochem-ecap/`
 
-## 1. Deep five-whys on why closed-loop dopamine-sensing and optogenetic brain probes require unified chemical, genetic, and thermal safety gates
+## 1. Step-by-step questions on why closed-loop dopamine-sensing and optogenetic brain probes require unified chemical, genetic, and thermal safety gates
 
 - **Why 1 — Why are researchers building combined neurochemical sensors and optogenetic light probes for Parkinson's disease and severe psychiatric disorders?** Standard electrical deep brain stimulation delivers fixed pulses that cannot measure local brain chemistry, whereas pairing fast-scan cyclic voltammetry (FSCV) dopamine sensing with light-activated gene therapy (optogenetics) lets a probe read real-time neurotransmitter swings and switch specific genetically targeted neurons on or off.
 - **Why 2 — Why do implanted carbon-fiber dopamine sensors lose reliability over months inside living brain tissue?** Brain immune cells and proteins coat the microscopic carbon tip (biofouling), which progressively weakens the electrical current produced by dopamine and raises the smallest concentration the probe can detect (limit of detection), blinding a closed-loop controller to real chemical changes.
@@ -47,7 +47,7 @@ Translational optogenetics and chronic neurochemical sensing sit across two sepa
 - **Off-target biodistribution:** The percentage of delivered viral gene copies that end up in unintended brain regions or organs outside the therapeutic target.
 - **Optical irradiance (mW/mm²):** The concentration of light power hitting a tissue surface, measured in milliwatts per square millimeter.
 - **Optogenetics:** A technique that inserts light-sensitive proteins into chosen nerve cells so pulses of light can switch those cells on or off.
-- **SHA-256:** A cryptographic hash function that produces a 64-character fingerprint of a saved verification run.
+- **SHA-256:** A tamper-proof hash function that produces a 64-character fingerprint of a saved verification run.
 - **Viral genomes (vg):** The unit used to count total copies of a therapeutic gene packaged inside viral vector particles.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.
 - **IDE:** Investigational Device Exemption — formal FDA permission required before a new high-risk medical device can be tested in people.

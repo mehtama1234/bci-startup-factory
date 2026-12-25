@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/audit/upload-sbom`
 > **Live Path:** /p/neuroreg-copilot/
 
-## 1. Deep five-whys behind automated SBOM, cybersecurity, and biocompatibility pre-checks
+## 1. Step-by-step questions behind automated SBOM, cybersecurity, and biocompatibility pre-checks
 
 - **Why 1 — Why do implantable brain-device submissions stall during the FDA Refuse-to-Accept intake screen?** Within the first 15 days of receiving a premarket or Investigational Device Exemption filing, FDA reviewers verify whether mandatory cybersecurity and biological-safety artifacts are present. A missing machine-readable Software Bill of Materials or an unaddressed critical firmware flaw triggers an immediate administrative hold before technical review even starts.
-- **Why 2 — Why do implant firmware teams overlook vulnerable third-party libraries?** Embedded medical firmware combines real-time operating systems, encryption stacks, and lightweight networking libraries pulled from open-source repositories years before clinical freeze. Engineers track their own application code closely while leaving older cryptographic or kernel dependencies unpatched inside the compiled binary.
+- **Why 2 — Why do implant firmware teams overlook vulnerable third-party libraries?** Embedded medical firmware combines real-time operating systems, encryption stacks, and lightweight networking libraries pulled from open-source repositories years before clinical freeze. Engineers track their own application code closely while leaving older tamper-proof or kernel dependencies unpatched inside the compiled binary.
 - **Why 3 — Why does a missing or outdated Software Bill of Materials block post-market patient safety?** When a new vulnerability is disclosed in a widely used embedded library such as mbedTLS or FreeRTOS, hospitals and regulators must know within days which implanted devices contain the affected version. Without a standardized CycloneDX or SPDX inventory, manufacturers cannot scope patient risk or meet a 30-day critical patch turnaround.
 - **Why 4 — Why must cybersecurity readiness be tracked alongside ISO 10993 biological safety?** An implantable brain interface faces dual rejection gates at submission: digital exposure under FDA Section 524B and physical tissue toxicity under ISO 10993. If a team passes firmware scanning while failing cerebrospinal-fluid endotoxin or cell-viability limits, the clinical trial still cannot open.
-- **Why 5 — Why does combining automated SBOM parsing, rule-based threshold checks, and fingerprinted dossier exports cut pre-submission rework?** Running a deterministic first-pass check over the parts list, cipher selection, patch turnaround, and biological safety endpoints surfaces missing libraries and out-of-bounds values before expensive regulatory consultants and accredited laboratories compile the final eSTAR package.
+- **Why 5 — Why does combining automated SBOM parsing, rule-based threshold checks, and fingerprinted dossier exports cut pre-submission rework?** Running a repeatable first-pass check over the parts list, cipher selection, patch turnaround, and biological safety endpoints surfaces missing libraries and out-of-bounds values before expensive regulatory consultants and accredited laboratories compile the final eSTAR package.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroReg Copilot
 
@@ -45,7 +45,7 @@ Small medical-device teams routinely assemble software inventories manually in w
 - **NVD (National Vulnerability Database):** The United States government repository of publicly disclosed software vulnerabilities and severity scores.
 - **OTA (Over-the-Air):** Wireless delivery of firmware or software updates to a deployed device.
 - **SBOM (Software Bill of Materials):** A complete machine-readable inventory of every open-source and commercial software library compiled into a device.
-- **SHA-256:** A cryptographic hash function that generates a 64-character fingerprint of a file or dossier to expose later edits.
+- **SHA-256:** A tamper-proof hash function that generates a 64-character fingerprint of a file or dossier to expose later edits.
 - **SQLite:** A single-file local database used by the server to store audit runs and receipts.
 - **STRIDE:** A structured threat-modeling method covering Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, and Elevation of Privilege.
 - **UL 2900:** A standard defining technical cybersecurity testing requirements for network-connected medical devices.

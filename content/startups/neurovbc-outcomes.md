@@ -1,11 +1,11 @@
 # NeuroVBC Outcomes
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Audits batches of neuro-rehabilitation milestone records fail-closed against an 85.0% value-based care attainment line, blocking verdicts whenever rows are unclear, blank, or unaccounted for.
+> **Summary:** Audits batches of neuro-rehabilitation milestone records hard-stop against an 85.0% value-based care attainment line, blocking verdicts whenever rows are unclear, blank, or unaccounted for.
 > **Primary API Endpoint:** `POST /api/neurovbc-outcomes/verify`
 > **Live Path:** `/p/neurovbc-outcomes/`
 
-## 1. Deep five-whys analysis of why value-based care contracts for brain implants break down during outcomes audits
+## 1. Step-by-step questions analysis of why value-based care contracts for brain implants break down during outcomes audits
 
 - **Why 1 — Why do health insurers demand outcomes-based contracts for high-cost brain implants?** Implantable neurotechnology carries upfront hardware and surgical costs often exceeding $60,000 to $120,000 per patient, so payers increasingly tie full reimbursement or clawback rebates to documented functional recovery milestones at 60, 90, and 365 days.
 - **Why 2 — Why do manual clinic milestone tallies trigger payer disputes and delayed payments?** Clinics frequently export rehabilitation logs containing ambiguous status entries such as `pending`, blank cells, or missing rows; when spreadsheets silently ignore blanks or treat pending entries as passed, the reported attainment percentage is inflated and fails payer audit.
@@ -31,7 +31,7 @@
 - **Clawback:** A contract provision requiring a device manufacturer or provider to refund part of a payment to an insurer when patient outcomes fall below an agreed target.
 - **CSV:** Comma-Separated Values — a plain-text table format with one record per line and columns separated by commas.
 - **EHR:** Electronic Health Record — the official digital medical chart maintained by a hospital or clinic for each patient.
-- **Fail-Closed:** A software safety rule where any missing, invalid, or ambiguous input automatically produces a hold or error rather than silently passing.
+- **Hard-Stop:** A software safety rule where any missing, invalid, or ambiguous input automatically produces a hold or error rather than silently passing.
 - **HIPAA:** Health Insurance Portability and Accountability Act — the U.S. federal law governing privacy and security of patient medical records.
 - **Neuro-Rehabilitation:** Structured clinical therapy helping patients recover movement, speech, or daily independence after a brain or nerve injury.
 - **SHA-256:** A 64-character mathematical fingerprint computed from a verification result so any later edit to the numbers is immediately detectable.

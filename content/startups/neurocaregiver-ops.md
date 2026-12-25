@@ -5,7 +5,7 @@
 > **Primary API Endpoint:** `POST /api/neurocaregiver-ops/verify`
 > **Live Path:** `/p/neurocaregiver-ops/`
 
-## 1. Deep five-whys on why home-use brain-computer interface trials lose participants when caregiver workload goes unmeasured
+## 1. Step-by-step questions on why home-use brain-computer interface trials lose participants when caregiver workload goes unmeasured
 
 - **Why 1 — Why do paralyzed patients enrolled in home-use brain-computer interface (BCI) studies stop using the device months after surgery?** Even when the neural implant decodes speech or cursor movement accurately in the clinic, daily home operation depends on an unpaid family caregiver who must charge external transmitters, position headsets, and troubleshoot wireless drops every morning and evening.
 - **Why 2 — Why do clinical study coordinators fail to notice caregiver burnout before a family withdraws from the trial?** Standard BCI trial dashboards log neural decoding accuracy and implant impedance, but they do not track the daily mechanical chores performed at the kitchen table or count how many mornings a week the caregiver had to fix a lost connection.
@@ -32,10 +32,10 @@ Home-use neurotechnology trials rarely report standardized caregiver burden metr
 - **Brain-computer interface (BCI):** A device that reads brain signals to help people with paralysis communicate or control computers and assistive equipment.
 - **Ceiling function (`ceil`):** A mathematical rounding rule that rounds any fractional number up to the next whole integer.
 - **Comma-Separated Values (CSV):** A plain-text table format where each line is one row and commas separate columns.
-- **Fail-closed validation:** A software rule that rejects incomplete, inconsistent, or unknown entries instead of silently counting them as passing.
+- **Hard-stop validation:** A software rule that rejects incomplete, inconsistent, or unknown entries instead of silently counting them as passing.
 - **Headroom rows:** The number of completed tasks above (positive) or below (negative) the minimum whole number of tasks needed to meet the 85% line.
 - **Impedance:** Electrical resistance at the contact between a brain sensor and tissue, monitored to verify signal quality.
 - **Institutional Review Board (IRB):** An ethics oversight committee that reviews human research studies to protect participants and families.
-- **SHA-256:** A cryptographic hash function that generates a 64-character fingerprint from the four saved counts so any later edit can be detected.
-- **SQLiteProjectStore:** The embedded database that logs each verification run and stores its cryptographic receipt.
+- **SHA-256:** A tamper-proof hash function that generates a 64-character fingerprint from the four saved counts so any later edit can be detected.
+- **SQLiteProjectStore:** The embedded database that logs each verification run and stores its tamper-proof receipt.
 - **Zarit Burden Interview:** A standardized clinical questionnaire used in medical studies to measure stress, fatigue, and strain experienced by family caregivers.

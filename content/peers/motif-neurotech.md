@@ -6,7 +6,7 @@
 > **Current Stage:** Received FDA IDE approval and launched the multi-center RESONATE early feasibility study (NCT07594483) evaluating the wirelessly powered DOT/XCS epidural implant for treatment-resistant depression.
 > **Peer Briefing Deck:** `docs/decks/motif-neurotech.html`
 
-## 1. Deep five-whys breakdown of why Motif Neurotech built a battery-free magnetoelectric skull implant
+## 1. Step-by-step questions breakdown of why Motif Neurotech built a battery-free magnetoelectric skull implant
 
 - **Why 1 — What patient problem is Motif Neurotech trying to solve?** Millions of adults with treatment-resistant depression fail multiple rounds of oral antidepressants and psychotherapy. External transcranial magnetic stimulation (TMS) requires patients to travel to a clinic daily for weeks and often wears off, while conventional deep brain stimulation (DBS) requires open-brain surgery to push rigid leads deep into brain tissue and tunnel wires down the neck to a chest battery pack—an invasive procedure most psychiatric patients and psychiatrists reject.
 - **Why 2 — Why does Motif place its implant above the dura mater instead of penetrating brain tissue?** Entering the brain parenchyma carries risks of intracranial bleeding, seizure, infection, and gradual glial scar buildup around electrode tips. By placing a pea-sized stimulator inside a shallow recess in the skull bone directly over the tough outer dura mater membrane (epidural placement), surgeons avoid opening the dura or touching soft brain tissue, compressing implantation into an outpatient procedure lasting roughly 20 to 30 minutes.

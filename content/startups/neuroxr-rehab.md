@@ -5,7 +5,7 @@
 > **Primary API Endpoint:** `POST /api/xr/verify`
 > **Live Path:** `/p/neuroxr-rehab/`
 
-## 1. Deep five-whys behind joint safety and clinic-economics checks for XR neurorehabilitation
+## 1. Step-by-step questions behind joint safety and clinic-economics checks for XR neurorehabilitation
 
 - **Why 1 — Why do augmented-reality speech boards and virtual-reality stroke rehab headsets fail to move from research demos into hospital clinics?** Because engineering teams tune visual flicker and headset graphics for decoding accuracy without checking patient seizure safety, motion sickness limits, or whether clinic billing covers therapist time.
 - **Why 2 — Why can a visual brain-interface keyboard harm a patient?** Because steady-state visual evoked potential (SSVEP) speech boards blink on-screen letters at fixed frequencies to evoke a matching brain signal, and high-contrast flashing between 14 and 26 blinks per second sits directly in the peak danger band for photosensitive epileptic seizures.

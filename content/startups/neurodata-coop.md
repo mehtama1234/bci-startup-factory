@@ -1,14 +1,14 @@
 # NeuroData Co-Op
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Fail-closed consent-log verification gate that holds an entire neural recording dataset release whenever even one donor row is denied, withdrawn, blank, or ambiguous.
+> **Summary:** Hard-stop consent-log verification gate that holds an entire neural recording dataset release whenever even one donor row is denied, withdrawn, blank, or ambiguous.
 > **Primary API Endpoint:** `POST /api/neurodata-coop/verify`
 > **Live Path:** `/p/neurodata-coop/`
 
-## 1. Deep five-whys behind whole-batch holds for neural recording consent logs
+## 1. Step-by-step questions behind whole-batch holds for neural recording consent logs
 
 - **Why 1 — Why does a single bad consent row force a research biobank to halt the entire brain-recording release?**
-  Brain recordings such as electroencephalography (EEG) and implanted neural telemetry are shared in bundled datasets across hospitals and machine-learning labs. If even one donor withdrew consent or refused secondary sharing and their file slips into a published release, that person's neural data has been disclosed without legal or ethical authorization.
+  Brain recordings such as electroencephalography (EEG) and implanted neural live readings are shared in bundled datasets across hospitals and machine-learning labs. If even one donor withdrew consent or refused secondary sharing and their file slips into a published release, that person's neural data has been disclosed without legal or ethical authorization.
 - **Why 2 — Why do unauthorized rows slip through routine dataset exports?**
   Standard export scripts typically filter only for explicit rejection words such as `fail` or `denied`. When a clinical coordinator types `withdrawn`, `pending`, `expired`, or leaves a cell blank, or when a comma inside a quoted text field shifts columns during comma-separated value (CSV) parsing, naive filters treat the row as non-blocking and let it pass into the outgoing archive.
 - **Why 3 — Why is an unauthorized neural recording harder to remediate than a standard database error?**
@@ -38,10 +38,10 @@ Hospital data managers often rely on manual spreadsheet filtering before uploadi
 - **CSV (Comma-Separated Values):** A plain-text table format in which each line is a record and commas separate the columns.
 - **DUA (Data Use Agreement):** A legally binding contract between a data-holding institution and a recipient specifying how a shared dataset may be used and protected.
 - **EEG (Electroencephalography):** Recording of electrical brain activity measured using sensors placed on the scalp.
-- **Fail-closed gate:** A verification rule that blocks release by default whenever data is missing, malformed, or ambiguous, rather than letting unverified items through.
+- **Hard-stop gate:** A verification rule that blocks release by default whenever data is missing, malformed, or ambiguous, rather than letting unverified items through.
 - **HIPAA (Health Insurance Portability and Accountability Act):** The United States federal law that sets privacy and security rules for protected health information.
 - **IRB (Institutional Review Board):** An ethics committee that oversees human-subjects research and approves how participant data may be collected and shared.
 - **k-Anonymity:** A privacy measure stating that every individual in a dataset shares the same identifying attributes with at least `k - 1` other people in the same group.
 - **Re-identification:** Matching an anonymized record back to a specific person using remaining demographic or clinical clues.
-- **SHA-256 receipt:** A 64-character cryptographic hash generated from the verified counts and verdict to detect later tampering with the stored record.
+- **SHA-256 receipt:** A 64-character tamper-proof hash generated from the verified counts and verdict to detect later tampering with the stored record.
 - **SQLite:** A lightweight file-based relational database used by the server to store project runs and usage records.

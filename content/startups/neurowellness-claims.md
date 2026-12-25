@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/wellness/audit`
 > **Live Path:** `/p/neurowellness-claims/`
 
-## 1. Deep five-whys behind pre-launch claim screening and consumer wearable economics
+## 1. Step-by-step questions behind pre-launch claim screening and consumer wearable economics
 
 - **Why 1 — Why do consumer EEG headbands and wrist EMG bands get hit with sudden ad-account bans or regulatory warning letters?** Because a single sentence promising to treat ADHD, reduce depression, or prevent seizures legally reclassifies a low-risk wellness gadget as an unapproved medical device.
 - **Why 2 — Why do marketing teams accidentally cross the medical claim line?** Because growth writers copy clinical neuroscience vocabulary from academic papers without realizing that the U.S. Food and Drug Administration determines intended use directly from website copy, packaging, and paid advertisements.
 - **Why 3 — Why does losing FDA General Wellness status break a consumer hardware startup?** Because a regulated Class II or Class III medical device cannot legally be sold without premarket clearance (510(k), De Novo, or PMA), halting revenue while forcing years of clinical trials and quality-system audits, while ad platforms suspend accounts on the same day.
 - **Why 4 — Why must claim boundaries be checked alongside hardware pricing and subscription math?** Because once a brand strips out disease claims and sells strictly for calm focus or daily relaxation, customer acquisition costs often rise and hardware margins must support ongoing software retention without medical insurance reimbursement.
-- **Why 5 — Why does NeuroWellness Claims run a deterministic word screen and an LTV/CAC calculation in one gate?** Because checking both whether the ad copy stays clear of regulated disease terms and whether the retail price supports a sustainable hardware-plus-subscription business prevents teams from launching campaigns that are either legally exposed or unprofitable.
+- **Why 5 — Why does NeuroWellness Claims run a repeatable word screen and an LTV/CAC calculation in one gate?** Because checking both whether the ad copy stays clear of regulated disease terms and whether the retail price supports a sustainable hardware-plus-subscription business prevents teams from launching campaigns that are either legally exposed or unprofitable.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroWellness Claims
 

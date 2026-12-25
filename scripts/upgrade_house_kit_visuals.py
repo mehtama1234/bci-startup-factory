@@ -55,37 +55,37 @@ def _build_fleet_hub_25d_figure() -> str:
     S.box(0.5, 0.6, z0, 2.2, 2.0, 1.3, key=10)
     S.box(0.5, 3.0, z0, 2.2, 2.0, 1.3, key=11)
 
-    # B: Fleet Hub control plane (center, ONE rust focus part)
-    S.sub("fleet hub control plane")
+    # B: Fleet Hub control center (center, ONE rust focus part)
+    S.sub("fleet hub center")
     S.box(3.4, 1.2, z0, 2.8, 3.2, 2.1, cls="focus", key=20)
     S.halo((4.8, 2.8, z0 + 2.1), 2.4)
 
-    # C: 46 software verifier services (right)
-    S.sub("software verifiers")
+    # C: 46 software check tools (right)
+    S.sub("software check tools")
     S.box(6.9, 0.6, z0, 2.2, 1.4, 1.5, key=30)
     S.box(6.9, 2.3, z0, 2.2, 1.4, 1.5, key=31)
     S.box(6.9, 4.0, z0, 2.2, 1.4, 1.5, key=32)
 
-    # Connecting telemetry rails
+    # Connecting status rails
     S.line((2.7, 1.6, z0 + 0.8), (3.4, 2.2, z0 + 0.8), "ln", key=25)
     S.line((2.7, 4.0, z0 + 0.8), (3.4, 3.4, z0 + 0.8), "ln", key=25)
     S.line((6.2, 2.0, z0 + 0.8), (6.9, 1.3, z0 + 0.8), "ln", key=25)
     S.line((6.2, 2.8, z0 + 0.8), (6.9, 3.0, z0 + 0.8), "ln", key=25)
     S.line((6.2, 3.6, z0 + 0.8), (6.9, 4.7, z0 + 0.8), "ln", key=25)
 
-    # D: Future multi-hospital federation (ghost, not yet deployed)
-    S.sub("multi-hospital federation")
+    # D: Future multi-hospital setup (ghost, not yet running)
+    S.sub("multi-hospital setup")
     S.ghost(3.4, 4.9, z0, 2.8, 1.2, 1.1, key=40)
 
-    S.callout((0.5, 1.6, z0 + 1.3), -26, -24, "A", "15 hardware studios", "live physics checks", side="left")
-    S.callout((4.8, 2.8, z0 + 2.1), 0, -44, "B", "Fleet Hub core", "health, ARR, SHA-256", state="focus", side="right")
-    S.callout((9.1, 3.0, z0 + 1.5), 22, -22, "C", "46 software verifiers", "fail-closed gates", side="right")
-    S.callout((4.8, 5.5, z0 + 1.1), 16, 22, "D", "Live hospital cluster", "not deployed yet", state="notrun", side="right")
+    S.callout((0.5, 1.6, z0 + 1.3), -26, -24, "A", "15 hardware studios", "live safety checks", side="left")
+    S.callout((4.8, 2.8, z0 + 2.1), 0, -44, "B", "Fleet Hub center", "health, revenue, receipts", state="focus", side="right")
+    S.callout((9.1, 3.0, z0 + 1.5), 22, -22, "C", "46 software tools", "blocks unsafe inputs", side="right")
+    S.callout((4.8, 5.5, z0 + 1.1), 16, 22, "D", "Live hospital cluster", "not running yet", state="notrun", side="right")
 
-    title = "Fleet Hub connects 15 hardware studios and 46 software verifiers through one signed control plane"
+    title = "Fleet Hub connects 15 hardware studios and 46 software tools through one central status board"
     caption = (
-        "A and C represent the 61 standalone services reporting health and receipts into B, the Fleet Hub control plane (in rust). "
-        "D is drawn hatched as a planned multi-hospital deployment not yet running in clinical production."
+        "A and C represent the 61 standalone services reporting health and signed receipts into B, the Fleet Hub center (in rust). "
+        "D is drawn hatched as a planned multi-hospital setup not yet running in clinical care."
     )
     return S.figure(title, "Teaching picture", 1, caption)
 
@@ -251,9 +251,9 @@ def _build_lean_financial_svg_chart(slug: str, raw_html: str) -> str:
 def _build_software_gates_svg_chart(slug: str, limits: List[str]) -> str:
     """Build a crisp Sense-to-Silicon horizontal verification gate SVG diagram for software landings."""
     items = limits[:5] if limits else [
-        "Fail-closed JSON input validation and type bounds",
-        "Strict physical, clinical, or regulatory threshold gates",
-        "Cryptographic SHA-256 verification receipt saved in SQLite",
+        "Strict input checks that block missing or out-of-range numbers",
+        "Hard physical, medical, and regulatory pass-or-hold limits",
+        "Tamper-proof SHA-256 receipt saved in SQLite on every run",
     ]
     clean_items = [re.sub(r"<[^>]+>", "", x).strip() for x in items]
     W = 760
@@ -272,17 +272,17 @@ def _build_software_gates_svg_chart(slug: str, limits: List[str]) -> str:
             f'<rect x="68" y="{y}" width="570" height="28" rx="4" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1" />'
             f'<text x="80" y="{y + 19}" font-family="var(--font-ui)" font-size="12.5" fill="var(--ink)">{_e(label)}</text>'
             f'<rect x="648" y="{y}" width="94" height="28" rx="4" fill="var(--sand)" stroke="var(--ink)" stroke-width="1" />'
-            f'<text x="695" y="{y + 18}" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">FAIL-CLOSED</text>'
+            f'<text x="695" y="{y + 18}" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">HARD STOP</text>'
         )
 
     return (
-        f'<figure class="nf-chart-card" aria-label="Fail-closed verification gate pipeline">\n'
-        f'  <svg viewBox="0 0 {W} {H}" role="img" aria-label="Verification gate sequence for {_e(slug)}">\n'
-        f'    <text x="18" y="24" font-family="var(--font-mono)" font-size="11.5" letter-spacing="1.2" fill="var(--mute)">VERIFICATION GATE PIPELINE · EVERY GATE MUST PASS BEFORE SHA-256 RECEIPT SIGNING</text>\n'
+        f'<figure class="nf-chart-card" aria-label="Step-by-step safety check sequence">\n'
+        f'  <svg viewBox="0 0 {W} {H}" role="img" aria-label="Step-by-step safety checks for {_e(slug)}">\n'
+        f'    <text x="18" y="24" font-family="var(--font-mono)" font-size="11.5" letter-spacing="1.2" fill="var(--mute)">SAFETY CHECK ORDER · EVERY CHECK MUST PASS BEFORE A SIGNED RECEIPT IS ISSUED</text>\n'
         f'    {"".join(rows_svg)}\n'
         f'  </svg>\n'
         f'  <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b>'
-        f'<span class="hk-figplate__t">Active fail-closed verification gates enforced by the live server before issuing a signed SHA-256 receipt.</span>'
+        f'<span class="hk-figplate__t">Active safety checks enforced by the live server before issuing a tamper-proof SHA-256 receipt.</span>'
         f'<span class="hk-pill hk-label">Our calculation</span></figcaption>\n'
         f'</figure>'
     )
@@ -308,11 +308,11 @@ def _upgrade_fleet_hub_paper_and_deck(fleet_fig: str) -> None:
                 1,
             )
         fig_slide = (
-            '<section class="hk-slide" data-hk-scope data-speaker-note="Walk through the 2.5D control-plane architecture connecting 15 hardware studios and 46 software verifiers into Fleet Hub.">\n'
+            '<section class="hk-slide" data-hk-scope data-speaker-note="Walk through the 2.5D architecture connecting 15 hardware studios and 46 software tools into Fleet Hub.">\n'
             '  <p class="hk-kicker">SYSTEM ARCHITECTURE · 2.5D ISOMETRIC CUTAWAY</p>\n'
-            '  <h2 class="hk-slide__head">One signed control plane aggregates health and receipts across 61 services</h2>\n'
+            '  <h2 class="hk-slide__head">One central status board tracks health and receipts across 61 services</h2>\n'
             f'  <div class="hk-slide__body">{fleet_fig}</div>\n'
-            '  <p class="hk-slide__foot">Drawn with house_drawkit · Single rust focus mark on Fleet Hub core.</p>\n'
+            '  <p class="hk-slide__foot">Drawn with house_drawkit · Single rust focus mark on Fleet Hub center.</p>\n'
             '</section>'
         )
         txt = _inject_marker_after(txt, "NF_25D_SLIDE", fig_slide, r'<section class="hk-slide hk-slide--title".*?</section>')
@@ -351,18 +351,18 @@ def _upgrade_46_software_landings(figs: Dict[str, str]) -> int:
             txt,
             "NF_GATES_CHART",
             gate_chart,
-            r'<h2>2\. Exact engineering, clinical, and regulatory limits verified fail-closed</h2>',
+            r'<h2>(?:<svg[^>]*>.*?</svg>)?2\. Exact engineering, clinical, and regulatory limits checked before pass</h2>',
         )
 
         # Add crisp inline SVG icons to section headings (idempotent)
-        if icon_layers and "1. Five why-questions" in txt and f"{icon_layers}1. Five why-questions" not in txt:
-            txt = txt.replace("<h2>1. Five why-questions", f"<h2>{icon_layers}1. Five why-questions", 1)
+        if icon_layers and "1. Five questions" in txt and f"{icon_layers}1. Five questions" not in txt:
+            txt = txt.replace("<h2>1. Five questions", f"<h2>{icon_layers}1. Five questions", 1)
         if icon_shield and "2. Exact engineering" in txt and f"{icon_shield}2. Exact engineering" not in txt:
             txt = txt.replace("<h2>2. Exact engineering", f"<h2>{icon_shield}2. Exact engineering", 1)
         if icon_gauge and "3. Where current practice" in txt and f"{icon_gauge}3. Where current practice" not in txt:
             txt = txt.replace("<h2>3. Where current practice", f"<h2>{icon_gauge}3. Where current practice", 1)
-        if icon_code and "4. Plain definitions" in txt and f"{icon_code}4. Plain definitions" not in txt:
-            txt = txt.replace("<h2>4. Plain definitions", f"<h2>{icon_code}4. Plain definitions", 1)
+        if icon_code and "4. What each technical" in txt and f"{icon_code}4. What each technical" not in txt:
+            txt = txt.replace("<h2>4. What each technical", f"<h2>{icon_code}4. What each technical", 1)
 
         lp.write_text(txt, encoding="utf-8")
         count += 1

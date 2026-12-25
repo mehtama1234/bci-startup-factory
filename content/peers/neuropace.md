@@ -1,11 +1,11 @@
-# NeuroPace (neuropace) — First-Principles Peer Profile & Benchmark
+# NeuroPace (neuropace) — Ground-Up Peer Profile & Benchmark
 
 > **Category:** implant | **Modality:** Closed-Loop Responsive Neurostimulator (RNS)
 > **Regulatory Pathway:** FDA PMA P100026 Approved (Adult Refractory Focal Epilepsy)
 > **Current Stage:** Commercial public medical device company; RNS System holds FDA PMA P100026 and reported 82% median seizure reduction at 3 years in post-approval study (2025 AAN).
 > **Peer Briefing Deck:** `docs/decks/neuropace.html`
 
-## 1. Deep five-whys analysis of NeuroPace's closed-loop epilepsy implant and commercial moat
+## 1. Step-by-step questions analysis of NeuroPace's closed-loop epilepsy implant and commercial moat
 
 - **Why 1 — What clinical crisis does the NeuroPace RNS System solve for epilepsy patients?** Roughly one in three adults with epilepsy continue experiencing disabling focal seizures despite trying two or more anti-seizure drugs. When seizures start in one or two brain regions that control speech, memory, or limb movement, surgeons cannot safely cut out that tissue without causing permanent neurological deficits, leaving responsive electrical intervention as a tissue-sparing alternative.
 - **Why 2 — Why did NeuroPace mount a closed-loop neurostimulator directly in the skull bone instead of using continuous chest-battery stimulation?** Continuous open-loop stimulation delivers pulses even when brain activity is normal, wasting battery life and increasing side effects, while neck-tunneled wires from a chest pack can fracture or migrate. NeuroPace seats a flush cranial neurostimulator directly in the skull connected to cortical strip or depth leads (invasiveness 82 out of 100, signal bandwidth 68 out of 100 in our atlas) that continuously monitor local electrocorticography and fire targeted electrical bursts only when a patient's specific seizure pattern begins.

@@ -5,7 +5,7 @@
 > **Primary API Endpoint:** `POST /api/decoder/upload-eval` (and `POST /api/decoder/benchmark`)
 > **Live Path:** `/p/neurodecoder-cloud/`
 
-## 1. Deep five-whys behind tail-latency and drift gating for neural decoders
+## 1. Step-by-step questions behind tail-latency and drift gating for neural decoders
 
 - **Why 1 — Why do brain-computer interface (BCI) decoders that score well on average still feel unusable to paralyzed patients?**
   A motor or speech decoder converts live neural firing into cursor velocity or synthesized words. Even if the average response delay is 18 milliseconds (ms), occasional slow spikes above 40 ms break the user's closed-loop visual and auditory feedback, causing cursor overshoot, missed targets, and broken speech cadence.
@@ -48,5 +48,5 @@ Academic and early startup BCI labs routinely evaluate decoders on cherry-picked
 - **p95 latency:** The 95th-percentile delay, meaning 95 out of 100 trials finish faster than this value and 5 out of 100 are slower.
 - **PCCP (Predetermined Change Control Plan):** An FDA regulatory framework specifying in advance how an AI-enabled medical device may safely update itself after authorization.
 - **Phoneme:** The smallest distinct unit of sound in spoken language.
-- **SHA-256 fingerprint:** A 64-character cryptographic hash computed from a report or bundle so any later alteration can be detected.
+- **SHA-256 fingerprint:** A 64-character tamper-proof hash computed from a report or bundle so any later alteration can be detected.
 - **WER (Word Error Rate):** The percentage of decoded words that are substituted, deleted, or inserted incorrectly compared to the intended sentence.

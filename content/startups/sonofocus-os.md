@@ -1,17 +1,17 @@
 # SonoFocus OS
 
 > **Category:** Hardware Engineering Studio
-> **Summary:** Acoustic safety planner and fail-closed verification studio for non-invasive transcranial focused ultrasound aimed at deep brain circuits without surgery.
+> **Summary:** Acoustic safety planner and hard-stop verification studio for non-invasive transcranial focused ultrasound aimed at deep brain circuits without surgery.
 > **Primary API Endpoint:** `POST /api/physics/evaluate` (paired with `POST /api/signals/qc`, `POST /api/decoders/pccp`, `GET /api/regulatory/dhf`, and `GET /api/dataroom.zip`)
 > **Live Path:** /apps/sonofocus-os
 
-## 1. Deep five-whys behind personalized skull-corrected focused ultrasound
+## 1. Step-by-step questions behind personalized skull-corrected focused ultrasound
 
 - **Why 1 — Why do patients with chronic pain, essential tremor, or severe depression still wait years for deep-brain treatment?** Deep brain nuclei that drive tremor and refractory pain sit 4 to 7 centimeters below the scalp, out of reach of surface electric or magnetic coils. Reaching them today requires drilling holes through the skull to implant permanent electrodes, which most eligible patients decline because of surgical risk and lifelong hardware maintenance.
 - **Why 2 — Why can a standard ultrasound headset not simply aim sound waves into those deep targets?** Human skull bone absorbs and bends sound waves far more strongly than soft brain tissue, and skull thickness and density vary widely from person to person. Without correcting for each individual skull, the focal point shifts off target by several millimeters and loses most of its acoustic energy before reaching the intended nucleus.
 - **Why 3 — Why does turning up the transmitter power to overcome skull loss create a safety hazard?** Increasing acoustic pressure to push through thick cortical bone raises two competing physical risks: tearing microbubbles open inside brain tissue (inertial cavitation) and heating the skull bone itself, which conducts heat directly onto the outer brain surface.
 - **Why 4 — Why do research prototypes fail to cross from academic labs into routine hospital clinics?** Academic ultrasound setups rely on manual parameter spreadsheets and offline acoustic simulations that do not enforce hard hardware or software stops when a patient has an unusually thin or thick skull. A single decimal error in duty cycle or pulse length can exceed thermal or mechanical limits before a clinician notices.
-- **Why 5 — Why does SonoFocus OS build a fail-closed acoustic verification server before any headset hardware exists?** Regulators require deterministic proof that every planned ultrasound dose stays inside cranial thermal and cavitation limits for a specific skull thickness before granting permission for a human feasibility study. Encoding the attenuation, cavitation, and heating equations in an auditable software gate catches unsafe doses automatically and logs every blocked protocol for clinician review.
+- **Why 5 — Why does SonoFocus OS build a hard-stop acoustic verification server before any headset hardware exists?** Regulators require repeatable proof that every planned ultrasound dose stays inside cranial thermal and cavitation limits for a specific skull thickness before granting permission for a human feasibility study. Encoding the attenuation, cavitation, and heating equations in an auditable software gate catches unsafe doses automatically and logs every blocked protocol for clinician review.
 
 ## 2. Exact physical and regulatory limits verified by SonoFocus OS
 
@@ -29,7 +29,7 @@ The server also computes the spatial grid spacing required for full three-dimens
 
 Low-intensity transcranial focused ultrasound has modulated deep human brain regions such as the thalamus and amygdala in small university studies without opening the skull. However, SonoFocus OS is an untested software studio: no headset, gel coupling pad, or clinical console has been built, and no animal or human testing has occurred.
 
-Three unresolved bottlenecks still block routine clinical deployment across the field: fast, low-radiation skull density mapping that avoids a full computed tomography scan; reliable real-time confirmation that the acoustic focus actually landed on the millimeter-scale target; and durable clinical proof that brief non-invasive sessions produce symptom relief lasting weeks rather than minutes.
+Three unresolved main blockers still block routine clinical deployment across the field: fast, low-radiation skull density mapping that avoids a full computed tomography scan; reliable real-time confirmation that the acoustic focus actually landed on the millimeter-scale target; and durable clinical proof that brief non-invasive sessions produce symptom relief lasting weeks rather than minutes.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
@@ -50,5 +50,5 @@ Three unresolved bottlenecks still block routine clinical deployment across the 
 - **MRayl (Megarayl):** A unit of acoustic impedance describing how strongly a material resists the motion of sound waves.
 - **NSR/SR IDE:** Non-Significant Risk or Significant Risk Investigational Device Exemption, determining whether a hospital ethics board alone or the FDA must approve a human study.
 - **Predetermined Change Control Plan (PCCP):** An FDA-reviewed plan that sets strict performance and safety boundaries for future software or model updates.
-- **SHA-256 audit entry:** A cryptographic fingerprint stored in a tamper-evident log so reviewers can verify that safety records were not altered.
+- **SHA-256 audit entry:** A tamper-proof fingerprint stored in a tamper-evident log so reviewers can verify that safety records were not altered.
 - **Transcranial focused ultrasound (tFUS):** High-frequency sound waves aimed from outside the head so that multiple beams meet at one small point deep inside the brain.

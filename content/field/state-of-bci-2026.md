@@ -60,8 +60,8 @@ Almost every hardware maker needs those verification, security, clinical-ops, an
 We built one shared verification and venture platform made of **183 reusable domain packages** (308 verified engineering, clinical, regulatory, and financial functions) powering **61 working products**: **15 hardware engineering studios** and **46 specialized clinical, regulatory, billing, and operations tools**.
 
 Three concrete rules separate this platform from spreadsheets and one-off prototypes:
-1. **Fail-closed math:** Every product validates every number strictly before running. Missing fields, negative physical quantities, non-finite numbers (`NaN` / `Infinity`), or out-of-range inputs are blocked immediately with HTTP 400—never silently coerced into a false "pass."
-2. **Signed SHA-256 receipts:** Every completed verification check produces a tamper-evident cryptographic receipt that engineers, FDA reviewers, hospital committees, and investors can verify independently later.
+1. **Hard-stop math:** Every product validates every number strictly before running. Missing fields, negative physical quantities, non-finite numbers (`NaN` / `Infinity`), or out-of-range inputs are blocked immediately with HTTP 400—never silently coerced into a false "pass."
+2. **Signed SHA-256 receipts:** Every completed verification check produces a tamper-evident tamper-proof receipt that engineers, FDA reviewers, hospital committees, and investors can verify independently later.
 3. **Six-part automated proof on all 61 products:** Every single product passes API contract and OWASP security tests, randomized fuzzing, 100% mutation testing on its safety gates, 60-request concurrent load with 0% errors, and desktop + mobile browser usability checks in CI.
 
 Commercially, software and verification tools earn revenue early through **60-day fixed-fee pilots** using a buyer's own device or trial files, converting into annual site licenses, while high-conviction white-space tools can spin out cleanly with a Lean Canvas, 5-year planning model, patent survey, slide deck, and white paper already built.

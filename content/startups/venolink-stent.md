@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/physics/evaluate` (paired with `POST /api/signals/qc`, `POST /api/decoders/pccp`, `GET /api/regulatory/dhf`, and `GET /api/dataroom.zip`)
 > **Live Path:** /apps/venolink-stent
 
-## 1. Deep five-whys behind blood-vessel brain implants that avoid open skull surgery
+## 1. Step-by-step questions behind blood-vessel brain implants that avoid open skull surgery
 
 - **Why 1 — Why do most people with severe paralysis or ALS decline open-skull brain implants?** Traditional intracortical implants require a neurosurgeon to cut open the skull and peel back the protective brain membrane to insert probes directly into cortex. That craniotomy carries surgical risks of bleeding, infection, and hospital recovery that only a small number of specialized neurosurgical centers can perform at scale.
 - **Why 2 — Why can a stent-electrode reach motor cortex without opening the skull?** The superior sagittal sinus is a large drainage vein running directly along the midline above the motor cortex. Interventional neuroradiologists already guide catheters from a neck vein into cerebral blood vessels every day during stroke procedures, allowing a mesh stent carrying recording contacts to be deployed against the vein wall under live X-ray guidance.
 - **Why 3 — Why does placing metal struts inside a major brain drainage vein create life-threatening vascular hazards?** If the stent struts block too much of the vein cross-section, blood backs up and raises pressure inside the skull. Before endothelial cells grow over the metal mesh to wall it off from circulating blood, platelets can clump on the struts and trigger a venous sinus thrombosis, which can cause a severe stroke.
-- **Why 4 — Why do catheter deployment mechanics and X-ray guidance require strict quantitative caps alongside blood thinners?** A stent that pushes outward too weakly can migrate downstream, while one with an inadequate radial-force safety margin can tear the thin venous wall. Meanwhile, prolonged catheter positioning under live fluoroscopy can expose the patient's scalp to deterministic radiation skin injury if cumulative dose is not tracked.
-- **Why 5 — Why does VenoLink Stent-16 gate vessel size, lumen stenosis, blood-thinner duration, radial force, and radiation dose before any prototype is tested?** Endovascular brain-computer interfaces trade open-brain surgical risk for vascular and interventional risk. Encoding all five hemodynamic and catheter-lab bounds into a fail-closed verifier forces every design iteration to prove venous patency and procedural safety before entering bench flow-loop or large-animal testing.
+- **Why 4 — Why do catheter deployment mechanics and X-ray guidance require strict quantitative caps alongside blood thinners?** A stent that pushes outward too weakly can migrate downstream, while one with an inadequate radial-force safety margin can tear the thin venous wall. Meanwhile, prolonged catheter positioning under live fluoroscopy can expose the patient's scalp to repeatable radiation skin injury if cumulative dose is not tracked.
+- **Why 5 — Why does VenoLink Stent-16 gate vessel size, lumen stenosis, blood-thinner duration, radial force, and radiation dose before any prototype is tested?** Endovascular brain-computer interfaces trade open-brain surgical risk for vascular and interventional risk. Encoding all five hemodynamic and catheter-lab bounds into a hard-stop verifier forces every design iteration to prove venous patency and procedural safety before entering bench flow-loop or large-animal testing.
 
 ## 2. Exact physical and regulatory limits verified by VenoLink Stent-16
 
@@ -23,9 +23,9 @@ Every call to `POST /api/physics/evaluate` merges caller inputs with the default
 - **Venous lumen obstruction cap:** `stent_strut_obstruction_pct` must stay at or below `25.0%` (`VENOUS_STENOSIS_RISK` above 25.0%) to preserve unobstructed cerebral venous outflow.
 - **Dual antiplatelet therapy (DAPT) window:** `dapt_protocol_days` must be at least `90 days` (`DAPT_THROMBOSIS_WINDOW_SHORT` below 90 days; the default studio protocol plans `180 days`) so endothelial cells can cover the stent struts safely.
 - **Venous wall-rupture safety factor:** `radial_force_safety_factor` must be at least `2.0x` (`VENOUS_WALL_PERFORATION_RISK` below 2.0x).
-- **Cath-lab fluoroscopy radiation cap:** `fluoroscopy_skin_dose_gy` must stay at or below `2.0 Gy` (`FLUOROSCOPY_DOSE_EXCEEDED` above 2.0 Gy deterministic skin injury threshold).
+- **Cath-lab fluoroscopy radiation cap:** `fluoroscopy_skin_dose_gy` must stay at or below `2.0 Gy` (`FLUOROSCOPY_DOSE_EXCEEDED` above 2.0 Gy repeatable skin injury threshold).
 
-Passing all five checks returns `PASS_ENDOVASCULAR_SAFE` with a deterministic `endovascular_sha256` hash. Any failure returns `BLOCKED_VASCULAR_HAZARD`, fires `bci-physics-fail-closed`, appends a SHA-256 ledger entry, and queues a high-severity human review item. Regulatory tracking targets Class III `FDA 21 CFR 812 (IDE / PMA)`, `ISO 14708-3`, `ISO 10993-4` (hemocompatibility), `IEC 62304 Class C`, and `CBraMod` under a Predetermined Change Control Plan.
+Passing all five checks returns `PASS_ENDOVASCULAR_SAFE` with a repeatable `endovascular_sha256` hash. Any failure returns `BLOCKED_VASCULAR_HAZARD`, fires `bci-physics-fail-closed`, appends a SHA-256 ledger entry, and queues a high-severity human review item. Regulatory tracking targets Class III `FDA 21 CFR 812 (IDE / PMA)`, `ISO 14708-3`, `ISO 10993-4` (hemocompatibility), `IEC 62304 Class C`, and `CBraMod` under a Predetermined Change Control Plan.
 
 ## 3. Where current research stands and what still blocks clinical adoption
 

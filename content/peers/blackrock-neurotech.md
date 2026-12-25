@@ -1,4 +1,4 @@
-# Blackrock Neurotech (`blackrock-neurotech`) — First-Principles Peer Profile & Benchmark
+# Blackrock Neurotech (`blackrock-neurotech`) — Ground-Up Peer Profile & Benchmark
 
 > **Category:** Implant
 > **Modality:** Utah Array Intracortical BCI
@@ -6,7 +6,7 @@
 > **Current Stage:** Decades of cumulative human implant-years in Utah Array clinical research; commercial sales of 510(k)-cleared NeuroPort systems to universities while advancing the wireless MoveAgain home-use BCI.
 > **Peer Briefing Deck:** `docs/decks/blackrock-neurotech.html`
 
-## 1. Deep five-whys analysis of Blackrock Neurotech's silicon needle arrays and path to home-use paralysis care
+## 1. Step-by-step questions analysis of Blackrock Neurotech's silicon needle arrays and path to home-use paralysis care
 
 - **Why 1 — What exact patient problem is Blackrock Neurotech solving?** Adults with tetraplegia or severe speech loss (dysarthria and anarthria) from ALS, brainstem stroke, or cervical spinal cord injury cannot type, move a cursor, or speak intelligibly. Existing eye trackers and sip-and-puff switches are slow, tiring, and fail when eye muscles weaken. Blackrock's intracortical arrays record single-neuron electrical spikes directly from motor and speech cortex to drive computers and synthesize speech at conversational pace.
 - **Why 2 — Why did Blackrock Neurotech use a rigid silicon needle array instead of a surface strip or scalp cap?** Scalp EEG and brain-surface ECoG average electrical activity across thousands of neurons blurred by bone or membranes. The Utah Array inserts microscopic silicon needles directly into the outer millimeters of cortical tissue, placing each recording tip within tens of micrometers of individual firing neurons. That proximity yields high-bandwidth spike data capable of decoding over 60 words per minute in published BrainGate2 speech studies.

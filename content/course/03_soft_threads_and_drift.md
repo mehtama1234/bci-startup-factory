@@ -20,7 +20,7 @@ Engineers attack this failure mode from two complementary directions:
 1. **Ultra-compliant polymer threads:** Building probes from thin flexible polymers such as polyimide or parylene-C (modulus 2 to 9 GPa) at 2 to 6 µm thickness and 10 to 20 µm width exploits bending mechanics: bending stiffness scales with thickness cubed (t³). Shrinking thickness by 10x lowers bending stiffness by 1,000x, allowing the thread to float and flex with brain micromotion instead of slicing through tissue. Because ultra-thin threads are too floppy to penetrate cortex alone, a fine tungsten or silicon shuttle needle (15 to 40 µm wide) carries each thread to target depth and immediately retracts.
 2. **Adaptive decoder recalibration:** Even with minimal scarring, tiny 20 to 50 µm shifts over weeks alter which neurons sit closest to each contact. Modern neural decoders therefore run continuous background recalibration—aligning new neural firing patterns to previously learned low-dimensional movement manifolds—so patients keep accurate cursor or speech control without tedious daily retraining sessions.
 
-## Deep Five-Whys Analysis From First Mechanical and Biological Principles
+## Step-by-Step Cause Breakdown From First Mechanical and Biological Principles
 
 - **Why 1 — Why do implanted brain electrodes often lose signal clarity months after a clean initial surgery?** Ongoing mechanical rubbing between the probe and moving brain tissue stimulates chronic inflammation, causing astrocytes to wall off the probe with a scar layer that separates contacts from active neurons.
 - **Why 2 — Why does the brain move relative to an electrode if both sit inside the skull?** Arterial blood pulsations, breathing pressure waves, and skull inertia during head turns shift soft brain tissue by 10 to 100 µm while skull-fixed hardware remains rigidly locked in place.
@@ -28,7 +28,7 @@ Engineers attack this failure mode from two complementary directions:
 - **Why 4 — Why can ultra-soft threads not be pushed directly into the brain by hand?** A probe soft enough to bend effortlessly with 10 µm brain motion will buckle immediately upon touching the outer cortical membrane (pia mater), requiring a temporary rigid shuttle needle or robotic inserter that withdraws once the thread reaches depth.
 - **Why 5 — Why is software recalibration still required even when flexible threads eliminate severe scarring?** Living neural circuits naturally remodel connections, cells shift by tens of micrometers over months, and electrode-tissue interfaces age electrochemically, so closed-loop decoder alignment is essential for multi-year clinical reliability.
 
-## Hard Engineering Limit and Fail-Closed Verification Rule
+## Hard Engineering Limit and Hard-Stop Verification Rule
 
 Verified mechanical and impedance gate: Chronic penetrating threads must maintain bending stiffness below 10⁻⁹ newton-meters squared (N·m²) per shank, insertion shuttle diameter below 40 µm to limit microvascular trauma, and chronic 1 kHz electrode impedance within 50 kΩ to 1.0 MΩ across accelerated aging and animal durability studies. At runtime, the decoder monitors channel impedance and spike SNR continuously: any channel whose impedance exceeds 2.0 MΩ (indicating open circuit or severe encapsulation) or drops below 10 kΩ (indicating insulation breach or short circuit) is automatically masked out of the decoder and flagged for clinician review before erratic noise can generate false cursor or speech commands.
 

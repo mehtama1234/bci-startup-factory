@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/noninvasive/verify`
 > **Live Path:** `/p/neurosonic-noninvasive/`
 
-## 1. Deep five-whys: non-invasive brain tools fail silently when skull physics, room fields, and sleep timing drift
+## 1. Step-by-step questions: non-invasive brain tools fail silently when skull physics, room fields, and sleep timing drift
 
 - **Why 1:** Teams building non-surgical brain devices often finish hardware prototypes only to discover during water-tank or human pilot testing that ultrasound beams miss deep targets, magnetic sensors saturate when a person turns their head, or sleep tones wake the sleeper instead of strengthening memory.
 - **Why 2:** Each of those three non-invasive methods is governed by a steep physical cliff. Skull bone absorbs and bends sound waves unevenly, Earth's magnetic field is millions of times stronger than brain fields, and a sound played during the wrong phase of a slow brain wave disrupts sleep rather than consolidating it.
 - **Why 3:** Acoustic, magnetic, and sleep-neuroscience engineers usually track their limits in separate lab notebooks and spreadsheets, checking one parameter at a time while treating thermal rise, magnetic field nulling, and dream-sleep preservation as afterthoughts.
 - **Why 4:** Regulatory guidance for non-invasive brain stimulation is uneven—for example, no standalone FDA acoustic limit exists for brain neuromodulation with ultrasound, so teams fall back on diagnostic imaging ultrasound ceilings and risk overlooking intracranial standing waves or inner-skull heating.
-- **Why 5:** Putting all three non-invasive subsystems behind one fail-closed gate forces engineers to verify acoustic pressure, sensor noise, head-motion tolerance, and sleep-stage preservation together before spending months on water-tank phantom mapping or institutional review board trials.
+- **Why 5:** Putting all three non-invasive subsystems behind one hard-stop gate forces engineers to verify acoustic pressure, sensor noise, head-motion tolerance, and sleep-stage preservation together before spending months on water-tank phantom mapping or institutional review board trials.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroSonic Non-Invasive Frontier Suite
 
@@ -37,7 +37,7 @@ This software check is a pre-lab screening gate, not a cleared medical tool or a
 
 - **Cortical source SNR:** Signal-to-noise ratio of brain activity traced back to the outer layer of the brain, measured in decibels (dB).
 - **Derated intensity:** Ultrasound strength adjusted downward to account for sound energy absorbed by skin, skull, and brain tissue.
-- **Fail-closed:** A rule where any missing, invalid, or out-of-range value blocks approval rather than letting the check pass by default.
+- **Hard-stop:** A rule where any missing, invalid, or out-of-range value blocks approval rather than letting the check pass by default.
 - **FDA:** United States Food and Drug Administration, the federal agency that reviews medical devices for safety and effectiveness.
 - **fT/√Hz:** Femtotesla per square root hertz, a unit measuring the background magnetic noise floor of an ultra-sensitive brain sensor.
 - **Hydrophone:** A small underwater microphone used in a water tank to measure ultrasound pressure and beam focus.

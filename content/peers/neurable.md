@@ -1,11 +1,11 @@
-# Neurable (neurable) — First-Principles Peer Profile & Benchmark
+# Neurable (neurable) — Ground-Up Peer Profile & Benchmark
 
 > **Category:** noninvasive | **Modality:** Consumer Wearable Dry-EEG Headphones
 > **Regulatory Pathway:** Consumer Wellness Electronics (Non-Medical FCC/CE Hardware)
 > **Current Stage:** Commercial consumer EEG headphone vendor; transitioned from Master & Dynamic MW75 Neuro ($699/$499) to in-house Neurable One ($499).
 > **Peer Briefing Deck:** `docs/decks/neurable.html`
 
-## 1. Deep five-whys analysis of Neurable's dry-EEG headphone architecture and wearable signal limits
+## 1. Step-by-step questions analysis of Neurable's dry-EEG headphone architecture and wearable signal limits
 
 - **Why 1 — What everyday problem is Neurable solving, and why do clinical EEG caps fail there?** Knowledge workers experience cognitive fatigue, distraction, and burnout across long workdays, yet hospital-grade EEG caps require conductive wet gel, thirty-minute setup times, and exposed wires that nobody will wear in an office. Neurable embeds dry EEG sensors directly inside over-ear noise-canceling headphones so users can track attention and receive break prompts during normal desk work without changing their daily routine.
 - **Why 2 — Why did Neurable place dry electrodes inside headphone ear-pads rather than across the top of the scalp?** Placing dry fabric electrodes around the ears removes hair interference, eliminates sticky gel cleanup, and hides the sensors inside a consumer form factor people already buy. That physical choice trades spatial resolution and signal bandwidth (scored 32 out of 100 in our atlas) for low invasiveness (4 out of 100) and fast daily wearability.

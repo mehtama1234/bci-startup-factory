@@ -1,4 +1,4 @@
-# SetPoint Medical (setpoint-medical) — First-Principles Peer Profile & Benchmark
+# SetPoint Medical (setpoint-medical) — Ground-Up Peer Profile & Benchmark
 
 > **Category:** Implant
 > **Modality:** Bioelectronic Vagus Nerve Neuroimmune Implant
@@ -6,7 +6,7 @@
 > **Current Stage:** Achieved FDA PMA approval (P240039) for the SetPoint System after the randomized sham-controlled RESET-RA IDE trial (NCT04539964) met primary endpoints.
 > **Peer Briefing Deck:** `docs/decks/setpoint-medical.html`
 
-## 1. Deep five-whys breakdown of why SetPoint Medical built a leadless neck implant for rheumatoid arthritis
+## 1. Step-by-step questions breakdown of why SetPoint Medical built a leadless neck implant for rheumatoid arthritis
 
 - **Why 1 — What patient problem does SetPoint Medical solve?** Many adults with moderate-to-severe rheumatoid arthritis fail or lose response to biologic and targeted synthetic drugs. They face ongoing joint damage, chronic pain, high recurring annual medication costs, and heightened risk of serious infections from systemic immune suppression.
 - **Why 2 — Why stimulate the cervical vagus nerve in the neck instead of adding another immune-suppressing drug or a brain implant?** The vagus nerve runs through the neck and regulates the body's inflammatory reflex, naturally lowering excess inflammatory cytokine release without shutting down the immune system. Stimulating this peripheral nerve avoids cranial surgery entirely while offering a non-immunosuppressive therapy for patients who have exhausted standard drugs.
@@ -21,7 +21,7 @@
 - **Open engineering and clinical questions:**
   - **Multi-year real-world durability:** Whether joint-inflammation reduction and reduced biologic drug reliance hold steady across multiple years of commercial use outside controlled trial protocols.
   - **Closed-loop dosing upgrades:** Whether future hardware generations will add evoked compound action potential (ECAP) nerve-response sensing to verify fiber activation automatically and widen the safety margin against vocal or cardiac side effects.
-  - **Cross-specialty surgical scaling:** How quickly U.S. rheumatology practices and ENT or neurosurgical teams can standardize referral, implantation, and outpatient programming workflows.
+  - **Cross-specialty surgical scaling:** How quickly U.S. rheumatology practices and ENT or neurosurgical teams can standardize referral, implantation, and outpatient programming daily steps.
   - **Indication expansion:** Whether the same miniature vagus nerve platform can replicate pivotal sham-controlled efficacy in other autoimmune diseases such as Crohn's disease or multiple sclerosis.
 
 ## Plain Definitions for Every Term Used in This Peer Profile

@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/scale/codesign`
 > **Live Path:** /p/neuroscale-bench/
 
-## 1. Deep five-whys behind coupled preclinical translation and five-domain implant co-design
+## 1. Step-by-step questions behind coupled preclinical translation and five-domain implant co-design
 
 - **Why 1 — Why do promising university brain-implant prototypes fail to earn permission for first-in-human clinical trials?** Moving from benchtop recordings to an FDA Investigational Device Exemption requires proving both biological stability in a large-animal brain and engineering feasibility across heat, radio bandwidth, manufacturing yield, and unit cost. Solving one engineering constraint in isolation frequently breaks two others.
 - **Why 2 — Why do short animal studies trigger regulatory holds before human trials?** Brain tissue reactions—including astrocyte scarring, microglial activation, and electrode impedance drift—develop over months rather than days. A Good Laboratory Practice large-animal study shorter than 90 days leaves reviewers without chronic tissue-response evidence showing the implant stays safe after initial healing.
 - **Why 3 — Why does adding more recording channels force trade-offs across heat, radio bandwidth, and chip yield?** Recording from thousands of intracortical channels increases raw bit rates and on-chip amplifier power. Without high on-chip data compression, the wireless link saturates past `4.0 Mbps`, while raising amplifier power warms adjacent brain tissue above the `2.0 °C` safety ceiling and larger silicon dies reduce wafer yield.
 - **Why 4 — Why must unit manufacturing economics be coupled directly to hardware choices?** Even a thermally safe, high-channel implant fails commercially if low fabrication yield inflates manufacturing cost above what hospitals can pay. Tracking gross margin alongside silicon yield and selling price reveals whether an architecture can sustain a `65%` medical-device margin floor before tape-out.
-- **Why 5 — Why does running all six coupled checks in one pass prevent late redesigns?** Linking study length, implant modality, channel count, chip power, compression ratio, and selling price in one deterministic evaluation lets engineering leads test design changes and inspect cross-domain consequences before committing capital to animal cohorts and wafer runs.
+- **Why 5 — Why does running all six coupled checks in one pass prevent late redesigns?** Linking study length, implant modality, channel count, chip power, compression ratio, and selling price in one repeatable evaluation lets engineering leads test design changes and inspect cross-domain consequences before committing capital to animal cohorts and wafer runs.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroScale Bench
 
@@ -20,7 +20,7 @@ NeuroScale Bench exposes `POST /api/scale/codesign`, which strictly validates se
 - **Preclinical GLP study duration (`GLP_MIN_DAYS`):** Requires `glp_duration_days >= 90` days (default `180` days) for chronic large-animal safety follow-up.
 - **Brain tissue bioheat (`MAX_DELTA_T_C`):** Requires steady-state cortical tissue warming `delta_t_c <= 2.0 °C` (the interactive thermal simulator scales at `0.05 °C/mW`, capping intracortical ASIC power near `40 mW`; default `12.0 mW`).
 - **MEMS and chip fabrication yield (`MIN_MEMS_YIELD_PCT`):** Requires `yield_pct >= 55.0%` using a fixed example die area of `48 mm²`.
-- **Wireless telemetry rate (`MAX_WIRELESS_MBPS`):** Requires compressed wireless throughput `compressed_mbps <= 4.0 Mbps` (default `1,024` channels at `120x` compression).
+- **Wireless live readings rate (`MAX_WIRELESS_MBPS`):** Requires compressed wireless throughput `compressed_mbps <= 4.0 Mbps` (default `1,024` channels at `120x` compression).
 - **Projected 12-month IDE safety (`MIN_SAE_FREE_PCT`):** Requires `sae_free_12m_pct >= 85.0%` of subjects free from serious adverse events at 12 months (modeled over a fixed example cohort of `36` subjects, adjusted by implant modality).
 - **Unit economics gross margin (`MIN_GROSS_MARGIN_PCT`):** Requires `gross_margin_pct >= 65.0%` after manufacturing cost (default selling price `$32,000`).
 
@@ -44,7 +44,7 @@ Hardware, preclinical, and finance teams typically maintain separate spreadsheet
 - **MEMS (Micro-Electro-Mechanical Systems):** Microscopic mechanical and electrical structures fabricated on silicon wafers for sensors and electrode arrays.
 - **mW (Milliwatt):** One thousandth of a watt, used to measure low-power implant electronics.
 - **SAE (Serious Adverse Event):** A major medical complication during a clinical trial, such as infection, bleeding, or device-related surgery.
-- **SHA-256:** A cryptographic hash function that produces a 64-character digital fingerprint of a run record so later edits can be detected.
+- **SHA-256:** A tamper-proof hash function that produces a 64-character digital fingerprint of a run record so later edits can be detected.
 - **SQLite:** A local single-file database used by the server to store evaluation runs and receipts.
 - **Wafer Yield (%):** The percentage of fabricated microchips or electrode arrays on a silicon wafer that pass testing and can be used.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.

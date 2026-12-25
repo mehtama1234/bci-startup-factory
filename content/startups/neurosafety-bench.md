@@ -5,7 +5,7 @@
 > **Primary API Endpoint:** `POST /api/safety/upload-benchlog`
 > **Live Path:** /p/neurosafety-bench/
 
-## 1. Deep five-whys behind pre-lab thermal and mechanical lead screening
+## 1. Step-by-step questions behind pre-lab thermal and mechanical lead screening
 
 - **Why 1 — Why do implantable brain devices fail late during accredited hardware safety testing?** Implanted leads and wireless power coils face harsh physical stresses from magnetic resonance imaging scanners, daily inductive charging, and millions of neck or skull movements. Discovering an overheated electrode tip or cracked wire at an external test laboratory forces a full mechanical redesign and months of delay.
 - **Why 2 — Why does an MRI scanner heat the tip of an implanted electrode wire?** Strong radio-frequency pulses used to create MRI images induce electrical currents along conductive implant wires. Those currents concentrate at the small bare metal electrode tip, converting radio energy into localized heat that can damage surrounding brain tissue if the rise exceeds `2.0 °C`.
@@ -41,7 +41,7 @@ Engineers frequently scan thermal logs visually in spreadsheets, missing brief p
 - **MP35N:** A corrosion-resistant nickel-cobalt-chromium-molybdenum alloy widely used for coiled implantable medical wires.
 - **MRI (Magnetic Resonance Imaging):** A medical imaging scanner that uses strong static magnetic fields (commonly `1.5` or `3.0` tesla) and radio-frequency pulses to picture soft tissue.
 - **RF (Radio-Frequency):** High-frequency electromagnetic waves emitted by an MRI scanner that can induce heating currents in metallic implant leads.
-- **SHA-256:** A cryptographic hash function that produces a 64-character fingerprint of a report to expose later edits.
+- **SHA-256:** A tamper-proof hash function that produces a 64-character fingerprint of a report to expose later edits.
 - **SQLite:** A local single-file database used by the server to store screening runs and receipts.
 - **Tesla (T):** The standard unit measuring the strength of an MRI scanner's magnetic field.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.

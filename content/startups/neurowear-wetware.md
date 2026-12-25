@@ -5,7 +5,7 @@
 > **Primary API Endpoint:** `POST /api/frontier/verify`
 > **Live Path:** `/p/neurowear-wetware/`
 
-## 1. Deep five-whys behind cross-modality bench verification for frontier neural labs
+## 1. Step-by-step questions behind cross-modality bench verification for frontier neural labs
 
 - **Why 1 — Why do teams building wristbands, light probes, and brain organoid chips stall before animal or human studies?** Because early bench numbers often look promising on one metric while quietly breaking a hard physical or biological limit on another, such as a wrist band that hits high accuracy in a dry lab but lags past human perception, or a light probe that illuminates neurons while heating brain tissue past safe bounds.
 - **Why 2 — Why do these cross-domain failures stay hidden until late prototypes?** Because electrical engineers, photonics specialists, and stem-cell biologists track their numbers in separate notebooks and review each subsystem in isolation rather than testing whether every operating limit passes at the same time.

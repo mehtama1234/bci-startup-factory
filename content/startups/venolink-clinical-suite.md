@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/venolink/upload-vessels`
 > **Live Path:** `/p/venolink-clinical-suite/`
 
-## 1. Deep five-whys behind pre-implant vein sizing and chronic mechanical screening
+## 1. Step-by-step questions behind pre-implant vein sizing and chronic mechanical screening
 
 - **Why 1 — Why do endovascular brain-computer interface trials screen out a large share of candidate patients before catheter placement?** Because a sensor-carrying stent placed inside the superior sagittal sinus must match the patient's vein width, narrowing, and bend angles closely; a vein that is too narrow risks blocking blood outflow, while a vein that is too wide prevents electrodes from pressing against the vessel wall.
 - **Why 2 — Why can a single tight bend or narrowed segment along the vein stop an implantation plan?** Because advancing a stent-electrode array around a sharp curve or through a narrowed lumen increases mechanical strain on the vessel wall and can prevent the stent from opening cleanly over the motor cortex.
 - **Why 3 — Why must vessel geometry be evaluated alongside 10-year wire fatigue?** Because every heartbeat and breath flexes the brain and neck slightly, subjecting implanted lead wires to roughly 350 million bending cycles over a 10-year service life; if cyclic strain approaches the metal's endurance limit, wires fracture and the implant stops recording.
 - **Why 4 — Why is 3-tesla MRI radiofrequency heating a critical screening gate for implanted leads?** Because long conductive wires inside a hospital MRI scanner absorb radiofrequency energy and concentrate it as heat at the electrode tips, and warming tissue more than 2.0 °C can injure the surrounding brain or vessel wall.
-- **Why 5 — Why does VenoLink Clinical Suite enforce hard segment-by-segment vessel bounds and fail-closed mechanical/MRI checks before exporting study notes?** Because catching an out-of-window vein segment, an unsafe wire strain margin, or an excessive tip-heating figure on a computer screen prevents unsafe surgical planning and creates a SHA-256 fingerprinted screening record for engineering and hospital teams.
+- **Why 5 — Why does VenoLink Clinical Suite enforce hard segment-by-segment vessel bounds and hard-stop mechanical/MRI checks before exporting study notes?** Because catching an out-of-window vein segment, an unsafe wire strain margin, or an excessive tip-heating figure on a computer screen prevents unsafe surgical planning and creates a SHA-256 fingerprinted screening record for engineering and hospital teams.
 
 ## 2. Exact limits and pass/hold rules verified by VenoLink Clinical Suite
 

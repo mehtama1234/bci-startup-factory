@@ -1,4 +1,4 @@
-# Emotiv (`emotiv`) — First-Principles Peer Profile & Benchmark
+# Emotiv (`emotiv`) — Ground-Up Peer Profile & Benchmark
 
 > **Category:** Non-Invasive
 > **Modality:** Wireless Research and Enterprise Scalp and Ear EEG
@@ -6,7 +6,7 @@
 > **Current Stage:** Established commercial wireless EEG vendor shipping MN8 earbuds (2-channel), Insight (5-channel), EPOC X (14-channel), and Flex 2.0 (32-channel) headsets paired with EmotivPRO, Emotiv One, and Cortex API software subscriptions.
 > **Peer Briefing Deck:** `docs/decks/emotiv.html`
 
-## 1. Deep five-whys analysis of Emotiv's tiered wireless EEG lineup and non-clinical software model
+## 1. Step-by-step questions analysis of Emotiv's tiered wireless EEG lineup and non-clinical software model
 
 - **Why 1 — What exact user problem is Emotiv solving?** Academic psychology labs, consumer-insights agencies, and enterprise user-experience (UX) researchers cannot run real-world mobile brain studies using conventional hospital EEG carts. Traditional wired caps take 30 to 45 minutes of conductive paste application, restrict subjects to a single laboratory chair, and cost tens of thousands of dollars per station. Emotiv provides portable, battery-powered wireless EEG headsets that set up in minutes outside clinical rooms.
 - **Why 2 — Why does Emotiv sell four distinct form factors from 2-channel earbuds to 32-channel caps instead of one headset?** No single non-invasive electrode geometry satisfies every research tradeoff between comfort and spatial brain coverage. Discreet 2-channel MN8 earbuds allow long mobile workplace wear with minimal social friction, 5-channel Insight headsets use dry polymer sensors for fast setup, 14-channel EPOC X units use saline-hydrated felt pads to reach through hair, and 32-channel Flex 2.0 caps offer customizable saline or gel placement for denser academic brain mapping.

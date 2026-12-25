@@ -5,7 +5,7 @@
 > **Primary API Endpoint:** `POST /api/qc/upload-recording`
 > **Live Path:** `/p/signalqc-cloud/`
 
-## 1. Deep five-whys behind chair-side EEG quality control in multi-site studies
+## 1. Step-by-step questions behind chair-side EEG quality control in multi-site studies
 
 - **Why 1 — Why do multi-site brain-recording clinical trials lose 15% to 30% of their collected EEG sessions during central analysis?** Because loose scalp sensors, dried conductive gel, clipped amplifiers, or ungrounded power cables corrupt individual channels during the visit, yet technicians do not catch the defects until weeks later when files reach a central core lab.
 - **Why 2 — Why do recording technicians miss bad channels while the patient is still in the chair?** Because visual scrolling through 16 to 64 live traces under clinic time pressure easily misses a single flat sensor, brief rail saturation, or strong 50/60 Hz mains hum hidden under raw drift.

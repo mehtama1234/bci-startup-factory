@@ -5,12 +5,12 @@
 > **Primary API Endpoint:** `POST /api/physics/evaluate`
 > **Live Path:** `/apps/neuroasic-forge`
 
-## 1. Deep five-whys on why implant makers repeat custom silicon work and why neural front-end chips hit a hard heat-noise wall
+## 1. Step-by-step questions on why implant makers repeat custom silicon work and why neural front-end chips hit a hard heat-noise wall
 
 - **Why 1 — Why do implantable brain-computer interface companies spend years and millions of dollars designing custom front-end silicon chips?** Off-the-shelf electronics are too large, consume far too much power, and generate too much electrical noise to record neural action potentials measuring only a few tens of microvolts from hundreds or thousands of simultaneous brain channels inside a sealed cranial housing.
 - **Why 2 — Why can engineers not simply turn up amplifier bias current to lower electronic noise across 1,024 channels?** Increasing bias current reduces transistor thermal noise, but power dissipation rises linearly with channel count and current; inside the skull, every extra milliwatt turns directly into heat that cannot be vented with a fan.
 - **Why 3 — Why is a few degrees of chip warmth dangerous inside the brain?** Brain neurons are highly sensitive to sustained heating; international active implantable standards (`ISO 14708-3` and `ISO 14708-1` clause 17.1) cap outer implant surface temperature rise at `2.0 °C` above the `37.0 °C` core brain temperature to prevent thermal tissue damage and accelerated protein denaturation.
-- **Why 4 — Why does sizing the amplifier alone miss the real thermal budget of a wireless implant?** A complete implantable silicon subsystem burns power not only in the analog front-end amplifiers, analog-to-digital converters (ADCs), and multiplexers, but also in wireless radio-frequency (RF) power transfer and telemetry losses, all of which must dissipate safely through a small titanium or ceramic housing area.
+- **Why 4 — Why does sizing the amplifier alone miss the real thermal budget of a wireless implant?** A complete implantable silicon subsystem burns power not only in the analog front-end amplifiers, analog-to-digital converters (ADCs), and multiplexers, but also in wireless radio-frequency (RF) power transfer and live readings losses, all of which must dissipate safely through a small titanium or ceramic housing area.
 - **Why 5 — Why does NeuroASIC Forge couple weak-inversion CMOS noise physics directly to the Pennes bioheat equation in one licensing studio?** Evaluating input-referred noise, Noise Efficiency Factor (NEF), multiplexer overhead, RF wireless loss, and steady-state cortical heating together lets implant teams verify whether a 1,024-channel design stays below both the `5.0 uV_rms` neural spike floor and the `2.0 °C` brain heating ceiling before committing to a multi-million-dollar semiconductor tape-out.
 
 ## 2. Exact physical and regulatory limits verified by NeuroASIC Forge

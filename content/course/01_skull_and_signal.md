@@ -18,7 +18,7 @@ Engineers respond to this physical barrier across six distinct anatomical depths
 - **Rigid penetrating microelectrode array:** Silicon needles inserted 1.0 to 1.5 mm into motor or speech cortex to sit within 50 to 150 µm of individual neurons, resolving single-unit spikes for continuous cursor movement and 60 to 80+ words-per-minute decoded speech.
 - **Flexible penetrating polymer threads:** Ultra-thin insulated polymer strands (4 to 6 µm thick) inserted into cortex to capture single-unit spikes while flexing with natural brain motion to reduce chronic tissue irritation.
 
-## Deep Five-Whys Analysis From First Physical and Clinical Principles
+## Step-by-Step Cause Breakdown From First Physical and Clinical Principles
 
 - **Why 1 — Why can scalp sensors never read individual finger movements or rapid speech directly?** Each individual neuron generates a field that fades within ~150 µm, and skull bone smears the surviving voltage over centimeters, making adjacent finger or vocal-tract regions electrically indistinguishable at the scalp.
 - **Why 2 — Why does skull bone blur signals instead of simply making them quieter?** Bone acts as a high-resistance layer sandwiched between two conductive layers (cerebrospinal fluid below and scalp above), forcing current to spread laterally along lower-resistance paths and acting as a spatial low-pass filter.
@@ -26,7 +26,7 @@ Engineers respond to this physical barrier across six distinct anatomical depths
 - **Why 4 — Why do endovascular arrays and surface sheets occupy the middle ground?** Placing electrodes inside a cortical vein or flat on the cortical surface bypasses skull resistance completely while leaving deep brain tissue intact, trading single-neuron spikes for lower surgical risk and multi-year signal stability.
 - **Why 5 — What engineering rule governs sensor selection for any new brain-computer interface?** Match anatomical depth strictly to the minimum information rate required by the clinical task: never impose higher surgical risk than the patient's medical benefit requires.
 
-## Hard Engineering Limit and Fail-Closed Verification Rule
+## Hard Engineering Limit and Hard-Stop Verification Rule
 
 Every interface architecture must prove its signal-to-noise ratio (SNR) and spatial resolution meet the target clinical task before surgical risk is accepted. For single-unit spike decoding, contacts must sit within 150 µm of target neurons with an input-referred noise floor below 5 microvolts root-mean-square (µVrms) and a minimum SNR of 3.0 to 5.0; for high-gamma ECoG speech decoding, contacts must sit beneath the skull with electrode pitch of 1 to 4 mm and bandwidth above 200 Hz. If a proposed sensor location cannot physically pass the required frequency band and spatial resolution through the intervening tissue layers, the design fails verification and must either move closer to the signal source or narrow its clinical claim.
 

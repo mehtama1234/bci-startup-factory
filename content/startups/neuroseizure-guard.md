@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/seizure/verify`
 > **Live Path:** /p/neuroseizure-guard/
 
-## 1. Deep five-whys behind millisecond closed-loop timing checks for epilepsy and stroke
+## 1. Step-by-step questions behind millisecond closed-loop timing checks for epilepsy and stroke
 
 - **Why 1 — Why do closed-loop epilepsy implants miss the chance to stop a seizure early?** Focal epileptic seizures begin as localized abnormal electrical bursts and spread rapidly across surrounding brain networks within fractions of a second. If an implanted detector takes too long to recognize the onset pattern, the responsive stimulation pulse arrives after seizure activity has already generalized.
 - **Why 2 — Why must responsive neurostimulation balance fast detection against daily false triggers and battery life?** Lowering a seizure detector's threshold speeds up detection but causes unnecessary stimulation bursts during normal brain activity. Excessive false stimulation drains the sealed primary battery prematurely, forcing patients into avoidable skull-implant replacement surgeries before the 8-year service target.
 - **Why 3 — Why does paired vagus nerve stimulation for stroke recovery depend on a 500-millisecond window?** Brief electrical pulses to the neck's vagus nerve trigger neuromodulator release in the brain that strengthens active motor circuits. To reinforce arm recovery during therapy, the nerve pulse must arrive within `500` milliseconds of the patient's arm movement; later pulses fail to drive targeted synaptic strengthening.
 - **Why 4 — Why must a powered rehabilitation hand brace enforce strict grip-force and emergency-release caps?** Stroke survivors often experience muscle spasticity and fragile finger joints. A motorized brace that applies excessive grip force or fails to release within `300` milliseconds during a spasm or fault can injure the hand and halt outpatient therapy.
-- **Why 5 — Why does checking both timing windows and physical safety bounds together catch system-level failures?** Implant firmware teams often tune detection filters and wireless triggers independently of mechanical braces and battery budgets. Enforcing all nine numeric limits in a single fail-closed check exposes latency drift, battery shortfalls, and actuator hazards before clinical verification.
+- **Why 5 — Why does checking both timing windows and physical safety bounds together catch system-level failures?** Implant firmware teams often tune detection filters and wireless triggers independently of mechanical braces and battery budgets. Enforcing all nine numeric limits in a single hard-stop check exposes latency drift, battery shortfalls, and actuator hazards before clinical verification.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroSeizure Guard
 
@@ -45,7 +45,7 @@ Device teams frequently report offline seizure-detection accuracy without measur
 - **PMA (Premarket Approval):** The FDA's strictest review pathway required for high-risk Class III implantable medical devices before commercial sale.
 - **Quiescent Current (uA):** The tiny continuous electrical current, measured in microamperes (millionths of an ampere), that an implant draws while listening for seizures between pulses.
 - **RNS (Responsive Neurostimulation):** An implanted brain device that monitors electrical brain activity continuously and delivers a brief counter-pulse only when abnormal seizure patterns begin.
-- **SHA-256:** A cryptographic hash function that generates a 64-character digital fingerprint of a run record so later edits can be detected.
+- **SHA-256:** A tamper-proof hash function that generates a 64-character digital fingerprint of a run record so later edits can be detected.
 - **SQLite:** A local single-file database used by the server to store verification runs and receipts.
 - **VNS (Vagus Nerve Stimulation):** Mild electrical pulses delivered to the vagus nerve in the neck to support epilepsy control or paired stroke rehabilitation.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.

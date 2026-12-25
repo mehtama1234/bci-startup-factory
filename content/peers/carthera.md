@@ -1,4 +1,4 @@
-# Carthera (`carthera`) — First-Principles Peer Profile & Benchmark
+# Carthera (`carthera`) — Ground-Up Peer Profile & Benchmark
 
 > **Category:** Implant
 > **Modality:** Implantable Ultrasound Blood-Brain Barrier Opening (SonoCloud-9)
@@ -6,7 +6,7 @@
 > **Current Stage:** Clinical-stage French and U.S. medtech running the 560-patient international randomized SONOBIRD Phase 3 trial pairing SonoCloud-9 with carboplatin in recurrent glioblastoma, alongside first-line feasibility studies.
 > **Peer Briefing Deck:** `docs/decks/carthera.html`
 
-## 1. Deep five-whys analysis of Carthera's skull-implanted ultrasound grid for glioblastoma drug delivery
+## 1. Step-by-step questions analysis of Carthera's skull-implanted ultrasound grid for glioblastoma drug delivery
 
 - **Why 1 — What exact patient problem is Carthera solving?** Patients with glioblastoma (GBM) face rapid tumor recurrence even after surgical removal and radiation because microscopic tumor cells infiltrate surrounding healthy brain tissue protected by the blood-brain barrier (BBB). That tightly sealed capillary wall blocks water-soluble systemic chemotherapies such as carboplatin from reaching tumor cells in lethal concentrations, leaving neuro-oncologists with poor survival outcomes.
 - **Why 2 — Why did Carthera implant a 9-emitter ultrasound grid into the skull instead of using an external headset?** Human skull bone varies in thickness and density across every patient, absorbing, scattering, and bending external ultrasound beams. External transcranial BBB systems therefore require large multi-element arrays, skull CT modeling, and live MRI suite guidance for every treatment. By placing the 9-emitter SonoCloud-9 grid inside the skull opening already created during tumor resection surgery, Carthera eliminates skull attenuation and distortion permanently for that surgical bed.
@@ -17,7 +17,7 @@
 ## 2. Clinical evidence, regulatory track, and open engineering questions for Carthera
 
 - **SONOBIRD Pivotal Phase 3 RCT (`NCT05902169`):** This active international registration trial plans to enroll 560 adults with first recurrence of glioblastoma across U.S. and European neuro-oncology centers. Participants receive SonoCloud-9 implanted during tumor resection followed by repeated BBB openings paired with carboplatin, compared directly against standard-of-care chemotherapies on a primary endpoint of 24-month Overall Survival (OS).
-- **First-Line Temozolomide Feasibility (`NCT04614493`):** Evaluates newly diagnosed glioblastoma patients undergoing initial tumor resection followed by standard oral temozolomide chemotherapy. The study demonstrated repeatable 4-minute outpatient BBB openings without MRI guidance, validating the clinic workflow outside radiology suites.
+- **First-Line Temozolomide Feasibility (`NCT04614493`):** Evaluates newly diagnosed glioblastoma patients undergoing initial tumor resection followed by standard oral temozolomide chemotherapy. The study demonstrated repeatable 4-minute outpatient BBB openings without MRI guidance, validating the clinic daily steps outside radiology suites.
 - **Regulatory and commercial boundary:** SonoCloud-9 holds FDA Breakthrough Device designation and is actively studied under an FDA IDE, but it is investigational and not yet FDA PMA-approved or commercially reimbursed. Commercial rollout depends on positive SONOBIRD survival data, with an intended revenue model built around implantable SonoCloud-9 hardware units and per-cycle sterile activation kits.
 - **Open engineering questions:** Key remaining questions include maintaining uniform acoustic pressure across irregular post-surgical cavities without real-time MRI thermometry, preventing long-term scalp infection across repeated transdermal needle punctures, and proving whether fixed skull-window coverage suffices when glioblastoma recurs outside the original resection margin.
 
@@ -39,7 +39,7 @@
 - **MRI:** Magnetic resonance imaging — a hospital imaging scanner using strong magnets and radio waves to visualize soft brain tissue and contrast-dye entry.
 - **NCT:** National Clinical Trial identifier — the unique public registry number assigned to a clinical study on ClinicalTrials.gov.
 - **OS:** Overall Survival — the clinical trial endpoint measuring how long patients live after starting a study treatment.
-- **PMA:** Premarket Approval — the most rigorous FDA approval pathway for Class III medical devices, requiring randomized clinical evidence of safety and benefit.
+- **PMA:** Premarket Approval — the most strict FDA approval pathway for Class III medical devices, requiring randomized clinical evidence of safety and benefit.
 - **RCT:** Randomized controlled trial — a clinical study that randomly assigns participants to either the experimental treatment or a standard comparison group to prevent bias.
 - **Stable cavitation:** Controlled, rhythmic expansion and contraction of microbubbles under low-intensity ultrasound that gently stretches blood-vessel walls without rupturing them.
 - **Temozolomide:** An oral chemotherapy drug routinely prescribed as first-line treatment after surgery and radiation for newly diagnosed glioblastoma.

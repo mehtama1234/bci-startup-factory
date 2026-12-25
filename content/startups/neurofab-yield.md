@@ -5,7 +5,7 @@
 > **Primary API Endpoint:** `POST /api/fab/upload-wafermap`
 > **Live Path:** `/p/neurofab-yield/`
 
-## 1. Deep five-whys on why thin-film brain-implant manufacturing stalls on wafer yield, chip heat, and single-source parts
+## 1. Step-by-step questions on why thin-film brain-implant manufacturing stalls on wafer yield, chip heat, and single-source parts
 
 - **Why 1 — Why do implantable brain-computer interface startups routinely burn through millions of dollars and miss clinical timelines when moving from lab prototypes to pilot manufacturing?** A single 200-millimeter cleanroom wafer lot can cost tens of thousands of dollars and take months to fabricate; if electrode yield drops or a critical hermetic component goes out of stock, the team cannot assemble enough implants for its clinical trial.
 - **Why 2 — Why do tiny microscopic defects ruin so many dies on a thin-film neural electrode wafer?** Implantable arrays pack hundreds or thousands of micrometer-scale metal traces onto ultra-thin polymer or silicon substrates; a single dust particle above `0.5` micrometers during lithography can open a trace (spiking electrical impedance) or bridge two conductors (causing stray leakage current that corrupts neural recordings or damages brain tissue).
@@ -25,7 +25,7 @@
 
 ## 3. Where current practice fails and what evidence reviewers require
 
-Foundry probe stations output raw CSV tables that quality engineers frequently copy into manual spreadsheets, separating wafer die yield from cleanroom particle logs, chip thermal budgets, and vendor qualification records. NeuroFab Yield demonstrates how those four checks can share one fail-closed gate, but it is an untested computer-estimate prototype and not a validated manufacturing release system. In the upload path (`/api/fab/upload-wafermap`), only the good-die CSV metrics come from the user's file while the cleanroom particle count (`1,280 /m³`), ASIC budget (`2,048` channels, `240x` compression, `8.5 µW/ch`), and supply-chain inputs use fixed example values; furthermore, blank numeric cells in a CSV currently default to passing values (`45.0 kΩ`, `0.8 nA`, `pass`), which the browser preview flags with a stricter blank-as-fail toggle. Real manufacturing lot release requires physical MEMS foundry inspection, direct Manufacturing Execution System (MES) integration, calibrated probe-station records, and formal quality assurance sign-off under the FDA's updated Quality Management System Regulation (QMSR, aligned with ISO 13485).
+Foundry probe stations output raw CSV tables that quality engineers frequently copy into manual spreadsheets, separating wafer die yield from cleanroom particle logs, chip thermal budgets, and vendor qualification records. NeuroFab Yield demonstrates how those four checks can share one hard-stop gate, but it is an untested computer-estimate prototype and not a validated manufacturing release system. In the upload path (`/api/fab/upload-wafermap`), only the good-die CSV metrics come from the user's file while the cleanroom particle count (`1,280 /m³`), ASIC budget (`2,048` channels, `240x` compression, `8.5 µW/ch`), and supply-chain inputs use fixed example values; furthermore, blank numeric cells in a CSV currently default to passing values (`45.0 kΩ`, `0.8 nA`, `pass`), which the browser preview flags with a stricter blank-as-fail toggle. Real manufacturing lot release requires physical MEMS foundry inspection, direct Manufacturing Execution System (MES) integration, calibrated probe-station records, and formal quality assurance sign-off under the FDA's updated Quality Management System Regulation (QMSR, aligned with ISO 13485).
 
 ## Plain Definitions for Every Term Used in This Writeup
 
@@ -43,5 +43,5 @@ Foundry probe stations output raw CSV tables that quality engineers frequently c
 - **Leakage current (nA):** Unintended stray electrical current escaping through insulation, measured in nanoamperes.
 - **MEMS (micro-electromechanical systems):** Microscopic mechanical and electrical structures fabricated on wafers using semiconductor cleanroom processes.
 - **Reactive-oxygen-species (ROS) soak test:** An accelerated laboratory aging test that immerses neural electrodes in heated peroxide solutions to simulate years of immune-system chemical attack inside the body.
-- **SHA-256:** A cryptographic fingerprint function that produces a unique 64-character code for a file or audit record so any later change is immediately detected.
+- **SHA-256:** A tamper-proof fingerprint function that produces a unique 64-character code for a file or audit record so any later change is immediately detected.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.

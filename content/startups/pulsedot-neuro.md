@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/physics/evaluate`
 > **Live Path:** `/apps/pulsedot-neuro`
 
-## 1. Deep five-whys on why outpatient depression neuromodulation needs battery-free magnetoelectric power
+## 1. Step-by-step questions on why outpatient depression neuromodulation needs battery-free magnetoelectric power
 
 - **Why 1 — Why do millions of adults with treatment-resistant major depressive disorder (TRD) remain untreated even when implanted brain stimulation can help?** Conventional deep brain stimulation (DBS) requires an inpatient neurosurgical operation to insert deep brain leads, tunnel extension wires down the neck, and implant a large battery pack in the chest, which most patients and psychiatrists reject for a psychiatric indication.
 - **Why 2 — Why do chest batteries and tunneled neck wires create high long-term surgical burden?** Tunneled wires fracture or erode under skin over time, chest pulse generators require repeat surgeries every few years to replace depleted batteries, and every added incision raises infection risk.
 - **Why 3 — Why not simply place a miniature rechargeable battery inside a skull-mounted implant?** Even small lithium-ion cells dominate implant volume, carry strict thermal and swelling safety risks inside the cranial vault, and still force eventual explant surgery when cell capacity degrades over years of charge cycles.
 - **Why 4 — Why does magnetoelectric wireless power outperform standard inductive coils for small implants beneath the skull?** Standard magnetic inductive coils lose efficiency sharply when shrunk to millimeter scale and when displaced laterally by a few millimeters, whereas a magnetoelectric transducer converts a low-frequency external magnetic field into mechanical strain and then electrical voltage with gentler depth attenuation and higher tolerance to cap misalignment.
-- **Why 5 — Why does PulseDot Neuro couple wireless power margin, head SAR, tissue heating, and multi-node timing jitter in one fail-closed gate?** A battery-free epidural implant only functions safely if the external cap delivers enough surplus power through bone and slight misalignment to run the stimulator without exceeding federal radiofrequency absorption limits, heating adjacent brain tissue past `2.0 °C`, or losing phase lock across distributed stimulation nodes.
+- **Why 5 — Why does PulseDot Neuro couple wireless power margin, head SAR, tissue heating, and multi-node timing jitter in one hard-stop gate?** A battery-free epidural implant only functions safely if the external cap delivers enough surplus power through bone and slight misalignment to run the stimulator without exceeding federal radiofrequency absorption limits, heating adjacent brain tissue past `2.0 °C`, or losing phase lock across distributed stimulation nodes.
 
 ## 2. Exact physical and regulatory limits verified by PulseDot Neuro
 
@@ -21,7 +21,7 @@
 - **Head Specific Absorption Rate (SAR) ceiling:** Estimated scalp SAR is `(tx_power_mw / 1000.0) * 6.5` (`0.78 W/kg` at defaults) and must remain at or below `1.6 W/kg` per `FCC 47 CFR 2.1093`; higher values trigger `SAR_LIMIT_EXCEEDED`.
 - **Implant and tissue thermal rise ceiling:** Local temperature rise is modeled as `(tx_power_mw * 0.005) + (implant_load_mw * 0.04)` (`0.78 °C` at defaults) and must remain at or below `2.0 °C` per `ISO 14708-3`; higher values trigger `ISO14708_THERMAL_EXCEEDED`.
 - **Multi-node TDMA synchronization ceiling:** Inter-node time-division multiple access jitter `tdma_sync_jitter_us` must remain at or below `200.0 us` to preserve phase-locked multi-site stimulation; higher jitter triggers `MULTI_NODE_SYNC_DRIFT`.
-- **Fail-closed governance and Class III regulatory standards:** Any violation returns `BATTERY_FREE_POWER_LINK_BLOCK`, trips `bci-physics-fail-closed`, creates a high-severity item in `HitlQueue`, and records a SHA-256 entry in `AuditLedger`. The regulatory plan covers `Class III (21 CFR 812 IDE / PMA)`, `ISO 14708-3`, `MIL-STD-883` hermetic helium leak testing, and `FCC 47 CFR 2.1093`, with `CBraMod` as the planned neural decoder.
+- **Hard-stop governance and Class III regulatory standards:** Any violation returns `BATTERY_FREE_POWER_LINK_BLOCK`, trips `bci-physics-fail-closed`, creates a high-severity item in `HitlQueue`, and records a SHA-256 entry in `AuditLedger`. The regulatory plan covers `Class III (21 CFR 812 IDE / PMA)`, `ISO 14708-3`, `MIL-STD-883` hermetic helium leak testing, and `FCC 47 CFR 2.1093`, with `CBraMod` as the planned neural decoder.
 
 ## 3. Where current research stands and what still blocks clinical adoption
 

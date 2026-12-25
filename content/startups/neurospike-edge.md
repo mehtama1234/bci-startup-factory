@@ -5,20 +5,20 @@
 > **Primary API Endpoint:** `POST /api/edge/compile`
 > **Live Path:** `/p/neurospike-edge/`
 
-## 1. Deep five-whys: high-channel neural probes stall when decoding models outgrow on-implant memory and heat budgets
+## 1. Step-by-step questions: high-channel neural probes stall when decoding models outgrow on-implant memory and heat budgets
 
 - **Why 1:** Teams building high-channel brain probes train accurate neural decoding models on datacenter graphics cards, then discover late in development that the model cannot run inside a sealed cranial implant or wearable processor.
 - **Why 2:** Streaming raw voltage from 1,536 channels at 30,000 samples per second and 12 bits per sample generates `552.96 Mbps` of continuous data, which exceeds safe wireless bandwidth through skin and forces spike sorting and decoding onto edge silicon.
 - **Why 3:** Every added recording channel expands the working memory needed for live activations, while every million model parameters consumes static random-access memory (SRAM) and burns milliwatts of power that directly heat surrounding brain tissue.
 - **Why 4:** Compressing a model down to 2-bit weights saves memory and power, but aggressive compression degrades decoding accuracy past clinical limits—and if probe drift or missed packets corrupt the incoming spikes first, even a fast chip decodes noise.
-- **Why 5:** Coupling spike-sorting telemetry quality with an analytical silicon roofline check lets chip and probe engineers test channel counts, quantization formats, and thermal rise before committing millions of dollars to custom silicon tape-out.
+- **Why 5:** Coupling spike-sorting live readings quality with an analytical silicon roofline check lets chip and probe engineers test channel counts, quantization formats, and thermal rise before committing millions of dollars to custom silicon tape-out.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroSpike Edge
 
-Calling `POST /api/edge/compile` validates all inputs fail-closed (rejecting non-finite numbers, bodies over 1 MiB, channel counts outside `1` to `1,000,000`, or unknown chip/quantization names), evaluates both spike sorting and edge silicon budgets, and returns `edge_ready: true` only when every sub-gate passes, alongside a SHA-256 receipt.
+Calling `POST /api/edge/compile` validates all inputs hard-stop (rejecting non-finite numbers, bodies over 1 MiB, channel counts outside `1` to `1,000,000`, or unknown chip/quantization names), evaluates both spike sorting and edge silicon budgets, and returns `edge_ready: true` only when every sub-gate passes, alongside a SHA-256 receipt.
 
 - **High-density probe spike sorting (`verify_hd_probe_spike_sorting`):**
-  - Computes raw telemetry rate as `(channel_count * sample_rate_hz * 12) / 1,000,000` Mbps (default `1,536` channels at `30,000 Hz` = `552.96 Mbps`).
+  - Computes raw live readings rate as `(channel_count * sample_rate_hz * 12) / 1,000,000` Mbps (default `1,536` channels at `30,000 Hz` = `552.96 Mbps`).
   - Pass thresholds: inter-spike interval (ISI) refractory violation rate `<= 1.5%` (default `0.85%`), unit presence ratio across the recording `>= 0.85` (default `0.94`), post-registration residual probe drift `<= 15.0 µm` (default `6.5 µm`), and direct memory access (DMA) packet drop rate `<= 0.01%` (default `0.0%`).
 - **Edge neural foundation model silicon compiler (`compile_edge_nfm_budget`):**
   - Three silicon profiles: `IMPLANT_22NM_FDSOI` (`4.0 MB` SRAM, `12.0 mW` power cap, `2.5 GOPS/mW`, `0.08 °C/mW` thermal slope), `WEARABLE_NPU_5NM` (`64.0 MB`, `450.0 mW`, `4.0 GOPS/mW`, `0.002 °C/mW`), and `BEDSIDE_ICU_GPU` (`16,000.0 MB`, `45,000.0 mW`, `1.2 GOPS/mW`, `0.0 °C/mW`).
@@ -28,7 +28,7 @@ Calling `POST /api/edge/compile` validates all inputs fail-closed (rejecting non
 
 ## 3. Where current practice fails and what evidence reviewers require
 
-Machine-learning teams frequently publish offline neural decoder benchmarks on desktop GPUs without accounting for per-channel activation memory, causal 20-millisecond frame windows, or the `2.0 °C` implant heating ceiling. Conversely, silicon teams design memory maps using static parameter counts and overlook how real-time probe drift or dropped telemetry packets degrade decoded output.
+Machine-learning teams frequently publish offline neural decoder benchmarks on desktop GPUs without accounting for per-channel activation memory, causal 20-millisecond frame windows, or the `2.0 °C` implant heating ceiling. Conversely, silicon teams design memory maps using static parameter counts and overlook how real-time probe drift or dropped live readings packets degrade decoded output.
 
 This tool provides an analytical roofline estimate using simplified silicon profiles and fixed sample sorting metrics in the web form. Before clinical or manufacturing sign-off, hardware teams and regulatory reviewers require post-synthesis register-transfer-level (RTL) power analysis, circuit-level SPICE simulation, physical thermal measurements on taped-out silicon, and spike-sorting validation on real neural recordings.
 

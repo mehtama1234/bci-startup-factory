@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/tms/verify`
 > **Live Path:** `/p/neurotms-clinic/`
 
-## 1. Deep five-whys: hybrid clinic-and-home brain stimulation fails when accelerated TMS protocols and unsupervised home tDCS lack unified safety gates
+## 1. Step-by-step questions: hybrid clinic-and-home brain stimulation fails when accelerated TMS protocols and unsupervised home tDCS lack unified safety gates
 
 - **Why 1:** Interventional psychiatry clinics increasingly pair accelerated in-clinic transcranial magnetic stimulation (TMS)—such as ten daily sessions of intermittent theta-burst stimulation—with take-home transcranial direct current stimulation (tDCS) devices to extend remission, yet staff check each modality on disconnected paper forms.
 - **Why 2:** Accelerated TMS compresses weeks of pulses into five days; if stimulation strength exceeds resting motor threshold ceilings or sessions are packed too closely together, seizure risk rises sharply, while an overheated coil can burn the scalp.
 - **Why 3:** Targeting the dorsolateral prefrontal cortex based on functional MRI requires tight head-to-scan alignment; a registration drift larger than two millimeters shifts the magnetic field off the intended subgenual cingulate circuit and weakens clinical response.
 - **Why 4:** Once a patient goes home with a sponge-electrode tDCS headset, no technician is present to catch dry sponges, high skin impedance, or excessive current density that causes electrochemical skin burns, nor to verify that an overnight acoustic sleep device stays within safe loudness limits.
-- **Why 5:** Evaluating both the clinic room and the home room inside one fail-closed plan check with JSON export forces clinical operations teams to verify seizure spacing, targeting accuracy, coil heat, and dermal current density before a treatment schedule is finalized.
+- **Why 5:** Evaluating both the clinic room and the home room inside one hard-stop plan check with JSON export forces clinical operations teams to verify seizure spacing, targeting accuracy, coil heat, and dermal current density before a treatment schedule is finalized.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroTMS Clinic
 
@@ -32,7 +32,7 @@ Calling `POST /api/tms/verify` (or `POST /api/tms/export` to download a sanitize
 
 Many outpatient TMS clinics rely on manual tape-measure skull landmarks rather than MRI neuronavigation, or allow technicians to shorten inter-session breaks during busy clinic afternoons without checking cumulative daily pulse spacing. At home, patients using consumer tDCS kits frequently re-wet sponges unevenly, driving local contact impedance past `20 kΩ` and concentrating current at the sponge edges.
 
-This software is a rule-checking prototype and is not cleared by the FDA or intended for live patient care; in the web form, only three clinic/home numbers are typed while the remaining session, thermal, sponge, and acoustic values use fixed defaults unless passed directly to the API. For clinical deployment, regulators and hospital risk committees require FDA-cleared TMS and home tDCS hardware, verified IEC 60601-1 thermal and electrical-isolation test reports, clinician-supervised motor threshold calibration, and documented telehealth prescription workflows.
+This software is a rule-checking prototype and is not cleared by the FDA or intended for live patient care; in the web form, only three clinic/home numbers are typed while the remaining session, thermal, sponge, and acoustic values use fixed defaults unless passed directly to the API. For clinical deployment, regulators and hospital risk committees require FDA-cleared TMS and home tDCS hardware, verified IEC 60601-1 thermal and electrical-isolation test reports, clinician-supervised motor threshold calibration, and documented telehealth prescription daily steps.
 
 ## Plain Definitions for Every Term Used in This Writeup
 

@@ -1,23 +1,23 @@
 # BioMerge Lab
 
 > **Category:** Hardware Engineering Studio
-> **Summary:** Sonogenetic and biohybrid neural interface studio pairing fail-closed DNA biosecurity, protein stability, and gas-vesicle ultrasound gates with clean-room batch release records.
+> **Summary:** Sonogenetic and biohybrid neural interface studio pairing hard-stop DNA biosecurity, protein stability, and gas-vesicle ultrasound gates with clean-room batch release records.
 > **Primary API Endpoint:** `POST /api/physics/evaluate`
 > **Live Path:** `/apps/biomerge-lab`
 
-## 1. Deep five-whys on why living neural patches need biosecurity and batch-release gates before hardware trials
+## 1. Step-by-step questions on why living neural patches need biosecurity and batch-release gates before hardware trials
 
 - **Why 1 — Why do teams explore living biohybrid patches and sonogenetic interfaces instead of penetrating metal electrodes?** Rigid metal shanks inserted into brain tissue trigger chronic immune encapsulation (gliosis), where scar tissue wraps around the metal contacts over months and steadily weakens recorded neural signals.
 - **Why 2 — Why use engineered cells and acoustic reporter genes (gas vesicles) rather than optical genetics (optogenetics)?** Visible light scatters heavily inside brain tissue and cannot pass through the human skull, forcing surgeons to implant optical fibers; low-pressure ultrasound penetrates deeper and can interact with nanoscale protein gas vesicles expressed by specific cell types.
 - **Why 3 — Why does a living neural interface face far stricter regulatory scrutiny than a passive silicon implant?** Because the product combines engineered living cells or genetic constructs with an external ultrasound device, the FDA regulates it as a Combination Product across both the medical device center (CDRH) and the biologics center (CBER), requiring both an Investigational New Drug (IND) and an Investigational Device Exemption (IDE) pathway.
 - **Why 4 — Why can a single screening error in DNA synthesis, protein folding, or acoustic pressure ruin an entire preclinical program?** Ambiguous nucleotide codes can evade biosecurity screening before DNA synthesis, destabilizing amino acid mutations cause gas-vesicle proteins to misfold and lose acoustic contrast, and excessive ultrasound pressure collapses the gas vesicles irreversibly instead of modulating them.
-- **Why 5 — Why does BioMerge Lab ship batch-release and biosecurity record software before building the living patch?** Tissue-repair labs and biopharma teams already need deterministic software that holds every living cell batch in the lab until gene sequence screening, protein stability checks, clean-room documentation, and independent second-person sign-off are all sealed in an immutable audit trail.
+- **Why 5 — Why does BioMerge Lab ship batch-release and biosecurity record software before building the living patch?** Tissue-repair labs and biopharma teams already need repeatable software that holds every living cell batch in the lab until gene sequence screening, protein stability checks, clean-room documentation, and independent second-person sign-off are all sealed in an immutable audit trail.
 
 ## 2. Exact physical and regulatory limits verified by BioMerge Lab
 
 Requests to `POST /api/physics/evaluate` validate every parameter strictly (rejecting non-finite numbers, booleans, and empty strings with HTTP `400`) and run `evaluate_biohybrid_construct`. Default parameters are `dna_sequence = "ATGGCTAGCAAAGGTGAAGAACTGTTCACC"`, `mutation_ddg_kcal_mol = -0.6`, `target_ultrasound_pressure_kpa = 320.0`, and `gv_collapse_threshold_kpa = 550.0`.
 
-- **Canonical DNA biosecurity screen:** Only canonical bases (`A`, `C`, `G`, `T`) are accepted. Any ambiguous IUPAC degeneracy code (`R, Y, S, W, K, M, B, D, H, V, N`) or non-nucleotide character fails closed before synthesis screening.
+- **Master DNA biosecurity screen:** Only master bases (`A`, `C`, `G`, `T`) are accepted. Any ambiguous IUPAC degeneracy code (`R, Y, S, W, K, M, B, D, H, V, N`) or non-nucleotide character fails closed before synthesis screening.
 - **GC-content synthesis stability window:** Guanine-cytosine percentage must fall between `30.0%` and `75.0%`. Sequences outside this band are blocked because extreme GC ratios cause DNA synthesis errors and unstable secondary structures.
 - **Protein folding stability (`ddG`) ceiling:** Predicted folding free-energy change must be `<= 2.0 kcal/mol` (input domain `-100.0` to `100.0 kcal/mol`). Values above `2.0 kcal/mol` flag a destabilizing mutation that risks protein misfolding.
 - **Gas-vesicle acoustic operating margin:** `target_ultrasound_pressure_kpa` (domain `0.0` to `100,000.0 kPa`) must remain strictly below `gv_collapse_threshold_kpa` (domain `> 0.0` to `100,000.0 kPa`). Driving at or above the collapse threshold (`320.0 kPa` vs `550.0 kPa` default) fails closed.

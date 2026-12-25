@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/physics/evaluate`
 > **Live Path:** `/apps/cortexfilm-studio`
 
-## 1. Deep five-whys on why rigid surgical grids miss speech boundaries and why thin-film ECoG needs strict mechanical checks
+## 1. Step-by-step questions on why rigid surgical grids miss speech boundaries and why thin-film ECoG needs strict mechanical checks
 
 - **Why 1 — Why do neurosurgeons struggle to map speech and movement boundaries accurately during epilepsy and tumor operations?** Standard clinical electrocorticography (ECoG) grids use thick silicone sheets with wide, coarsely spaced metal discs that bridge across the curved folds (gyri and sulci) of the brain rather than resting flush against the tissue.
 - **Why 2 — Why does bridging across cortical folds degrade surgical mapping quality?** When an electrode contact floats over a fold filled with cerebrospinal fluid instead of touching the cortex, electrical signals smear across neighboring regions and lose high-frequency detail needed to pinpoint exact speech and motor edges.
 - **Why 3 — Why not simply push a thicker grid harder onto the brain or insert penetrating needles?** Pressing a stiff sheet against the brain compresses surface blood vessels and risks tissue bruising, while inserting penetrating needle arrays causes bleeding and local neural damage that is unacceptable during a temporary mapping procedure.
 - **Why 4 — Why is making the film thinner not enough by itself?** Reducing film thickness improves conformability dramatically because bending stiffness scales with the cube of thickness, but shrinking electrode contacts too far drives electrical impedance up above the amplifier noise floor, and spacing contacts too far apart misses millimeter-scale cortical columns.
-- **Why 5 — Why does CortexFilm Studio couple Kirchhoff plate mechanics, electrode impedance, and spatial Nyquist sampling in one fail-closed gate?** A surgical thin-film array only works if three physical constraints hold simultaneously: the polyimide sheet must bend gently onto cortical folds without compressing tissue, each platinum-iridium or PEDOT contact must maintain low impedance, and contact spacing must sample high-gamma brain signals without spatial aliasing.
+- **Why 5 — Why does CortexFilm Studio couple Kirchhoff plate mechanics, electrode impedance, and spatial Nyquist sampling in one hard-stop gate?** A surgical thin-film array only works if three physical constraints hold simultaneously: the polyimide sheet must bend gently onto cortical folds without compressing tissue, each platinum-iridium or PEDOT contact must maintain low impedance, and contact spacing must sample high-gamma brain signals without spatial aliasing.
 
 ## 2. Exact physical and regulatory limits verified by CortexFilm Studio
 
@@ -20,7 +20,7 @@
 - **Kirchhoff plate bending stiffness and thickness ceiling:** Bending stiffness per unit width is calculated as `D = E * h^3 / (12 * (1 - nu^2))`. Film thickness must remain at or below `25.0 um`; thicker films fail the non-compressive subdural conformability gate.
 - **Electrode site impedance limit:** Approximate 1 kHz thin-film site impedance is computed inversely to contact area as `Z_kOhm = 45000.0 / (pi * (d / 2)^2)`. Impedance must remain at or below `150.0 kOhm` to stay under the micro-ECoG recording noise floor (at the `50.0 um` default diameter, estimated impedance is `22.92 kOhm`).
 - **High-gamma spatial Nyquist sampling:** Because cortical high-gamma (`70-150 Hz`) activity has a spatial correlation length of `1-2 mm`, center-to-center `site_pitch_um` must remain at or below `1000.0 um` (`1.0 mm`) to pass `high_gamma_nyquist_ok`.
-- **Fail-closed governance and regulatory pathway:** Any parameter violation trips `bci-physics-fail-closed`, enqueues a high-severity item in `HitlQueue`, and logs a SHA-256 record to `AuditLedger`. Regulatory planning targets a phased `Class II 510(k)` intraoperative clearance (single-operation use, removed before closing) followed by a `Class III 21 CFR 812 IDE` for chronic implants, tracked against `ISO 10993-1` and `IEC 62304 Class C`.
+- **Hard-stop governance and regulatory pathway:** Any parameter violation trips `bci-physics-fail-closed`, enqueues a high-severity item in `HitlQueue`, and logs a SHA-256 record to `AuditLedger`. Regulatory planning targets a phased `Class II 510(k)` intraoperative clearance (single-operation use, removed before closing) followed by a `Class III 21 CFR 812 IDE` for chronic implants, tracked against `ISO 10993-1` and `IEC 62304 Class C`.
 
 ## 3. Where current research stands and what still blocks clinical adoption
 

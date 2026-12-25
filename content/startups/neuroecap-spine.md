@@ -5,7 +5,7 @@
 > **Primary API Endpoint:** `POST /api/ecap/verify`
 > **Live Path:** `/p/neuroecap-spine/`
 
-## 1. Deep five-whys behind fast blanking recovery and closed-loop spinal or sacral timing
+## 1. Step-by-step questions behind fast blanking recovery and closed-loop spinal or sacral timing
 
 - **Why 1 — Why do traditional spinal cord stimulators deliver painful shocks when a patient coughs, bends, or lies down?**
   In the spinal canal, the spinal cord shifts several millimeters closer to or farther from the implanted epidural electrode lead as posture changes. An open-loop stimulator keeps sending the same electrical pulse amplitude regardless of distance, so when the cord moves closer to the lead, the nerve receives an uncomfortably strong jolt; when it moves farther away, pain relief drops out.
@@ -47,4 +47,4 @@ Neuromodulation firmware engineers frequently tune amplifier blanking windows on
 - **Microsecond (µs) / Millisecond (ms):** One millionth of a second (`µs`) and one thousandth of a second (`ms`).
 - **S3 (Third Sacral Nerve):** A nerve root at the base of the spine that carries signals controlling bladder contraction and pelvic floor function.
 - **SCS (Spinal Cord Stimulation):** Electrical pulsing of the dorsal spinal cord to reduce chronic neuropathic pain.
-- **SHA-256 receipt:** A 64-character cryptographic fingerprint computed from a run's inputs and verdict.
+- **SHA-256 receipt:** A 64-character tamper-proof fingerprint computed from a run's inputs and verdict.

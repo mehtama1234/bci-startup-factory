@@ -1,4 +1,4 @@
-# Cortical Labs (`cortical-labs`) — First-Principles Peer Profile & Benchmark
+# Cortical Labs (`cortical-labs`) — Ground-Up Peer Profile & Benchmark
 
 > **Category:** Infrastructure
 > **Modality:** Biological Wetware Computing (Living Neuron Multi-Electrode Array)
@@ -6,7 +6,7 @@
 > **Current Stage:** Shipping CL1 code-deployable biological computers and remote Cortical Cloud access; deployed a 20-unit CL1 biological data center prototype at NUS Medicine (August 2026) alongside Melbourne deployments.
 > **Peer Briefing Deck:** `docs/decks/cortical-labs.html`
 
-## 1. Deep five-whys analysis of Cortical Labs' living-neuron CL1 hardware and non-clinical market wedge
+## 1. Step-by-step questions analysis of Cortical Labs' living-neuron CL1 hardware and non-clinical market wedge
 
 - **Why 1 — What exact scientific and pharma problem is Cortical Labs solving?** Drug discovery teams testing neurological compounds and researchers studying adaptive learning lack standardized, programmable benchtop hardware that runs closed-loop software directly on living human neural networks. Animal brain studies fail to capture human-specific neuronal receptor biology, while conventional cell-culture dishes cannot deliver automated, millisecond-timed electrical feedback over months.
 - **Why 2 — Why did Cortical Labs build an in-vitro multi-electrode array computer instead of a human brain implant?** Implanting living engineered cells or electronics into a human patient triggers dual FDA medical-device and biologic regulations, open-brain surgical risk, and years of preclinical safety testing. By growing human-derived cortical neurons directly on a planar silicon multi-electrode array (MEA) inside a self-contained desktop chassis (CL1), Cortical Labs gains direct, high-bandwidth electrical read-and-write access to living human neurons with zero surgical risk.

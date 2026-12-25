@@ -1,11 +1,11 @@
 # SpikeLink OS
 
 > **Category:** Hardware Engineering Studio
-> **Summary:** Coupled electrochemical, bioheat, and decoder-drift verification studio for an intracortical typing and speech implant with fail-closed thermal lockouts.
+> **Summary:** Coupled electrochemical, bioheat, and decoder-drift verification studio for an intracortical typing and speech implant with hard-stop thermal lockouts.
 > **Primary API Endpoint:** `POST /api/physics/evaluate` (paired with `POST /api/signals/qc`, `POST /api/decoders/pccp`, `GET /api/regulatory/dhf`, and `GET /api/dataroom.zip`)
 > **Live Path:** /apps/spikelink-os
 
-## 1. Deep five-whys behind fail-closed intracortical typing and speech implants
+## 1. Step-by-step questions behind hard-stop intracortical typing and speech implants
 
 - **Why 1 — Why do people with severe paralysis or advanced ALS still lack fast, reliable communication tools?** Eye-tracking cameras and cheek switches tire out remaining muscles and break down in bright light or as paralysis progresses. Reading motor and speech intent directly from single neurons inside the motor cortex offers much higher communication speed than scalp sensors, which blur signals through the skull.
 - **Why 2 — Why is placing active electronics and microelectrodes directly inside brain tissue physically hazardous?** Every electrical pulse injected into cortex risks driving irreversible chemical reactions at the metal-tissue boundary that corrode the electrode and injure nearby neurons. At the same time, the implanted amplifier chip and wireless link dissipate heat directly into enclosed brain tissue that has limited cooling capacity.

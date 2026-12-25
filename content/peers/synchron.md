@@ -1,4 +1,4 @@
-# Synchron (synchron) — First-Principles Peer Profile & Benchmark
+# Synchron (synchron) — Ground-Up Peer Profile & Benchmark
 
 > **Category:** Implant
 > **Modality:** Endovascular Stent-Electrode BCI
@@ -6,7 +6,7 @@
 > **Current Stage:** Completed 4-patient and 6-patient Australian trial cohorts plus U.S. IDE enrollment; backed by AUD $305M Series D round context including AUD $54M NRFC investment.
 > **Peer Briefing Deck:** `docs/decks/synchron.html`
 
-## 1. Deep five-whys breakdown of why Synchron delivers a stent-electrode through the jugular vein without opening the skull
+## 1. Step-by-step questions breakdown of why Synchron delivers a stent-electrode through the jugular vein without opening the skull
 
 - **Why 1 — What patient problem is Synchron built to solve?** Adults with severe paralysis of both arms and hands caused by ALS, stroke, or spinal cord injury lose the ability to send messages, bank online, or control everyday digital devices. Many eligible patients and physicians avoid open-skull brain surgery because of infection risk, surgical trauma, and hospital recovery time.
 - **Why 2 — Why thread a stent-electrode up a blood vessel instead of opening the skull for cortical needles or surface grids?** A major brain drainage vein called the superior sagittal sinus runs directly adjacent to the motor cortex. Guiding a self-expanding Stentrode scaffold through the jugular vein via standard neuro-interventional catheterization avoids craniotomy completely, trading single-neuron recording detail for a minimally invasive blood-vessel procedure that never punctures brain tissue.
@@ -24,7 +24,7 @@
 - **Open engineering and clinical questions:**
   - **Command bandwidth ceiling:** How many distinct, reliable digital commands per minute can be decoded across a venous wall without penetrating cortex, especially as software moves beyond single-click switch control.
   - **Multi-year venous safety and blood-thinner duration:** How long patients must remain on antiplatelet therapy after stent endothelialization and whether target veins remain patent over five or more years.
-  - **Jugular-to-chest lead durability:** Whether the transvenous wire routed from the brain sinus down the neck to the chest telemetry unit resists mechanical fatigue or erosion during years of head and neck movement.
+  - **Jugular-to-chest lead durability:** Whether the transvenous wire routed from the brain sinus down the neck to the chest live readings unit resists mechanical fatigue or erosion during years of head and neck movement.
   - **Pivotal endpoint and payer alignment:** Which standardized home-independence metrics will satisfy both FDA PMA reviewers and Medicare payers for commercial reimbursement.
 
 ## Plain Definitions for Every Term Used in This Peer Profile

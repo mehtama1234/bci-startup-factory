@@ -5,7 +5,7 @@
 > **Primary API Endpoint:** `POST /api/federate/run`
 > **Live Path:** `/p/neurofederate-data/`
 
-## 1. Deep five-whys on why multi-hospital brain-data consortia stall on patient privacy and enrollment bias
+## 1. Step-by-step questions on why multi-hospital brain-data consortia stall on patient privacy and enrollment bias
 
 - **Why 1 — Why do neural decoders trained at a single hospital perform poorly when deployed at other clinics or on new patients?** Early brain-computer interface trials typically enroll only 5 to 15 participants per medical center, so a decoder trained on one hospital's cohort overfits to that site's recording hardware, surgical placement, and small patient population.
 - **Why 2 — Why cannot six hospitals simply upload all their raw neural recordings into one shared cloud bucket to train a stronger shared model?** Raw brain recordings and linked clinical notes are protected health information under US HIPAA rules and European GDPR rules; legal data-use agreements often prohibit exporting raw patient recordings outside each hospital's firewall.
@@ -25,7 +25,7 @@
 
 ## 3. Where current practice fails and what evidence reviewers require
 
-Multi-center neurotechnology studies frequently spend 12 to 18 months negotiating institution-by-institution data-transfer agreements, only to discover during FDA pre-submission review that their optical or scalp sensors underperform on darker skin tones or that travel-only clinic visits exclude homebound ALS and spinal-cord-injury patients. NeuroFederate Data provides an educational rehearsal of how federated rounds and diversity rules interact, but it is currently a simulation prototype with no real hospital nodes, no real patient data, and no regulator review. Its accuracy curves are built-in mathematical formulas rather than trained neural weights, and its browser screen currently fixes `8` rounds, `dp_epsilon = 2.0`, and two preset enrollment plans rather than ingesting custom hospital trial protocols. Real-world deployment requires executed Business Associate Agreements and Institutional Review Board approvals at each hospital, cryptographic secure aggregation tested against real membership-inference attacks, physical optical phantom and human testing across Fitzpatrick I–VI skin tones, and formal FDA review of the Diversity Action Plan.
+Multi-center neurotechnology studies frequently spend 12 to 18 months negotiating institution-by-institution data-transfer agreements, only to discover during FDA pre-submission review that their optical or scalp sensors underperform on darker skin tones or that travel-only clinic visits exclude homebound ALS and spinal-cord-injury patients. NeuroFederate Data provides an educational rehearsal of how federated rounds and diversity rules interact, but it is currently a simulation prototype with no real hospital nodes, no real patient data, and no regulator review. Its accuracy curves are built-in mathematical formulas rather than trained neural weights, and its browser screen currently fixes `8` rounds, `dp_epsilon = 2.0`, and two preset enrollment plans rather than ingesting custom hospital trial protocols. Real-world deployment requires executed Business Associate Agreements and Institutional Review Board approvals at each hospital, tamper-proof secure aggregation tested against real membership-inference attacks, physical optical phantom and human testing across Fitzpatrick I–VI skin tones, and formal FDA review of the Diversity Action Plan.
 
 ## Plain Definitions for Every Term Used in This Writeup
 
@@ -39,6 +39,6 @@ Multi-center neurotechnology studies frequently spend 12 to 18 months negotiatin
 - **GDPR and HIPAA:** The European Union General Data Protection Regulation and the US Health Insurance Portability and Accountability Act, which strictly govern how patient medical data may be stored and shared.
 - **Institutional Review Board (IRB):** An independent ethics committee that reviews and approves human clinical research studies before enrollment begins.
 - **NFM (Neural Foundation Model):** A large machine-learning model pretrained across diverse brain recordings so it can adapt quickly to new patients and tasks.
-- **SHA-256:** A cryptographic fingerprint function that creates a unique 64-character identifier for each site's replication receipt so any later tampering is immediately visible.
+- **SHA-256:** A tamper-proof fingerprint function that creates a unique 64-character identifier for each site's replication receipt so any later tampering is immediately visible.
 - **SNR (signal-to-noise ratio, in dB):** A logarithmic measure in decibels comparing the strength of the desired brain signal to background electrical or optical noise.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.

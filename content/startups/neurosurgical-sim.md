@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/surgical/rehearse`
 > **Live Path:** `/p/neurosurgical-sim/`
 
-## 1. Deep five-whys: cortical micro-thread implants stall before human trials when robot precision and surgical ergonomics are validated separately
+## 1. Step-by-step questions: cortical micro-thread implants stall before human trials when robot precision and surgical ergonomics are validated separately
 
 - **Why 1:** Teams developing robotic brain-implant inserters often prove sub-millimeter positioning on a rigid plastic block, then encounter cortical bleeding, prolonged operating-room times, or broken leads during formal human cadaver studies.
 - **Why 2:** The living brain surface is covered in fragile pial blood vessels and pulses continuously with every heartbeat and breath, so a rigid needle that lags behind brain motion or indents the surface too deeply can tear a vessel or puncture the dura.
 - **Why 3:** Even when a robot places micro-threads accurately, the full clinical procedure still fails if only the founding surgeon can operate the system, if total surgery exceeds safe anesthesia windows, or if the cranial electronics housing protrudes high enough to erode the overlying scalp.
 - **Why 4:** Regulatory reviewers also require proof that an implant can be removed cleanly if infection or device failure occurs; fragile leads that snap during explantation leave unretrievable fragments in brain tissue.
-- **Why 5:** Combining robotic kinematics limits with multi-surgeon cadaver implantation and explantation rules in one fail-closed gate lets surgical research teams catch tight safety margins before booking expensive formal pre-IDE cadaver labs.
+- **Why 5:** Combining robotic kinematics limits with multi-surgeon cadaver implantation and explantation rules in one hard-stop gate lets surgical research teams catch tight safety margins before booking expensive formal pre-IDE cadaver labs.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroSurgical Sim
 

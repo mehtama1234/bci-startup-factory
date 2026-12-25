@@ -1,4 +1,4 @@
-# Ceribell (`ceribell`) — First-Principles Peer Profile & Benchmark
+# Ceribell (`ceribell`) — Ground-Up Peer Profile & Benchmark
 
 > **Category:** Non-Invasive
 > **Modality:** Point-of-Care Rapid ICU EEG System
@@ -6,7 +6,7 @@
 > **Current Stage:** Commercial acute-care EEG leader with FDA 510(k)-cleared Clarity and ClarityPro seizure detection across pre-term neonates, pediatrics, and adults plus quantitative EEG (qEEG) trends.
 > **Peer Briefing Deck:** `docs/decks/ceribell.html`
 
-## 1. Deep five-whys analysis of Ceribell's 5-minute ICU seizure headband and hospital adoption model
+## 1. Step-by-step questions analysis of Ceribell's 5-minute ICU seizure headband and hospital adoption model
 
 - **Why 1 — What exact patient problem is Ceribell solving?** Critically ill patients in intensive care units (ICUs), neonatal intensive care units (NICUs), and emergency departments frequently suffer silent nonconvulsive seizures or electrographic status epilepticus (ESE) with no visible body shaking. Standard hospital EEG requires a specialist technologist to measure the head and glue 21 wired electrodes, creating multi-hour delays overnight or at community hospitals. Without rapid EEG confirmation, doctors either miss ongoing seizure damage or administer heavy sedatives and intubate patients unnecessarily.
 - **Why 2 — Why did Ceribell choose an 8-channel circumferential headband instead of a full 21-electrode clinical cap?** Conventional 10-20 EEG caps must part hair across the top of the scalp and maintain low skin-electrode impedance across 21 sites, a task that takes 30 to 45 minutes of trained technologist labor. Ceribell places 10 electrodes (forming 8 bipolar channels) in a single-use circumferential headband around the hairline where hair is thinner and contact gel dispenses cleanly with a twist. That mechanical tradeoff lets any bedside nurse start recording in roughly 5 minutes while still covering the lateral frontal, temporal, and occipital regions where most generalized and acute ICU seizures appear.

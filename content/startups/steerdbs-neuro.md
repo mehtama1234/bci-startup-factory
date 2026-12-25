@@ -1,23 +1,23 @@
 # SteerDBS Neuro
 
 > **Category:** Hardware Engineering Studio
-> **Summary:** Directional current-steering verifier and fail-closed programming studio for segmented deep brain stimulation leads that block off-target capsular spillover.
+> **Summary:** Directional current-steering verifier and hard-stop programming studio for segmented deep brain stimulation leads that block off-target capsular spillover.
 > **Primary API Endpoint:** `POST /api/physics/evaluate` (paired with `POST /api/signals/qc`, `POST /api/decoders/pccp`, `GET /api/regulatory/dhf`, and `GET /api/dataroom.zip`)
 > **Live Path:** /apps/steerdbs-neuro
 
-## 1. Deep five-whys behind hard safety lines in directional deep brain stimulation
+## 1. Step-by-step questions behind hard safety lines in directional deep brain stimulation
 
 - **Why 1 — Why do many patients with Parkinson's disease or tremor still experience slurred speech or muscle pulling after deep brain stimulation?** Deep brain stimulation targets small nuclei such as the subthalamic nucleus (STN) or globus pallidus internus (GPi), which sit only one to two millimeters away from the internal capsule, a dense bundle of nerve fibers controlling speech and voluntary muscles. When electrical current spreads evenly in all directions around a cylindrical ring contact, raising amplitude enough to stop tremor often leaks into that neighboring fiber tract.
 - **Why 2 — Why does a segmented directional lead alone not eliminate programming errors in the clinic?** Splitting a ring electrode into directional segments allows current to lean toward the target nucleus and away from the internal capsule, but it multiplies the number of possible contact combinations and fractional current splits. Clinicians under tight appointment schedules must search a large parameter space by trial and error, where small imbalances across independent current sources can shift the active electric field into side-effect zones.
 - **Why 3 — Why are visual guidance maps on today's clinic tablets not sufficient as a hard safety barrier?** Visual overlays estimate the Volume of Tissue Activated (VTA), yet most clinical programmers still allow an operator to push current past the modeled anatomical boundary. If a clinic setting enters the internal capsule or narrows the margin between symptom relief and side effects, the patient discovers the error only when dysarthria or involuntary muscle contractions begin.
-- **Why 4 — Why must a separate hardware cut-off back up the programming tablet?** Software running on a clinician tablet or an implanted controller can encounter memory faults, telemetry corruption, or unintended current imbalance across contacts. An independent hardware cut-off that pauses pulses and alerts the patient's home remote ensures a software fault cannot hold an unsafe stimulation pattern active.
-- **Why 5 — Why does SteerDBS Neuro enforce quantitative VTA overlap, spillover, window, and current-balance gates in software?** Making the anatomical and electrical thresholds explicit and fail-closed lets engineering and clinical teams test every proposed steering configuration against fixed numerical boundaries before a single pulse is delivered, while recording every blocked setting in a signed audit trail for regulatory review.
+- **Why 4 — Why must a separate hardware cut-off back up the programming tablet?** Software running on a clinician tablet or an implanted controller can encounter memory faults, live readings corruption, or unintended current imbalance across contacts. An independent hardware cut-off that pauses pulses and alerts the patient's home remote ensures a software fault cannot hold an unsafe stimulation pattern active.
+- **Why 5 — Why does SteerDBS Neuro enforce quantitative VTA overlap, spillover, window, and current-balance gates in software?** Making the anatomical and electrical thresholds explicit and hard-stop lets engineering and clinical teams test every proposed steering configuration against fixed numerical boundaries before a single pulse is delivered, while recording every blocked setting in a signed audit trail for regulatory review.
 
 ## 2. Exact physical and regulatory limits verified by SteerDBS Neuro
 
 Every request to `POST /api/physics/evaluate` merges caller inputs with default parameters (`segmented_contacts = 8`, `target_vta_overlap_pct = 82.0`, `internal_capsule_spillover_pct = 4.5`, `therapeutic_window_ma = 2.4`, `micc_imbalance_pct = 0.3`). Before evaluating steering physics, the server enforces strict input ranges (`segmented_contacts` integer in `[3, 64]`, percentages in `[0.0, 100.0]`, and `therapeutic_window_ma` in `[0.0, 20.0]`), returning `DIRECTIONAL_DBS_INVALID_INPUT_BLOCK` if any field is invalid.
 
-Valid configurations are checked against four deterministic pass/hold gates in `verify_directional_dbs_steering`:
+Valid configurations are checked against four repeatable pass/hold gates in `verify_directional_dbs_steering`:
 
 - **Target sweet-spot coverage:** `target_vta_overlap_pct` must be at least `70.0%` of the intended STN or GPi motor target. Lower coverage triggers `LOW_TARGET_VTA`.
 - **Internal capsule spillover cap:** `internal_capsule_spillover_pct` must stay at or below `10.0%`. Higher spillover triggers `CAPSULAR_SIDE_EFFECT_RISK` to block settings likely to cause dysarthria or muscle contractions.

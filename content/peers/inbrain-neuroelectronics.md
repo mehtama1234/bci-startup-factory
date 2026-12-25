@@ -6,7 +6,7 @@
 > **Current Stage:** Completed first-in-human graphene cortical brain-mapping recordings during awake brain tumor surgery (University of Manchester / NHS UK, NCT06368310); holds FDA Breakthrough Device designation for Parkinson's network modulation.
 > **Peer Briefing Deck:** `docs/decks/inbrain-neuroelectronics.html`
 
-## 1. Deep five-whys breakdown of why Inbrain Neuroelectronics builds nanoporous graphene electrodes
+## 1. Step-by-step questions breakdown of why Inbrain Neuroelectronics builds nanoporous graphene electrodes
 
 - **Why 1 — What clinical problem is Inbrain Neuroelectronics trying to solve?** Neurosurgeons removing brain tumors near speech or movement areas need crisp surface maps to cut out cancer without leaving the patient unable to speak or move. At the same time, people with Parkinson's disease using conventional deep brain stimulation (DBS) rely on wide metal contacts that deliver broad electrical fields, which can spill into neighboring pathways and trigger speech or movement side effects.
 - **Why 2 — Why do conventional platinum and iridium electrodes hit a physical wall at micron scale?** When engineers shrink standard flat metal contacts to tens of microns to record smaller clusters of neurons, the contact's electrical impedance rises sharply and its safe charge-injection limit drops. Trying to push therapeutic stimulation current through a tiny flat metal pad causes high voltage spikes that split water molecules in brain fluid, corroding the metal and damaging nearby tissue.

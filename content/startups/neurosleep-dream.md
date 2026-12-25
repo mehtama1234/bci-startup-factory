@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/sleep/verify`
 > **Live Path:** /p/neurosleep-dream/
 
-## 1. Deep five-whys behind dual apnea-efficacy and REM-staging checks for sleep neurostimulators
+## 1. Step-by-step questions behind dual apnea-efficacy and REM-staging checks for sleep neurostimulators
 
 - **Why 1 — Why do many patients with obstructive sleep apnea stop using standard mask therapy?** Continuous positive airway pressure masks blow pressurized air all night to keep the throat open, but mask leaks, noise, and claustrophobia lead a large share of patients to abandon treatment. Implanted hypoglossal nerve stimulators offer an internal alternative by gently moving the tongue forward during each breath.
 - **Why 2 — Why must a hypoglossal stimulator pass both a 50% AHI reduction and an under-20 residual ceiling?** Cutting severe sleep apnea in half from `60` breathing stops per hour down to `30` still leaves a patient with severe overnight oxygen drops, whereas dropping from `22` to `18` barely improves baseline sleep. The clinical Sher criteria used in pivotal apnea trials require both at least a `50%` drop and a treated score strictly below `20` events per hour.
 - **Why 3 — Why does poor breath-trigger timing or high overnight duty cycle wake patients up?** If the electrical pulse to cranial nerve XII arrives more than `120` milliseconds after inspiration begins, the airway has already narrowed or collapsed. Conversely, stimulating the tongue muscles for more than `55%` of the night causes muscle fatigue, tongue soreness, and unwanted micro-arousals.
 - **Why 4 — Why must sleep neurostimulators accurately detect REM sleep without disrupting dream architecture?** During rapid eye movement sleep, throat muscles naturally relax the most, making airway collapse worse while vivid dreaming and memory consolidation occur. If an onboard sleep-staging classifier drops below an `F1` score of `0.80`, the device mis-times stimulation and fragments REM sleep below the `85%` preservation target.
-- **Why 5 — Why does checking apnea efficacy and REM staging together prevent incomplete bench evaluations?** Testing airway opening in isolation can hide fragmented dream sleep, submental heating, or heart-rate spikes. Combining both checks in one fail-closed pass/hold screen verifies that breathing improvement does not come at the expense of sleep quality or tissue safety.
+- **Why 5 — Why does checking apnea efficacy and REM staging together prevent incomplete bench evaluations?** Testing airway opening in isolation can hide fragmented dream sleep, submental heating, or heart-rate spikes. Combining both checks in one hard-stop pass/hold screen verifies that breathing improvement does not come at the expense of sleep quality or tissue safety.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroSleep
 
@@ -38,7 +38,7 @@ Sleep-device engineering teams often report average AHI reductions across a pilo
 - **PMA (Premarket Approval):** The FDA's highest-level review pathway required before commercializing a Class III implantable medical device.
 - **Polysomnography:** A full overnight sleep study recording brain waves, eye movement, airflow, oxygen levels, heart rate, and muscle tone.
 - **REM (Rapid Eye Movement) Sleep:** The stage of sleep associated with vivid dreaming, rapid eye movements, and natural relaxation of throat and body muscles.
-- **SHA-256:** A cryptographic hash function that generates a 64-character fingerprint of a run record so later edits can be detected.
+- **SHA-256:** A tamper-proof hash function that generates a 64-character fingerprint of a run record so later edits can be detected.
 - **Sher Criteria:** The clinical success benchmark for sleep-apnea surgery and implants requiring at least a `50%` reduction in AHI and a final treated AHI below `20` events per hour.
 - **SQLite:** A local single-file database used by the server to store verification runs and receipts.
 - **Submental:** The anatomical area directly under the chin where hypoglossal stimulation leads and sensors are positioned.

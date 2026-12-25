@@ -31,7 +31,7 @@
 - **On the slide:** Landscape map plotting 23 active companies by surgical depth and clinical/FDA maturity.
 - **What to say:** Notice the cluster. NeuroPace and Saluda already have commercial FDA approvals in closed-loop stimulation. Synchron, Neuralink, Precision, and Paradromics are pushing hard through human trials. Almost all venture money goes into the probe itself, while verification, cybersecurity, hospital billing, and long-term patient support stay fragmented.
 
-## Slide 06: Six predictable bottlenecks cost strong teams 18 to 36 months of rework
+## Slide 06: Six predictable main blockers cost strong teams 18 to 36 months of rework
 
 - **On the slide:** Months lost when caught late—tissue heating > 2 °C (+14 mo), hermetic seal and battery fade (+18 mo), Day-90 signal drift (+12 mo), FDA 524B security and update rules (+10 mo), hospital billing and committee rejection (+16 mo), and explant liability (+9 mo).
 - **What to say:** None of these six failures are surprises. Teams hit them because hardware engineers, decoder teams, security reviewers, and hospital billing leads check their numbers in separate spreadsheets—and only discover a broken limit after spending millions on animal studies or FDA filings.
@@ -41,10 +41,10 @@
 - **On the slide:** 6-layer patent crowdedness vs. white-space chart paired with the 2.5D four-stage clinical lifecycle (cleanroom → operating room → home desk → explant archive).
 - **What to say:** Look at the patent filings across 27 verified families. Raw electrode materials are 86 out of 100 crowded. Meanwhile, automated thermal-and-power verification, zero-raw-export multi-site learning, focused ultrasound dosing, hospital value-analysis ROI, and funded explant continuity sit at 64 to 74 out of 100 open white space.
 
-## Slide 08: One shared verification platform powering 61 fail-closed products
+## Slide 08: One shared verification platform powering 61 hard-stop products
 
-- **On the slide:** 2.5D modular verification workbench + four proof points (fail-closed math, signed SHA-256 receipts, 6-part automated QA on all 61 products, human + AI agent native).
-- **What to say:** Instead of building one brittle point tool, we built one shared verification platform. Every single one of our 61 products checks real inputs fail-closed—rejecting bad or missing values with HTTP 400—and emits a signed SHA-256 receipt that any regulator, hospital committee, or investor can verify.
+- **On the slide:** 2.5D modular verification workbench + four proof points (hard-stop math, signed SHA-256 receipts, 6-part automated QA on all 61 products, human + AI agent native).
+- **What to say:** Instead of building one brittle point tool, we built one shared verification platform. Every single one of our 61 products checks real inputs hard-stop—rejecting bad or missing values with HTTP 400—and emits a signed SHA-256 receipt that any regulator, hospital committee, or investor can verify.
 
 ## Slide 09: Modular building blocks let us assemble and verify startup #62 in minutes
 
@@ -59,7 +59,7 @@
 ## Slide 11: Eighteen-month execution roadmap governed by strict stop-or-change rules
 
 - **On the slide:** Months 1–3 (10 live buyer sessions per priority tool, 30% pilot bar), Months 4–6 (paid 60-day pilots + self-hosted Docker), Months 7–12 (independent pen-test, SOC 2 Type I, 25+ clinical dataset benchmarks), Months 13–18 (multi-site hospital rollout + top 3 spin-outs).
-- **What to say:** Every step has a measurable stop-or-change rule. If fewer than 3 out of 10 qualified buyers export a signed receipt or request a pilot in 14 days, we fix or narrow the workflow before writing another line of feature code.
+- **What to say:** Every step has a measurable stop-or-change rule. If fewer than 3 out of 10 qualified buyers export a signed receipt or request a pilot in 14 days, we fix or narrow the daily steps before writing another line of feature code.
 
 ## Slide 12: Test the live tools today with your own real numbers
 

@@ -1,17 +1,17 @@
 # NeuroBoardroom VC
 
 > **Category:** Clinical & Operations Software
-> **Summary:** Venture runway, non-dilutive grant leverage, and founder-ownership gate checker that tests whether a brain-computer interface startup's cash will outlast its next FDA milestone.
+> **Summary:** Venture runway, non-dilutive grant use, and founder-ownership gate checker that tests whether a brain-computer interface startup's cash will outlast its next FDA milestone.
 > **Primary API Endpoint:** `POST /api/boardroom/memo`
 > **Live Path:** `/p/neuroboardroom-vc/`
 
-## 1. Deep five-whys on why brain-computer interface startups run out of cash before clearing their next FDA milestone
+## 1. Step-by-step questions on why brain-computer interface startups run out of cash before clearing their next FDA milestone
 
 - **Why 1 — Why do promising brain-computer interface (BCI) companies stall or fold between Seed and Series B even when their device works on the bench?** Class III implantable medical devices require years of pre-clinical animal testing, biocompatibility studies, quality system audits, and FDA review cycles before generating a single dollar of commercial hospital revenue.
 - **Why 2 — Why do standard software startup fundraising schedules fail for implantable neurotechnology teams?** Software companies can raise a bridge round in 60 days on rising user metrics, whereas a BCI startup approaching an Investigational Device Exemption (IDE) submission or first-in-human clinical milestone faces binary regulatory timelines; running low on cash 2 months before FDA clearance forces distressed down-rounds or trial pauses.
 - **Why 3 — Why does relying solely on venture equity destroy founder control before pivotal clinical trials begin?** Because pre-clinical and clinical hardware burns roughly `$0.5M` to `$2.0M` per month over multi-year timelines, financing every dollar with dilutive equity pushes founder ownership below `40%` after Series A, reducing long-term alignment and making later Series B syndicates harder to close.
 - **Why 4 — Why do founders and boards underestimate the required cash buffer past a planned FDA milestone date?** Regulatory review clocks routinely pause for formal FDA deficiency letters, bench re-tests, or Institutional Review Board (IRB) hospital contracting delays; planning cash to end on the exact target milestone month leaves zero margin to absorb a routine 3-month regulatory slip or to fundraise afterward.
-- **Why 5 — Why does NeuroBoardroom VC enforce five simultaneous capital and dilution gates in one fail-closed endpoint?** Checking total runway months, post-milestone buffer months, non-dilutive grant share, post-Series A founder ownership, and burn multiple together on `POST /api/boardroom/memo` surfaces structural cash-and-dilution risk before a board signs off on a financing plan.
+- **Why 5 — Why does NeuroBoardroom VC enforce five simultaneous capital and dilution gates in one hard-stop endpoint?** Checking total runway months, post-milestone buffer months, non-dilutive grant share, post-Series A founder ownership, and burn multiple together on `POST /api/boardroom/memo` surfaces structural cash-and-dilution risk before a board signs off on a financing plan.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroBoardroom VC
 
@@ -46,5 +46,5 @@ Early neurotechnology pitch decks frequently present optimistic cash-out dates w
 - **Non-dilutive grant:** Government or philanthropic research funding (such as NIH or SBIR grants) that provides cash without taking equity ownership in the company.
 - **Runway:** The number of months a startup can continue operating before its bank balance reaches zero at its current monthly net burn.
 - **Series A / Series B:** Sequential rounds of institutional venture capital funding used to finance pre-clinical validation, clinical trials, and commercialization.
-- **SHA-256:** A cryptographic hash function that produces a 64-character fingerprint verifying the exact contents of a saved check or memo.
+- **SHA-256:** A tamper-proof hash function that produces a 64-character fingerprint verifying the exact contents of a saved check or memo.
 - **FDA:** U.S. Food and Drug Administration — the government agency that reviews safety and patient evidence before a medical device can be sold in the United States.

@@ -59,7 +59,7 @@ def _render_course_from_md() -> int:
         img_rel = "../" + m_img.group(1).replace("docs/", "") if m_img else ""
         m_lead = re.search(r"\*\*Core Principle:\*\*\s*(.+)$", txt, re.M)
         lead = m_lead.group(1).strip() if m_lead else ""
-        whys = _extract_bullets(txt, "Deep Five-Whys Analysis")
+        whys = _extract_bullets(txt, "Step-by-step") or _extract_bullets(txt, "Deep Five-Whys Analysis")
         defs = _extract_bullets(txt, "Plain Definitions")
         m_lim = re.search(r"^##\s+Hard Engineering Limit[^\n]*\n+(.+)$", txt, re.M)
         limit_txt = m_lim.group(1).strip() if m_lim else ""
@@ -101,7 +101,7 @@ ul.defs{{padding-left:20px;font-family:system-ui,sans-serif;font-size:14.5px;dis
 </head>
 <body>
 <header>
-  <div><strong>NeuroForge First-Principles Course</strong> &middot; Lecture {idx} of {len(md_files)}</div>
+  <div><strong>NeuroForge Brain-Device Course</strong> &middot; Lecture {idx} of {len(md_files)}</div>
   <nav style="display:flex;flex-wrap:wrap;gap:8px" aria-label="Course navigation">
     <a href="index.html">All 6 Lectures</a>
     <a href="../decks/state-of-bci-2026-keynote.html">12-Slide Keynote</a>
@@ -109,18 +109,18 @@ ul.defs{{padding-left:20px;font-family:system-ui,sans-serif;font-size:14.5px;dis
   </nav>
 </header>
 <main>
-  <div class="kicker">FIRST-PRINCIPLES COURSE &middot; SOURCE: content/course/{_e(mdf.name)}</div>
+  <div class="kicker">BRAIN-DEVICE COURSE &middot; LECTURE {idx} OF {len(md_files)}</div>
   <h1>{_e(title)}</h1>
   <p class="lead">{_e(lead)}</p>
   {f'<figure><img src="{_e(img_rel)}" alt="{_e(title)}"></figure>' if img_rel else ''}
 
-  <h2>1. Deep five-whys breakdown explains the exact physical cause from scratch</h2>
+  <h2>1. Step-by-step questions explaining the physical cause from the ground up</h2>
   <ul class="whys">{why_li}</ul>
 
-  <h2>2. Hard engineering safety limit verified automatically before hardware freeze</h2>
+  <h2>2. Hard engineering safety limit checked automatically before hardware freeze</h2>
   <div class="limit-box">{_md_inline(limit_txt)}</div>
 
-  <h2>3. Plain definitions for every technical and regulatory term used in this lecture</h2>
+  <h2>3. What each technical and regulatory word means in this lecture</h2>
   <ul class="defs">{def_li}</ul>
 
   <nav class="pager" aria-label="Lecture sequence"><span>{prev_link}</span><span>{next_link}</span></nav>
@@ -221,7 +221,7 @@ def _extract_section_text(md_text: str, heading_prefix: str) -> List[str]:
 def _build_fleet_hub_deck_and_paper() -> None:
     mdf = CONTENT / "startups" / "fleet-hub.md"
     txt = mdf.read_text(encoding="utf-8")
-    whys = _extract_bullets(txt, "1. Deep five-whys")
+    whys = _extract_bullets(txt, "1. ")
     limits = _extract_section_text(txt, "2. ")
     research = _extract_section_text(txt, "3. ")
     defs = _extract_bullets(txt, "Plain Definitions")
@@ -257,15 +257,15 @@ ul.limits{{padding-left:20px;display:grid;gap:8px;font-size:15px}}
 <body>
 <header>
   <div><strong>Fleet Hub</strong> &middot; White Paper</div>
-  <nav style="display:flex;flex-wrap:wrap;gap:8px"><a href="/products/fleet-hub/landing">Landing Page</a><a href="../decks/fleet-hub.html">Slide Deck</a><a href="../lean/fleet-hub.html">Lean Brief</a><a href="../research/fleet-hub.html">SOTA Survey</a></nav>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px"><a href="/products/fleet-hub/landing">Landing Page</a><a href="../decks/fleet-hub.html">Slide Deck</a><a href="../lean/fleet-hub.html">Lean Brief</a><a href="../research/fleet-hub.html">Research &amp; Patents</a></nav>
 </header>
 <main>
-  <div class="kicker">PLATFORM CONTROL PLANE &middot; SOURCE: content/startups/fleet-hub.md</div>
-  <h1>Fleet Hub: Unified Health, Receipt Verification, and Metering Across All 61 Startups</h1>
+  <div class="kicker">CENTRAL STATUS HUB &middot; FLEET-HUB</div>
+  <h1>Fleet Hub: Unified Health, Receipt Checks, and Metering Across All 61 Startups</h1>
   <p class="lead">{_e(summary)}</p>
-  <h2>1. Fleet Hub aggregates live health, signed receipts, and usage metering across 61 standalone services</h2>
-  <p>Operating 61 independent brain-computer interface engineering studios and clinical software tools requires one central health, billing, and cryptographic receipt verification hub so operators detect failures immediately and prove audit readiness.</p>
-  <h2>2. Exact engineering and commercial limits verified by Fleet Hub before every release</h2>
+  <h2>1. Fleet Hub tracks live health, signed receipts, and usage across 61 standalone services</h2>
+  <p>Operating 61 independent brain-computer interface engineering studios and clinical software tools requires one central health, billing, and tamper-proof receipt hub so operators spot failures immediately and prove audit readiness.</p>
+  <h2>2. Exact engineering and commercial limits checked by Fleet Hub before every release</h2>
   <div class="card"><ul class="limits">{limits_html}</ul></div>
   <h2>3. Current industry state and remaining barriers to multi-product clinical fleet operations</h2>
   <div class="card">{research_html}</div>
@@ -292,20 +292,20 @@ ul.limits{{padding-left:20px;display:grid;gap:8px;font-size:15px}}
 </head>
 <body>
 <header class="hk-appbar" style="position:sticky;top:0;z-index:40;background:#2a1f19;color:#fbf8f2;padding:10px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
-  <div style="font:700 14px/1.2 system-ui,sans-serif">Fleet Hub &middot; Platform Control Plane Deck</div>
-  <nav style="display:flex;gap:8px;font:600 13px/1 system-ui,sans-serif"><a href="../papers/fleet-hub.html" style="color:#fbf8f2;text-decoration:none;padding:8px 10px;border:1px solid rgba(251,248,242,.3);border-radius:6px">White Paper</a><a href="../lean/fleet-hub.html" style="color:#fbf8f2;text-decoration:none;padding:8px 10px;border:1px solid rgba(251,248,242,.3);border-radius:6px">Lean Brief</a><a href="../research/fleet-hub.html" style="color:#fbf8f2;text-decoration:none;padding:8px 10px;border:1px solid rgba(251,248,242,.3);border-radius:6px">SOTA Survey</a></nav>
+  <div style="font:700 14px/1.2 system-ui,sans-serif">Fleet Hub &middot; Central Status Hub Deck</div>
+  <nav style="display:flex;gap:8px;font:600 13px/1 system-ui,sans-serif"><a href="../papers/fleet-hub.html" style="color:#fbf8f2;text-decoration:none;padding:8px 10px;border:1px solid rgba(251,248,242,.3);border-radius:6px">White Paper</a><a href="../lean/fleet-hub.html" style="color:#fbf8f2;text-decoration:none;padding:8px 10px;border:1px solid rgba(251,248,242,.3);border-radius:6px">Lean Brief</a><a href="../research/fleet-hub.html" style="color:#fbf8f2;text-decoration:none;padding:8px 10px;border:1px solid rgba(251,248,242,.3);border-radius:6px">Research &amp; Patents</a></nav>
 </header>
 <main class="hk-deck">
-  <section class="hk-slide hk-slide--title" data-hk-scope data-speaker-note="Introduce Fleet Hub as the single operational control plane monitoring health, usage, and SHA-256 receipts across all 61 NeuroForge products.">
-    <p class="hk-kicker">FLEET-HUB &middot; PLATFORM CONTROL PLANE</p>
-    <h1 class="hk-slide__head">Fleet Hub: One Control Plane for 61 Verified NeuroForge Services</h1>
+  <section class="hk-slide hk-slide--title" data-hk-scope data-speaker-note="Introduce Fleet Hub as the central status board tracking health, usage, and signed SHA-256 receipts across all 61 NeuroForge products.">
+    <p class="hk-kicker">FLEET-HUB &middot; CENTRAL STATUS HUB</p>
+    <h1 class="hk-slide__head">Fleet Hub: One Central Board for 61 Verified NeuroForge Services</h1>
     <p class="hk-slide__lede">{_e(summary)}</p>
     <p class="hk-slide__foot">Press P for presenter notes and timers.</p>
     <p class="hk-slide__plate">01 <span>/ 04</span></p>
   </section>
-  <section class="hk-slide" data-hk-scope data-speaker-note="Explain the exact fail-closed limits enforced by Fleet Hub on every ARR and fleet telemetry run.">
-    <p class="hk-kicker">VERIFIED LIMITS &middot; SOURCE: content/startups/fleet-hub.md</p>
-    <h2 class="hk-slide__head">Exact operational and financial verification limits enforced fail-closed</h2>
+  <section class="hk-slide" data-hk-scope data-speaker-note="Explain the exact hard limits enforced by Fleet Hub on every revenue and fleet status run.">
+    <p class="hk-kicker">VERIFIED LIMITS &middot; FLEET-HUB</p>
+    <h2 class="hk-slide__head">Exact operational and financial limits checked before every pass</h2>
     <div class="hk-slide__body"><ul style="font-size:14px;display:grid;gap:8px">{limits_html}</ul></div>
     <p class="hk-slide__foot">Live endpoint: <code>POST /api/fleet/simulate-arr</code> on port <code>8300</code>.</p>
     <p class="hk-slide__plate">02 <span>/ 04</span></p>
@@ -334,33 +334,33 @@ def _sync_whitepaper_and_61_surveys_from_md() -> Tuple[bool, int, int, int]:
     field_whys = _extract_bullets(field_md, "1. Brain-computer interfaces")
     field_defs = _extract_bullets(field_md, "Plain Definitions")
     wp_block = (
-        '<h2>7. Deep five-whys root-cause breakdown pulled directly from canonical Markdown source</h2>\n'
+        '<h2>7. Why these brain-device limits happen, explained step by step from the ground up</h2>\n'
         '<ul style="list-style:none;padding:0;display:grid;gap:10px">'
         + "".join(f'<li style="background:#fbf8f2;border:1px solid #d8ccb9;border-left:4px solid #9b4019;border-radius:8px;padding:12px 14px">{w}</li>' for w in field_whys)
         + '</ul>\n'
-        '<h2>8. Plain definitions for every technical and regulatory term used in this white paper</h2>\n'
+        '<h2>8. What each technical and regulatory word means in this white paper</h2>\n'
         '<ul style="font-family:system-ui,sans-serif;font-size:14px;display:grid;gap:6px">'
         + "".join(f"<li>{d}</li>" for d in field_defs)
         + "</ul>"
     )
     wp_ok = _inject_ssot_block(DOCS / "papers" / "state-of-bci-2026-whitepaper.html", "NF_MD_SSOT", wp_block)
 
-    # 2. Sync Deep 5-Whys & Plain Definitions from content/startups/<slug>.md into ALL 61 surveys, 61 papers, and 61 decks
+    # 2. Sync step-by-step Why questions & plain definitions from content/startups/<slug>.md into ALL 61 surveys, 61 papers, and 61 decks
     n_surveys = 0
     n_papers = 0
     n_decks = 0
     for mdf in sorted((CONTENT / "startups").glob("*.md")):
         slug = mdf.stem
         txt = mdf.read_text(encoding="utf-8")
-        whys = _extract_bullets(txt, "1. Deep five-whys")
+        whys = _extract_bullets(txt, "1. ")
         defs = _extract_bullets(txt, "Plain Definitions")
 
         s_block = (
-            '<h2>5. Deep five-whys root-cause analysis pulled directly from canonical Markdown source</h2>\n'
+            '<h2>5. Why this engineering problem happens, explained step by step from the ground up</h2>\n'
             '<ul style="list-style:none;padding:0;display:grid;gap:10px">'
             + "".join(f'<li style="background:#fbf8f2;border:1px solid #d8ccb9;border-left:4px solid #9b4019;border-radius:8px;padding:12px 14px">{w}</li>' for w in whys)
             + '</ul>\n'
-            '<h2>6. Plain definitions for every technical and regulatory term used in this survey</h2>\n'
+            '<h2>6. What each technical and regulatory word means in this survey</h2>\n'
             '<ul style="font-family:system-ui,sans-serif;font-size:14px;display:grid;gap:6px">'
             + "".join(f"<li>{d}</li>" for d in defs)
             + "</ul>"
@@ -369,12 +369,12 @@ def _sync_whitepaper_and_61_surveys_from_md() -> Tuple[bool, int, int, int]:
             n_surveys += 1
 
         p_block = (
-            '<section style="margin-top:32px;padding-top:20px;border-top:1.5px solid #d8ccb9" aria-label="First-principles five whys from canonical Markdown">\n'
-            '<h2>Deep five-whys root-cause analysis pulled directly from canonical Markdown source</h2>\n'
+            '<section style="margin-top:32px;padding-top:20px;border-top:1.5px solid #d8ccb9" aria-label="Step-by-step breakdown">\n'
+            '<h2>Why this engineering problem happens, explained step by step from the ground up</h2>\n'
             '<ul style="list-style:none;padding:0;display:grid;gap:10px">'
             + "".join(f'<li style="background:#fbf8f2;border:1px solid #d8ccb9;border-left:4px solid #9b4019;border-radius:8px;padding:12px 14px">{w}</li>' for w in whys)
             + '</ul>\n'
-            '<h2>Plain definitions for every technical and regulatory term used in this writeup</h2>\n'
+            '<h2>What each technical and regulatory word means in this writeup</h2>\n'
             '<ul style="font-family:system-ui,sans-serif;font-size:14px;display:grid;gap:6px">'
             + "".join(f"<li>{d}</li>" for d in defs)
             + '</ul>\n</section>'
@@ -383,18 +383,18 @@ def _sync_whitepaper_and_61_surveys_from_md() -> Tuple[bool, int, int, int]:
             n_papers += 1
 
         d_block = (
-            '<section class="hk-slide" data-hk-scope data-speaker-note="Walk through the five why-questions from first principles so every reader follows why this problem happens and why our fail-closed check prevents late rework.">\n'
-            '<p class="hk-kicker">FIRST-PRINCIPLES FIVE WHYS &middot; SOURCE: content/startups/' + _e(slug) + '.md</p>\n'
-            '<h2 class="hk-slide__head">Deep five-whys root-cause breakdown and plain definitions for every term</h2>\n'
+            '<section class="hk-slide" data-hk-scope data-speaker-note="Walk through the five why-questions step by step so every reader follows why this problem happens and why our strict safety check prevents late rework.">\n'
+            '<p class="hk-kicker">STEP-BY-STEP CAUSE &amp; PLAIN WORD LIST</p>\n'
+            '<h2 class="hk-slide__head">Why this problem happens step by step and what each word means</h2>\n'
             '<div class="hk-slide__body">\n'
             '<div><ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:13px">'
             + "".join(f"<li>{w}</li>" for w in whys)
             + '</ul></div>\n'
-            '<div><h3>Plain term definitions</h3><ul style="list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:12.5px">'
+            '<div><h3>What each word means</h3><ul style="list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:12.5px">'
             + "".join(f"<li>{d}</li>" for d in defs[:5])
             + '</ul></div>\n'
             '</div>\n'
-            '<p class="hk-slide__foot">Canonical Markdown source: <code>content/startups/' + _e(slug) + '.md</code></p>\n'
+            '<p class="hk-slide__foot">Source notes: <code>content/startups/' + _e(slug) + '.md</code></p>\n'
             '</section>'
         )
         if _inject_ssot_block(DOCS / "decks" / f"{slug}.html", "NF_MD_SSOT", d_block):
@@ -411,23 +411,23 @@ def _sync_23_peer_decks_from_md() -> int:
         if not deck_path.is_file():
             continue
         txt = mdf.read_text(encoding="utf-8")
-        whys = _extract_bullets(txt, "1. Deep five-whys")
+        whys = _extract_bullets(txt, "1. ")
         defs = _extract_bullets(txt, "Plain Definitions")
         peer_block = (
-            '<section class="slide" data-ssot="content/peers/' + _e(slug) + '.md" aria-label="First-principles five whys from canonical Markdown">\n'
+            '<section class="slide" data-ssot="content/peers/' + _e(slug) + '.md" aria-label="Step-by-step cause and word list">\n'
             '  <div>\n'
-            '    <p class="slide-kicker">FIRST-PRINCIPLES FIVE WHYS &middot; SOURCE: content/peers/' + _e(slug) + '.md</p>\n'
-            '    <h2 class="slide-h">Deep five-whys breakdown and plain term definitions</h2>\n'
+            '    <p class="slide-kicker">STEP-BY-STEP CAUSE &middot; PEER PROFILE</p>\n'
+            '    <h2 class="slide-h">Why this approach is hard and what each technical word means</h2>\n'
             '    <div class="pub-grid-2">\n'
             '      <div class="pub-box"><h3>Five why-questions</h3><ul>'
             + "".join(f"<li>{w}</li>" for w in whys)
             + '</ul></div>\n'
-            '      <div class="pub-box"><h3>Plain term definitions</h3><ul>'
+            '      <div class="pub-box"><h3>What each word means</h3><ul>'
             + "".join(f"<li>{d}</li>" for d in defs[:6])
             + '</ul></div>\n'
             '    </div>\n'
             '  </div>\n'
-            '  <div class="slide-foot"><span>Canonical Markdown source: content/peers/' + _e(slug) + '.md</span><span>Peer benchmark</span></div>\n'
+            '  <div class="slide-foot"><span>Source notes: content/peers/' + _e(slug) + '.md</span><span>Peer benchmark</span></div>\n'
             '</section>'
         )
         if _inject_ssot_block(deck_path, "NF_MD_SSOT", peer_block):
@@ -444,24 +444,24 @@ def _sync_15_hardware_landings_from_md() -> int:
             continue
         slug = app_dir.name
         txt = mdf.read_text(encoding="utf-8")
-        whys = _extract_bullets(txt, "1. Deep five-whys")
+        whys = _extract_bullets(txt, "1. ")
         defs = _extract_bullets(txt, "Plain Definitions")
         block = (
-            '<section data-ssot="content/startups/' + _e(slug) + '.md" aria-label="First-principles engineering breakdown" '
+            '<section data-ssot="content/startups/' + _e(slug) + '.md" aria-label="Step-by-step engineering breakdown" '
             'style="max-width:960px;margin:32px auto;padding:24px;background:#fbf8f2;border:1px solid #d8ccb9;border-radius:10px;color:#211a16">\n'
-            '  <p style="margin:0 0 6px;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9b4019">FIRST-PRINCIPLES BREAKDOWN &middot; SOURCE: content/startups/' + _e(slug) + '.md</p>\n'
-            '  <h2 style="margin:0 0 12px;font-size:22px;color:#2a1f19">Five why-questions explaining the physical bottleneck and safety checks</h2>\n'
+            '  <p style="margin:0 0 6px;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9b4019">STEP-BY-STEP CAUSE &amp; SAFETY CHECKS</p>\n'
+            '  <h2 style="margin:0 0 12px;font-size:22px;color:#2a1f19">Five questions explaining the physical problem and our safety checks</h2>\n'
             '  <ul style="list-style:none;padding:0;margin:0 0 18px;display:grid;gap:10px">'
             + "".join(f'<li style="background:#f4ede1;border:1px solid #d8ccb9;border-left:4px solid #9b4019;border-radius:8px;padding:12px 14px;font-size:15px">{w}</li>' for w in whys)
             + '</ul>\n'
-            '  <h3 style="margin:0 0 8px;font-size:16px;color:#2a1f19;font-family:system-ui,sans-serif">Plain definitions for technical terms</h3>\n'
+            '  <h3 style="margin:0 0 8px;font-size:16px;color:#2a1f19;font-family:system-ui,sans-serif">What each technical word means</h3>\n'
             '  <ul style="padding-left:20px;margin:0 0 16px;font-family:system-ui,sans-serif;font-size:14px;display:grid;gap:6px">'
             + "".join(f"<li>{d}</li>" for d in defs[:6])
             + '</ul>\n'
             '  <p style="margin:0;font-family:system-ui,sans-serif;font-size:14px;display:flex;flex-wrap:wrap;gap:14px">'
             f'<a href="/docs/papers/{_e(slug)}.html" style="color:#9b4019;font-weight:700">White paper</a>'
             f'<a href="/docs/decks/{_e(slug)}.html" style="color:#9b4019;font-weight:700">Slide deck</a>'
-            f'<a href="/docs/research/{_e(slug)}.html" style="color:#9b4019;font-weight:700">SOTA &amp; patents</a>'
+            f'<a href="/docs/research/{_e(slug)}.html" style="color:#9b4019;font-weight:700">Research &amp; patents</a>'
             f'<a href="/docs/lean/{_e(slug)}.html" style="color:#9b4019;font-weight:700">Lean canvas</a>'
             '</p>\n'
             '</section>'
@@ -506,7 +506,7 @@ def _render_46_software_landings_from_md() -> int:
                     if s and not s.startswith("#"):
                         summary = s
                         break
-        whys = _extract_bullets(txt, "1. Deep five-whys")
+        whys = _extract_bullets(txt, "1. ")
         limits = _extract_section_text(txt, "2. ")
         research = _extract_section_text(txt, "3. ")
         defs = _extract_bullets(txt, "Plain Definitions")
@@ -552,28 +552,28 @@ footer{{max-width:960px;margin:0 auto;padding:0 18px 40px;font-family:system-ui,
     <a class="cta" href="/">Open live tool</a>
     <a href="/docs/papers/{_e(slug)}.html">White paper</a>
     <a href="/docs/decks/{_e(slug)}.html">Slide deck</a>
-    <a href="/docs/research/{_e(slug)}.html">SOTA &amp; patents</a>
+    <a href="/docs/research/{_e(slug)}.html">Research &amp; patents</a>
     <a href="/docs/lean/{_e(slug)}.html">Lean canvas</a>
   </nav>
 </header>
 <main data-ssot="content/startups/{_e(slug)}.md">
-  <div class="kicker">SOFTWARE PRODUCT &middot; {_e(slug)} &middot; SOURCE: content/startups/{_e(slug)}.md</div>
+  <div class="kicker">SOFTWARE PRODUCT &middot; {_e(slug)}</div>
   <h1>{_e(title)}</h1>
   <p class="lead">{_md_inline(summary)}</p>
   <div class="actions">
-    <a class="primary" href="/">Run live verification tool</a>
+    <a class="primary" href="/">Run live safety check</a>
     <a href="#pilot-intake">Request 60-day pilot</a>
     <a href="/openapi.json">OpenAPI 3.1 spec</a>
     <a href="/llms.txt">Agent llms.txt</a>
   </div>
 
-  <section aria-label="First-principles five whys">
-    <h2>1. Five why-questions explaining the clinical or engineering bottleneck</h2>
+  <section aria-label="Step-by-step why questions">
+    <h2>1. Five questions explaining the medical or engineering problem</h2>
     <ul class="whys">{why_li}</ul>
   </section>
 
-  <section aria-label="Verified safety and compliance limits">
-    <h2>2. Exact engineering, clinical, and regulatory limits verified fail-closed</h2>
+  <section aria-label="Checked safety and compliance limits">
+    <h2>2. Exact engineering, clinical, and regulatory limits checked before pass</h2>
     <div class="card"><ul class="limits">{lim_li}</ul></div>
   </section>
 
@@ -582,8 +582,8 @@ footer{{max-width:960px;margin:0 auto;padding:0 18px 40px;font-family:system-ui,
     <div class="card">{res_p}</div>
   </section>
 
-  <section aria-label="Plain term definitions">
-    <h2>4. Plain definitions for every technical and regulatory term on this page</h2>
+  <section aria-label="What each technical word means">
+    <h2>4. What each technical and regulatory word means on this page</h2>
     <div class="card"><ul class="defs">{def_li}</ul></div>
   </section>
 
@@ -627,7 +627,7 @@ footer{{max-width:960px;margin:0 auto;padding:0 18px 40px;font-family:system-ui,
 }})();
 </script>
 </main>
-<footer>{_e(title)} &middot; NeuroForge OS regulated verification software. Canonical source: <code>content/startups/{_e(slug)}.md</code>.</footer>
+<footer>{_e(title)} &middot; NeuroForge OS regulated verification software. Source notes: <code>content/startups/{_e(slug)}.md</code>.</footer>
 </body>
 </html>
 """
@@ -644,7 +644,7 @@ def _sync_61_lean_briefs_from_md() -> int:
         if not lean_path.is_file():
             continue
         txt = mdf.read_text(encoding="utf-8")
-        whys = _extract_bullets(txt, "1. Deep five-whys")
+        whys = _extract_bullets(txt, "1. ")
         limits = _extract_section_text(txt, "2. ")
         defs = _extract_bullets(txt, "Plain Definitions")
         raw = lean_path.read_text(encoding="utf-8", errors="ignore")
@@ -667,12 +667,12 @@ def _sync_61_lean_briefs_from_md() -> int:
             )
         lean_path.write_text(raw, encoding="utf-8")
         lean_block = (
-            '<section data-ssot="content/startups/' + _e(slug) + '.md" style="margin-top:28px" aria-label="First-principles five whys from canonical Markdown">\n'
-            '  <h2>6. Deep five-whys root-cause breakdown pulled directly from canonical Markdown source</h2>\n'
+            '<section data-ssot="content/startups/' + _e(slug) + '.md" style="margin-top:28px" aria-label="Step-by-step cause and word list">\n'
+            '  <h2>6. Why this engineering problem happens, explained step by step from the ground up</h2>\n'
             '  <ul style="list-style:none;padding:0;display:grid;gap:10px">'
             + "".join(f'<li style="background:#fbf8f2;border:1px solid #d8ccb9;border-left:4px solid #9b4019;border-radius:8px;padding:12px 14px">{w}</li>' for w in whys)
             + '</ul>\n'
-            '  <h2>7. Plain definitions for every technical and regulatory term used in this brief</h2>\n'
+            '  <h2>7. What each technical and regulatory word means in this brief</h2>\n'
             '  <ul style="font-family:system-ui,sans-serif;font-size:14px;display:grid;gap:6px">'
             + "".join(f"<li>{d}</li>" for d in defs)
             + '</ul>\n'
@@ -692,15 +692,15 @@ def _sync_keynote_from_md() -> bool:
     defs = _extract_bullets(txt, "Plain Definitions")
     k_block = (
         '<section class="hk-slide" data-hk-scope data-ssot="content/decks/state-of-bci-2026-keynote.md" '
-        'data-speaker-note="Point listeners to the canonical Markdown script and plain-term definitions backing every slide in this keynote.">\n'
-        '  <p class="hk-kicker">CANONICAL MARKDOWN APPENDIX &middot; SOURCE: content/decks/state-of-bci-2026-keynote.md</p>\n'
-        '  <h2 class="hk-slide__head">Plain definitions for every technical and regulatory term used in this keynote</h2>\n'
+        'data-speaker-note="Point listeners to the full script and word list backing every slide in this keynote.">\n'
+        '  <p class="hk-kicker">WORD LIST APPENDIX &middot; 2026 KEYNOTE</p>\n'
+        '  <h2 class="hk-slide__head">What each technical and regulatory word means in this keynote</h2>\n'
         '  <div class="hk-slide__body">\n'
         '    <ul style="list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:12.5px">'
         + "".join(f'<li style="background:#fbf8f2;border:1px solid #d8ccb9;border-radius:8px;padding:10px 12px">{d}</li>' for d in defs[:10])
         + '</ul>\n'
         '  </div>\n'
-        '  <p class="hk-slide__foot">Canonical Markdown script: <code>content/decks/state-of-bci-2026-keynote.md</code></p>\n'
+        '  <p class="hk-slide__foot">Full keynote script: <code>content/decks/state-of-bci-2026-keynote.md</code></p>\n'
         '</section>'
     )
     return _inject_ssot_block(keynote_path, "NF_MD_SSOT", k_block)

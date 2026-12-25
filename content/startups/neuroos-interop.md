@@ -5,7 +5,7 @@
 > **Primary API Endpoint:** `POST /api/interop/certify`
 > **Live Path:** /p/neuroos-interop/
 
-## 1. Deep five-whys behind cross-platform BCI timing, sandboxing, and offline fallback
+## 1. Step-by-step questions behind cross-platform BCI timing, sandboxing, and offline fallback
 
 - **Why 1 — Why can a paralyzed patient not use one brain implant smoothly across a phone, laptop, and tablet?** Every brain-computer interface startup builds its own proprietary protocol to send decoded cursor clicks or keystrokes. When a patient switches from a Windows desktop to an iOS tablet or virtual-reality headset, the bridge breaks or requires custom accessibility workarounds.
 - **Why 2 — Why does a small timing delay ruin cursor control and typing speed?** Human motor feedback loops rely on tight visual confirmation of intended movement. When end-to-end input delay from decoded neural intent to cursor motion exceeds 15 milliseconds on top of neural decoding windows, users overshoot targets, make repeated corrections, and experience rapid mental fatigue.
@@ -15,7 +15,7 @@
 
 ## 2. Exact limits and pass/hold rules verified by NeuroOS Universal Interop Hub
 
-`POST /api/interop/certify` validates incoming JSON fail-closed (rejecting payloads over 1 MiB, non-finite numbers, invalid types, and control characters in `os_bridge_name`) and sets `interop_certified` to `true` only when zero violations occur:
+`POST /api/interop/certify` validates incoming JSON hard-stop (rejecting payloads over 1 MiB, non-finite numbers, invalid types, and control characters in `os_bridge_name`) and sets `interop_certified` to `true` only when zero violations occur:
 
 - **Lab Streaming Layer clock jitter (`lsl_clock_jitter_ms`):** Must be `<= 1.0` ms across synchronized devices (accepted numeric input `0.0` to `10,000.0` ms).
 - **Human Interface Device input latency (`hid_bridge_latency_ms`):** Must be `<= 15.0` ms from decoded neural intent to native operating-system cursor or switch action (accepted numeric input `0.0` to `100,000.0` ms).
@@ -33,12 +33,12 @@ Most brain-interface software teams measure latency informally on a single devel
 - **BCI (Brain-Computer Interface):** A hardware and software system that translates brain signals into digital control commands such as cursor movement or text entry.
 - **Bluetooth SIG (Special Interest Group):** The industry standards body that qualifies wireless Bluetooth products for compatibility and trademark use.
 - **Clock jitter:** Short-term variation in the timing alignment between two or more digital devices sharing a clock.
-- **Fail-closed:** A software rule where missing, malformed, or out-of-range inputs trigger an error or hold instead of passing.
+- **Hard-stop:** A software rule where missing, malformed, or out-of-range inputs trigger an error or hold instead of passing.
 - **HID (Human Interface Device):** A standard operating-system input class—used by mice, keyboards, and assistive switches—that computers recognize without custom drivers.
 - **IEEE P2731:** A working standard from the Institute of Electrical and Electronics Engineers defining shared data formats and metadata terms for brain-computer interfaces.
 - **Intent token:** A discrete decoded user command, such as "left click" or "select letter A," stripped of the underlying raw brain-wave recording.
 - **LSL (Lab Streaming Layer):** An open-source networking protocol used in neuroscience labs to synchronize time-stamped data streams across multiple sensors and computers.
 - **MFi (Made for iPhone):** Apple's hardware licensing and certification program for external accessories that connect to iOS devices.
-- **SHA-256:** A cryptographic hash function that produces a 64-character fingerprint of a record to detect later tampering.
+- **SHA-256:** A tamper-proof hash function that produces a 64-character fingerprint of a record to detect later tampering.
 - **SQLite:** A local single-file relational database used here to record audit runs and receipts.
 - **Zero-trust sandbox:** A security boundary that denies every third-party application access to sensitive raw data by default and exposes only explicitly permitted outputs.

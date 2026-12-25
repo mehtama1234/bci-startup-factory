@@ -5,7 +5,7 @@
 > **Primary API Endpoint:** `POST /api/neuroinsure-risk/verify`
 > **Live Path:** /p/neuroinsure-risk/
 
-## 1. Deep five-whys behind pre-trial bench-test auditing for implant insurers
+## 1. Step-by-step questions behind pre-trial bench-test auditing for implant insurers
 
 - **Why 1 — Why do clinical trial insurers struggle to underwrite first-in-human brain implant studies?** A single surgical explant or revision operation after an implant failure can cost $150,000 to $500,000 in neurosurgical fees, intensive care stays, and liability claims. Underwriters must judge whether hardware will survive inside the skull before any human patient is enrolled.
 - **Why 2 — Why can insurers not rely on a startup's summary slide deck?** Early-stage implant companies often report headline bench-test pass rates while leaving failed fatigue runs, skipped moisture soaks, or pending magnetic-resonance heating tests buried inside raw engineering spreadsheets. Summary percentages hide incomplete verification.
@@ -15,7 +15,7 @@
 
 ## 2. Exact limits and pass/hold rules verified by NeuroInsure Risk Desk
 
-`POST /api/neuroinsure-risk/verify` accepts four non-negative integer counts (`total_rows`, `passed_rows`, `blocked_rows`, and `unclear_rows`) and evaluates a fail-closed gate:
+`POST /api/neuroinsure-risk/verify` accepts four non-negative integer counts (`total_rows`, `passed_rows`, `blocked_rows`, and `unclear_rows`) and evaluates a hard-stop gate:
 
 - **Strict row conservation:** `passed_rows + blocked_rows + unclear_rows` must exactly equal `total_rows`, with `0 <= count <= 1,000,000` (the browser CSV parser caps pasted logs at `5,000` data rows). Any mismatch, boolean, or non-integer value returns HTTP `400` (`row_counts_mismatch_total`).
 - **Minimum row requirement:** `total_rows` must be `> 0`; empty logs never pass.
@@ -34,10 +34,10 @@ Specialty medical-malpractice and clinical-trial insurers still review pre-clini
 - **Bench test:** Laboratory testing performed on physical hardware components before the device is implanted in animals or humans.
 - **CSV (Comma-Separated Values):** A plain-text table format where each line is one data row and columns are separated by commas.
 - **Explant:** A surgical procedure to remove an implanted medical device from a patient's body.
-- **Fail-closed:** A verification rule that defaults to holding or rejecting a submission whenever data is missing, malformed, or ambiguous.
+- **Hard-stop:** A verification rule that defaults to holding or rejecting a submission whenever data is missing, malformed, or ambiguous.
 - **Hermetic seal:** An airtight enclosure that prevents body fluids from leaking into implant electronics and stops internal materials from leaking out.
 - **HTTP 400:** A web server status code indicating that the client sent an invalid or malformed request.
 - **ISO 17025:** The international standard certifying that a testing laboratory is technically competent and produces valid calibration and test data.
-- **SHA-256:** A cryptographic hash function that generates a 64-character fingerprint of a data record to detect later tampering.
+- **SHA-256:** A tamper-proof hash function that generates a 64-character fingerprint of a data record to detect later tampering.
 - **SQLite:** A local relational database engine stored in a single file, used here to store verification runs and receipts.
 - **Underwriting:** The process by which an insurer evaluates technical and clinical risk to decide whether to cover a trial and at what price.

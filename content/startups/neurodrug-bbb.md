@@ -5,7 +5,7 @@
 > **Primary API Endpoint:** `POST /api/bbb/verify`
 > **Live Path:** `/p/neurodrug-bbb/`
 
-## 1. Deep five-whys behind acoustic window and cavitation gating for brain drug delivery
+## 1. Step-by-step questions behind acoustic window and cavitation gating for brain drug delivery
 
 - **Why 1 — Why do most drugs for brain tumors, Alzheimer's disease, and Parkinson's disease fail to reach therapeutic levels in brain tissue?**
   Blood vessels inside the brain are lined with tightly sealed endothelial cells forming the blood-brain barrier (BBB). This barrier blocks almost all large-molecule drugs and many small-molecule therapies from crossing out of the bloodstream into brain tissue.
@@ -15,7 +15,7 @@
   Skull bone thickness and density vary widely across patients and brain regions, changing how much ultrasound energy actually reaches the target vessel. Teams therefore listen during a short low-power test shot with a passive cavitation detector (PCD) to measure broadband acoustic noise in decibels (dB) above background; rising broadband noise signals that bubbles are collapsing rather than oscillating stably.
 - **Why 4 — Why do pharmaceutical central nervous system (CNS) trials also gate on a companion brain-signal test score?**
   When a drug trial uses scalp electroencephalography (EEG) as a companion diagnostic (CDx) biomarker to select likely responders or confirm target engagement, an inconsistent test with low intraclass correlation (ICC) adds statistical noise that can sink a multi-million-dollar Phase II or Phase III trial.
-- **Why 5 — Why does NeuroDrug BBB enforce a fail-closed check across MI, PCD noise, dose, reclosure time, and optional EEG ICC?**
+- **Why 5 — Why does NeuroDrug BBB enforce a hard-stop check across MI, PCD noise, dose, reclosure time, and optional EEG ICC?**
   `POST /api/bbb/verify` rejects non-finite or out-of-range inputs with HTTP 400, verifies every acoustic and biomarker bound independently of upstream packages so no fail-open regression can pass, lets non-EEG trials set `skip_eeg = true`, and logs a SHA-256 verification receipt.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroDrug BBB
@@ -49,4 +49,4 @@ Clinical research coordinators often transcribe test-shot MI, cavitation noise, 
 - **Microhemorrhage:** Microscopic bleeding from damaged tiny blood vessels in brain tissue.
 - **MRI (Magnetic Resonance Imaging):** A medical imaging scan used to confirm blood-brain barrier opening and check for brain bleeding.
 - **PCD (Passive Cavitation Detector):** An acoustic sensor that listens to sound emitted by oscillating or collapsing microbubbles during ultrasound delivery.
-- **SHA-256 receipt:** A 64-character cryptographic hash of the inputs and verdict stored with each check.
+- **SHA-256 receipt:** A 64-character tamper-proof hash of the inputs and verdict stored with each check.

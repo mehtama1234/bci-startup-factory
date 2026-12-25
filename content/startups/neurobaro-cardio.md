@@ -5,13 +5,13 @@
 > **Primary API Endpoint:** `POST /api/baro/verify`
 > **Live Path:** `/p/neurobaro-cardio/`
 
-## 1. Deep five-whys on why autonomic cardiac stimulators require paired blood pressure and heart rate safety checks
+## 1. Step-by-step questions on why autonomic cardiac stimulators require paired blood pressure and heart rate safety checks
 
 - **Why 1 — Why do patients with drug-resistant hypertension or heart failure receive implanted carotid baroreflex or vagus nerve stimulators?** When oral blood pressure and heart failure medications fail to control chronic sympathetic overactivity, electrical pulses delivered to neck pressure receptors (carotid baroreceptors) or the vagus nerve can directly lower vascular resistance and calm heart workload.
 - **Why 2 — Why can adjusting stimulation intensity to achieve stronger blood pressure reduction become immediately dangerous?** The same autonomic nerve pathways that lower blood pressure also slow the heart's natural pacemaker; pushing stimulation too hard can drop systolic blood pressure sharply enough to starve the brain of blood flow (orthostatic syncope) or slow the heart into severe bradycardia.
 - **Why 3 — Why is checking blood pressure drop in isolation insufficient when designing combined baroreflex and vagus nerve therapy?** Carotid baroreflex activation lowers arterial pressure while efferent vagus nerve fibers directly slow sinoatrial node firing; a setting that looks acceptable on systolic blood pressure drop alone can still drive the patient's heart rate below a safe perfusion floor, or trigger off-target pain fibers and nerve fatigue.
 - **Why 4 — Why do early bioelectronic engineering teams miss coupled autonomic limits during benchtop development?** Hardware engineers often test pulse generators, nerve cuffs, and closed-loop firmware in separate spreadsheets before animal studies, leaving breathing-phase timing errors, arrhythmia pause interlocks, and minimum heart-rate floors disconnected from the primary stimulation parameter sheet.
-- **Why 5 — Why does NeuroBaro Cardio enforce a combined dual-module pass/hold gate with strict fail-closed validation?** Running both `verify_baroreflex_cardiac_pacing` and `verify_vagus_bioelectronic_therapy` in one atomic API call (`POST /api/baro/verify`) blocks any settings profile that crosses either the systolic drop ceiling or the heart-rate floor, while recording a `SHA-256` receipt for engineering review.
+- **Why 5 — Why does NeuroBaro Cardio enforce a combined dual-module pass/hold gate with strict hard-stop validation?** Running both `verify_baroreflex_cardiac_pacing` and `verify_vagus_bioelectronic_therapy` in one atomic API call (`POST /api/baro/verify`) blocks any settings profile that crosses either the systolic drop ceiling or the heart-rate floor, while recording a `SHA-256` receipt for engineering review.
 
 ## 2. Exact limits and pass/hold rules verified by NeuroBaro Cardio
 
