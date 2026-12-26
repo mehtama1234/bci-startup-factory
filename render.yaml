@@ -1,25 +1,24 @@
 services:
   - type: web
-    name: sense-silicon-bci-os
+    name: neuroforge-bci-platform
     runtime: docker
+    dockerfilePath: ./Dockerfile.gateway
     plan: starter
     healthCheckPath: /api/v1/health
     disk:
-      name: sense-silicon-sqlite
+      name: neuroforge-sqlite-data
       mountPath: /data
-      sizeGB: 1
+      sizeGB: 5
     envVars:
-      - key: NEUROFORGE_PLATFORM_DB
-        value: /data/bci_platform.db
-      - key: NEUROFORGE_RATE_LIMIT_RPM
-        value: "600"
+      - key: PORT
+        value: "8200"
+      - key: SENSE_SILICON_DB_PATH
+        value: /data/sense_silicon_prod.db
       - key: STRIPE_SECRET_KEY
         sync: false
-      - key: STRIPE_PRICE_PRO_TEAM
-        sync: false
-      - key: STRIPE_PRICE_ENTERPRISE
+      - key: STRIPE_WEBHOOK_SECRET
         sync: false
       - key: RESEND_API_KEY
         sync: false
-      - key: PILOT_NOTIFY_EMAIL
-        sync: false
+      - key: JWT_SECRET
+        generateValue: true

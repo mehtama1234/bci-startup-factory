@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "slug": "phantom-nerve-block",
+  "name": "PhantomNerve Block",
+  "problem": "High-frequency nerve-blocking implants for post-amputation limb pain risk nerve warming or muscle spasms if carrier frequency drops below 5 kHz or cuff heating crosses 1.5 C.",
+  "endpoint": "/api/phantom_nerve_block/verify",
+  "port": 8384,
+  "annual_price": 60000,
+  "gates": [
+    {
+      "key": "carrier_freq_khz",
+      "label": "High-frequency block floor",
+      "op": "ge",
+      "limit": 5.0,
+      "min": 0.5,
+      "max": 30.0,
+      "unit": "kHz",
+      "pass_val": 10.0,
+      "fail_val": 2.2
+    },
+    {
+      "key": "relief_onset_min",
+      "label": "Pain-flare relief onset cap",
+      "op": "le",
+      "limit": 30.0,
+      "min": 1.0,
+      "max": 180.0,
+      "unit": "min",
+      "pass_val": 14.0,
+      "fail_val": 68.0
+    },
+    {
+      "key": "cuff_warming_c",
+      "label": "Local nerve-cuff warming cap",
+      "op": "le",
+      "limit": 1.5,
+      "min": 0.0,
+      "max": 8.0,
+      "unit": "C",
+      "pass_val": 0.6,
+      "fail_val": 2.9
+    },
+    {
+      "key": "recharge_interval_days",
+      "label": "Wireless recharge interval",
+      "op": "ge",
+      "limit": 7.0,
+      "min": 1.0,
+      "max": 60.0,
+      "unit": "days",
+      "pass_val": 12.0,
+      "fail_val": 2.5
+    }
+  ],
+  "draw_labels": [
+    "10 kHz nerve cuff",
+    ">= 5 kHz block",
+    "Thermal guard",
+    "<= 1.5 C rise",
+    "Fast onset",
+    "<= 30 min calm",
+    "Amputee care",
+    "on-demand relief"
+  ]
+}

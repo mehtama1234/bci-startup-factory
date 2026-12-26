@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "slug": "sleep-apnea-hgns",
+  "name": "SleepApnea HGNS",
+  "problem": "Implanted tongue-nerve sleep-apnea stimulators lose patient adherence or hospital margins if comfort voltage wakes sleepers or surgery runs past 75 minutes.",
+  "endpoint": "/api/sleep_apnea_hgns/verify",
+  "port": 8381,
+  "annual_price": 72000,
+  "gates": [
+    {
+      "key": "ahi_reduction_pct",
+      "label": "Breathing-pause (AHI) drop",
+      "op": "ge",
+      "limit": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "unit": "%",
+      "pass_val": 68.0,
+      "fail_val": 28.0
+    },
+    {
+      "key": "comfort_voltage_v",
+      "label": "Tongue comfort voltage cap",
+      "op": "le",
+      "limit": 2.5,
+      "min": 0.2,
+      "max": 8.0,
+      "unit": "V",
+      "pass_val": 1.6,
+      "fail_val": 4.2
+    },
+    {
+      "key": "nightly_usage_hours",
+      "label": "Nightly patient usage floor",
+      "op": "ge",
+      "limit": 6.0,
+      "min": 0.0,
+      "max": 12.0,
+      "unit": "hr",
+      "pass_val": 6.8,
+      "fail_val": 3.4
+    },
+    {
+      "key": "or_procedure_min",
+      "label": "Outpatient surgery time cap",
+      "op": "le",
+      "limit": 75.0,
+      "min": 15.0,
+      "max": 240.0,
+      "unit": "min",
+      "pass_val": 52.0,
+      "fail_val": 118.0
+    }
+  ],
+  "draw_labels": [
+    "Tongue nerve cuff",
+    "<= 2.5 V comfort",
+    "Airway response",
+    "AHI >= 50% cut",
+    "Outpatient OR",
+    "<= 75 min case",
+    "Sleep surgery",
+    "CPT Category I"
+  ]
+}

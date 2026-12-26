@@ -40,7 +40,17 @@ WAVE12_SLUGS = [
     "optical-helmet-snr",
 ]
 
-ALL_18_SLUGS = WAVE12_SLUGS + CLUSTER8_SLUGS
+WAVE5_SLUGS = [
+    "vagus-inflam-loop",
+    "sleep-apnea-hgns",
+    "baro-heart-reflex",
+    "spine-muscle-restore",
+    "phantom-nerve-block",
+    "bioneuron-dish-qc",
+]
+
+ALL_24_SLUGS = WAVE12_SLUGS + CLUSTER8_SLUGS + WAVE5_SLUGS
+ALL_18_SLUGS = ALL_24_SLUGS
 
 
 def _load_sample_payloads() -> Dict[str, Dict[str, Any]]:
@@ -104,7 +114,14 @@ class NeuroForgeClient:
 
     def run_suite(self, group: str = "cluster8") -> Dict[str, Any]:
         """Run a multi-verifier pre-submission audit suite locally and aggregate pass/fail verdicts."""
-        slugs: List[str] = CLUSTER8_SLUGS if group == "cluster8" else (WAVE12_SLUGS if group == "wave12" else ALL_18_SLUGS)
+        if group == "cluster8":
+            slugs: List[str] = CLUSTER8_SLUGS
+        elif group == "wave12":
+            slugs = WAVE12_SLUGS
+        elif group == "wave5":
+            slugs = WAVE5_SLUGS
+        else:
+            slugs = ALL_24_SLUGS
         results = {}
         passed = 0
         for s in slugs:
@@ -141,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
     p_chk.add_argument("--json", dest="json_file", default="", help="Optional path to input JSON file")
 
     p_suite = sub.add_parser("suite", help="Run a multi-verifier pre-submission audit suite locally")
-    p_suite.add_argument("--group", choices=["cluster8", "wave12", "all"], default="all")
+    p_suite.add_argument("--group", choices=["cluster8", "wave12", "wave5", "all"], default="all")
 
     p_use = sub.add_parser("usage", help="Query hosted NeuroForge organization usage via X-API-Key")
     p_use.add_argument("--url", default="http://127.0.0.1:8200")
@@ -150,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     client = NeuroForgeClient()
     if args.cmd == "list":
-        print(json.dumps({"count": len(SAMPLE_PAYLOADS), "cluster8": CLUSTER8_SLUGS, "wave12": WAVE12_SLUGS}, indent=2))
+        print(json.dumps({"count": len(SAMPLE_PAYLOADS), "cluster8": CLUSTER8_SLUGS, "wave12": WAVE12_SLUGS, "wave5": WAVE5_SLUGS}, indent=2))
         return 0
     if args.cmd == "check":
         payload = json.loads(Path(args.json_file).read_text(encoding="utf-8")) if args.json_file else None
