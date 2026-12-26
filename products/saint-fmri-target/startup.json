@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "slug": "saint-fmri-target",
+  "name": "SAINT fMRI Target",
+  "problem": "Five-day accelerated magnetic depression treatment fails to relieve symptoms or causes scalp pain if functional MRI targeting misses the mood circuit by more than 4 millimeters.",
+  "endpoint": "/api/saint_fmri_target/verify",
+  "port": 8369,
+  "annual_price": 56000,
+  "gates": [
+    {
+      "key": "target_error_mm",
+      "label": "MRI coil-to-target error",
+      "op": "le",
+      "limit": 4.0,
+      "min": 0.0,
+      "max": 25.0,
+      "unit": "mm",
+      "pass_val": 1.8,
+      "fail_val": 8.5
+    },
+    {
+      "key": "inter_session_break_min",
+      "label": "Break between daily sessions",
+      "op": "ge",
+      "limit": 50.0,
+      "min": 5.0,
+      "max": 180.0,
+      "unit": "min",
+      "pass_val": 50.0,
+      "fail_val": 20.0
+    },
+    {
+      "key": "motor_threshold_pct",
+      "label": "Pulse intensity cap (% MT)",
+      "op": "le",
+      "limit": 90.0,
+      "min": 30.0,
+      "max": 140.0,
+      "unit": "%MT",
+      "pass_val": 90.0,
+      "fail_val": 115.0
+    },
+    {
+      "key": "daily_pulses_count",
+      "label": "Daily magnetic pulse cap",
+      "op": "le",
+      "limit": 18000.0,
+      "min": 600.0,
+      "max": 40000.0,
+      "unit": "pulses",
+      "pass_val": 18000.0,
+      "fail_val": 26000.0
+    }
+  ],
+  "draw_labels": [
+    "Brain fMRI map",
+    "error <= 4 mm",
+    "5-day pulse guard",
+    "<= 18,000/day",
+    "50-min rest lock",
+    "safe spacing",
+    "Outpatient clinic",
+    "not cleared yet"
+  ]
+}

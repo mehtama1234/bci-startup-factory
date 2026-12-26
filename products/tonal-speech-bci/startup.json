@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "slug": "tonal-speech-bci",
+  "name": "TonalSpeech BCI",
+  "problem": "Brain-to-speech decoders built for English fail in Mandarin and other tonal languages when pitch-tone errors scramble word meanings or streaming audio lags past 120 milliseconds.",
+  "endpoint": "/api/tonal_speech_bci/verify",
+  "port": 8372,
+  "annual_price": 64000,
+  "gates": [
+    {
+      "key": "tone_accuracy_pct",
+      "label": "Four-tone classification floor",
+      "op": "ge",
+      "limit": 88.0,
+      "min": 0.0,
+      "max": 100.0,
+      "unit": "%",
+      "pass_val": 93.4,
+      "fail_val": 69.0
+    },
+    {
+      "key": "syllable_error_rate_pct",
+      "label": "Syllable error ceiling",
+      "op": "le",
+      "limit": 15.0,
+      "min": 0.0,
+      "max": 100.0,
+      "unit": "%",
+      "pass_val": 9.2,
+      "fail_val": 28.5
+    },
+    {
+      "key": "audio_stream_lag_ms",
+      "label": "Streaming speech delay cap",
+      "op": "le",
+      "limit": 120.0,
+      "min": 5.0,
+      "max": 600.0,
+      "unit": "ms",
+      "pass_val": 72.0,
+      "fail_val": 210.0
+    },
+    {
+      "key": "cross_day_retention_pct",
+      "label": "Day-7 tone retention floor",
+      "op": "ge",
+      "limit": 85.0,
+      "min": 0.0,
+      "max": 100.0,
+      "unit": "%",
+      "pass_val": 91.0,
+      "fail_val": 64.0
+    }
+  ],
+  "draw_labels": [
+    "Speech cortex grid",
+    "lag <= 120 ms",
+    "Pitch-tone decoder",
+    ">= 88% tones",
+    "Day-7 drift check",
+    ">= 85% kept",
+    "Speech trial",
+    "not cleared yet"
+  ]
+}

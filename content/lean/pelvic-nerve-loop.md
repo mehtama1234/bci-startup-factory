@@ -1,0 +1,23 @@
+# PelvicNerve Loop — Lean Startup Guide: Problems, Solutions & Honest Q&A
+
+> **Core Bet:** Urology device teams can catch wireless heating, lead slippage, and constant-pulse nerve fatigue on the bench before spending millions on pelvic implant animal studies.
+
+## 1. Four recurring hardware failures stall battery-free bladder implants before they ever reach human clinics
+
+- **Problem 1 — Deep pelvic tissue absorbs wireless power and turns it into heat.** When an external belt pad shifts by even a couple of centimeters on a patient's lower back, wireless power efficiency drops sharply and the transmitter ramps up power, warming deep tissue near the nerve.
+- **Solution 1 — Gate every coil design at 20 percent transfer efficiency and a 1.5 degree Celsius ceiling.** PelvicNerve Loop checks bench measurements of power transfer and tissue warming together, flagging any coil geometry that passes energy only by overheating the hip.
+- **Problem 2 — Continuous nerve pulsing drains wearable pads and numbs the bladder reflex.** Open-loop bladder implants fire non-stop around the clock, even when the bladder is nearly empty, which wears down nerve sensitivity and forces patients to recharge wearable pads multiple times a day.
+- **Solution 2 — Enforce a 25 percent active pulsing ceiling tied to bladder pressure.** By verifying that closed-loop sensing keeps active stimulation at or below 25 percent of the day, engineering teams prove their pressure trigger actually cuts electrical dose.
+- **Problem 3 — Everyday sitting and bending pull implanted leads off the nerve root.** Over twelve months of normal movement, poorly anchored leads slide several millimeters away from the sacral nerve, turning gentle bladder relief into painful leg tingling.
+- **Solution 3 — Require twelve-month lead shift to stay at or below 2.0 millimeters.** Checking mechanical anchor tests against a strict 2.0 millimeter limit catches weak fixation tines before a clinic implants a single patient.
+- **Problem 4 — Bench test spreadsheets hide failing edge cases from clinical reviewers.** Hardware teams often test power, heat, pulsing schedule, and lead shift in separate labs, letting a design pass three tests while quietly failing the fourth.
+- **Solution 4 — Run all four physical limits in one signed check per prototype build.** Every test run records all four measurements together with a clear pass or fail record that engineering and quality teams can review side by side.
+
+## 2. Six blunt questions urology founders and investors ask before funding a pelvic nerve implant
+
+- **Q1 — Why would a patient wear an external belt pad instead of getting a standard rechargeable battery implant?** Many older adults and people with thin skin over the upper buttock experience pocket pain or repeat infections around a bulky metal battery pack. A tiny battery-free receiver removes the chest or hip battery pocket completely, provided the wearable pad is comfortable and easy to position.
+- **Q2 — How does the implant know when the bladder is about to spasm?** Research prototypes either read stretch from a tiny pressure sensor on the bladder wall or listen to electrical bursts along the sacral nerve itself. Listening directly to the nerve avoids touching the bladder wall, though reading clean nerve bursts in real life is still much harder than reading a direct pressure gauge.
+- **Q3 — Is PelvicNerve Loop already cleared by the FDA for use in patients?** No. PelvicNerve Loop is a bench verification software tool for device engineers, not an approved medical implant. Any physical implant built with it must still complete full animal safety studies, human clinical trials, and FDA review.
+- **Q4 — What happens if a patient gains weight or sleeps on their stomach?** Extra body fat increases the distance between the external pad and the deep pelvic receiver, which can cut wireless power efficiency below 20 percent. Device makers must test their coil link across realistic body sizes and sleeping postures rather than only on thin bench models.
+- **Q5 — Can a patient with a battery-free pelvic implant safely get an MRI scan?** Only if the implant uses very small non-magnetic metal parts and passes dedicated MRI heating tests. Long implanted wires can act as antennas inside an MRI scanner and heat surrounding nerves, so shorter wireless designs have a real safety advantage if engineered carefully.
+- **Q6 — Who pays for this software today?** Early urology device startups, university neural engineering labs, and contract testing houses pay for repeatable bench verification before they lock in animal study designs or prepare FDA pre-submission packets.
