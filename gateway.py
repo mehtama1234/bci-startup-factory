@@ -903,15 +903,27 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     return
 
             # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /demo, /org, /intel, /ventures, /fleet, /health)
-            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/")):
+            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/")):
                 from packages import bci_platform_store as _pstore
                 tok = (self.headers.get("X-Session-Token") or "").strip()
+                if not tok:
+                    auth_hdr = (self.headers.get("Authorization") or "").strip()
+                    if auth_hdr.lower().startswith("bearer "):
+                        tok = auth_hdr[7:].strip()
                 if not tok:
                     ck = self.headers.get("Cookie") or ""
                     for seg in ck.split(";"):
                         if seg.strip().startswith("sense_token="):
                             tok = seg.strip()[len("sense_token="):]
                             break
+                api_key_hdr = (self.headers.get("X-API-Key") or "").strip()
+                def _resolve_actor():
+                    u0 = _pstore.get_session_user(tok)
+                    if u0:
+                        return u0
+                    if api_key_hdr:
+                        return _pstore.verify_api_key(api_key_hdr, endpoint=path)
+                    return None
 
                 if method == "GET" and path == "/api/v1/health":
                     self._send_json(200, _pstore.health_summary())
@@ -1084,6 +1096,30 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         body_dict.get("use_case", ""),
                     )
                     self._send_json(200 if res.get("ok") else 400, res)
+                    return
+                if method == "GET" and path == "/api/v1/keys":
+                    res = _pstore.list_api_keys(_resolve_actor())
+                    self._send_json(200 if res.get("ok") else res.get("status", 401), res)
+                    return
+                if method == "POST" and path == "/api/v1/keys":
+                    res = _pstore.create_api_key(_resolve_actor(), body_dict.get("label", "CI / SDK Key"))
+                    self._send_json(200 if res.get("ok") else res.get("status", 401), res)
+                    return
+                if method == "POST" and path.startswith("/api/v1/keys/") and path.endswith("/revoke"):
+                    kid = path[len("/api/v1/keys/"):-len("/revoke")].strip("/")
+                    res = _pstore.revoke_api_key(_resolve_actor(), kid)
+                    self._send_json(200 if res.get("ok") else res.get("status", 400), res)
+                    return
+                if method == "GET" and path == "/api/v1/usage/summary":
+                    res = _pstore.get_usage_summary(_resolve_actor())
+                    self._send_json(200 if res.get("ok") else res.get("status", 401), res)
+                    return
+                if method == "GET" and path == "/api/v1/exports/diligence.csv":
+                    st_code, csv_text = _pstore.export_diligence_csv(_resolve_actor())
+                    if st_code != 200:
+                        self._send_json(st_code, {"ok": False, "error": "Sign in or pass X-API-Key to export diligence CSV."})
+                        return
+                    self._send_bytes(200, csv_text.encode("utf-8"), "text/csv; charset=utf-8", {"Content-Disposition": 'attachment; filename="neuroforge-diligence-runs.csv"'})
                     return
 
             # NeuroForge OS v4.0 Modular /api/v1/* Production Router (JWT, RBAC, Tenant Isolation, Metering)

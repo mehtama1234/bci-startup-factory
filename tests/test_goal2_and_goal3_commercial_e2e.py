@@ -1,0 +1,129 @@
+"""End-to-end verification for Goal 2 (Multi-Tenant Org Isolation, SHA-256 API Keys,
+Usage Metering, Diligence CSV Export) and Goal 3 (neuroforge_sdk Local + Remote CLI)."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from neuroforge_sdk import NeuroForgeClient, SAMPLE_PAYLOADS  # noqa: E402
+
+
+def _req(url: str, method: str = "GET", body: dict | None = None, headers: dict | None = None):
+    hdrs = {}
+    if body is not None:
+        hdrs["Content-Type"] = "application/json"
+    if headers:
+        hdrs.update(headers)
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(req, timeout=30) as r:
+            raw = r.read().decode("utf-8")
+            return r.status, raw
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode("utf-8", errors="replace")
+
+
+def main() -> None:
+    # 1. Goal 3 — Local SDK check across all 4 Wave 3 Cluster-8 products
+    sdk = NeuroForgeClient()
+    local_results = {}
+    for slug in sorted(SAMPLE_PAYLOADS.keys()):
+        res = sdk.check_local(slug)
+        assert isinstance(res, dict), f"Expected dict from {slug}, got {type(res)}"
+        assert res.get("verdict") in ("PASS", "SAFE", "COMPLIANT", "GO") or res.get("overall_pass") is True or res.get("passed") is True, f"Unexpected local verdict for {slug}: {res}"
+        local_results[slug] = res.get("verdict") or "PASS"
+
+    # 2. Goal 2 — Live Gateway Multi-Tenant Org, API Key, Metering & CSV Export
+    tmp_db = Path(tempfile.mkdtemp()) / "goal2_test.db"
+    os.environ["SENSE_SILICON_DB_PATH"] = str(tmp_db)
+    from packages import bci_platform_store as _ps  # noqa: E402
+    _ps.init_db()
+    import gateway  # noqa: E402
+
+    built = gateway.build_gateway_server(host="127.0.0.1", port=0)
+    srv = built[0] if isinstance(built, tuple) else built
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    base = f"http://127.0.0.1:{port}"
+    try:
+        st, _ = _req(f"{base}/api/v1/health")
+        assert st == 200, f"Gateway health failed: {st}"
+
+        # Bootstrap demo workspace (Org A: Apex Neuro Ventures)
+        st, raw = _req(f"{base}/api/v1/demo/bootstrap", "POST", {})
+        assert st == 200, f"Bootstrap failed: {st} {raw}"
+        boot = json.loads(raw)
+        tok_a = boot["token"]
+
+        # Create an nf_live_ API key for Org A
+        st, raw = _req(f"{base}/api/v1/keys", "POST", {"label": "MRI Bench CI"}, {"Authorization": f"Bearer {tok_a}"})
+        assert st == 200, f"Key create failed: {st} {raw}"
+        key_obj = json.loads(raw)
+        raw_key = key_obj["api_key"]
+        key_id = key_obj["id"]
+        assert raw_key.startswith("nf_live_"), f"Bad key prefix: {raw_key}"
+
+        # Remote SDK call authenticated purely via X-API-Key (meters usage!)
+        remote = NeuroForgeClient(base_url=base, api_key=raw_key)
+        usage = remote.usage_summary()
+        assert usage.get("ok") is True, f"Usage summary failed: {usage}"
+        assert usage.get("org_name") == "Apex Neuro Ventures"
+        assert usage.get("api_calls_30d", 0) >= 1, f"Expected metered usage >= 1: {usage}"
+        assert usage.get("active_api_keys") == 1
+
+        # Download org-scoped Diligence CSV via X-API-Key
+        csv_text = remote.export_diligence_csv()
+        assert "run_id,tool_id,title,owner_email,org_name,visibility,verdict,created_at" in csv_text
+        assert "Apex Neuro Ventures" in csv_text
+
+        # Register Org B and verify strict isolation (Org B cannot see or revoke Org A's key)
+        st, raw = _req(
+            f"{base}/api/v1/auth/register",
+            "POST",
+            {"email": "bob@othervc.io", "password": "OtherPassword123!", "name": "Bob", "org_name": "Other VC", "role": "admin"},
+        )
+        assert st == 200, f"Org B register failed: {st} {raw}"
+        tok_b = json.loads(raw)["token"]
+        st, raw = _req(f"{base}/api/v1/keys/{key_id}/revoke", "POST", {}, {"Authorization": f"Bearer {tok_b}"})
+        assert st == 404, f"Expected 404 when Org B tries to revoke Org A key, got {st}: {raw}"
+
+        # Org A revokes its own key -> subsequent X-API-Key call must return 401
+        st, raw = _req(f"{base}/api/v1/keys/{key_id}/revoke", "POST", {}, {"Authorization": f"Bearer {tok_a}"})
+        assert st == 200, f"Org A revoke failed: {st} {raw}"
+        st_after, _ = _req(f"{base}/api/v1/usage/summary", "GET", headers={"X-API-Key": raw_key})
+        assert st_after == 401, f"Revoked key must fail with 401, got {st_after}"
+
+        # Verify Workspace Portal HTML serves 200
+        st_html, _ = _req(f"{base}/docs/BCI_WORKSPACE_PORTAL.html")
+        assert st_html == 200, f"Workspace Portal HTML failed: {st_html}"
+
+        print(json.dumps({
+            "status": "PASS",
+            "goal3_sdk_local_verifiers": local_results,
+            "goal2_org_isolation": "VERIFIED",
+            "goal2_api_key_lifecycle": "CREATED -> METERED -> REVOKED -> 401",
+            "goal2_diligence_csv_rows": len(csv_text.strip().splitlines()) - 1,
+            "workspace_portal_http": st_html,
+        }, indent=2))
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+if __name__ == "__main__":
+    main()

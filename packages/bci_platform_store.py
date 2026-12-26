@@ -109,6 +109,25 @@ def init_db() -> None:
                     detail_json TEXT NOT NULL DEFAULT '{}',
                     created_at REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS org_api_keys (
+                    id TEXT PRIMARY KEY,
+                    org_name TEXT NOT NULL,
+                    owner_email TEXT NOT NULL,
+                    label TEXT NOT NULL,
+                    key_prefix TEXT NOT NULL,
+                    key_hash TEXT UNIQUE NOT NULL,
+                    revoked INTEGER NOT NULL DEFAULT 0,
+                    created_at REAL NOT NULL,
+                    last_used_at REAL NOT NULL DEFAULT 0
+                );
+                CREATE TABLE IF NOT EXISTS api_usage_events (
+                    id TEXT PRIMARY KEY,
+                    org_name TEXT NOT NULL,
+                    key_id TEXT NOT NULL DEFAULT '',
+                    endpoint TEXT NOT NULL,
+                    status_code INTEGER NOT NULL DEFAULT 200,
+                    created_at REAL NOT NULL
+                );
                 """
             )
             cur = conn.execute("SELECT COUNT(*) FROM community_submissions")
@@ -721,6 +740,175 @@ def health_summary() -> Dict[str, Any]:
                 "community_submissions": int(conn.execute("SELECT COUNT(*) FROM community_submissions").fetchone()[0]),
                 "pilot_leads": int(conn.execute("SELECT COUNT(*) FROM pilot_leads").fetchone()[0]),
                 "audit_events": int(conn.execute("SELECT COUNT(*) FROM audit_logs").fetchone()[0]),
+                "api_keys": int(conn.execute("SELECT COUNT(*) FROM org_api_keys WHERE revoked = 0").fetchone()[0]),
             }
+        finally:
+            conn.close()
+
+
+def create_api_key(user: Optional[Dict[str, Any]], label: str = "CI / SDK Key") -> Dict[str, Any]:
+    """Create a SHA-256 hashed nf_live_ API key scoped strictly to the user's organization."""
+    if not user:
+        return {"ok": False, "status": 401, "error": "Sign in to create an organization API key."}
+    clean_label = (label or "CI / SDK Key").strip()[:64] or "CI / SDK Key"
+    raw_key = f"nf_live_{secrets.token_hex(24)}"
+    key_hash = hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
+    key_prefix = f"{raw_key[:14]}..."
+    key_id = f"key_{secrets.token_hex(8)}"
+    now = time.time()
+    init_db()
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            conn.execute(
+                "INSERT INTO org_api_keys (id, org_name, owner_email, label, key_prefix, key_hash, revoked, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, ?)",
+                (key_id, user["org_name"], user["email"], clean_label, key_prefix, key_hash, now),
+            )
+            _log_audit(conn, user["email"], user["org_name"], "apikey.create", key_id, {"label": clean_label})
+            conn.commit()
+        finally:
+            conn.close()
+    return {
+        "ok": True,
+        "id": key_id,
+        "org_name": user["org_name"],
+        "label": clean_label,
+        "key_prefix": key_prefix,
+        "api_key": raw_key,
+        "created_at": round(now, 3),
+    }
+
+
+def list_api_keys(user: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    if not user:
+        return {"ok": False, "status": 401, "error": "Sign in to view organization API keys."}
+    init_db()
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            rows = conn.execute(
+                "SELECT id, org_name, owner_email, label, key_prefix, revoked, created_at, last_used_at FROM org_api_keys WHERE org_name = ? ORDER BY created_at DESC",
+                (user["org_name"],),
+            ).fetchall()
+            return {"ok": True, "org_name": user["org_name"], "keys": [dict(r) for r in rows]}
+        finally:
+            conn.close()
+
+
+def revoke_api_key(user: Optional[Dict[str, Any]], key_id: str) -> Dict[str, Any]:
+    if not user:
+        return {"ok": False, "status": 401, "error": "Sign in to revoke an API key."}
+    init_db()
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            cur = conn.execute(
+                "UPDATE org_api_keys SET revoked = 1 WHERE id = ? AND org_name = ?",
+                (key_id, user["org_name"]),
+            )
+            if cur.rowcount == 0:
+                return {"ok": False, "status": 404, "error": "API key not found in your organization."}
+            _log_audit(conn, user["email"], user["org_name"], "apikey.revoke", key_id, {})
+            conn.commit()
+            return {"ok": True, "id": key_id, "revoked": True}
+        finally:
+            conn.close()
+
+
+def verify_api_key(raw_key: str, endpoint: str = "") -> Optional[Dict[str, Any]]:
+    """Verify an nf_live_ API key and log metered usage for the organization."""
+    k = (raw_key or "").strip()
+    if not k.startswith("nf_live_"):
+        return None
+    key_hash = hashlib.sha256(k.encode("utf-8")).hexdigest()
+    now = time.time()
+    init_db()
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            row = conn.execute(
+                "SELECT id, org_name, owner_email, label FROM org_api_keys WHERE key_hash = ? AND revoked = 0",
+                (key_hash,),
+            ).fetchone()
+            if not row:
+                return None
+            conn.execute("UPDATE org_api_keys SET last_used_at = ? WHERE id = ?", (now, row["id"]))
+            if endpoint:
+                conn.execute(
+                    "INSERT INTO api_usage_events (id, org_name, key_id, endpoint, status_code, created_at) VALUES (?, ?, ?, ?, 200, ?)",
+                    (f"use_{secrets.token_hex(8)}", row["org_name"], row["id"], endpoint[:120], now),
+                )
+            conn.commit()
+            return {"id": row["id"], "email": row["owner_email"], "name": row["label"], "org_name": row["org_name"], "role": "api_key"}
+        finally:
+            conn.close()
+
+
+def get_usage_summary(user: Optional[Dict[str, Any]], monthly_quota: int = 10000) -> Dict[str, Any]:
+    if not user:
+        return {"ok": False, "status": 401, "error": "Sign in to view organization usage."}
+    init_db()
+    cutoff = time.time() - (30 * 86400)
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            api_calls = int(
+                conn.execute(
+                    "SELECT COUNT(*) FROM api_usage_events WHERE org_name = ? AND created_at >= ?",
+                    (user["org_name"], cutoff),
+                ).fetchone()[0]
+            )
+            active_keys = int(
+                conn.execute(
+                    "SELECT COUNT(*) FROM org_api_keys WHERE org_name = ? AND revoked = 0",
+                    (user["org_name"],),
+                ).fetchone()[0]
+            )
+            saved_runs = int(
+                conn.execute(
+                    "SELECT COUNT(*) FROM saved_runs WHERE org_name = ?",
+                    (user["org_name"],),
+                ).fetchone()[0]
+            )
+            return {
+                "ok": True,
+                "org_name": user["org_name"],
+                "api_calls_30d": api_calls,
+                "monthly_quota": monthly_quota,
+                "remaining_quota": max(0, monthly_quota - api_calls),
+                "active_api_keys": active_keys,
+                "org_saved_runs": saved_runs,
+            }
+        finally:
+            conn.close()
+
+
+def export_diligence_csv(user: Optional[Dict[str, Any]]) -> Tuple[int, str]:
+    """Export organization-scoped saved runs and verdicts as a clean CSV diligence sheet."""
+    if not user:
+        return 401, ""
+    init_db()
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            rows = conn.execute(
+                "SELECT id, tool_id, title, owner_email, org_name, is_public, verdict, created_at FROM saved_runs WHERE org_name = ? ORDER BY created_at DESC LIMIT 250",
+                (user["org_name"],),
+            ).fetchall()
+            buf = io.StringIO()
+            w = csv.writer(buf)
+            w.writerow(["run_id", "tool_id", "title", "owner_email", "org_name", "visibility", "verdict", "created_at"])
+            for r in rows:
+                w.writerow([
+                    r["id"],
+                    r["tool_id"],
+                    r["title"],
+                    r["owner_email"],
+                    r["org_name"],
+                    "public" if r["is_public"] else "private_org",
+                    r["verdict"],
+                    round(float(r["created_at"]), 2),
+                ])
+            return 200, buf.getvalue()
         finally:
             conn.close()

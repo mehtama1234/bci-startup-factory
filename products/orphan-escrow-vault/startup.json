@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "slug": "orphan-escrow-vault",
+  "name": "OrphanEscrow Vault",
+  "problem": "When an early brain-implant startup runs out of cash, patients are left with unsupported hardware inside their heads unless open firmware, spare chargers, and maintenance reserves sit in escrow.",
+  "endpoint": "/api/orphan_escrow_vault/verify",
+  "port": 8377,
+  "annual_price": 64000,
+  "gates": [
+    {
+      "key": "escrow_reserve_months",
+      "label": "Funded patient-support reserve",
+      "op": "ge",
+      "limit": 36.0,
+      "min": 0.0,
+      "max": 120.0,
+      "unit": "mo",
+      "pass_val": 48.0,
+      "fail_val": 12.0
+    },
+    {
+      "key": "spare_hardware_ratio",
+      "label": "Spare external charger ratio",
+      "op": "ge",
+      "limit": 1.5,
+      "min": 0.0,
+      "max": 5.0,
+      "unit": "x",
+      "pass_val": 2.0,
+      "fail_val": 0.6
+    },
+    {
+      "key": "firmware_escrow_age_days",
+      "label": "Open firmware escrow freshness",
+      "op": "le",
+      "limit": 30.0,
+      "min": 0.0,
+      "max": 365.0,
+      "unit": "days",
+      "pass_val": 10.0,
+      "fail_val": 95.0
+    },
+    {
+      "key": "restore_drill_pass_pct",
+      "label": "Annual backup restore-drill score",
+      "op": "ge",
+      "limit": 100.0,
+      "min": 0.0,
+      "max": 100.0,
+      "unit": "%",
+      "pass_val": 100.0,
+      "fail_val": 75.0
+    }
+  ],
+  "draw_labels": [
+    "Support reserve",
+    ">= 36 months",
+    "Open escrow vault",
+    "age <= 30 days",
+    "Spare charger stock",
+    ">= 1.5x active",
+    "IRB & patients",
+    "zero orphan risk"
+  ]
+}

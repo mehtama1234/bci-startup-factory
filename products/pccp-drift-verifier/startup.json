@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "slug": "pccp-drift-verifier",
+  "name": "PCCP Drift Verifier",
+  "problem": "Brain-decoder makers wait months for regulatory review on every signal-drift update unless automated checks prove each new model stays inside pre-approved FDA safety bounds.",
+  "endpoint": "/api/pccp_drift_verifier/verify",
+  "port": 8375,
+  "annual_price": 75000,
+  "gates": [
+    {
+      "key": "false_trigger_rate_pct",
+      "label": "Held-out false-trigger rate cap",
+      "op": "le",
+      "limit": 0.5,
+      "min": 0.0,
+      "max": 15.0,
+      "unit": "%",
+      "pass_val": 0.18,
+      "fail_val": 2.4
+    },
+    {
+      "key": "subgroup_accuracy_drop_pct",
+      "label": "Worst-case subgroup drop cap",
+      "op": "le",
+      "limit": 3.0,
+      "min": 0.0,
+      "max": 30.0,
+      "unit": "%",
+      "pass_val": 1.1,
+      "fail_val": 8.5
+    },
+    {
+      "key": "decoder_latency_ms",
+      "label": "Real-time decoder delay cap",
+      "op": "le",
+      "limit": 120.0,
+      "min": 5.0,
+      "max": 500.0,
+      "unit": "ms",
+      "pass_val": 64.0,
+      "fail_val": 195.0
+    },
+    {
+      "key": "charge_density_increase_pct",
+      "label": "Stim charge increase over PCCP",
+      "op": "le",
+      "limit": 0.0,
+      "min": -50.0,
+      "max": 50.0,
+      "unit": "%",
+      "pass_val": 0.0,
+      "fail_val": 8.0
+    }
+  ],
+  "draw_labels": [
+    "Patient replay",
+    "false <= 0.5%",
+    "PCCP safety lock",
+    "0% stim jump",
+    "Subgroup check",
+    "drop <= 3%",
+    "Home update",
+    "pre-checked"
+  ]
+}

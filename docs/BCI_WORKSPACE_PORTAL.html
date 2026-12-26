@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Team Workspace, API Keys &amp; Diligence Exports</title>
+<meta name="description" content="Create a private organization workspace, issue SHA-256 API keys for CI and SDK checks, track monthly usage, and export diligence CSV sheets.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 64px; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 10px; }
+  h2 { font-size:21px; margin:24px 0 10px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--rust); font-weight:700; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; box-shadow:var(--shadow-sheet); }
+  .card.is-rust { border-top:4px solid var(--rust); }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  input { min-height:44px; padding:8px 12px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:14.5px; flex:1 1 180px; }
+  button { min-height:44px; padding:8px 16px; border:1px solid var(--espresso); border-radius:6px; background:var(--espresso); color:var(--on-dark); font-family:var(--font-ui); font-size:14px; font-weight:700; cursor:pointer; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  pre { background:var(--sand); border:1px solid var(--line); border-radius:6px; padding:12px; font-family:var(--font-mono); font-size:12.5px; overflow-x:auto; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Team Workspace &amp; API Portal</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_HEAD_TO_HEAD_V2.html">Compare 162 Companies</a>
+    <a href="research/affinity-diagram-and-fortune500-earnings-2026.html">Affinity Report</a>
+    <a href="BCI_PRICING_PILOT.html">Pilot &amp; Pricing</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">MULTI-TENANT B2B PLATFORM · WORKSPACES, API KEYS &amp; EXPORTS</div>
+  <h1>Private Organization Workspaces, Metered API Keys, and One-Click Diligence Exports</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 16px">Keep every hospital committee review, investor comparison, and FDA safety check isolated to your team. Issue hashed API keys for local CLI or CI pipelines, monitor 30-day usage, and export clean CSV diligence logs.</p>
+
+  <div class="grid">
+    <section class="card is-rust">
+      <h2>1. Launch or Sign Into Your Team Workspace</h2>
+      <p style="font-size:14.5px;color:var(--mute)">Start instantly with a pre-loaded investor demo workspace, or register your own private organization.</p>
+      <div class="row">
+        <button type="button" class="alt" id="btnDemo">One-Click Demo Workspace</button>
+      </div>
+      <div class="row">
+        <input id="inOrg" placeholder="Organization name (e.g. Summit MedTech)" aria-label="Organization name">
+        <input id="inEmail" type="email" placeholder="Work email" aria-label="Work email">
+        <input id="inPass" type="password" placeholder="Password (8+ chars)" aria-label="Password">
+        <button type="button" id="btnReg">Create Team Workspace</button>
+      </div>
+      <pre id="outAuth">Not signed in yet.</pre>
+    </section>
+
+    <section class="card">
+      <h2>2. Organization API Keys (CLI &amp; CI)</h2>
+      <p style="font-size:14.5px;color:var(--mute)">Keys are stored as one-way SHA-256 hashes and shown once on creation. Pass them via <code>X-API-Key</code> or <code>neuroforge-sdk</code>.</p>
+      <div class="row">
+        <input id="inKeyLabel" placeholder="Key label (e.g. MRI Bench CI)" aria-label="API key label">
+        <button type="button" id="btnNewKey">Issue New API Key</button>
+      </div>
+      <pre id="outKeys">Sign in to list or create keys.</pre>
+    </section>
+
+    <section class="card">
+      <h2>3. Metered 30-Day Usage &amp; CSV Diligence Export</h2>
+      <p style="font-size:14.5px;color:var(--mute)">Track organization API quota and export every saved safety run and hospital margin verdict into a spreadsheet.</p>
+      <div class="row">
+        <button type="button" id="btnUsage">Refresh Usage Summary</button>
+        <button type="button" class="alt" id="btnCsv">Download Diligence CSV</button>
+      </div>
+      <pre id="outUsage">Sign in to inspect usage and export.</pre>
+    </section>
+  </div>
+</main>
+<script>
+(function(){
+  var tok = '';
+  function hdrs() {
+    var h = {'Content-Type': 'application/json'};
+    if (tok) h['Authorization'] = 'Bearer ' + tok;
+    return h;
+  }
+  async function refreshAll() {
+    if (!tok) return;
+    var k = await fetch('/api/v1/keys', {headers: hdrs()}).then(function(r){ return r.json(); });
+    document.getElementById('outKeys').textContent = JSON.stringify(k, null, 2);
+    var u = await fetch('/api/v1/usage/summary', {headers: hdrs()}).then(function(r){ return r.json(); });
+    document.getElementById('outUsage').textContent = JSON.stringify(u, null, 2);
+  }
+  document.getElementById('btnDemo').onclick = async function() {
+    var r = await fetch('/api/v1/demo/bootstrap', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'}).then(function(x){ return x.json(); });
+    if (r.token) tok = r.token;
+    document.getElementById('outAuth').textContent = JSON.stringify({org: r.user && r.user.org_name, email: r.user && r.user.email, runs_seeded: r.runs_seeded}, null, 2);
+    refreshAll();
+  };
+  document.getElementById('btnReg').onclick = async function() {
+    var body = {org_name: document.getElementById('inOrg').value, email: document.getElementById('inEmail').value, password: document.getElementById('inPass').value, name: 'Workspace Admin', role: 'admin'};
+    var r = await fetch('/api/v1/auth/register', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}).then(function(x){ return x.json(); });
+    if (r.token) tok = r.token;
+    document.getElementById('outAuth').textContent = JSON.stringify(r, null, 2);
+    refreshAll();
+  };
+  document.getElementById('btnNewKey').onclick = async function() {
+    var r = await fetch('/api/v1/keys', {method:'POST', headers: hdrs(), body: JSON.stringify({label: document.getElementById('inKeyLabel').value || 'CI / SDK Key'})}).then(function(x){ return x.json(); });
+    document.getElementById('outKeys').textContent = JSON.stringify(r, null, 2);
+  };
+  document.getElementById('btnUsage').onclick = refreshAll;
+  document.getElementById('btnCsv').onclick = async function() {
+    if (!tok) return;
+    var txt = await fetch('/api/v1/exports/diligence.csv', {headers: hdrs()}).then(function(r){ return r.text(); });
+    document.getElementById('outUsage').textContent = txt;
+  };
+})();
+</script>
+</body>
+</html>

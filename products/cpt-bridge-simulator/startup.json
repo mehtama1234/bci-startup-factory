@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "slug": "cpt-bridge-simulator",
+  "name": "CPT Bridge Simulator",
+  "problem": "Implant surgeries freeze overnight when temporary insurance billing codes expire or operating-room costs wipe out hospital margins before permanent Category I codes begin.",
+  "endpoint": "/api/cpt_bridge_simulator/verify",
+  "port": 8376,
+  "annual_price": 58000,
+  "gates": [
+    {
+      "key": "hospital_margin_pct",
+      "label": "Hospital procedure margin floor",
+      "op": "ge",
+      "limit": 15.0,
+      "min": 0.0,
+      "max": 80.0,
+      "unit": "%",
+      "pass_val": 24.0,
+      "fail_val": 6.5
+    },
+    {
+      "key": "or_duration_min",
+      "label": "Operating-room time ceiling",
+      "op": "le",
+      "limit": 90.0,
+      "min": 15.0,
+      "max": 300.0,
+      "unit": "min",
+      "pass_val": 62.0,
+      "fail_val": 145.0
+    },
+    {
+      "key": "cpt_bridge_coverage_pct",
+      "label": "CPT bridge center coverage floor",
+      "op": "ge",
+      "limit": 85.0,
+      "min": 0.0,
+      "max": 100.0,
+      "unit": "%",
+      "pass_val": 92.0,
+      "fail_val": 54.0
+    },
+    {
+      "key": "prior_auth_days",
+      "label": "Insurer prior-auth turnaround cap",
+      "op": "le",
+      "limit": 14.0,
+      "min": 1.0,
+      "max": 90.0,
+      "unit": "days",
+      "pass_val": 7.0,
+      "fail_val": 32.0
+    }
+  ],
+  "draw_labels": [
+    "OR cost model",
+    "margin >= 15%",
+    "CPT bridge check",
+    ">= 85% centers",
+    "Prior-auth pace",
+    "<= 14 days",
+    "Hospital CFO",
+    "committee signoff"
+  ]
+}

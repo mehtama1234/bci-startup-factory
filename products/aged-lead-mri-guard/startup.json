@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "slug": "aged-lead-mri-guard",
+  "name": "AgedLead MRI Guard",
+  "problem": "Hospitals turn long-term implant patients away from routine MRI scans because aged, bent, or partially worn wires can heat past safe limits inside scanner radio waves.",
+  "endpoint": "/api/aged_lead_mri_guard/verify",
+  "port": 8374,
+  "annual_price": 68000,
+  "gates": [
+    {
+      "key": "lead_tip_temp_rise_c",
+      "label": "Peak wire-tip MRI heating cap",
+      "op": "le",
+      "limit": 2.0,
+      "min": 0.0,
+      "max": 10.0,
+      "unit": "C",
+      "pass_val": 1.1,
+      "fail_val": 3.8
+    },
+    {
+      "key": "impedance_drift_pct",
+      "label": "Wire impedance drift from baseline",
+      "op": "le",
+      "limit": 20.0,
+      "min": 0.0,
+      "max": 100.0,
+      "unit": "%",
+      "pass_val": 8.5,
+      "fail_val": 38.0
+    },
+    {
+      "key": "mri_b1_rms_ut",
+      "label": "Scanner RF power ceiling (B1+rms)",
+      "op": "le",
+      "limit": 2.0,
+      "min": 0.1,
+      "max": 6.0,
+      "unit": "uT",
+      "pass_val": 1.4,
+      "fail_val": 3.5
+    },
+    {
+      "key": "min_bend_radius_mm",
+      "label": "Minimum wire bend radius on X-ray",
+      "op": "ge",
+      "limit": 4.0,
+      "min": 0.5,
+      "max": 25.0,
+      "unit": "mm",
+      "pass_val": 7.5,
+      "fail_val": 1.8
+    }
+  ],
+  "draw_labels": [
+    "Aged lead X-ray",
+    "bend >= 4 mm",
+    "MRI RF heat cap",
+    "<= 2.0 C rise",
+    "Impedance check",
+    "drift <= 20%",
+    "Hospital MRI",
+    "scan clearance"
+  ]
+}
