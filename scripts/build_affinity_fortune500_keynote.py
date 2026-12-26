@@ -11,12 +11,72 @@ from __future__ import annotations
 import html
 import json
 import re
+import sys
 from pathlib import Path
 from typing import List, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 MD_PATH = ROOT / "content" / "research" / "affinity-diagram-and-fortune500-earnings-2026.md"
 DOCS = ROOT / "docs"
+sys.path.insert(0, str(ROOT / "scripts"))
+from house_drawkit.scene import Scene  # noqa: E402
+
+
+def _fig0_market_layers_25d() -> str:
+    S = Scene(13, gp=False)
+    S.slab(-1.2, -1.2, 11.4, 7.6, 0.45, grid=1.5)
+    z0 = 0.45
+    S.shadow(0.4, 0.5, 9.2, 5.2, 1.0, 1.0)
+
+    # A: Crowded Brain Probes & Sheets
+    S.sub("crowded brain probes")
+    S.box(0.5, 1.0, z0, 2.0, 4.2, 1.8, key=10)
+
+    # B: Peripheral Nerve & Bedside AI Revenue Leaders
+    S.sub("revenue leaders")
+    S.box(3.1, 1.0, z0, 2.0, 4.2, 1.5, key=20)
+
+    # C: Shared Safety, Caregiver, MRI & Billing Layer (ONE rust focus mark)
+    S.sub("shared ops gap")
+    S.box(5.7, 1.0, z0, 2.2, 4.2, 0.9, cls="focus", key=30)
+    S.halo((6.8, 3.1, z0 + 0.9), 2.2)
+
+    # D: Fortune-500 Scale & Permanent Medicare Codes
+    S.sub("fortune 500 scale")
+    S.ghost(8.4, 1.0, z0, 1.6, 4.2, 1.6, key=40)
+
+    S.line((2.5, 3.1, z0 + 0.6), (3.1, 3.1, z0 + 0.6), "ln", key=25)
+    S.line((5.1, 3.1, z0 + 0.6), (5.7, 3.1, z0 + 0.6), "ln", key=25)
+    S.line((7.9, 3.1, z0 + 0.6), (8.4, 3.1, z0 + 0.6), "dash", key=35)
+
+    S.callout((0.5, 1.4, z0 + 1.8), -22, -22, "A", "Crowded hardware", "probes & surface sheets", side="left")
+    S.callout((4.1, 1.2, z0 + 1.5), -6, -34, "B", "Real revenue today", "bedside AI & nerve loops", side="left")
+    S.callout((6.8, 3.1, z0 + 0.9), 0, -44, "C", "The open gap", "safety, setup & billing", state="focus", side="right")
+    S.callout((9.2, 4.8, z0 + 1.6), 16, 20, "D", "Fortune-500 scale", "permanent CPT buyouts", state="notrun", side="right")
+
+    title = "Where investor money piles up versus where real hospital cash and open white space sit"
+    caption = (
+        "A shows crowded open-skull probes and surface sheets; B shows where real margins sit today (bedside AI and peripheral nerves); "
+        "C (in rust) is the thin shared safety, caregiver, MRI, and billing layer almost nobody builds; D shows Fortune-500 acquisition scale."
+    )
+    return S.figure(title, "Teaching picture", 0, caption)
+
+
+def _seven_truths_grid_html() -> str:
+    truths = [
+        ("1. Fast nurse setup beats wire count", "Ceribell hits 87–92% gross margin ($115–117M FY26E) with a disposable ICU headband, while open-skull implants take 10+ years to cross $100M."),
+        ("2. Nerves outside the skull print real cash", "Medtronic (~$2.07B Neuromod), Inspire ($912M FY25), and LivaNova (~$391M/qtr) prove outpatient neck, chest, and spine implants scale faster than skull surgery."),
+        ("3. One billing code moves a billion-dollar firm", "Inspire Medical dipped -7.9% in Q3 2026 during a temporary CPT code handoff ahead of Jan 2028 permanent codes—FDA clearance alone is not enough."),
+        ("4. Fortune-500 giants buy winners, not early risk", "Medtronic ($36.4B), Abbott ($44.3B), and Boston Scientific ($20.1B) let startups survive 8-year human trials first, then acquire proven billing-code leaders."),
+        ("5. A 78-WPM lab paper is 10 years from home", "Home care fails on 10-year saltwater wire survival, under-2-minute morning spouse setup, routine hospital MRI safety, and repeatable community surgery."),
+        ("6. Shared safety & billing ops sit wide open", "Over 60% of startups crowd into 3 hardware races while almost nobody builds the shared MRI, FDA PCCP, caregiver, and billing layer all 85+ teams need."),
+        ("7. Nine high-pain problems have near-zero rivals", "Orphan-implant escrow, caregiver setup, tonal-language drift, dark-hair optical bias, pediatric OPM-MEG, explant labs, FDA PCCP, aged-lead MRI, and CPT math."),
+    ]
+    cards = "".join(
+        f'<div class="kcard{" is-rust" if i in (0, 2, 5, 6) else ""}"><b>{_e(t)}</b><p>{_e(d)}</p></div>'
+        for i, (t, d) in enumerate(truths)
+    )
+    return f'<div class="kgrid">{cards}</div>'
 
 
 def _e(s: str) -> str:
@@ -229,6 +289,8 @@ def main() -> None:
         body = "\n".join(lines[1:]).strip()
         sections.append((head, body))
 
+    fig0 = _fig0_market_layers_25d()
+    truths_html = _seven_truths_grid_html()
     fig1 = _fig1_affinity_clusters_svg()
     fig2 = _fig2_fortune500_margins_svg()
     fig3 = _fig3_whitespace_matrix_svg()
@@ -255,6 +317,7 @@ def main() -> None:
 <link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
 <style>
   body {{ margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.62; }}
@@ -269,6 +332,13 @@ def main() -> None:
   .summary {{ background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:16px 18px; font-size:16px; margin:16px 0 22px; }}
   .nf-chart-card {{ background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px 20px; margin:20px 0 26px; box-shadow:var(--shadow-sheet); }}
   .nf-chart-card svg {{ width:100%; height:auto; display:block; }}
+  .nf-hk-figwrap {{ margin:20px 0 26px; }}
+  .nf-hk-figwrap .hk-stage, .nf-hk-figwrap svg.dk {{ overflow:visible; }}
+  .kgrid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin:16px 0 24px; font-family:var(--font-ui); font-size:14.5px; line-height:1.5; }}
+  .kcard {{ background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; }}
+  .kcard.is-rust {{ border-left:4px solid var(--rust); }}
+  .kcard b {{ display:block; font-family:var(--font-display); font-size:16.5px; color:var(--espresso); margin-bottom:4px; }}
+  .kcard p {{ margin:0; color:var(--ink); }}
   .tbl-wrap {{ overflow-x:auto; margin:16px 0 22px; }}
   table {{ width:100%; border-collapse:collapse; font-family:var(--font-ui); font-size:13.5px; background:var(--card); border:1px solid var(--line); }}
   th, td {{ text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }}
@@ -281,7 +351,7 @@ def main() -> None:
 <header class="bar">
   <div><strong>NeuroForge</strong> &middot; 158-Company Affinity &amp; Fortune-500 Earnings Report</div>
   <nav style="display:flex;flex-wrap:wrap;gap:8px">
-    <a href="../decks/affinity-diagram-and-fortune500-earnings-2026.html">14-Slide Expert Keynote</a>
+    <a href="../decks/affinity-diagram-and-fortune500-earnings-2026.html">16-Slide Expert Keynote</a>
     <a href="../ecosystem/index.html">85 External Companies</a>
     <a href="../BCI_HEAD_TO_HEAD_V2.html">Compare Any 2 of 158</a>
     <a href="../index.html">Home</a>
@@ -291,6 +361,9 @@ def main() -> None:
   <div class="kicker">SME KEYNOTE REPORT · 158 COMPANIES &amp; FY2025–FY2026 10-K FILINGS</div>
   <h1>{_e(h1)}</h1>
   <div class="summary"><strong>Summary:</strong> {_md_inline(summary)}</div>
+  <h2>What This Analysis Tells Us in Seven Plain-Word Truths</h2>
+  {truths_html}
+  <div class="nf-hk-figwrap">{fig0}</div>
   {intro_html}
   {"".join(sec_html_parts)}
 </main>
@@ -307,6 +380,20 @@ def main() -> None:
             "Where 158 Brain-Device Companies Actually Bet, How Public Leaders Make Money, and Nine Problems Nobody Solves",
             "A plain-word affinity map across 85 external companies and 73 built concepts, grounded in audited Medtronic, Abbott, Boston Scientific, LivaNova, Inspire, NeuroPace, and Ceribell filings.",
             "Open with the core contrast: billions pour into eight crowded hardware bets while nine daily hospital, caregiver, and billing hurdles stay wide open.",
+        ),
+        (
+            "std",
+            "EXECUTIVE SUMMARY · WHAT THIS ANALYSIS TELLS US",
+            "Seven plain-word truths that explain where brain-device money actually flows and where the real openings sit",
+            truths_html,
+            "Walk through the seven plain-word truths on one slide so any executive, investor, or clinician grasps the entire market in 90 seconds.",
+        ),
+        (
+            "std",
+            "2.5D MARKET ARCHITECTURE · CAPITAL VS CASH FLOW",
+            "Investor capital piles into open-skull probes while hospital cash flows through bedside AI, peripheral nerves, and open ops",
+            f'<div class="nf-hk-figwrap">{fig0}</div>',
+            "Point left to right across the 2.5D model: A is crowded hardware, B is real revenue today, C in rust is the unbuilt shared safety/setup/billing layer, and D is Fortune-500 scale.",
         ),
         (
             "std",
@@ -471,26 +558,28 @@ def main() -> None:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>158-Company Affinity &amp; Fortune-500 Earnings Keynote (14 Slides)</title>
-<meta name="description" content="Fourteen-slide SME expert keynote covering 158 BCI companies across 8 affinity clusters, FY2025-FY2026 public medtech 10-K earnings, and 9 unsolved white-space problems.">
+<title>158-Company Affinity &amp; Fortune-500 Earnings Keynote (16 Slides)</title>
+<meta name="description" content="Sixteen-slide SME expert keynote covering 158 BCI companies across 8 affinity clusters, 7 plain-word market truths, FY2025-FY2026 public medtech 10-K earnings, and 9 unsolved white-space problems.">
 <link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/deck.css">
 <style>
-  .kgrid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; font-size:14.5px; line-height:1.5; }}
-  .kcard {{ background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; }}
+  .kgrid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(235px,1fr)); gap:10px; font-size:13.5px; line-height:1.45; }}
+  .kcard {{ background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }}
   .kcard.is-rust {{ border-left:4px solid var(--rust); }}
-  .kcard b {{ display:block; font-family:var(--font-display); font-size:16.5px; color:var(--espresso); margin-bottom:4px; }}
+  .kcard b {{ display:block; font-family:var(--font-display); font-size:15.5px; color:var(--espresso); margin-bottom:4px; }}
   .kcard p {{ margin:0; color:var(--ink); }}
   .nf-chart-card {{ background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:14px 16px; margin:4px 0; }}
   .nf-chart-card svg {{ width:100%; height:auto; display:block; max-height:360px; }}
+  .hk-slide .hk-stage, .hk-slide svg.dk {{ overflow:visible; }}
 </style>
 </head>
 <body>
 <header class="hk-appbar" style="position:sticky;top:0;z-index:40;background:#2a1f19;color:#fbf8f2;padding:10px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
-  <div style="font:700 14px/1.2 system-ui,sans-serif">NeuroForge &middot; 158-Company Affinity &amp; Fortune-500 Keynote (14 Slides)</div>
+  <div style="font:700 14px/1.2 system-ui,sans-serif">NeuroForge &middot; 158-Company Affinity &amp; Fortune-500 Keynote (16 Slides)</div>
   <nav style="display:flex;gap:8px;font:600 13px/1 system-ui,sans-serif">
     <a href="../research/affinity-diagram-and-fortune500-earnings-2026.html" style="color:#fbf8f2;text-decoration:none;padding:8px 10px;border:1px solid rgba(251,248,242,.3);border-radius:6px">Full Report</a>
     <a href="../ecosystem/index.html" style="color:#fbf8f2;text-decoration:none;padding:8px 10px;border:1px solid rgba(251,248,242,.3);border-radius:6px">85 Companies</a>
