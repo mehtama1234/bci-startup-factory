@@ -1,10 +1,23 @@
 # NeuroForge OS — Modular Brain-Computer Interface Platform and Venture Factory
 
-## NeuroForge OS Unifies 61 Verified Brain-Interface Products Under One Shared Safety Kernel
+## NeuroForge OS Unifies 85 Verified Brain-Interface Products and 85 External Company Profiles (170 Companies Total)
 
-Starting a company that builds devices to read or stimulate the human brain typically takes 2 to 3 years and $15M to $30M before the team confirms whether its silicon chip stays below the 2.0 °C tissue warming limit, whether another company already owns patents covering the geometry, or whether hospitals will lose money on every procedure under fixed Medicare payment rules. **NeuroForge OS** solves this by putting **61 verified products**—**15 hardware studios** in `apps/` and **46 clinical and operations software tools** in `products/`—behind one unified gateway (`gateway.py`) and one shared safety, data, and compliance core.
+Starting a company that builds devices to read or stimulate the human brain typically takes 7 to 10 years and $50M to $150M before the first commercial dollar arrives. **NeuroForge OS** puts **85 verified products**—**15 hardware studio workbenches** in `apps/` and **70 clinical, safety, billing, and bioelectronic software tools** in `products/` (covering **9 out of 9** neglected white-space problems from our 158-company Affinity & Fortune-500 10-K analysis)—behind one unified multi-tenant gateway (`gateway.py`), one installable Python SDK (`neuroforge-sdk`), and one plain-word research library covering **170 companies** (`85` built + `85` external).
 
-Instead of rebuilding chip thermal limits, electrical charge-balance interlocks, wireless encryption, hospital billing calculators, and Food and Drug Administration (FDA) paperwork 61 separate times, every product draws from **183 indexed domain packages** (`packages/registry.json`, exposing **308 functions**) and a zero-dependency Python 3.12 standard-library runtime.
+Instead of rebuilding chip thermal limits, aged-lead MRI heating checks, automated FDA Predetermined Change Control Plan (PCCP) AI verifiers, hospital CPT billing simulators, and orphan-implant continuity vaults separately, every product draws from **183 indexed domain packages** (`packages/registry.json`, exposing **308 functions**) and a zero-dependency Python 3.12 standard-library runtime.
+
+## Commercial Portals, Keynotes, SDK & One-Click Cloud Deployment
+
+- **North Star Command Center:** `docs/BCI_NORTH_STAR_COMMAND_CENTER.html` — All 9/9 white-space products, 170 companies, and Fortune-500 10-K benchmarks on one screen.
+- **Executive Role Guide:** `docs/BCI_EXECUTIVE_GUIDE.html` — Tailored paths for Hospital CFOs, Founders, VCs/M&A teams, and Ethics Boards (IRBs).
+- **16-Slide Affinity & Fortune-500 Keynote:** `docs/decks/affinity-diagram-and-fortune500-earnings-2026.html` (source: `content/research/affinity-diagram-and-fortune500-earnings-2026.md`).
+- **10-Slide Cluster-8 Commercial Pitch Deck:** `docs/decks/cluster8-commercial-opportunity-2026.html` (source: `content/research/cluster8-commercial-opportunity-2026.md`).
+- **170-Company Head-to-Head Comparator:** `docs/BCI_HEAD_TO_HEAD_V2.html` — Side-by-side diligence with CSV export and Team Workspace save.
+- **24-Verifier Pre-Submission Audit Runner:** `docs/BCI_PRESUB_AUDIT_RUNNER.html` — Run all 24 verifiers live via `POST /api/v1/suite/run`.
+- **Team Workspaces, API Keys & Audit Logs:** `docs/BCI_WORKSPACE_PORTAL.html` — Multi-tenant orgs, SHA-256 `nf_live_` API keys, 30-day usage metering, and CSV exports.
+- **ROI Calculator, Trust Center, API Docs & Clinical Radar:** `docs/BCI_ROI_AND_PILOT_CALCULATOR.html`, `docs/BCI_SECURITY_AND_TRUST_CENTER.html`, `docs/BCI_API_DOCS.html` (`/api/v1/openapi.json` & `/api/v1/agent-card.json`), and `docs/BCI_CLINICAL_TRIALS_AND_PATENTS.html`.
+- **Installable 24-Verifier CLI (`neuroforge-sdk`):** Run `pip install -e .` then `neuroforge suite --group all` offline, or call `POST /api/v1/verify/<slug>` remotely with `X-API-Key`.
+- **One-Click Cloud & Static Deploy:** `Dockerfile.gateway`, `render.yaml`, `fly.toml`, `docs/CLOUD_DEPLOYMENT_GUIDE.md`, and `.github/workflows/deploy-github-pages.yml`.
 
 ## Start With the Canonical Library of 93 First-Principles Markdown Files
 
