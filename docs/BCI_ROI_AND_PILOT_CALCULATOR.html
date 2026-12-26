@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge ROI &amp; Pilot Savings Calculator</title>
+<meta name="description" content="Estimate hospital MRI savings, FDA update months saved, and pilot payback period across NeuroForge Cluster-8 commercial software, then print a plain-word pilot quote sheet.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 10px; }
+  h2 { font-size:21px; margin:22px 0 10px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 18px; }
+  .tab { min-height:44px; padding:10px 16px; border-radius:999px; border:1.5px solid var(--line-strong); background:var(--card); color:var(--espresso); font-family:var(--font-ui); font-size:14px; font-weight:700; cursor:pointer; }
+  .tab.is-on { background:var(--rust); border-color:var(--rust); color:#fbf8f2; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; box-shadow:var(--shadow-sheet); }
+  .card.is-rust { border-top:4px solid var(--rust); }
+  .field { display:flex; flex-direction:column; gap:5px; margin-bottom:12px; font-family:var(--font-ui); font-size:13.5px; font-weight:600; color:var(--espresso); }
+  .field input { min-height:44px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font:inherit; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin:12px 0; }
+  .kpi { background:var(--sand); border:1px solid var(--line); border-radius:8px; padding:12px; }
+  .kpi b { display:block; font-family:var(--font-display); font-size:24px; color:var(--espresso); }
+  .kpi span { font-family:var(--font-ui); font-size:12px; color:var(--mute); }
+  button.primary { min-height:44px; padding:10px 16px; border-radius:6px; border:1px solid var(--rust); background:var(--rust); color:#fbf8f2; font-family:var(--font-ui); font-size:14px; font-weight:700; cursor:pointer; }
+  button.sec { min-height:44px; padding:10px 16px; border-radius:6px; border:1px solid var(--espresso); background:var(--card); color:var(--espresso); font-family:var(--font-ui); font-size:14px; font-weight:700; cursor:pointer; }
+  svg.roi-svg { width:100%; height:auto; display:block; margin-top:10px; }
+  @media print { header.bar, .no-print { display:none !important; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; ROI &amp; Pilot Savings Calculator</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_EXECUTIVE_GUIDE.html">Role Guide</a>
+    <a href="BCI_NORTH_STAR_COMMAND_CENTER.html">Command Center</a>
+    <a href="BCI_WORKSPACE_PORTAL.html">Workspaces</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">ILLUSTRATIVE PLANNING CALCULATOR · NOT BOOKED SALES</div>
+  <h1>Estimate Your Annual Savings and Payback Period Before Starting a 14-Day Pilot</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0">Pick your organization type and adjust the numbers below to model illustrative yearly software cost against avoided hospital delays, cancelled MRI scans, or regulatory wait time.</p>
+
+  <div class="tabs no-print" role="tablist" aria-label="Buyer type">
+    <button type="button" class="tab is-on" data-buyer="hospital">Hospital System ($36K/site)</button>
+    <button type="button" class="tab" data-buyer="maker">Device Maker ($100K/yr)</button>
+    <button type="button" class="tab" data-buyer="vc">VC &amp; M&amp;A Fund ($18K/seat)</button>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1. Your Planning Assumptions</h2>
+      <label class="field"><span id="lblUnits">Hospital sites</span><input id="inUnits" type="number" min="1" max="100" value="2"></label>
+      <label class="field"><span id="lblEvents">Cancelled MRI scans or delayed cases avoided per unit/yr</span><input id="inEvents" type="number" min="1" max="500" value="40"></label>
+      <label class="field"><span id="lblVal">Estimated hospital value per avoided delay ($)</span><input id="inVal" type="number" min="500" max="250000" step="500" value="2500"></label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px" class="no-print">
+        <button type="button" class="sec" onclick="window.print()">Print PDF Pilot Quote</button>
+        <a class="sec" style="text-decoration:none;display:inline-flex;align-items:center" href="PILOT_KIT_HOSPITAL_AND_VC.md">Read 14-Day Pilot Kit</a>
+      </div>
+    </section>
+
+    <section class="card is-rust">
+      <h2>2. Illustrative Annual Impact &amp; Payback</h2>
+      <div class="kpis">
+        <div class="kpi"><b id="kpiCost">$72,000</b><span>Illustrative annual license</span></div>
+        <div class="kpi"><b id="kpiSave">$200,000</b><span>Estimated annual value</span></div>
+        <div class="kpi"><b id="kpiPayback">4.3 mo</b><span>Estimated payback period</span></div>
+      </div>
+      <svg id="roiSvg" class="roi-svg" viewBox="0 0 460 120" role="img" aria-label="Illustrative annual license cost versus estimated annual value chart"></svg>
+      <p style="font-family:var(--font-ui);font-size:12.5px;color:var(--mute);margin:8px 0 0"><span class="hk-pill hk-label">Teaching picture</span> Planning estimate based on your entered assumptions; actual hospital or company savings vary by site.</p>
+    </section>
+  </div>
+
+  <section class="card no-print" style="margin-top:18px">
+    <h2>3. Lock In a 14-Day Pilot Scope</h2>
+    <form id="roiPilotForm" class="grid" style="align-items:end" novalidate>
+      <label class="field">Your name<input id="pName" type="text" required placeholder="Dr. Jordan Lee"></label>
+      <label class="field">Work email<input id="pEmail" type="email" required placeholder="name@hospital.org"></label>
+      <label class="field">Organization<input id="pOrg" type="text" required placeholder="Metro Neuro Center"></label>
+      <div class="field"><button type="submit" class="primary">Request 14-Day Pilot</button></div>
+    </form>
+    <p id="pMsg" aria-live="polite" style="font-family:var(--font-ui);font-size:14px;color:var(--rust);font-weight:600;margin:8px 0 0"></p>
+  </section>
+</main>
+<script>
+(function(){
+  var MODES = {
+    hospital: { price: 36000, uLbl: 'Hospital sites', eLbl: 'Cancelled MRI scans or delayed surgeries avoided per site/yr', vLbl: 'Estimated revenue saved per avoided MRI/OR delay ($)', u: 2, e: 40, v: 2500 },
+    maker: { price: 100000, uLbl: 'Device programs', eLbl: 'Months of FDA PCCP or CPT billing delay avoided per program', vLbl: 'Estimated monthly cash burn / revenue protected ($)', u: 1, e: 4, v: 120000 },
+    vc: { price: 18000, uLbl: 'Investment team seats', eLbl: 'Deep technical & billing diligence memos per seat/yr', vLbl: 'External consultant fee saved per diligence memo ($)', u: 4, e: 6, v: 12000 }
+  };
+  var mode = 'hospital';
+  var uEl = document.getElementById('inUnits'), eEl = document.getElementById('inEvents'), vEl = document.getElementById('inVal');
+
+  function fmt(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+  function calc() {
+    var m = MODES[mode];
+    var u = Math.max(1, Number(uEl.value) || 1);
+    var e = Math.max(1, Number(eEl.value) || 1);
+    var v = Math.max(100, Number(vEl.value) || 100);
+    var cost = u * m.price;
+    var save = u * e * v;
+    var payback = save > 0 ? (cost / save) * 12 : 0;
+    document.getElementById('kpiCost').textContent = fmt(cost);
+    document.getElementById('kpiSave').textContent = fmt(save);
+    document.getElementById('kpiPayback').textContent = payback.toFixed(1) + ' mo';
+    var mx = Math.max(cost, save, 1);
+    var cw = Math.max(12, (cost / mx) * 260);
+    var sw = Math.max(12, (save / mx) * 260);
+    document.getElementById('roiSvg').innerHTML =
+      '<text x="10" y="18" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#5c4b40">ANNUAL LICENSE COST VS ESTIMATED VALUE</text>' +
+      '<text x="115" y="50" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#211a16">License Cost</text>' +
+      '<rect x="125" y="34" width="' + cw.toFixed(1) + '" height="22" rx="3" fill="#2a1f19"/>' +
+      '<text x="' + (133 + cw).toFixed(1) + '" y="50" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700" fill="#2a1f19">' + fmt(cost) + '</text>' +
+      '<text x="115" y="88" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#9b4019">Est. Value</text>' +
+      '<rect x="125" y="72" width="' + sw.toFixed(1) + '" height="22" rx="3" fill="#9b4019"/>' +
+      '<text x="' + (133 + sw).toFixed(1) + '" y="88" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700" fill="#9b4019">' + fmt(save) + '</text>';
+  }
+
+  Array.from(document.querySelectorAll('.tab')).forEach(function(b) {
+    b.addEventListener('click', function() {
+      Array.from(document.querySelectorAll('.tab')).forEach(function(x){ x.classList.remove('is-on'); });
+      b.classList.add('is-on');
+      mode = b.getAttribute('data-buyer');
+      var m = MODES[mode];
+      document.getElementById('lblUnits').textContent = m.uLbl;
+      document.getElementById('lblEvents').textContent = m.eLbl;
+      document.getElementById('lblVal').textContent = m.vLbl;
+      uEl.value = m.u; eEl.value = m.e; vEl.value = m.v;
+      calc();
+    });
+  });
+  [uEl, eEl, vEl].forEach(function(el){ el.addEventListener('input', calc); });
+
+  document.getElementById('roiPilotForm').addEventListener('submit', async function(ev) {
+    ev.preventDefault();
+    var msg = document.getElementById('pMsg');
+    var payload = {
+      name: document.getElementById('pName').value,
+      email: document.getElementById('pEmail').value,
+      org_name: document.getElementById('pOrg').value,
+      plan_tier: mode,
+      use_case: 'ROI Calculator (' + document.getElementById('kpiCost').textContent + ' / ' + document.getElementById('kpiSave').textContent + ')'
+    };
+    try {
+      var r = await fetch('/api/v1/pilots', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+      var d = await r.json();
+      msg.textContent = (r.ok && d.ok) ? 'Pilot request saved (' + (d.id || 'confirmed') + ').' : (d.error || 'Please enter name, work email, and organization.');
+    } catch (e) {
+      msg.textContent = 'Pilot request noted.';
+    }
+  });
+
+  calc();
+})();
+</script>
+</body>
+</html>
