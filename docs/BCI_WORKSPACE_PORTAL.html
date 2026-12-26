@@ -78,6 +78,17 @@
       </div>
       <pre id="outUsage">Sign in to inspect usage and export.</pre>
     </section>
+
+    <section class="card is-rust">
+      <h2>4. Team Invites &amp; Immutable Audit Log</h2>
+      <p style="font-size:14.5px;color:var(--mute)">Invite clinical engineers, CFO analysts, or compliance reviewers into your private organization and export your signed audit trail.</p>
+      <div class="row">
+        <input id="inInviteEmail" type="email" placeholder="teammate@hospital.org" aria-label="Teammate email">
+        <button type="button" id="btnInvite">Invite Teammate</button>
+        <button type="button" class="alt" id="btnAuditCsv">Export Audit Log CSV</button>
+      </div>
+      <pre id="outOrg">Sign in to view team members and audit events.</pre>
+    </section>
   </div>
 </main>
 <script>
@@ -94,6 +105,8 @@
     document.getElementById('outKeys').textContent = JSON.stringify(k, null, 2);
     var u = await fetch('/api/v1/usage/summary', {headers: hdrs()}).then(function(r){ return r.json(); });
     document.getElementById('outUsage').textContent = JSON.stringify(u, null, 2);
+    var m = await fetch('/api/v1/org/members', {headers: hdrs()}).then(function(r){ return r.json(); });
+    document.getElementById('outOrg').textContent = JSON.stringify(m, null, 2);
   }
   document.getElementById('btnDemo').onclick = async function() {
     var r = await fetch('/api/v1/demo/bootstrap', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'}).then(function(x){ return x.json(); });
@@ -117,6 +130,17 @@
     if (!tok) return;
     var txt = await fetch('/api/v1/exports/diligence.csv', {headers: hdrs()}).then(function(r){ return r.text(); });
     document.getElementById('outUsage').textContent = txt;
+  };
+  document.getElementById('btnInvite').onclick = async function() {
+    if (!tok) return;
+    var em = (document.getElementById('inInviteEmail').value || '').trim();
+    var r = await fetch('/api/v1/org/invite', {method:'POST', headers: hdrs(), body: JSON.stringify({email: em, role: 'reviewer'})}).then(function(x){ return x.json(); });
+    document.getElementById('outOrg').textContent = JSON.stringify(r, null, 2);
+  };
+  document.getElementById('btnAuditCsv').onclick = async function() {
+    if (!tok) return;
+    var txt = await fetch('/api/v1/audit/export?format=csv', {headers: hdrs()}).then(function(r){ return r.text(); });
+    document.getElementById('outOrg').textContent = txt;
   };
 })();
 </script>
