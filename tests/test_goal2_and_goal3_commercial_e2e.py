@@ -80,10 +80,14 @@ def main() -> None:
 
         # Remote SDK call authenticated purely via X-API-Key (meters usage!)
         remote = NeuroForgeClient(base_url=base, api_key=raw_key)
+        rem_pass = remote.check_remote("aged-lead-mri-guard")
+        assert rem_pass.get("passed") is True and len(rem_pass.get("receipt_sha256", "")) == 64, f"Remote verify failed: {rem_pass}"
+        rem_fail = remote.check_remote("aged-lead-mri-guard", {"device_name": "HotLead", "lead_tip_temp_rise_c": 4.2, "impedance_drift_pct": 35.0, "mri_b1_rms_ut": 3.2, "min_bend_radius_mm": 1.5})
+        assert rem_fail.get("passed") is False, f"Remote over-limit should fail: {rem_fail}"
         usage = remote.usage_summary()
         assert usage.get("ok") is True, f"Usage summary failed: {usage}"
         assert usage.get("org_name") == "Apex Neuro Ventures"
-        assert usage.get("api_calls_30d", 0) >= 1, f"Expected metered usage >= 1: {usage}"
+        assert usage.get("api_calls_30d", 0) >= 3, f"Expected metered usage >= 3: {usage}"
         assert usage.get("active_api_keys") == 1
 
         # Download org-scoped Diligence CSV via X-API-Key

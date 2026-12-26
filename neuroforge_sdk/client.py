@@ -134,6 +134,11 @@ class NeuroForgeClient:
             "results": results,
         }
 
+    def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
+        """Run any of the 24 verifiers against a hosted NeuroForge gateway using X-API-Key."""
+        body = payload if payload is not None else SAMPLE_PAYLOADS.get(product_slug, {})
+        return self._request("POST", f"/api/v1/verify/{product_slug}", body)
+
     def usage_summary(self) -> Dict[str, Any]:
         return self._request("GET", "/api/v1/usage/summary")
 

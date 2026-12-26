@@ -15,9 +15,11 @@ def main(argv: list[str] | None = None) -> int:
     p_list = sub.add_parser("list", help="List all 24 available local verifiers")
     p_list.set_defaults(cmd="list")
 
-    p_chk = sub.add_parser("check", help="Run a local verifier with sample or custom JSON payload")
+    p_chk = sub.add_parser("check", help="Run a local or remote verifier with sample or custom JSON payload")
     p_chk.add_argument("product", choices=sorted(SAMPLE_PAYLOADS.keys()))
     p_chk.add_argument("--json", dest="json_file", default="", help="Optional path to input JSON file")
+    p_chk.add_argument("--url", default="", help="Optional hosted NeuroForge gateway URL")
+    p_chk.add_argument("--api-key", default="", help="Optional nf_live_ API key for hosted verification")
 
     p_suite = sub.add_parser("suite", help="Run a multi-verifier pre-submission audit suite locally")
     p_suite.add_argument("--group", choices=["cluster8", "wave12", "wave5", "all"], default="all")
@@ -33,7 +35,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "check":
         payload = json.loads(Path(args.json_file).read_text(encoding="utf-8")) if args.json_file else None
-        out = client.check_local(args.product, payload)
+        if args.url:
+            remote = NeuroForgeClient(base_url=args.url, api_key=args.api_key)
+            out = remote.check_remote(args.product, payload)
+        else:
+            out = client.check_local(args.product, payload)
         print(json.dumps(out, indent=2))
         return 0
     if args.cmd == "suite":

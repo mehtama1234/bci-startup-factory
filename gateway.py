@@ -903,7 +903,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     return
 
             # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /demo, /org, /intel, /ventures, /fleet, /health)
-            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/", "/api/v1/suite/")):
+            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/", "/api/v1/suite/", "/api/v1/verify/")):
                 from packages import bci_platform_store as _pstore
                 tok = (self.headers.get("X-Session-Token") or "").strip()
                 if not tok:
@@ -1129,6 +1129,17 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         grp = "all"
                     res = NeuroForgeClient().run_suite(grp)
                     self._send_json(200, {"ok": True, **res})
+                    return
+                if method == "POST" and path.startswith("/api/v1/verify/"):
+                    _resolve_actor()
+                    slug = path[len("/api/v1/verify/"):].strip("/")
+                    from neuroforge_sdk import NeuroForgeClient
+                    try:
+                        res = NeuroForgeClient().check_local(slug, body_dict if body_dict else None)
+                        st_code = int(res.get("http_status", 200))
+                        self._send_json(st_code, res)
+                    except ValueError as ve:
+                        self._send_json(404, {"ok": False, "error": str(ve)})
                     return
 
             # NeuroForge OS v4.0 Modular /api/v1/* Production Router (JWT, RBAC, Tenant Isolation, Metering)

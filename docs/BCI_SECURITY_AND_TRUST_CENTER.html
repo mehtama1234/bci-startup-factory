@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Security, Privacy &amp; Hospital IT Trust Center</title>
+<meta name="description" content="Plain-word answers to hospital IT security, privacy, data isolation, API key hashing, FDA scope, and self-hosted Docker deployment questions.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2,h3 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  h2 { font-size:22px; margin:28px 0 12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  .status-bar { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14px; margin:16px 0 22px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; box-shadow:var(--shadow-sheet); }
+  .card h3 { margin:0 0 6px; font-size:17px; color:var(--rust); }
+  .card p { margin:0; font-size:14.5px; color:var(--ink); }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0; }
+  button { min-height:44px; padding:10px 16px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:14px; font-weight:700; cursor:pointer; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  @media print { header.bar, .no-print { display:none !important; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Security &amp; Hospital IT Trust Center</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_EXECUTIVE_GUIDE.html">Role Guide</a>
+    <a href="BCI_WORKSPACE_PORTAL.html">Workspace Portal</a>
+    <a href="CLOUD_DEPLOYMENT_GUIDE.md">Cloud Deploy Guide</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">HOSPITAL IT &amp; PROCUREMENT TRUST CENTER · PLAIN ANSWERS</div>
+  <h1>Security, Data Isolation, and Regulatory Scope for Hospital and Medtech Review Teams</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0">Every answer below is written in plain everyday words so hospital IT, legal, and purchasing teams can complete a pilot review in days instead of months.</p>
+
+  <div class="actions no-print">
+    <button type="button" class="alt" onclick="window.print()">Print PDF Security Packet</button>
+    <button type="button" id="btnDlSec">Download Security Questionnaire JSON</button>
+  </div>
+
+  <div id="liveHealthBox" class="status-bar" aria-live="polite">Checking live gateway health...</div>
+
+  <h2>Eight Core Security, Privacy &amp; Compliance Controls</h2>
+  <div class="grid">
+    <article class="card">
+      <h3>1. Zero Patient Health Data (PHI) Required</h3>
+      <p>All 24 verifiers take numeric engineering, MRI scanner, or hospital cost inputs—no patient names, birthdates, or medical record numbers are entered or stored.</p>
+    </article>
+    <article class="card">
+      <h3>2. Strict Organization Isolation</h3>
+      <p>Private saved runs, API keys, usage counts, and audit logs are scoped to each organization. Cross-organization access is blocked at the API layer with HTTP 403 or 404.</p>
+    </article>
+    <article class="card">
+      <h3>3. One-Way Password &amp; API Key Hashing</h3>
+      <p>User passwords use salted PBKDF2-HMAC-SHA256 digests. Organization API keys (nf_live_...) are shown once on creation and stored only as SHA-256 hashes.</p>
+    </article>
+    <article class="card">
+      <h3>4. Tamper-Evident Receipts &amp; Audit Logs</h3>
+      <p>Every verifier check returns a deterministic 64-character SHA-256 receipt, and organization admins can export signed audit trails as CSV at any time.</p>
+    </article>
+    <article class="card">
+      <h3>5. Self-Hosted or Isolated Cloud Deployment</h3>
+      <p>Hospitals that prefer zero external cloud traffic can run the non-root Docker container (Dockerfile.gateway) inside their own firewall or private cloud in minutes.</p>
+    </article>
+    <article class="card">
+      <h3>6. Zero Third-Party Runtime Dependencies</h3>
+      <p>The core server and 24-verifier Python SDK run on Python 3.12 standard library alone, eliminating third-party supply-chain package vulnerabilities.</p>
+    </article>
+    <article class="card">
+      <h3>7. Honest FDA Regulatory Boundary</h3>
+      <p>NeuroForge tools are engineering, regulatory-prep, and hospital-finance calculators—not FDA-cleared clinical medical devices and not a substitute for wet-lab or clinical trials.</p>
+    </article>
+    <article class="card">
+      <h3>8. Continuous Automated Testing</h3>
+      <p>Every change runs through automated backend, fuzz, 100% mutation-kill, load, Playwright browser, OWASP security, and plain-language audits in GitHub Actions.</p>
+    </article>
+  </div>
+</main>
+<script>
+(function(){
+  var SEC_PACKET = {
+    vendor: "NeuroForge OS",
+    phi_required: false,
+    org_isolation: "strict_org_scoped_sqlite",
+    password_hashing: "PBKDF2-HMAC-SHA256",
+    api_key_hashing: "SHA-256_one_way",
+    audit_export_formats: ["json", "csv"],
+    self_hosted_docker: "Dockerfile.gateway (non-root user)",
+    runtime_dependencies: "Python 3.12 stdlib only",
+    fda_status: "Engineering & hospital-finance decision support (not an FDA-cleared clinical device)"
+  };
+  document.getElementById('btnDlSec').onclick = function() {
+    var blob = new Blob([JSON.stringify(SEC_PACKET, null, 2)], {type: 'application/json'});
+    var u = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = u; a.download = 'neuroforge-hospital-security-packet.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(u); }, 1000);
+  };
+  fetch('/api/v1/health')
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      document.getElementById('liveHealthBox').innerHTML =
+        '<strong>Live Gateway Status:</strong> ' + (d.ok ? 'ONLINE' : 'OFFLINE')
+        + ' &middot; Database Ready: <strong>' + String(Boolean(d.db_ready)) + '</strong>'
+        + ' &middot; Active Audit Events: <strong>' + (d.audit_events || 0) + '</strong>'
+        + ' &middot; Live Stripe Billing: <strong>' + (d.stripe_configured ? 'Enabled' : 'Env-gated') + '</strong>';
+    })
+    .catch(function(){
+      document.getElementById('liveHealthBox').textContent = 'Static preview mode — run gateway.py or open your hosted cloud URL to inspect live health telemetry.';
+    });
+})();
+</script>
+</body>
+</html>
