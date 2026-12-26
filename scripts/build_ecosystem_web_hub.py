@@ -1,5 +1,5 @@
 """Build the Sense-to-Silicon House-Kit Interactive Global Ecosystem Web Hub (`docs/ecosystem/index.html`
-+ 54 individual company HTML pages) AND the 150-Company Interactive Comparison Workbench
++ 85 individual company HTML pages) AND the 158-Company Interactive Comparison Workbench
 (`docs/BCI_HEAD_TO_HEAD_V2.html` + `docs/atlas_data/all_150_companies_compare.json`)."""
 from __future__ import annotations
 
@@ -15,11 +15,11 @@ DOCS = ROOT / "docs"
 ECO_OUT = DOCS / "ecosystem"
 
 MODALITY_GROUPS = [
-    ("Intracortical & Surface Implants", ["axoft", "ability-neurotech", "neurosoft-bioelectronics", "panaxium", "inner-cosmos", "neuroone-medical", "neuracle-medical", "neuroxess", "stairmed", "neucyber"]),
-    ("Ultrasound, Optical & Magnetic", ["merge-labs", "lotus-neuro", "sanmai", "cordance-medical", "navifus", "attune-neurosciences", "sonomind", "neuroharmonics", "gestala", "magnus-medical", "flow-neuroscience"]),
-    ("Clinical EEG, OPM-MEG & Ear Wearables", ["beacon-biosignals", "cerca-magnetics", "fieldline", "idun-technologies", "nextsense", "elemind", "zeto", "epitel", "uneeg-medical", "cognixion", "arctop", "naqi-logix", "mindportal"]),
+    ("Intracortical & Surface Implants", ["axoft", "ability-neurotech", "neurosoft-bioelectronics", "panaxium", "inner-cosmos", "neuroone-medical", "neuracle-medical", "neuroxess", "stairmed", "neucyber", "neuralink", "blackrock-neurotech", "paradromics", "synchron", "precision-neuroscience", "inbrain-neuroelectronics", "cortec", "motif-neurotech", "mintneuro"]),
+    ("Ultrasound, Optical & Magnetic", ["merge-labs", "lotus-neuro", "sanmai", "cordance-medical", "navifus", "attune-neurosciences", "sonomind", "neuroharmonics", "gestala", "magnus-medical", "flow-neuroscience", "insightec", "carthera", "nudge", "forest-neurotech", "kernel", "brainsway", "neuronetics-neurostar"]),
+    ("Clinical EEG, OPM-MEG & Ear Wearables", ["beacon-biosignals", "cerca-magnetics", "fieldline", "idun-technologies", "nextsense", "elemind", "zeto", "epitel", "uneeg-medical", "cognixion", "arctop", "naqi-logix", "mindportal", "ceribell", "emotiv", "neurable", "openbci"]),
     ("Research Wearables, EMG & Rehab", ["brainco", "g-tec", "bitbrain", "neurosity", "muse-interaxon", "prophetic", "cionic", "myomo"]),
-    ("Bioelectronics, DBS & Vision Implants", ["saluda-medical", "cala-health", "rune-labs", "newronika", "amber-therapeutics", "neurolutions", "mindmaze", "cortigent", "phosphoenix", "bioinduction-picostim", "neuspera-medical", "galvani-bioelectronics"]),
+    ("Bioelectronics, DBS, Vision & Commercial", ["saluda-medical", "cala-health", "rune-labs", "newronika", "amber-therapeutics", "neurolutions", "mindmaze", "cortigent", "phosphoenix", "bioinduction-picostim", "neuspera-medical", "galvani-bioelectronics", "neuropace", "onward-medical", "setpoint-medical", "science-corp", "cortical-labs", "inspire-medical", "nyxoah", "cvrx", "mainstay-medical", "neuros-medical", "iota-biosciences"]),
 ]
 
 
@@ -102,12 +102,12 @@ def _build_modality_chart(counts: List[Tuple[str, int]]) -> str:
         )
     return (
         f'<figure class="nf-chart-card" aria-label="External BCI startups by technology area">\n'
-        f'  <svg viewBox="0 0 {W} {H}" role="img" aria-label="Distribution of 54 mapped external BCI startups across five technology areas">\n'
-        f'    <text x="16" y="20" font-family="var(--font-mono)" font-size="11.5" letter-spacing="1.1" fill="var(--mute)">ACTIVE EXTERNAL BCI &amp; NEUROTECH STARTUPS BY TECHNOLOGY AREA (54 COMPANIES)</text>\n'
+        f'  <svg viewBox="0 0 {W} {H}" role="img" aria-label="Distribution of 85 mapped external BCI and neuromodulation companies across five technology areas">\n'
+        f'    <text x="16" y="20" font-family="var(--font-mono)" font-size="11.5" letter-spacing="1.1" fill="var(--mute)">ACTIVE EXTERNAL BCI &amp; NEUROTECH COMPANIES BY TECHNOLOGY AREA (85 COMPANIES)</text>\n'
         f'    {"".join(bars)}\n'
         f'  </svg>\n'
         f'  <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b>'
-        f'<span class="hk-figplate__t">Non-invasive clinical EEG, quantum OPM-MEG, and ear wearables form the largest active startup cluster alongside 23 benchmark peers.</span>'
+        f'<span class="hk-figplate__t">All 85 external startups, benchmark peers, and commercial neuromodulation leaders mapped across five technology groups.</span>'
         f'<span class="hk-pill hk-label">Public record</span></figcaption>\n'
         f'</figure>'
     )
@@ -159,7 +159,7 @@ def build_ecosystem_hub() -> List[Dict[str, Any]]:
 <header class="bar">
   <div><strong>{_e(rec['name'])}</strong> &middot; {_e(rec['modality'])}</div>
   <nav style="display:flex;flex-wrap:wrap;gap:8px">
-    <a href="index.html">All 77 External Companies</a>
+    <a href="index.html">All 85 External Companies</a>
     <a href="../BCI_HEAD_TO_HEAD_V2.html">Compare Any 2 Companies</a>
     <a href="../index.html">Home</a>
   </nav>
@@ -182,26 +182,10 @@ def build_ecosystem_hub() -> List[Dict[str, Any]]:
     counts = [(gname, sum(1 for r in eco_records if r["modality"] == gname)) for gname, _ in MODALITY_GROUPS]
     chart_svg = _build_modality_chart(counts)
 
-    # Include the 23 existing peers as well in the interactive directory
-    peer_cards_data = []
-    for pf in sorted((CONTENT / "peers").glob("*.md")):
-        txt = pf.read_text(encoding="utf-8")
-        m_h1 = re.search(r"^#\s+(.+)$", txt, re.M)
-        pname = (m_h1.group(1).strip() if m_h1 else pf.stem).split("(")[0].strip()
-        m_sum = re.search(r"\*\*Summary:\*\*\s*(.+)$", txt, re.M)
-        psum = m_sum.group(1).strip() if m_sum else ""
-        peer_cards_data.append({
-            "slug": pf.stem,
-            "name": pname,
-            "modality": "Core Benchmark Peers (23)",
-            "core_bet": psum,
-            "url": f"../decks/{pf.stem}.html",
-        })
-
     all_cards = [
         {"slug": r["slug"], "name": r["name"], "modality": r["modality"], "core_bet": r["core_bet"], "url": f"{r['slug']}.html"}
         for r in eco_records
-    ] + peer_cards_data
+    ]
 
     cards_html = "".join(
         f'<article class="eco-card" data-mod="{_e(c["modality"])}" data-search="{_e((c["name"] + " " + c["modality"] + " " + c["core_bet"]).lower())}">'
@@ -212,9 +196,9 @@ def build_ecosystem_hub() -> List[Dict[str, Any]]:
         f'</article>'
         for c in all_cards
     )
-    mod_buttons = '<button type="button" class="pill is-on" data-filter="ALL">All (77)</button>' + "".join(
+    mod_buttons = f'<button type="button" class="pill is-on" data-filter="ALL">All ({len(all_cards)})</button>' + "".join(
         f'<button type="button" class="pill" data-filter="{_e(m)}">{_e(m)}</button>'
-        for m in [g for g, _ in MODALITY_GROUPS] + ["Core Benchmark Peers (23)"]
+        for m in [g for g, _ in MODALITY_GROUPS]
     )
 
     idx_html = f"""<!DOCTYPE html>
@@ -222,8 +206,8 @@ def build_ecosystem_hub() -> List[Dict[str, Any]]:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Global BCI &amp; Neurotech Startup Directory (77 External Companies)</title>
-<meta name="description" content="Interactive directory of 77 active external brain-computer interface and neurotech startups across six technology areas with plain-word Lean Startup analyses.">
+<title>Global BCI &amp; Neurotech Directory (85 External Companies)</title>
+<meta name="description" content="Interactive directory of 85 active external brain-computer interface and neuromodulation companies across five technology areas with plain-word Lean Startup analyses.">
 <link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/components.css">
@@ -251,16 +235,17 @@ def build_ecosystem_hub() -> List[Dict[str, Any]]:
 </head>
 <body>
 <header class="bar">
-  <div><strong>NeuroForge</strong> &middot; Global BCI Ecosystem (77 External Companies)</div>
+  <div><strong>NeuroForge</strong> &middot; Global BCI Directory (85 External Companies)</div>
   <nav style="display:flex;flex-wrap:wrap;gap:8px">
-    <a href="../BCI_HEAD_TO_HEAD_V2.html">Compare Any 2 Companies</a>
+    <a href="../research/affinity-diagram-and-fortune500-earnings-2026.html">Affinity &amp; Fortune-500 Report</a>
+    <a href="../BCI_HEAD_TO_HEAD_V2.html">Compare Any 2 of 158</a>
     <a href="../research/academic-conferences-and-nature-2026.html">Nature &amp; Conferences Report</a>
     <a href="../index.html">Home</a>
   </nav>
 </header>
 <main>
-  <div class="kicker">GLOBAL LANDSCAPE · VC &amp; CVC PORTFOLIO DIRECTORY</div>
-  <h1>Seventy-Seven Active Brain-Computer Interface and Neurotech Startups Worldwide</h1>
+  <div class="kicker">GLOBAL LANDSCAPE · VC, CVC &amp; COMMERCIAL DIRECTORY</div>
+  <h1>Eighty-Five Active Brain-Computer Interface and Neuromodulation Companies Worldwide</h1>
   <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Filter by technology area or search by company, clinical target, or investor. Every profile includes plain-word problem-solution pairs and honest Lean Startup Q&amp;As.</p>
   {chart_svg}
   <div class="controls">
@@ -325,34 +310,19 @@ def build_150_company_comparator(eco_records: List[Dict[str, Any]]) -> int:
             "links": {"Landing": landing, "Lean Brief": f"lean/{slug}.html", "White Paper": f"papers/{slug}.html", "Deck": f"decks/{slug}.html"},
         })
 
-    # 2. All 23 benchmark peers
-    for pf in sorted((CONTENT / "peers").glob("*.md")):
-        slug = pf.stem
-        txt = pf.read_text(encoding="utf-8")
-        m_h1 = re.search(r"^#\s+(.+)$", txt, re.M)
-        name = (m_h1.group(1).strip() if m_h1 else slug).split("(")[0].strip()
-        m_sum = re.search(r"\*\*Summary:\*\*\s*(.+)$", txt, re.M)
-        summary = m_sum.group(1).strip() if m_sum else ""
-        m_aha = re.search(r"^##\s+1\.\s+(.+)$", txt, re.M)
-        aha = m_aha.group(1).strip() if m_aha else ""
-        rows.append({
-            "id": f"peer:{slug}",
-            "name": name,
-            "group": "External Benchmark Peer",
-            "summary": summary,
-            "insight": aha,
-            "links": {"Peer Deck": f"decks/{slug}.html"},
-        })
-
-    # 3. All 54 newly mapped external ecosystem startups
+    # 2. All 85 external companies (including the 23 core peers + 8 commercial benchmarks, linking Peer Decks where available)
+    peer_slugs = {pf.stem for pf in (CONTENT / "peers").glob("*.md")}
     for rec in eco_records:
+        links = {"Lean Analysis": f"ecosystem/{rec['slug']}.html"}
+        if rec["slug"] in peer_slugs:
+            links["Peer Deck"] = f"decks/{rec['slug']}.html"
         rows.append({
             "id": f"eco:{rec['slug']}",
             "name": rec["name"],
             "group": f"External · {rec['modality']}",
             "summary": rec["core_bet"],
             "insight": rec["h1_aha"],
-            "links": {"Lean Analysis": f"ecosystem/{rec['slug']}.html"},
+            "links": links,
         })
 
     (DOCS / "atlas_data" / "all_150_companies_compare.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
@@ -396,7 +366,7 @@ def build_150_company_comparator(eco_records: List[Dict[str, Any]]) -> int:
   <div><strong>NeuroForge</strong> &middot; Head-to-Head Comparator ({len(rows)} Companies)</div>
   <nav style="display:flex;flex-wrap:wrap;gap:8px">
     <button type="button" onclick="window.print()">Print / Save PDF Diligence Sheet</button>
-    <a href="ecosystem/index.html">77 External Companies</a>
+    <a href="ecosystem/index.html">85 External Companies</a>
     <a href="index.html">Home</a>
   </nav>
 </header>
