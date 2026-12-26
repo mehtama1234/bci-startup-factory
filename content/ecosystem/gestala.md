@@ -1,0 +1,23 @@
+# Gestala — Lean Startup Analysis: Problems, Solutions & Honest Q&A
+
+> **Core Bet:** Gestala is betting that a wearable helmet sending aimed, gentle ultrasound waves through the skull can calm deep chronic-pain circuits without brain surgery or daily painkillers. Backed by Chinese venture and medical-technology investors, the company aims to bring deep-brain treatment into ordinary clinics without cutting open the head.
+
+## 1. Focused sound waves can reach deep pain centers through an intact skull without cutting bone or using daily pills
+
+- **Problem 1 — Deep pain hubs sit far below the surface where standard magnetic coils cannot reach:** Conventional magnetic-pulse helmets lose strength rapidly after a few centimeters, leaving deep pain centers in the middle of the brain untouched.
+  - **Solution 1:** Gestala uses an array of ultrasound emitters arranged around a wearable helmet so multiple weak sound beams cross at one small deep target, adding up only where they meet.
+- **Problem 2 — Surgical deep-brain stimulators carry high fear, cost, and surgical risk:** Reaching deep pain circuits today usually requires drilling holes in the skull to thread permanent metal wires into the brain, which most chronic-pain patients refuse.
+  - **Solution 2:** Gestala's helmet sits outside the hair and skin, delivering short outpatient sessions with no incision, no anesthesia, and no implanted battery.
+- **Problem 3 — Heavy painkillers lose effect over time and cause severe side effects:** Long-term nerve-pain drugs and opioids leave many patients foggy, nauseated, or dependent while still living with daily agony.
+  - **Solution 3:** Gestala targets the brain's pain-processing circuit directly with low-intensity sound pulses, aiming to quiet misfiring pain signals without flooding the whole body with medication.
+- **Problem 4 — Hospital ultrasound machines for the brain are huge, slow, and bolted inside MRI rooms:** Existing clinical brain-ultrasound systems burn tissue intentionally inside an MRI scanner and cost millions of dollars per room.
+  - **Solution 4:** Gestala builds a compact, lower-power helmet meant to run in a regular clinic chair with quick head-shape alignment rather than a full surgical MRI suite.
+
+## 2. Aiming sound cleanly through thick, uneven skull bone without heating tissue is the test that decides Gestala's future
+
+- **Q1 — Who hurts badly enough to adopt this first, and what do they do today instead?** People with severe nerve pain, migraine, or phantom limb pain who have already tried multiple prescriptions and nerve blocks without relief are the earliest adopters. Today they cycle through stronger pills, repeated spinal injections, or consider invasive spinal-cord and brain implants.
+- **Q2 — What is the single riskiest assumption that could break this company's bet?** Every human skull has a different thickness, density, and curved shape that bends and absorbs sound waves unpredictably. If Gestala's helmet cannot focus sound reliably onto the right millimeter-scale spot without an expensive CT or MRI scan for every patient, treatment results will be inconsistent across clinics.
+- **Q3 — What real-world clinical or commercial test will prove or disprove it?** A multi-hospital trial comparing real focused ultrasound against a realistic fake-sound helmet in severe chronic-pain patients, tracking pain scores and medication reduction for at least 3 to 6 months after sessions end.
+- **Q4 — What exact signal would tell investors or hospital buyers this approach is winning vs stalling?** Winning means patients show clear, repeatable pain drops across several independent hospitals with short 20-to-30-minute visits and no scalp burns or headaches. Stalling looks like strong results only in tiny open-label pilots that fade when tested against a sham helmet.
+- **Q5 — Why did VCs or corporate medical investors back this specific technology bet?** Focused ultrasound is one of the only non-surgical physics methods that can reach deep inside the human brain with millimeter precision. Investors in China and globally see a large chronic-pain and mental-health market where a drug-free clinic device could scale far faster than brain surgery.
+- **Q6 — What could still go wrong across hardware durability, regulation, hospital payment, and competition?** Ultrasound emitters and gel-coupling pads can drift or degrade across hundreds of clinic sessions; regulators in China, the US, and Europe demand strict proof that repeated sound doses never overheat bone or bruise tiny vessels; hospital insurers may refuse to pay per session without long-term relief data; and competing ultrasound startups in the US and Europe are racing toward the same chronic-pain and depression indications.
