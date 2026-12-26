@@ -365,8 +365,11 @@ def build_150_company_comparator(eco_records: List[Dict[str, Any]]) -> int:
 <header class="bar">
   <div><strong>NeuroForge</strong> &middot; Head-to-Head Comparator ({len(rows)} Companies)</div>
   <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <button type="button" id="btnExportCsv">Download Comparison CSV</button>
+    <button type="button" id="btnSaveCmp">Save to Team Workspace</button>
     <button type="button" onclick="window.print()">Print / Save PDF Diligence Sheet</button>
     <a href="ecosystem/index.html">85 External Companies</a>
+    <a href="BCI_NORTH_STAR_COMMAND_CENTER.html">Command Center</a>
     <a href="index.html">Home</a>
   </nav>
 </header>
@@ -382,6 +385,7 @@ def build_150_company_comparator(eco_records: List[Dict[str, Any]]) -> int:
     <article class="cmp-card" id="cardA"></article>
     <article class="cmp-card is-b" id="cardB"></article>
   </div>
+  <p id="cmpMsg" aria-live="polite" style="font-family:var(--font-ui);font-size:13.5px;color:var(--rust);font-weight:600;margin-top:12px"></p>
 </main>
 <script>
 (function(){{
@@ -409,6 +413,35 @@ def build_150_company_comparator(eco_records: List[Dict[str, Any]]) -> int:
   }}
   selA.addEventListener('change', sync);
   selB.addEventListener('change', sync);
+  document.getElementById('btnExportCsv').addEventListener('click', function() {{
+    var a = byId[selA.value], b = byId[selB.value];
+    if (!a || !b) return;
+    function q(s) {{ return '"' + String(s || '').replace(/"/g, '""') + '"'; }}
+    var csv = 'Field,Company A,Company B\\n'
+      + 'Name,' + q(a.name) + ',' + q(b.name) + '\\n'
+      + 'Group,' + q(a.group) + ',' + q(b.group) + '\\n'
+      + 'Core Bet,' + q(a.summary) + ',' + q(b.summary) + '\\n'
+      + 'Key Insight,' + q(a.insight) + ',' + q(b.insight) + '\\n';
+    var blob = new Blob([csv], {{type: 'text/csv;charset=utf-8'}});
+    var u = URL.createObjectURL(blob);
+    var el = document.createElement('a'); el.href = u; el.download = 'neuroforge-head-to-head.csv';
+    document.body.appendChild(el); el.click(); el.remove();
+    setTimeout(function() {{ URL.revokeObjectURL(u); }}, 1000);
+  }});
+  document.getElementById('btnSaveCmp').addEventListener('click', async function() {{
+    var a = byId[selA.value], b = byId[selB.value];
+    var msg = document.getElementById('cmpMsg');
+    if (!a || !b) return;
+    try {{
+      var r = await fetch('/api/v1/runs', {{
+        method: 'POST', headers: {{'Content-Type': 'application/json'}},
+        body: JSON.stringify({{tool_id: 'head-to-head', title: a.name + ' vs ' + b.name, verdict: 'COMPARED', payload: {{company_a: a.id, company_b: b.id}}, is_public: false}})
+      }});
+      msg.textContent = r.ok ? 'Comparison saved privately to Team Workspace.' : 'Run via gateway.py and sign in to save privately.';
+    }} catch (e) {{
+      msg.textContent = 'Run via gateway.py and sign in to save privately.';
+    }}
+  }});
   sync();
 }})();
 </script>
