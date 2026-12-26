@@ -50,6 +50,20 @@ SAMPLE_PAYLOADS: Dict[str, Dict[str, Any]] = {
         "firmware_escrow_age_days": 10.0,
         "restore_drill_pass_pct": 100.0,
     },
+    "caregiver-setup-check": {
+        "device_name": "HomeKit-Gen2",
+        "morning_setup_sec": 75.0,
+        "first_try_contact_pct": 98.0,
+        "auto_cal_duration_sec": 22.0,
+        "monthly_reboot_calls": 0.5,
+    },
+    "explant-failure-lab": {
+        "device_name": "Explant-Batch-09",
+        "intake_delay_hours": 10.0,
+        "coating_delam_pct": 1.8,
+        "seal_moisture_ppm": 1400.0,
+        "root_cause_report_days": 8.0,
+    },
 }
 
 

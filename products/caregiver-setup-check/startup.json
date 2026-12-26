@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "slug": "caregiver-setup-check",
+  "name": "CaregiverSetup Check",
+  "problem": "Home brain-device systems end up unused in drawers when spouses lose 30 to 45 minutes every morning aligning connectors, checking wire contact, and restarting frozen decoders.",
+  "endpoint": "/api/caregiver_setup_check/verify",
+  "port": 8378,
+  "annual_price": 54000,
+  "gates": [
+    {
+      "key": "morning_setup_sec",
+      "label": "Untrained caregiver morning setup",
+      "op": "le",
+      "limit": 120.0,
+      "min": 5.0,
+      "max": 1800.0,
+      "unit": "sec",
+      "pass_val": 75.0,
+      "fail_val": 640.0
+    },
+    {
+      "key": "first_try_contact_pct",
+      "label": "First-try connector contact pass",
+      "op": "ge",
+      "limit": 95.0,
+      "min": 0.0,
+      "max": 100.0,
+      "unit": "%",
+      "pass_val": 98.0,
+      "fail_val": 72.0
+    },
+    {
+      "key": "auto_cal_duration_sec",
+      "label": "Daily decoder auto-calibration time",
+      "op": "le",
+      "limit": 45.0,
+      "min": 1.0,
+      "max": 600.0,
+      "unit": "sec",
+      "pass_val": 22.0,
+      "fail_val": 180.0
+    },
+    {
+      "key": "monthly_reboot_calls",
+      "label": "Monthly troubleshooting calls cap",
+      "op": "le",
+      "limit": 1.0,
+      "min": 0.0,
+      "max": 30.0,
+      "unit": "calls",
+      "pass_val": 0.5,
+      "fail_val": 6.0
+    }
+  ],
+  "draw_labels": [
+    "Magnetic snap",
+    ">= 95% first try",
+    "Auto-calibration",
+    "<= 45 sec wake",
+    "Morning setup",
+    "<= 120 sec total",
+    "Home living room",
+    "zero drawer risk"
+  ]
+}
