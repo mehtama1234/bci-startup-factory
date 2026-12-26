@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Developer API &amp; Agent Discovery Docs</title>
+<meta name="description" content="Interactive OpenAPI 3.1 reference, curl and Python SDK examples, and live browser tester for all 24 NeuroForge safety and hospital-billing verifiers.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2,h3 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  h2 { font-size:22px; margin:28px 0 12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow-sheet); }
+  .card.is-rust { border-left:4px solid var(--rust); }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:10px 0; }
+  select, input { min-height:44px; padding:8px 12px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:14px; flex:1 1 200px; max-width:100%; min-width:0; }
+  button, a.btn { min-height:44px; padding:10px 16px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:14px; font-weight:700; text-decoration:none; cursor:pointer; display:inline-flex; align-items:center; max-width:100%; }
+  button.alt, a.btn.alt { background:var(--rust); border-color:var(--rust); }
+  pre { background:var(--sand); border:1px solid var(--line); border-radius:6px; padding:12px 14px; font-family:var(--font-mono); font-size:12.5px; overflow-x:auto; white-space:pre-wrap; word-break:break-word; max-width:100%; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Developer API &amp; Agent Docs</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="/api/v1/openapi.json">OpenAPI 3.1 JSON</a>
+    <a href="/api/v1/agent-card.json">Agent Card JSON</a>
+    <a href="BCI_WORKSPACE_PORTAL.html">API Keys</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">DEVELOPER &amp; AGENT API · OPENAPI 3.1 · ZERO EXTERNAL PACKAGES</div>
+  <h1>Call All Twenty-Four Safety and Hospital-Billing Verifiers From Your Terminal, CI, or AI Agent</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 16px">Install the lightweight Python CLI with <code>pip install -e .</code> for offline checks, or call <code>POST /api/v1/verify/&lt;slug&gt;</code> on your hosted gateway with an organization <code>X-API-Key</code>.</p>
+
+  <section class="card is-rust">
+    <h2>1. Live Browser API Tester</h2>
+    <div class="row">
+      <select id="selSlug" aria-label="Choose verifier">
+        <option value="aged-lead-mri-guard">aged-lead-mri-guard (MRI Lead Heating)</option>
+        <option value="pccp-drift-verifier">pccp-drift-verifier (FDA PCCP AI Update)</option>
+        <option value="cpt-bridge-simulator">cpt-bridge-simulator (Hospital CPT Margin)</option>
+        <option value="orphan-escrow-vault">orphan-escrow-vault (Patient Continuity Escrow)</option>
+        <option value="caregiver-setup-check">caregiver-setup-check (Morning Caregiver Setup)</option>
+        <option value="explant-failure-lab">explant-failure-lab (Explant Forensics)</option>
+        <option value="sleep-apnea-hgns">sleep-apnea-hgns (Sleep Apnea HGNS)</option>
+        <option value="vagus-inflam-loop">vagus-inflam-loop (Vagus Immune Loop)</option>
+      </select>
+      <button type="button" class="alt" id="btnTryVerify">Call POST /api/v1/verify/&lt;slug&gt;</button>
+      <button type="button" id="btnTryOpenApi">Fetch /api/v1/openapi.json</button>
+    </div>
+    <pre id="outApi">Click a button above to test the live gateway API.</pre>
+  </section>
+
+  <section class="card">
+    <h2>2. Copy-Ready Terminal &amp; Python SDK Examples</h2>
+    <pre># Install zero-dependency CLI locally
+pip install -e .
+
+# Run all 24 verifiers offline in 2 seconds
+neuroforge suite --group all
+
+# Call a hosted NeuroForge gateway with your organization API key
+neuroforge check aged-lead-mri-guard --url https://your-host.onrender.com --api-key nf_live_YOUR_KEY
+
+# Direct curl example
+curl -X POST https://your-host.onrender.com/api/v1/verify/aged-lead-mri-guard \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: nf_live_YOUR_KEY" \
+  -d '{"device_name":"Clinic-5Yr-Lead","lead_tip_temp_rise_c":1.1,"impedance_drift_pct":8.5,"mri_b1_rms_ut":1.4,"min_bend_radius_mm":7.5}'</pre>
+  </section>
+</main>
+<script>
+(function(){
+  var out = document.getElementById('outApi');
+  document.getElementById('btnTryVerify').onclick = async function() {
+    var slug = document.getElementById('selSlug').value;
+    out.textContent = 'Calling POST /api/v1/verify/' + slug + '...';
+    try {
+      var r = await fetch('/api/v1/verify/' + slug, {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+      out.textContent = JSON.stringify(await r.json(), null, 2);
+    } catch (e) {
+      out.textContent = 'Start gateway.py locally or open your cloud URL to run live API calls.';
+    }
+  };
+  document.getElementById('btnTryOpenApi').onclick = async function() {
+    try {
+      var r = await fetch('/api/v1/openapi.json');
+      out.textContent = JSON.stringify(await r.json(), null, 2);
+    } catch (e) {
+      out.textContent = 'Start gateway.py locally to fetch /api/v1/openapi.json.';
+    }
+  };
+})();
+</script>
+</body>
+</html>

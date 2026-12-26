@@ -122,6 +122,16 @@ def main() -> None:
         suite_obj = json.loads(raw_suite)
         assert suite_obj.get("all_passed") is True and suite_obj.get("passed") == 24, f"Unexpected suite result: {suite_obj}"
 
+        st_oa, raw_oa = _req(f"{base}/api/v1/openapi.json")
+        assert st_oa == 200, f"OpenAPI failed: {st_oa}"
+        oa = json.loads(raw_oa)
+        assert oa.get("openapi") == "3.1.0" and "/api/v1/verify/{slug}" in oa.get("paths", {})
+
+        st_ac, raw_ac = _req(f"{base}/api/v1/agent-card.json")
+        assert st_ac == 200, f"Agent Card failed: {st_ac}"
+        ac = json.loads(raw_ac)
+        assert ac.get("verifier_count") == 24 and ac.get("total_companies_compared") == 170
+
         print(json.dumps({
             "status": "PASS",
             "goal3_sdk_local_verifiers": local_results,

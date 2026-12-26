@@ -903,7 +903,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     return
 
             # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /demo, /org, /intel, /ventures, /fleet, /health)
-            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/", "/api/v1/suite/", "/api/v1/verify/")):
+            if path in ("/api/v1/health", "/api/v1/openapi.json", "/api/v1/agent-card.json") or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/", "/api/v1/suite/", "/api/v1/verify/")):
                 from packages import bci_platform_store as _pstore
                 tok = (self.headers.get("X-Session-Token") or "").strip()
                 if not tok:
@@ -927,6 +927,60 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
 
                 if method == "GET" and path == "/api/v1/health":
                     self._send_json(200, _pstore.health_summary())
+                    return
+                if method == "GET" and path == "/api/v1/openapi.json":
+                    from neuroforge_sdk import ALL_24_SLUGS
+                    spec = {
+                        "openapi": "3.1.0",
+                        "info": {
+                            "title": "NeuroForge B2B Commercial & Safety Verification API",
+                            "version": "1.0.0",
+                            "description": "Multi-tenant API for 24 brain-device safety, equity, MRI, FDA PCCP, and hospital CPT billing verifiers, organization API keys, usage metering, and CSV diligence exports.",
+                        },
+                        "components": {
+                            "securitySchemes": {
+                                "ApiKeyAuth": {"type": "apiKey", "in": "header", "name": "X-API-Key"},
+                                "BearerAuth": {"type": "http", "scheme": "bearer"},
+                            }
+                        },
+                        "paths": {
+                            "/api/v1/health": {"get": {"summary": "Check live database and gateway health"}},
+                            "/api/v1/verify/{slug}": {
+                                "post": {
+                                    "summary": "Run any of the 24 Wave 1-5 verifiers and return a SHA-256 receipt",
+                                    "parameters": [{"name": "slug", "in": "path", "required": True, "schema": {"type": "string", "enum": ALL_24_SLUGS}}],
+                                }
+                            },
+                            "/api/v1/suite/run": {"post": {"summary": "Run a batch suite (all, cluster8, wave5, wave12) of verifiers"}},
+                            "/api/v1/keys": {"get": {"summary": "List organization API keys"}, "post": {"summary": "Create SHA-256 hashed nf_live_ API key"}},
+                            "/api/v1/keys/{id}/revoke": {"post": {"summary": "Revoke an organization API key"}},
+                            "/api/v1/usage/summary": {"get": {"summary": "Inspect 30-day metered organization API usage"}},
+                            "/api/v1/runs": {"get": {"summary": "List organization saved runs"}, "post": {"summary": "Save a private organization run"}},
+                            "/api/v1/exports/diligence.csv": {"get": {"summary": "Download organization diligence runs as CSV"}},
+                            "/api/v1/audit/export": {"get": {"summary": "Export organization audit trail as JSON or CSV"}},
+                            "/api/v1/pilots": {"post": {"summary": "Submit a 14-day hospital or medtech pilot request"}},
+                        },
+                    }
+                    self._send_json(200, spec)
+                    return
+                if method == "GET" and path == "/api/v1/agent-card.json":
+                    from neuroforge_sdk import ALL_24_SLUGS, CLUSTER8_SLUGS, WAVE5_SLUGS, WAVE12_SLUGS
+                    self._send_json(200, {
+                        "name": "NeuroForge BCI & Medtech Verification Agent API",
+                        "version": "1.0.0",
+                        "openapi_url": "/api/v1/openapi.json",
+                        "auth_header": "X-API-Key",
+                        "total_built_startups": 85,
+                        "total_companies_compared": 170,
+                        "verifier_count": len(ALL_24_SLUGS),
+                        "groups": {"cluster8": CLUSTER8_SLUGS, "wave5": WAVE5_SLUGS, "wave12": WAVE12_SLUGS},
+                        "endpoints": {
+                            "verify_one": "POST /api/v1/verify/{slug}",
+                            "verify_suite": "POST /api/v1/suite/run",
+                            "usage": "GET /api/v1/usage/summary",
+                            "diligence_csv": "GET /api/v1/exports/diligence.csv",
+                        },
+                    })
                     return
                 if method == "GET" and path == "/api/v1/fleet/catalog":
                     hw_ids = sorted(p.name for p in (FACTORY_ROOT / "apps").iterdir() if p.is_dir() and (p / "app.html").is_file())
