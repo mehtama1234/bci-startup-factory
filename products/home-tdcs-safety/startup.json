@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "slug": "home-tdcs-safety",
+  "name": "Home tDCS Guard",
+  "problem": "Prescription at-home electrical depression headsets risk forehead skin burns if dry sponges push contact resistance too high or current exceeds 2 milliamps.",
+  "endpoint": "/api/home_tdcs_safety/verify",
+  "port": 8366,
+  "annual_price": 38000,
+  "gates": [
+    {
+      "key": "sponge_impedance_kohm",
+      "label": "Forehead sponge contact resistance",
+      "op": "le",
+      "limit": 15.0,
+      "min": 0.5,
+      "max": 100.0,
+      "unit": "kOhm",
+      "pass_val": 7.5,
+      "fail_val": 28.0
+    },
+    {
+      "key": "peak_current_ma",
+      "label": "Maximum scalp current",
+      "op": "le",
+      "limit": 2.0,
+      "min": 0.1,
+      "max": 10.0,
+      "unit": "mA",
+      "pass_val": 1.8,
+      "fail_val": 3.2
+    },
+    {
+      "key": "session_duration_min",
+      "label": "Single session duration cap",
+      "op": "le",
+      "limit": 30.0,
+      "min": 5.0,
+      "max": 120.0,
+      "unit": "min",
+      "pass_val": 25.0,
+      "fail_val": 55.0
+    },
+    {
+      "key": "weekly_adherence_pct",
+      "label": "Patient weekly session completion",
+      "op": "ge",
+      "limit": 80.0,
+      "min": 0.0,
+      "max": 100.0,
+      "unit": "%",
+      "pass_val": 88.0,
+      "fail_val": 54.0
+    }
+  ],
+  "draw_labels": [
+    "Saline sponges",
+    "<= 15 kOhm",
+    "Current limiter",
+    "<= 2.0 mA cap",
+    "Session timer",
+    "<= 30 min lock",
+    "Home psychiatry",
+    "not cleared yet"
+  ]
+}

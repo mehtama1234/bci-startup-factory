@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EarEEG Sleep Bench</title>
+<meta name="description" content="In-ear brain-wave earbuds miss deep sleep stages or wake users up when ear-canal contact dries out, jaw clenching swamps the signal, or sound pulses fire out of phase.">
+<style>/* Shared House Design Style Shell for Modular NeuroForge Startups.
+   Tokens: Warm Paper #f4ede1, Card #fbf8f2, Coffee Espresso #2a1f19 / #211a16, Burnt Rust #9b4019.
+   Zero neon/blue/green. Guaranteed 44px tap targets and 0px mobile horizontal overflow. */
+:root {
+  --bg: #f4ede1;
+  --card: #fbf8f2;
+  --ink: #211a16;
+  --espresso: #2a1f19;
+  --muted: #5c4b40;
+  --line: #d8ccb9;
+  --rust: #9b4019;
+  --rust-soft: #f3e1d6;
+  --bar: #2a1f19;
+  --on-bar: #fbf8f2;
+}
+:root[data-theme="dark"] {
+  --bg: #1a1410;
+  --card: #241c17;
+  --ink: #f4ede1;
+  --espresso: #fbf8f2;
+  --muted: #c8b8a4;
+  --line: #43342a;
+  --rust: #d46b3b;
+  --rust-soft: #3a2319;
+  --bar: #120e0b;
+  --on-bar: #fbf8f2;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; max-width: 100%; overflow-x: hidden; background: var(--bg); color: var(--ink); font-family: Georgia, "Times New Roman", serif; line-height: 1.55; }
+.sd-bar { background: var(--bar); color: var(--on-bar); padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.sd-bar__title { font-family: system-ui, -apple-system, sans-serif; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
+.sd-bar__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sd-btn { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 600; padding: 10px 14px; min-height: 44px; border-radius: 6px; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.sd-btn--primary { background: var(--rust); color: #fbf8f2; border-color: var(--rust); }
+.sd-btn--primary:hover { background: #7f3212; }
+.sd-btn--bar { background: transparent; color: var(--on-bar); border-color: rgba(251, 248, 242, 0.35); }
+.sd-btn--bar:hover { background: rgba(251, 248, 242, 0.12); }
+.sd-main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+.sd-kicker { font-family: system-ui, -apple-system, sans-serif; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rust); font-weight: 700; }
+h1 { margin: 6px 0 8px; font-size: clamp(26px, 4vw, 36px); line-height: 1.18; color: var(--espresso); }
+h2 { margin: 26px 0 10px; font-size: 21px; color: var(--espresso); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.sd-lead { margin: 0 0 18px; color: var(--muted); font-size: 17px; }
+.sd-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+.sd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.sd-field { display: flex; flex-direction: column; gap: 5px; font-family: system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 600; color: var(--espresso); }
+.sd-field input, .sd-field select { font: inherit; font-weight: 400; padding: 10px 12px; min-height: 44px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); width: 100%; }
+.sd-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.sd-verdict { padding: 14px 16px; border-radius: 8px; border: 1.5px solid var(--espresso); background: var(--card); font-family: system-ui, -apple-system, sans-serif; }
+.sd-verdict.hold { border-color: var(--rust); background: var(--rust-soft); }
+.sd-ruler-wrap { margin-top: 10px; }
+.sd-ruler { width: 100%; height: 42px; display: block; }
+.sd-err { color: var(--rust); font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 600; margin-top: 10px; }
+[hidden] { display: none !important; }
+@media print { .sd-bar, .no-print { display: none !important; } body { background: #fff; color: #000; } .sd-card { border-color: #999; } }
+</style>
+</head>
+<body>
+<header class="sd-bar">
+  <div class="sd-bar__title">
+    <svg width="20" height="20" viewBox="0 0 20 20" role="img" aria-label="EarEEG Sleep Bench mark"><rect x="2" y="2" width="16" height="16" rx="3" fill="none" stroke="#fbf8f2" stroke-width="1.8"/><circle cx="10" cy="10" r="3" fill="#d46b3b"/></svg>
+    <span>EarEEG Sleep Bench</span>
+  </div>
+  <div class="sd-bar__actions">
+    <button type="button" id="themeToggleBtn" class="sd-btn sd-btn--bar" aria-pressed="false" aria-label="Switch color theme">Dark paper</button>
+    <button type="button" id="printBtn" class="sd-btn sd-btn--bar" aria-label="Print report">Print</button>
+  </div>
+</header>
+<main class="sd-main">
+  <div class="sd-kicker">eareeg-sleep-bench</div>
+  <h1>EarEEG Sleep Bench</h1>
+  <p class="sd-lead">In-ear brain-wave earbuds miss deep sleep stages or wake users up when ear-canal contact dries out, jaw clenching swamps the signal, or sound pulses fire out of phase.</p>
+
+  <section class="sd-card" aria-label="Check inputs">
+    <h2>1. Enter numbers and run check</h2>
+    <div class="sd-grid">
+      <label class="sd-field">Device or unit name<input id="in_device_name" type="text" value="EarEEG Sleep Bench Unit-1"></label>
+      <label class="sd-field">Ear-canal contact resistance (kOhm)<input id="in_contact_impedance_kohm" name="contact_impedance_kohm" type="number" step="0.1" min="1.0" max="500.0" value="22.0"></label><label class="sd-field">Jaw-clench noise rejection (%)<input id="in_jaw_artifact_rejection_pct" name="jaw_artifact_rejection_pct" type="number" step="0.1" min="0.0" max="100.0" value="95.5"></label><label class="sd-field">Slow-wave sound timing error (deg)<input id="in_phase_lock_error_deg" name="phase_lock_error_deg" type="number" step="0.1" min="0.0" max="180.0" value="11.0"></label><label class="sd-field">Overnight ear-canal warming (C)<input id="in_earbud_temp_rise_c" name="earbud_temp_rise_c" type="number" step="0.1" min="0.0" max="8.0" value="0.7"></label>
+    </div>
+    <div class="sd-actions">
+      <button type="button" id="runBtn" class="sd-btn sd-btn--primary">Run check</button>
+      <button type="button" id="passPresetBtn" class="sd-btn">Safe example</button>
+      <button type="button" id="failPresetBtn" class="sd-btn">Over-limit example</button>
+      <button type="button" id="exportBtn" class="sd-btn" hidden>Download JSON receipt</button>
+    </div>
+    <div id="errBox" class="sd-err" role="alert" hidden></div>
+    <div class="sd-ruler-wrap"><div style="font:600 13px/1.3 system-ui,sans-serif">Ear-canal contact resistance (limit: le 50.0 kOhm)</div><svg id="svg_contact_impedance_kohm" class="sd-ruler" viewBox="0 0 320 42" role="img" aria-label="Ear-canal contact resistance limit ruler"></svg></div><div class="sd-ruler-wrap"><div style="font:600 13px/1.3 system-ui,sans-serif">Jaw-clench noise rejection (limit: ge 90.0 %)</div><svg id="svg_jaw_artifact_rejection_pct" class="sd-ruler" viewBox="0 0 320 42" role="img" aria-label="Jaw-clench noise rejection limit ruler"></svg></div><div class="sd-ruler-wrap"><div style="font:600 13px/1.3 system-ui,sans-serif">Slow-wave sound timing error (limit: le 25.0 deg)</div><svg id="svg_phase_lock_error_deg" class="sd-ruler" viewBox="0 0 320 42" role="img" aria-label="Slow-wave sound timing error limit ruler"></svg></div><div class="sd-ruler-wrap"><div style="font:600 13px/1.3 system-ui,sans-serif">Overnight ear-canal warming (limit: le 1.5 C)</div><svg id="svg_earbud_temp_rise_c" class="sd-ruler" viewBox="0 0 320 42" role="img" aria-label="Overnight ear-canal warming limit ruler"></svg></div>
+  </section>
+
+  <section id="verdictBox" class="sd-verdict" aria-live="polite" hidden>
+    <strong id="verdictHead"></strong>
+    <p id="verdictBody" style="margin:6px 0 0"></p>
+  </section>
+
+  <section class="sd-card no-print" aria-label="Request a 60-day pilot">
+    <h2>2. Request a 60-day pilot</h2>
+    <form id="pilotForm" class="sd-grid" novalidate>
+      <label class="sd-field">Work email<input type="email" name="email" required placeholder="name@organization.org"></label>
+      <label class="sd-field">Organization<input type="text" name="organization" placeholder="Hospital or company"></label>
+      <label class="sd-field">Role
+        <select name="role"><option value="engineer">Engineer</option><option value="clinician">Clinician</option><option value="founder">Founder</option><option value="investor">Investor</option></select>
+      </label>
+      <div class="sd-field" style="justify-content:flex-end"><button type="submit" class="sd-btn sd-btn--primary">Request pilot</button></div>
+    </form>
+    <p id="pilotMsg" aria-live="polite" style="margin:8px 0 0;font-family:system-ui,sans-serif;font-size:14px"></p>
+  </section>
+</main>
+<script>/* Shared House UI Shell Runtime (zero external dependencies). */
+(function (global) {
+  'use strict';
+
+  function initThemeToggle(btnId) {
+    var btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+      btn.setAttribute('aria-pressed', dark ? 'false' : 'true');
+      btn.textContent = dark ? 'Dark paper' : 'Warm paper';
+    });
+  }
+
+  function renderLimitRulerSvg(svgEl, value, limit, maxScale, unit, op) {
+    if (!svgEl) return;
+    var w = 320, h = 42, pad = 10, usable = w - pad * 2;
+    var v = isFinite(value) ? Math.max(0, Math.min(maxScale, value)) : 0;
+    var lim = Math.max(0, Math.min(maxScale, limit));
+    var vx = pad + (v / maxScale) * usable;
+    var lx = pad + (lim / maxScale) * usable;
+    var badStart = (op === 'ge' || op === 'gt') ? pad : lx;
+    var badWidth = (op === 'ge' || op === 'gt') ? Math.max(0, lx - pad) : Math.max(0, (pad + usable) - lx);
+    var over = (op === 'ge' || op === 'gt') ? (value < limit) : (value > limit);
+    svgEl.setAttribute('aria-label', 'Value ' + value + ' ' + unit + ' against limit ' + limit + ' ' + unit);
+    svgEl.innerHTML =
+      '<defs><pattern id="sdHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+      '<line x1="0" y1="0" x2="0" y2="6" stroke="#9b4019" stroke-width="1.5" stroke-opacity="0.45"/></pattern></defs>' +
+      '<rect x="' + pad + '" y="14" width="' + usable + '" height="12" rx="3" fill="#e8dcc8" stroke="#2a1f19" stroke-width="1"/>' +
+      '<rect x="' + badStart + '" y="14" width="' + badWidth + '" height="12" fill="url(#sdHatch)"/>' +
+      '<line x1="' + lx + '" y1="8" x2="' + lx + '" y2="32" stroke="#9b4019" stroke-width="2"/>' +
+      '<circle cx="' + vx + '" cy="20" r="6" fill="' + (over ? '#9b4019' : '#2a1f19') + '"/>';
+  }
+
+  function downloadJsonReceipt(slug, payload) {
+    var safe = String(slug || 'receipt').toLowerCase().replace(/[^a-z0-9_-]+/g, '_');
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = safe + '_receipt.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function wirePilotForm(formId, msgId, slug) {
+    var form = document.getElementById(formId);
+    var msg = document.getElementById(msgId);
+    if (!form || !msg) return;
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var fd = new FormData(form);
+      var payload = {
+        startup_slug: slug,
+        email: String(fd.get('email') || '').trim(),
+        organization: String(fd.get('organization') || '').trim(),
+        role: String(fd.get('role') || 'engineer'),
+        consent: true
+      };
+      fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (res) {
+          msg.textContent = res.ok ? ('Pilot request saved (' + res.data.lead_id + ').') : ('Check your work email: ' + (res.data.error || 'invalid_email'));
+          if (res.ok) form.reset();
+        })
+        .catch(function () { msg.textContent = 'Could not reach the server.'; });
+    });
+  }
+
+  global.NeuroForgeShell = {
+    initThemeToggle: initThemeToggle,
+    renderLimitRulerSvg: renderLimitRulerSvg,
+    downloadJsonReceipt: downloadJsonReceipt,
+    wirePilotForm: wirePilotForm
+  };
+})(window);
+</script>
+<script>
+(function(){
+  var SPEC = {"schema_version": "1.0", "slug": "eareeg-sleep-bench", "name": "EarEEG Sleep Bench", "problem": "In-ear brain-wave earbuds miss deep sleep stages or wake users up when ear-canal contact dries out, jaw clenching swamps the signal, or sound pulses fire out of phase.", "endpoint": "/api/eareeg_sleep_bench/verify", "port": 8364, "annual_price": 42000, "gates": [{"key": "contact_impedance_kohm", "label": "Ear-canal contact resistance", "op": "le", "limit": 50.0, "min": 1.0, "max": 500.0, "unit": "kOhm", "pass_val": 22.0, "fail_val": 95.0}, {"key": "jaw_artifact_rejection_pct", "label": "Jaw-clench noise rejection", "op": "ge", "limit": 90.0, "min": 0.0, "max": 100.0, "unit": "%", "pass_val": 95.5, "fail_val": 72.0}, {"key": "phase_lock_error_deg", "label": "Slow-wave sound timing error", "op": "le", "limit": 25.0, "min": 0.0, "max": 180.0, "unit": "deg", "pass_val": 11.0, "fail_val": 48.0}, {"key": "earbud_temp_rise_c", "label": "Overnight ear-canal warming", "op": "le", "limit": 1.5, "min": 0.0, "max": 8.0, "unit": "C", "pass_val": 0.7, "fail_val": 2.6}], "draw_labels": ["Ear-canal sensor", "<= 50 kOhm", "Phase-lock sound", "error <= 25 deg", "Jaw-noise filter", ">= 90% clean", "Home sleep study", "not cleared yet"]};
+  var token = "";
+  var lastReceipt = null;
+  NeuroForgeShell.initThemeToggle("themeToggleBtn");
+  NeuroForgeShell.wirePilotForm("pilotForm", "pilotMsg", SPEC.slug);
+  document.getElementById("printBtn").addEventListener("click", function(){ window.print(); });
+
+  function drawAll() {
+    SPEC.gates.forEach(function(g){
+      var v = parseFloat(document.getElementById("in_" + g.key).value);
+      NeuroForgeShell.renderLimitRulerSvg(document.getElementById("svg_" + g.key), v, g.limit, g.max, g.unit, g.op);
+    });
+  }
+  SPEC.gates.forEach(function(g){ document.getElementById("in_" + g.key).addEventListener("input", drawAll); });
+  drawAll();
+
+  function setPreset(useFail) {
+    SPEC.gates.forEach(function(g){
+      document.getElementById("in_" + g.key).value = useFail ? g.fail_val : g.pass_val;
+    });
+    drawAll();
+  }
+  document.getElementById("passPresetBtn").addEventListener("click", function(){ setPreset(false); });
+  document.getElementById("failPresetBtn").addEventListener("click", function(){ setPreset(true); });
+  document.getElementById("exportBtn").addEventListener("click", function(){
+    if(lastReceipt) NeuroForgeShell.downloadJsonReceipt(SPEC.slug, lastReceipt);
+  });
+
+  function ensureToken() {
+    if(token) return Promise.resolve(token);
+    return fetch("/api/auth/token", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({tenant_id: SPEC.slug + "_web", actor: "web@" + SPEC.slug + ".io"}) })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ token = d.token || d.access_token || ""; return token; });
+  }
+
+  document.getElementById("runBtn").addEventListener("click", function(){
+    var errBox = document.getElementById("errBox");
+    var vBox = document.getElementById("verdictBox");
+    errBox.hidden = true;
+    var payload = { device_name: document.getElementById("in_device_name").value.trim() };
+    for(var i = 0; i < SPEC.gates.length; i++){
+      var g = SPEC.gates[i];
+      var val = parseFloat(document.getElementById("in_" + g.key).value);
+      if(!isFinite(val)){ errBox.textContent = "Enter a valid number for " + g.label + "."; errBox.hidden = false; return; }
+      payload[g.key] = val;
+    }
+    ensureToken().then(function(tok){
+      return fetch(SPEC.endpoint, { method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer " + tok}, body: JSON.stringify(payload) });
+    }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, data:d}; }); })
+    .then(function(res){
+      if(!res.ok){ errBox.textContent = "Check rejected: " + (res.data.error || "invalid input"); errBox.hidden = false; return; }
+      lastReceipt = res.data;
+      vBox.hidden = false;
+      vBox.className = "sd-verdict" + (res.data.passed ? "" : " hold");
+      document.getElementById("verdictHead").textContent = res.data.passed ? "PASS — all limits met" : "HOLD — limit exceeded (" + res.data.failed_gates.join(", ") + ")";
+      document.getElementById("verdictBody").textContent = "Signed receipt SHA-256: " + res.data.receipt_sha256;
+      document.getElementById("exportBtn").hidden = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

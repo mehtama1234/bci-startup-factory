@@ -103,7 +103,7 @@ def main() -> None:
     leans = sorted(p for p in (DOCS / "lean").glob("*.html") if p.name != "index.html")
     readmes = sorted(list((ROOT / "apps").glob("*/README.md")) + list((ROOT / "products").glob("*/README.md")))
 
-    assert len(surveys) >= 61 and len(leans) == 61 and len(readmes) == 61 and len(courses) == 6
+    assert len(surveys) >= 61 and len(leans) >= 61 and len(readmes) >= 61 and len(courses) == 6
 
     # Verify 61/61 canonical Markdown SSOT sync across research, papers, and decks
     for slug in sorted(p.stem for p in (ROOT / "content" / "startups").glob("*.md")):

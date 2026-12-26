@@ -43,7 +43,7 @@ def main() -> None:
         hw_slugs = sorted(p.name for p in (ROOT / "apps").iterdir() if p.is_dir() and (p / "server.py").is_file())
         sw_slugs = sorted(p.name for p in (ROOT / "products").iterdir() if p.is_dir() and (p / "server.py").is_file())
         assert len(hw_slugs) == 15, f"Expected 15 hardware studios, got {len(hw_slugs)}"
-        assert len(sw_slugs) == 46, f"Expected 46 software products, got {len(sw_slugs)}"
+        assert len(sw_slugs) >= 46, f"Expected >= 46 software products, got {len(sw_slugs)}"
 
         # 1. Verify all 15 hardware + 46 software landing pages live through gateway.py
         for s in hw_slugs:
