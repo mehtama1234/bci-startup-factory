@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge 24-Verifier Pre-Submission Audit Runner</title>
+<meta name="description" content="Run all 24 NeuroForge safety, equity, MRI, FDA PCCP, CPT billing, and peripheral-nerve verifiers in one click, save results to your private team workspace, and print a signed audit sheet.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1080px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 10px; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0; }
+  button { min-height:44px; padding:10px 16px; border-radius:6px; border:1px solid var(--espresso); background:var(--card); color:var(--espresso); font-family:var(--font-ui); font-size:14px; font-weight:700; cursor:pointer; }
+  button.primary { background:var(--rust); border-color:var(--rust); color:#fbf8f2; }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14.5px; margin-bottom:18px; }
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-family:var(--font-ui); font-size:13.5px; background:var(--card); border:1px solid var(--line); }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); }
+  th { background:var(--sand); color:var(--espresso); }
+  code { font-family:var(--font-mono); font-size:12px; }
+  @media print { header.bar, .no-print { display:none !important; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; 24-Verifier Pre-Submission Audit Runner</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_NORTH_STAR_COMMAND_CENTER.html">Command Center</a>
+    <a href="BCI_WORKSPACE_PORTAL.html">Workspace &amp; API Keys</a>
+    <a href="BCI_FLEET_LAUNCHPAD.html">All 85 Live Apps</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">PRE-SUBMISSION &amp; HOSPITAL AUDIT SUITE · 24 LIVE VERIFIERS</div>
+  <h1>Run All Twenty-Four Safety, Equity, and Hospital-Billing Verifiers in One Click</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 12px">Execute the full Wave 1–5 verification suite against your live NeuroForge gateway, inspect every signed SHA-256 receipt, archive the batch into your private organization workspace, or print a PDF certificate.</p>
+
+  <div class="controls no-print">
+    <button type="button" class="primary" data-group="all">Run All 24 Verifiers</button>
+    <button type="button" data-group="cluster8">Run Cluster-8 Core (6)</button>
+    <button type="button" data-group="wave5">Run Wave 5 Peripheral-Nerve (6)</button>
+    <button type="button" data-group="wave12">Run Waves 1–2 Specialty (12)</button>
+    <button type="button" id="btnSaveSuite" hidden>Save Audit to Team Workspace</button>
+    <button type="button" onclick="window.print()">Print PDF Audit Certificate</button>
+  </div>
+
+  <div id="suiteStatus" class="banner" aria-live="polite">Pick a verification suite above to run live checks via <code>POST /api/v1/suite/run</code>.</div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Verifier Product</th><th>Verdict</th><th>Signed Receipt SHA-256</th><th>Open Product</th></tr></thead>
+      <tbody id="suiteBody"><tr><td colspan="4" style="color:var(--mute)">No suite run yet.</td></tr></tbody>
+    </table>
+  </div>
+</main>
+<script>
+(function(){
+  var lastSuite = null;
+  var statusEl = document.getElementById('suiteStatus');
+  var bodyEl = document.getElementById('suiteBody');
+  var saveBtn = document.getElementById('btnSaveSuite');
+
+  async function runSuite(grp) {
+    statusEl.textContent = 'Running ' + grp + ' verification suite...';
+    try {
+      var res = await fetch('/api/v1/suite/run', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({group: grp})
+      });
+      var data = await res.json();
+      if (!res.ok || !data.ok) {
+        statusEl.textContent = 'Could not run suite: ' + (data.error || res.status);
+        return;
+      }
+      lastSuite = data;
+      statusEl.innerHTML = '<strong>' + (data.all_passed ? 'ALL PASSED' : 'REVIEW NEEDED') + '</strong> &middot; ' + data.passed + ' of ' + data.total + ' verifiers passed (' + data.group + ' suite).';
+      var rows = Object.keys(data.results || {}).map(function(slug) {
+        var r = data.results[slug];
+        return '<tr><td><strong>' + slug + '</strong></td><td>' + r.verdict + '</td><td><code>' + (r.receipt_sha256 || '').slice(0, 24) + '...</code></td><td><a href="/products/' + slug + '/">Open app</a></td></tr>';
+      }).join('');
+      bodyEl.innerHTML = rows;
+      saveBtn.hidden = false;
+    } catch (e) {
+      statusEl.textContent = 'Start gateway.py locally or open your cloud URL to execute live suite checks.';
+    }
+  }
+
+  Array.from(document.querySelectorAll('button[data-group]')).forEach(function(b) {
+    b.addEventListener('click', function() { runSuite(b.getAttribute('data-group')); });
+  });
+
+  saveBtn.addEventListener('click', async function() {
+    if (!lastSuite) return;
+    var r = await fetch('/api/v1/runs', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({tool_id: 'presub-suite', title: 'Pre-Sub Audit (' + lastSuite.group + ': ' + lastSuite.passed + '/' + lastSuite.total + ')', verdict: lastSuite.all_passed ? 'ALL PASS' : 'HOLD', payload: lastSuite, is_public: false})
+    });
+    statusEl.textContent = r.ok ? 'Audit suite saved privately to Team Workspace (export CSV in BCI_WORKSPACE_PORTAL.html).' : 'Sign into Workspace Portal to save privately.';
+  });
+})();
+</script>
+</body>
+</html>

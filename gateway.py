@@ -903,7 +903,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     return
 
             # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /demo, /org, /intel, /ventures, /fleet, /health)
-            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/")):
+            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/", "/api/v1/suite/")):
                 from packages import bci_platform_store as _pstore
                 tok = (self.headers.get("X-Session-Token") or "").strip()
                 if not tok:
@@ -1120,6 +1120,15 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         self._send_json(st_code, {"ok": False, "error": "Sign in or pass X-API-Key to export diligence CSV."})
                         return
                     self._send_bytes(200, csv_text.encode("utf-8"), "text/csv; charset=utf-8", {"Content-Disposition": 'attachment; filename="neuroforge-diligence-runs.csv"'})
+                    return
+                if method == "POST" and path == "/api/v1/suite/run":
+                    _resolve_actor()
+                    from neuroforge_sdk import NeuroForgeClient
+                    grp = str(body_dict.get("group", "all") or "all").strip().lower()
+                    if grp not in ("all", "cluster8", "wave12", "wave5"):
+                        grp = "all"
+                    res = NeuroForgeClient().run_suite(grp)
+                    self._send_json(200, {"ok": True, **res})
                     return
 
             # NeuroForge OS v4.0 Modular /api/v1/* Production Router (JWT, RBAC, Tenant Isolation, Metering)

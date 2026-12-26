@@ -108,9 +108,15 @@ def main() -> None:
         st_after, _ = _req(f"{base}/api/v1/usage/summary", "GET", headers={"X-API-Key": raw_key})
         assert st_after == 401, f"Revoked key must fail with 401, got {st_after}"
 
-        # Verify Workspace Portal HTML serves 200
+        # Verify Workspace Portal & 24-Verifier Audit Runner HTML serve 200 and live POST /api/v1/suite/run passes 24/24
         st_html, _ = _req(f"{base}/docs/BCI_WORKSPACE_PORTAL.html")
         assert st_html == 200, f"Workspace Portal HTML failed: {st_html}"
+        st_runner, _ = _req(f"{base}/docs/BCI_PRESUB_AUDIT_RUNNER.html")
+        assert st_runner == 200, f"Audit Runner HTML failed: {st_runner}"
+        st_suite, raw_suite = _req(f"{base}/api/v1/suite/run", "POST", {"group": "all"})
+        assert st_suite == 200, f"Suite run failed: {st_suite} {raw_suite}"
+        suite_obj = json.loads(raw_suite)
+        assert suite_obj.get("all_passed") is True and suite_obj.get("passed") == 24, f"Unexpected suite result: {suite_obj}"
 
         print(json.dumps({
             "status": "PASS",
@@ -119,6 +125,8 @@ def main() -> None:
             "goal2_api_key_lifecycle": "CREATED -> METERED -> REVOKED -> 401",
             "goal2_diligence_csv_rows": len(csv_text.strip().splitlines()) - 1,
             "workspace_portal_http": st_html,
+            "audit_runner_http": st_runner,
+            "live_suite_24_of_24": f"{suite_obj['passed']}/{suite_obj['total']}",
         }, indent=2))
     finally:
         srv.shutdown()
