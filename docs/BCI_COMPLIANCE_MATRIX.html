@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Regulatory &amp; Standards Compliance Matrix — All 24 Verifiers Across 6 Standards</title>
+<meta name="description" content="Map all 24 live NeuroForge verifiers across 6 FDA, ISO, IEC, and CMS regulatory and reimbursement standards with a sealed SHA-256 compliance matrix.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1060px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0; }
+  button { min-height:44px; padding:10px 16px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:14px; font-weight:700; cursor:pointer; max-width:100%; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14.5px; margin:14px 0; word-break:break-word; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; box-shadow:var(--shadow-sheet); }
+  .pill { display:inline-block; font-family:var(--font-mono); font-size:12px; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--espresso); color:#fbf8f2; }
+  ul.vlist { list-style:none; padding:0; margin:10px 0 0; font-family:var(--font-ui); font-size:13.5px; }
+  ul.vlist li { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-top:1px solid var(--line); word-break:break-word; }
+  @media print { header.bar, .no-print { display:none !important; } body { background:#fff; } .card { box-shadow:none; break-inside:avoid; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Regulatory Compliance Matrix</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_PRESUB_DOSSIER_BUILDER.html">Dossier Builder</a>
+    <a href="BCI_REVISION_DIFF_LAB.html">Revision Diff</a>
+    <a href="BCI_SECURITY_AND_TRUST_CENTER.html">Security Trust</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">6 REGULATORY &amp; REIMBURSEMENT STANDARDS · ALL 24 LIVE VERIFIERS</div>
+  <h1>See Live Readiness Across Six FDA, ISO, IEC, and Medicare Standards in One Sealed Matrix</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Every standard below maps directly to live NeuroForge verifiers checked via <code>GET /api/v1/compliance/matrix</code> and sealed under one 64-character SHA-256 hash.</p>
+
+  <div class="row no-print">
+    <button type="button" class="alt" id="btnRunMatrix">Run Live 24-Verifier Compliance Matrix</button>
+    <button type="button" id="btnPrintMat" hidden>Print / Save PDF Matrix</button>
+    <button type="button" id="btnDlMat" hidden>Download Signed JSON Matrix</button>
+  </div>
+
+  <div id="matBanner" class="banner" aria-live="polite">Loading live 6-standard compliance matrix...</div>
+  <div class="grid" id="matGrid"></div>
+</main>
+<script>
+(function(){
+  var lastMat = null;
+  var banner = document.getElementById('matBanner');
+  var grid = document.getElementById('matGrid');
+
+  async function runMatrix() {
+    banner.textContent = 'Running all 24 verifiers across 6 FDA, ISO, IEC, and CMS standards...';
+    try {
+      var r = await fetch('/api/v1/compliance/matrix');
+      var d = await r.json();
+      if (!r.ok || !d.ok) { banner.textContent = d.error || 'Matrix run failed.'; return; }
+      lastMat = d;
+      banner.innerHTML = '<strong>COMPLIANCE MATRIX SEALED:</strong> ' + d.verifiers_passed + ' of ' + d.verifiers_total + ' verifiers PASSED across ' + d.standards_count + ' standards &middot; Matrix SHA-256: <code>' + (d.matrix_sha256 || '').slice(0, 24) + '...</code>';
+      grid.innerHTML = (d.standards || []).map(function(st){
+        var rows = (st.verifiers || []).map(function(v){
+          return '<li><span><strong>' + v.slug + '</strong></span><span>' + v.verdict + '</span></li>';
+        }).join('');
+        return '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="pill">' + st.standard_id + '</span><strong style="font-family:var(--font-mono);font-size:13px">' + st.passed + '/' + st.total + ' (' + st.readiness_pct + '%)</strong></div><h2 style="font-size:18px;margin:10px 0 6px">' + st.title + '</h2><ul class="vlist">' + rows + '</ul></section>';
+      }).join('');
+      document.getElementById('btnPrintMat').hidden = false;
+      document.getElementById('btnDlMat').hidden = false;
+    } catch (e) {
+      banner.textContent = 'Start gateway.py locally or open your cloud URL to run the live 24-verifier compliance matrix.';
+    }
+  }
+
+  document.getElementById('btnRunMatrix').onclick = runMatrix;
+  document.getElementById('btnPrintMat').onclick = function(){ window.print(); };
+  document.getElementById('btnDlMat').onclick = function(){
+    if (!lastMat) return;
+    var blob = new Blob([JSON.stringify(lastMat, null, 2)], {type: 'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'neuroforge_compliance_matrix_2026.json';
+    a.click();
+  };
+  runMatrix();
+})();
+</script>
+</body>
+</html>

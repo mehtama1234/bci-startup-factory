@@ -92,6 +92,11 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "required": ["product_slug", "baseline", "candidate"],
         },
     },
+    {
+        "name": "neuroforge_compliance_matrix",
+        "description": "Run all 24 verifiers and map pass/hold readiness across 6 FDA, ISO, IEC, and CMS regulatory and reimbursement standards with a sealed matrix SHA-256.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
 ]
 
 
@@ -150,6 +155,8 @@ def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                     args.get("baseline") or {},
                     args.get("candidate") or {},
                 )
+            elif name == "neuroforge_compliance_matrix":
+                data = client.compliance_matrix_local()
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
             return {

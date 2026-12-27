@@ -346,6 +346,75 @@ class NeuroForgeClient:
             "diff_sha256": diff_sha256,
         }
 
+    def compliance_matrix_local(self) -> Dict[str, Any]:
+        """Run all 24 verifiers and map pass/hold readiness across 6 FDA, ISO, IEC, and CMS standards."""
+        import hashlib
+
+        standard_map = [
+            {
+                "standard_id": "ISO-TS-10974",
+                "title": "MRI Radiofrequency Heating & Aged Implant Safety",
+                "slugs": ["aged-lead-mri-guard", "subscalp-seizure-ops", "opmmeg-shield"],
+            },
+            {
+                "standard_id": "FDA-PCCP-2025",
+                "title": "Predetermined Change Control Plan for Adaptive AI Decoders",
+                "slugs": ["pccp-drift-verifier", "tonal-speech-bci", "saint-fmri-target", "cortivision-phosphene"],
+            },
+            {
+                "standard_id": "CMS-OPPS-CPT-2026",
+                "title": "Hospital Implant, Programming & Continuity Economics",
+                "slugs": ["cpt-bridge-simulator", "orphan-escrow-vault", "caregiver-setup-check"],
+            },
+            {
+                "standard_id": "FDA-21CFR820-ISO13485",
+                "title": "Manufacturing Lot Quality, Forensics & Cell/Wafer Release",
+                "slugs": ["explant-failure-lab", "graphene-film-qc", "bioneuron-dish-qc", "optical-helmet-snr"],
+            },
+            {
+                "standard_id": "IEC-60601-NONINVASIVE",
+                "title": "Non-Invasive Brain, Sleep, Ultrasound & Wearable Safety",
+                "slugs": ["ultrasound-gene-bbb", "eareeg-sleep-bench", "home-tdcs-safety", "myosleeve-gait-lab"],
+            },
+            {
+                "standard_id": "ISO-14708-BIOELECTRONICS",
+                "title": "Active Implantable Peripheral-Nerve & Organ-Loop Therapy",
+                "slugs": ["vagus-inflam-loop", "sleep-apnea-hgns", "baro-heart-reflex", "spine-muscle-restore", "phantom-nerve-block", "pelvic-nerve-loop"],
+            },
+        ]
+        suite = self.run_suite("all")
+        results = suite["results"]
+        standards = []
+        for entry in standard_map:
+            items = []
+            passed = 0
+            for s in entry["slugs"]:
+                r = results[s]
+                ok = r["verdict"] == "PASS"
+                if ok:
+                    passed += 1
+                items.append({"slug": s, "verdict": r["verdict"], "receipt_sha256": r["receipt_sha256"]})
+            total = len(items)
+            standards.append({
+                "standard_id": entry["standard_id"],
+                "title": entry["title"],
+                "passed": passed,
+                "total": total,
+                "readiness_pct": round(100.0 * passed / total, 1) if total else 0.0,
+                "all_passed": passed == total,
+                "verifiers": items,
+            })
+        matrix_sha256 = hashlib.sha256(json.dumps(standards, sort_keys=True).encode("utf-8")).hexdigest()
+        return {
+            "ok": True,
+            "standards_count": len(standards),
+            "verifiers_total": suite["total"],
+            "verifiers_passed": suite["passed"],
+            "all_passed": suite["all_passed"],
+            "matrix_sha256": matrix_sha256,
+            "standards": standards,
+        }
+
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
         """Run any of the 24 verifiers against a hosted NeuroForge gateway using X-API-Key."""
         body = payload if payload is not None else SAMPLE_PAYLOADS.get(product_slug, {})

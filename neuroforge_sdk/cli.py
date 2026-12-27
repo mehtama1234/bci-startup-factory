@@ -73,6 +73,9 @@ def main(argv: list[str] | None = None) -> int:
     p_diff.add_argument("--candidate", required=True, help="Path to Candidate (Rev B) JSON file")
     p_diff.add_argument("--fail-on-regression", action="store_true", help="Exit with code 1 if PASS regresses to HOLD")
 
+    p_mat = sub.add_parser("matrix", help="Run all 24 verifiers and map readiness across 6 FDA, ISO, IEC, and CMS standards")
+    p_mat.set_defaults(cmd="matrix")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -134,6 +137,10 @@ def main(argv: list[str] | None = None) -> int:
         out = client.compare_revisions_local(args.product, base_p, cand_p)
         print(json.dumps(out, indent=2))
         return 1 if (args.fail_on_regression and out["change_status"] == "REGRESSION") else 0
+    if args.cmd == "matrix":
+        out = client.compliance_matrix_local()
+        print(json.dumps(out, indent=2))
+        return 0 if out["all_passed"] else 1
     if args.cmd == "search":
         idx_path = Path(__file__).resolve().parents[1] / "docs" / "atlas_data" / "universal_search_index.json"
         items = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else []

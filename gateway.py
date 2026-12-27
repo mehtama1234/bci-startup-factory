@@ -903,7 +903,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     return
 
             # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /demo, /org, /intel, /ventures, /fleet, /health)
-            if path in ("/api/v1/health", "/api/v1/openapi.json", "/api/v1/agent-card.json", "/api/v1/search", "/api/v1/catalog/summary") or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/", "/api/v1/suite/", "/api/v1/dossier/", "/api/v1/mcp/", "/api/v1/verify/", "/api/v1/webhooks")):
+            if path in ("/api/v1/health", "/api/v1/openapi.json", "/api/v1/agent-card.json", "/api/v1/search", "/api/v1/catalog/summary") or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/", "/api/v1/suite/", "/api/v1/dossier/", "/api/v1/compliance/", "/api/v1/mcp/", "/api/v1/verify/", "/api/v1/webhooks")):
                 from packages import bci_platform_store as _pstore
                 tok = (self.headers.get("X-Session-Token") or "").strip()
                 if not tok:
@@ -938,7 +938,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         "total_companies_mapped": hw_n + sw_n + eco_n + 1,
                         "sdk_verifiers": len(ALL_24_SLUGS),
                         "white_space_problems_solved": 9,
-                        "flagship_commercial_portals": 12,
+                        "flagship_commercial_portals": 20,
                     })
                     return
                 if method == "GET" and path == "/api/v1/search":
@@ -1003,6 +1003,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                             },
                             "/api/v1/suite/run": {"post": {"summary": "Run a batch suite (all, cluster8, wave5, wave12) of verifiers"}},
                             "/api/v1/dossier/generate": {"post": {"summary": "Generate a signed SHA-256 FDA Pre-Sub and Hospital Sign-Off Dossier for a verifier group"}},
+                            "/api/v1/compliance/matrix": {"get": {"summary": "Run all 24 verifiers and return readiness mapped across 6 FDA, ISO, IEC, and CMS standards"}, "post": {"summary": "Run all 24 verifiers and return readiness mapped across 6 FDA, ISO, IEC, and CMS standards"}},
                             "/api/v1/mcp/rpc": {"post": {"summary": "JSON-RPC 2.0 MCP endpoint (initialize, tools/list, tools/call) for all 24 verifiers"}},
                             "/api/v1/keys": {"get": {"summary": "List organization API keys"}, "post": {"summary": "Create SHA-256 hashed nf_live_ API key"}},
                             "/api/v1/keys/{id}/revoke": {"post": {"summary": "Revoke an organization API key"}},
@@ -1034,6 +1035,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                             "verify_diff": "POST /api/v1/verify/{slug}/diff",
                             "verify_suite": "POST /api/v1/suite/run",
                             "generate_dossier": "POST /api/v1/dossier/generate",
+                            "compliance_matrix": "GET /api/v1/compliance/matrix",
                             "mcp_jsonrpc": "POST /api/v1/mcp/rpc",
                             "usage": "GET /api/v1/usage/summary",
                             "diligence_csv": "GET /api/v1/exports/diligence.csv",
@@ -1241,6 +1243,10 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         grp = "all"
                     res = NeuroForgeClient().run_suite(grp)
                     self._send_json(200, {"ok": True, **res})
+                    return
+                if method in ("GET", "POST") and path == "/api/v1/compliance/matrix":
+                    from neuroforge_sdk import NeuroForgeClient
+                    self._send_json(200, NeuroForgeClient().compliance_matrix_local())
                     return
                 if method == "POST" and path == "/api/v1/mcp/rpc":
                     from neuroforge_sdk.mcp_server import handle_rpc_request
