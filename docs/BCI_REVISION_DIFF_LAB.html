@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Device Revision &amp; Regression Diff Lab — Compare Rev A vs. Rev B</title>
+<meta name="description" content="Compare a baseline device or hospital setting (Rev A) against a proposed change (Rev B) across all 24 verifiers to catch safety regressions before release.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow-sheet); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+  label { display:block; font-family:var(--font-ui); font-size:13px; font-weight:700; color:var(--espresso); margin:8px 0 4px; }
+  input, textarea { width:100%; max-width:100%; min-width:0; box-sizing:border-box; padding:10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font-family:var(--font-mono); font-size:12.5px; }
+  input { min-height:44px; font-family:var(--font-ui); font-size:14px; }
+  textarea { min-height:120px; resize:vertical; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+  button { min-height:44px; padding:9px 14px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:13.5px; font-weight:700; cursor:pointer; max-width:100%; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14.5px; margin:14px 0; word-break:break-word; }
+  .banner.ok { border-left-color:#1f6f43; }
+  .banner.bad { border-left-color:#8b2e1f; }
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-family:var(--font-ui); font-size:13.5px; background:var(--card); border:1px solid var(--line); }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); word-break:break-word; }
+  th { background:var(--sand); color:var(--espresso); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Revision &amp; Regression Diff Lab</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_SAFETY_MARGIN_EXPLORER.html">Safety Margin</a>
+    <a href="BCI_PRESUB_DOSSIER_BUILDER.html">Dossier Builder</a>
+    <a href="BCI_RECEIPT_VERIFIER.html">Receipt Verifier</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">DESIGN CHANGE CONTROL · SIDE-BY-SIDE REV A VS. REV B CHECKER</div>
+  <h1>Compare Two Device Revisions Side by Side Before Releasing a Design Change</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Load a change-control preset or paste Rev A and Rev B JSON records below to score both through <code>POST /api/v1/verify/&lt;slug&gt;/diff</code> and seal the change with a SHA-256 diff hash.</p>
+
+  <section class="card">
+    <div class="row">
+      <button type="button" class="alt" id="prReg">Preset 1: MRI Lead Kink (Regression)</button>
+      <button type="button" id="prImp">Preset 2: Retrained AI Fix (Improvement)</button>
+      <button type="button" id="prSafe">Preset 3: Safe Lead Upgrade (Pass)</button>
+    </div>
+    <label for="dSlug">Verifier</label>
+    <input type="text" id="dSlug" value="aged-lead-mri-guard">
+    <div class="grid">
+      <div>
+        <label for="dBase">Baseline (Rev A) JSON</label>
+        <textarea id="dBase">{"device_name":"Lead-RevA-1.5T","lead_tip_temp_rise_c":1.1,"impedance_drift_pct":8.5,"mri_b1_rms_ut":1.4,"min_bend_radius_mm":7.5}</textarea>
+      </div>
+      <div>
+        <label for="dCand">Candidate (Rev B) JSON</label>
+        <textarea id="dCand">{"device_name":"Lead-RevB-Kinked","lead_tip_temp_rise_c":3.8,"impedance_drift_pct":32.0,"mri_b1_rms_ut":3.1,"min_bend_radius_mm":1.8}</textarea>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="alt" id="btnRunDiff">Compare Rev A vs. Rev B</button>
+      <button type="button" id="btnDlDiff" hidden>Download Signed Change-Control JSON</button>
+    </div>
+  </section>
+
+  <div id="diffBanner" class="banner" aria-live="polite">Click "Compare Rev A vs. Rev B" or choose a preset above to run a live change-control check.</div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Changed Field</th><th>Baseline (Rev A)</th><th>Candidate (Rev B)</th><th>Numeric Delta</th></tr></thead>
+      <tbody id="diffBody"><tr><td colspan="4" style="color:var(--mute)">No comparison run yet.</td></tr></tbody>
+    </table>
+  </div>
+</main>
+<script>
+(function(){
+  var lastDiff = null;
+  var banner = document.getElementById('diffBanner');
+
+  async function runDiff() {
+    var slug = document.getElementById('dSlug').value.trim();
+    var baseObj, candObj;
+    try {
+      baseObj = JSON.parse(document.getElementById('dBase').value);
+      candObj = JSON.parse(document.getElementById('dCand').value);
+    } catch (e) {
+      banner.className = 'banner bad';
+      banner.textContent = 'Invalid JSON in Baseline or Candidate box.';
+      return;
+    }
+    banner.className = 'banner';
+    banner.textContent = 'Comparing Rev A vs. Rev B on ' + slug + '...';
+    try {
+      var r = await fetch('/api/v1/verify/' + slug + '/diff', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({baseline: baseObj, candidate: candObj})
+      });
+      var d = await r.json();
+      if (!r.ok || !d.ok) { banner.className = 'banner bad'; banner.textContent = d.error || 'Comparison failed.'; return; }
+      lastDiff = d;
+      banner.className = d.change_status === 'REGRESSION' ? 'banner bad' : (d.change_status === 'IMPROVEMENT' || d.change_status === 'UNCHANGED_PASS' ? 'banner ok' : 'banner');
+      banner.innerHTML = '<strong>CHANGE STATUS: ' + d.change_status + '</strong> &middot; Rev A: ' + d.baseline_verdict + ' &rarr; Rev B: ' + d.candidate_verdict +
+        ' &middot; Newly Failed: ' + ((d.newly_failed_gates || []).join(', ') || 'None') +
+        ' &middot; Newly Cleared: ' + ((d.newly_cleared_gates || []).join(', ') || 'None') +
+        ' &middot; Diff SHA-256: <code>' + (d.diff_sha256 || '').slice(0, 20) + '...</code>';
+      document.getElementById('diffBody').innerHTML = (d.param_deltas || []).map(function(row){
+        return '<tr><td><strong>' + row.field + '</strong></td><td>' + row.baseline + '</td><td>' + row.candidate + '</td><td>' + (row.delta !== null ? row.delta : '&mdash;') + '</td></tr>';
+      }).join('') || '<tr><td colspan="4">No field differences detected.</td></tr>';
+      document.getElementById('btnDlDiff').hidden = false;
+    } catch (e) {
+      banner.textContent = 'Start gateway.py locally or open your cloud URL to run live revision comparisons.';
+    }
+  }
+
+  document.getElementById('prReg').onclick = function() {
+    document.getElementById('dSlug').value = 'aged-lead-mri-guard';
+    document.getElementById('dBase').value = JSON.stringify({device_name:'Lead-RevA-1.5T', lead_tip_temp_rise_c:1.1, impedance_drift_pct:8.5, mri_b1_rms_ut:1.4, min_bend_radius_mm:7.5});
+    document.getElementById('dCand').value = JSON.stringify({device_name:'Lead-RevB-Kinked', lead_tip_temp_rise_c:3.8, impedance_drift_pct:32.0, mri_b1_rms_ut:3.1, min_bend_radius_mm:1.8});
+    runDiff();
+  };
+  document.getElementById('prImp').onclick = function() {
+    document.getElementById('dSlug').value = 'aged-lead-mri-guard';
+    document.getElementById('dBase').value = JSON.stringify({device_name:'Lead-RevA-Overheat', lead_tip_temp_rise_c:3.8, impedance_drift_pct:32.0, mri_b1_rms_ut:3.1, min_bend_radius_mm:1.8});
+    document.getElementById('dCand').value = JSON.stringify({device_name:'Lead-RevB-Shielded', lead_tip_temp_rise_c:1.0, impedance_drift_pct:7.0, mri_b1_rms_ut:1.3, min_bend_radius_mm:8.0});
+    runDiff();
+  };
+  document.getElementById('prSafe').onclick = function() {
+    document.getElementById('dSlug').value = 'aged-lead-mri-guard';
+    document.getElementById('dBase').value = JSON.stringify({device_name:'Lead-RevA-Std', lead_tip_temp_rise_c:1.4, impedance_drift_pct:11.0, mri_b1_rms_ut:1.5, min_bend_radius_mm:6.0});
+    document.getElementById('dCand').value = JSON.stringify({device_name:'Lead-RevB-Improved', lead_tip_temp_rise_c:1.0, impedance_drift_pct:7.5, mri_b1_rms_ut:1.3, min_bend_radius_mm:8.2});
+    runDiff();
+  };
+  document.getElementById('btnRunDiff').onclick = runDiff;
+  document.getElementById('btnDlDiff').onclick = function() {
+    if (!lastDiff) return;
+    var blob = new Blob([JSON.stringify(lastDiff, null, 2)], {type: 'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'neuroforge_revision_diff_' + lastDiff.slug + '.json';
+    a.click();
+  };
+})();
+</script>
+</body>
+</html>

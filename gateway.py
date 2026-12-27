@@ -995,6 +995,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                                     "parameters": [{"name": "slug", "in": "path", "required": True, "schema": {"type": "string", "enum": ALL_24_SLUGS}}],
                                 }
                             },
+                            "/api/v1/verify/{slug}/diff": {
+                                "post": {
+                                    "summary": "Compare Baseline (Rev A) vs Candidate (Rev B) payloads to detect safety regressions and seal a diff SHA-256",
+                                    "parameters": [{"name": "slug", "in": "path", "required": True, "schema": {"type": "string", "enum": ALL_24_SLUGS}}],
+                                }
+                            },
                             "/api/v1/suite/run": {"post": {"summary": "Run a batch suite (all, cluster8, wave5, wave12) of verifiers"}},
                             "/api/v1/dossier/generate": {"post": {"summary": "Generate a signed SHA-256 FDA Pre-Sub and Hospital Sign-Off Dossier for a verifier group"}},
                             "/api/v1/mcp/rpc": {"post": {"summary": "JSON-RPC 2.0 MCP endpoint (initialize, tools/list, tools/call) for all 24 verifiers"}},
@@ -1025,6 +1031,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                             "verify_batch": "POST /api/v1/verify/{slug}/batch",
                             "verify_receipt": "POST /api/v1/verify/{slug}/receipt",
                             "verify_sweep": "POST /api/v1/verify/{slug}/sweep",
+                            "verify_diff": "POST /api/v1/verify/{slug}/diff",
                             "verify_suite": "POST /api/v1/suite/run",
                             "generate_dossier": "POST /api/v1/dossier/generate",
                             "mcp_jsonrpc": "POST /api/v1/mcp/rpc",
@@ -1248,6 +1255,22 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     program_name = str(body_dict.get("program_name", "2026 Implant Safety Review"))
                     res = NeuroForgeClient().build_presub_dossier(group=grp, org_name=org_name, program_name=program_name)
                     self._send_json(200, res)
+                    return
+                if method == "POST" and path.startswith("/api/v1/verify/") and path.endswith("/diff"):
+                    actor = _resolve_actor()
+                    slug = path[len("/api/v1/verify/"):-len("/diff")].strip("/")
+                    from neuroforge_sdk import NeuroForgeClient
+                    try:
+                        res = NeuroForgeClient().compare_revisions_local(
+                            slug,
+                            body_dict.get("baseline") or {},
+                            body_dict.get("candidate") or {},
+                        )
+                        if res.get("change_status") == "REGRESSION":
+                            res["hold_webhooks_triggered"] = _pstore.record_hold_alert_if_configured(actor, f"{slug}:regression", list(res.get("newly_failed_gates") or []))
+                        self._send_json(200, res)
+                    except (ValueError, TypeError) as ve:
+                        self._send_json(400, {"ok": False, "error": str(ve)})
                     return
                 if method == "POST" and path.startswith("/api/v1/verify/") and path.endswith("/sweep"):
                     slug = path[len("/api/v1/verify/"):-len("/sweep")].strip("/")

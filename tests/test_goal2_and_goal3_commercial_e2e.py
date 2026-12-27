@@ -142,6 +142,7 @@ def main() -> None:
         assert "/api/v1/verify/{slug}/batch" in oa.get("paths", {})
         assert "/api/v1/verify/{slug}/receipt" in oa.get("paths", {})
         assert "/api/v1/verify/{slug}/sweep" in oa.get("paths", {})
+        assert "/api/v1/verify/{slug}/diff" in oa.get("paths", {})
         assert "/api/v1/dossier/generate" in oa.get("paths", {})
         assert "/api/v1/mcp/rpc" in oa.get("paths", {})
 
@@ -149,7 +150,7 @@ def main() -> None:
         assert st_ac == 200, f"Agent Card failed: {st_ac}"
         ac = json.loads(raw_ac)
         assert ac.get("verifier_count") == 24 and ac.get("total_companies_compared") == 170
-        assert "verify_batch" in ac.get("endpoints", {}) and "verify_receipt" in ac.get("endpoints", {}) and "verify_sweep" in ac.get("endpoints", {})
+        assert "verify_batch" in ac.get("endpoints", {}) and "verify_receipt" in ac.get("endpoints", {}) and "verify_sweep" in ac.get("endpoints", {}) and "verify_diff" in ac.get("endpoints", {})
         assert "generate_dossier" in ac.get("endpoints", {}) and "mcp_jsonrpc" in ac.get("endpoints", {})
 
         st_srch, raw_srch = _req(f"{base}/api/v1/search?q=MRI")
@@ -254,7 +255,7 @@ def main() -> None:
         st_mcp1, raw_mcp1 = _req(f"{base}/api/v1/mcp/rpc", "POST", {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         assert st_mcp1 == 200, f"MCP tools/list failed: {st_mcp1} {raw_mcp1}"
         mcp_tools = json.loads(raw_mcp1)["result"]["tools"]
-        assert len(mcp_tools) == 6
+        assert len(mcp_tools) == 7
 
         st_mcp2, raw_mcp2 = _req(
             f"{base}/api/v1/mcp/rpc",
@@ -285,6 +286,30 @@ def main() -> None:
         assert p_swp.returncode == 0, f"CLI sweep failed: {p_swp.stderr}"
         assert json.loads(p_swp.stdout).get("first_hold_value") is not None
 
+        # Live Revision Diff endpoint + CLI diff (--fail-on-regression)
+        bad_payload = {"device_name": "B2-Hot", "lead_tip_temp_rise_c": 4.0, "impedance_drift_pct": 35.0, "mri_b1_rms_ut": 3.0, "min_bend_radius_mm": 1.5}
+        st_dif1, raw_dif1 = _req(
+            f"{base}/api/v1/verify/aged-lead-mri-guard/diff",
+            "POST",
+            {"baseline": valid_payload, "candidate": bad_payload},
+        )
+        assert st_dif1 == 200, f"Diff endpoint failed: {st_dif1} {raw_dif1}"
+        dif_obj = json.loads(raw_dif1)
+        assert dif_obj.get("change_status") == "REGRESSION" and len(dif_obj.get("diff_sha256", "")) == 64
+
+        with tempfile.TemporaryDirectory() as td2:
+            f_a = Path(td2) / "rev_a.json"
+            f_b = Path(td2) / "rev_b.json"
+            f_a.write_text(json.dumps(valid_payload), encoding="utf-8")
+            f_b.write_text(json.dumps(bad_payload), encoding="utf-8")
+            p_dif = subprocess.run(
+                [sys.executable, "-m", "neuroforge_sdk.cli", "diff", "aged-lead-mri-guard", "--baseline", str(f_a), "--candidate", str(f_b), "--fail-on-regression"],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+            )
+            assert p_dif.returncode == 1, f"Expected exit code 1 on regression, got {p_dif.returncode}"
+
         # Live stdio JSON-RPC 2.0 MCP server subprocess test
         stdio_in = (
             json.dumps({"jsonrpc": "2.0", "id": 10, "method": "initialize"}) + "\n"
@@ -302,7 +327,7 @@ def main() -> None:
         stdio_lines = [json.loads(ln) for ln in p_mcp.stdout.strip().splitlines() if ln.strip()]
         assert len(stdio_lines) == 3
         assert stdio_lines[0]["result"]["serverInfo"]["name"] == "neuroforge-mcp"
-        assert len(stdio_lines[1]["result"]["tools"]) == 6
+        assert len(stdio_lines[1]["result"]["tools"]) == 7
         assert stdio_lines[2]["result"]["structuredContent"]["all_passed"] is True
 
         print(json.dumps({

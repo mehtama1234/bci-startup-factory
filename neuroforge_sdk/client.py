@@ -286,6 +286,66 @@ class NeuroForgeClient:
             "points": points,
         }
 
+    def compare_revisions_local(
+        self,
+        product_slug: str,
+        baseline_payload: Dict[str, Any],
+        candidate_payload: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        """Compare Baseline (Rev A) vs Candidate (Rev B) on any of the 24 verifiers for change control."""
+        import hashlib
+
+        if not isinstance(baseline_payload, dict) or not baseline_payload:
+            raise ValueError("baseline payload must be a non-empty JSON object")
+        if not isinstance(candidate_payload, dict) or not candidate_payload:
+            raise ValueError("candidate payload must be a non-empty JSON object")
+
+        base_res = self.check_local(product_slug, baseline_payload)
+        cand_res = self.check_local(product_slug, candidate_payload)
+        base_ok = bool(base_res.get("passed"))
+        cand_ok = bool(cand_res.get("passed"))
+
+        if base_ok and not cand_ok:
+            change_status = "REGRESSION"
+        elif not base_ok and cand_ok:
+            change_status = "IMPROVEMENT"
+        elif base_ok and cand_ok:
+            change_status = "UNCHANGED_PASS"
+        else:
+            change_status = "UNCHANGED_HOLD"
+
+        base_failed = set(base_res.get("failed_gates") or [])
+        cand_failed = set(cand_res.get("failed_gates") or [])
+        param_deltas = []
+        for k in sorted(set(baseline_payload.keys()) | set(candidate_payload.keys())):
+            v_a = baseline_payload.get(k)
+            v_b = candidate_payload.get(k)
+            if v_a != v_b:
+                delta = round(float(v_b) - float(v_a), 4) if isinstance(v_a, (int, float)) and isinstance(v_b, (int, float)) else None
+                param_deltas.append({"field": k, "baseline": v_a, "candidate": v_b, "delta": delta})
+
+        seal_obj = {
+            "slug": product_slug,
+            "change_status": change_status,
+            "baseline_sha256": base_res.get("receipt_sha256", ""),
+            "candidate_sha256": cand_res.get("receipt_sha256", ""),
+            "param_deltas": param_deltas,
+        }
+        diff_sha256 = hashlib.sha256(json.dumps(seal_obj, sort_keys=True).encode("utf-8")).hexdigest()
+        return {
+            "ok": True,
+            "slug": product_slug,
+            "change_status": change_status,
+            "baseline_verdict": base_res.get("verdict", "PASS" if base_ok else "HOLD"),
+            "candidate_verdict": cand_res.get("verdict", "PASS" if cand_ok else "HOLD"),
+            "baseline_sha256": base_res.get("receipt_sha256", ""),
+            "candidate_sha256": cand_res.get("receipt_sha256", ""),
+            "newly_failed_gates": sorted(cand_failed - base_failed),
+            "newly_cleared_gates": sorted(base_failed - cand_failed),
+            "param_deltas": param_deltas,
+            "diff_sha256": diff_sha256,
+        }
+
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
         """Run any of the 24 verifiers against a hosted NeuroForge gateway using X-API-Key."""
         body = payload if payload is not None else SAMPLE_PAYLOADS.get(product_slug, {})

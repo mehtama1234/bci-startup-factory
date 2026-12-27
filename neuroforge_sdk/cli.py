@@ -67,6 +67,12 @@ def main(argv: list[str] | None = None) -> int:
     p_swp.add_argument("--stop", type=float, required=True, help="Stop value")
     p_swp.add_argument("--steps", type=int, default=11, help="Number of evenly spaced points (3-51)")
 
+    p_diff = sub.add_parser("diff", help="Compare Baseline (Rev A) vs Candidate (Rev B) JSON files for safety regressions")
+    p_diff.add_argument("product", choices=sorted(SAMPLE_PAYLOADS.keys()))
+    p_diff.add_argument("--baseline", required=True, help="Path to Baseline (Rev A) JSON file")
+    p_diff.add_argument("--candidate", required=True, help="Path to Candidate (Rev B) JSON file")
+    p_diff.add_argument("--fail-on-regression", action="store_true", help="Exit with code 1 if PASS regresses to HOLD")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -122,6 +128,12 @@ def main(argv: list[str] | None = None) -> int:
         out = client.sensitivity_sweep_local(args.product, args.field, args.start, args.stop, args.steps)
         print(json.dumps(out, indent=2))
         return 0
+    if args.cmd == "diff":
+        base_p = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
+        cand_p = json.loads(Path(args.candidate).read_text(encoding="utf-8"))
+        out = client.compare_revisions_local(args.product, base_p, cand_p)
+        print(json.dumps(out, indent=2))
+        return 1 if (args.fail_on_regression and out["change_status"] == "REGRESSION") else 0
     if args.cmd == "search":
         idx_path = Path(__file__).resolve().parents[1] / "docs" / "atlas_data" / "universal_search_index.json"
         items = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else []

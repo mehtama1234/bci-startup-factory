@@ -79,6 +79,19 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "required": ["product_slug", "field", "start", "stop"],
         },
     },
+    {
+        "name": "neuroforge_compare_revisions",
+        "description": "Compare a Baseline (Rev A) payload against a Candidate (Rev B) payload on any of the 24 verifiers to detect safety regressions or improvements with a signed diff SHA-256.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "product_slug": {"type": "string", "enum": ALL_24_SLUGS},
+                "baseline": {"type": "object"},
+                "candidate": {"type": "object"},
+            },
+            "required": ["product_slug", "baseline", "candidate"],
+        },
+    },
 ]
 
 
@@ -130,6 +143,12 @@ def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                     float(args.get("start", 0.0)),
                     float(args.get("stop", 1.0)),
                     int(args.get("steps", 11)),
+                )
+            elif name == "neuroforge_compare_revisions":
+                data = client.compare_revisions_local(
+                    str(args.get("product_slug", "")),
+                    args.get("baseline") or {},
+                    args.get("candidate") or {},
                 )
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
