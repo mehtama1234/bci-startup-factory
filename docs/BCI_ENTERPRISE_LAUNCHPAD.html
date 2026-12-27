@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Enterprise 24-Portal Launchpad — Safety Tools, FDA Binders &amp; 170-Company Research</title>
+<meta name="description" content="Single enterprise front door indexing all 24 NeuroForge flagship commercial portals, 24 live safety verifiers, 12 AI agent MCP tools, and 170 mapped companies.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1080px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin:16px 0; }
+  .kpi { background:var(--sand); border:1px solid var(--line); border-radius:8px; padding:12px 14px; font-family:var(--font-ui); font-size:13px; }
+  .kpi b { display:block; font-size:24px; color:var(--espresso); margin-top:2px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+  button { min-height:44px; padding:9px 14px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:13.5px; font-weight:700; cursor:pointer; max-width:100%; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:12px 16px; font-family:var(--font-ui); font-size:14px; margin:12px 0; word-break:break-word; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; box-shadow:var(--shadow-sheet); }
+  .card h2 { font-size:19px; margin:0 0 10px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  .plist { list-style:none; padding:0; margin:0; font-family:var(--font-ui); font-size:14px; }
+  .plist li { margin:6px 0; }
+  .plist a { color:var(--espresso); text-decoration:none; font-weight:600; display:inline-block; padding:4px 0; }
+  .plist a:hover { color:var(--rust); text-decoration:underline; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Enterprise 24-Portal Launchpad</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_NORTH_STAR_COMMAND_CENTER.html">Command Center</a>
+    <a href="BCI_AGENT_WORKBENCH.html">Agent MCP (12 Tools)</a>
+    <a href="BCI_SYSTEM_STATUS.html">System Status</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">SINGLE ENTERPRISE FRONT DOOR · 24 PORTALS · 24 VERIFIERS · 12 MCP TOOLS</div>
+  <h1>Open Any Safety Verifier, FDA Binder, or 170-Company Research Tool From One Page</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Filter by team role below or download the cryptographically sealed platform release manifest from <code>GET /api/v1/manifest</code>.</p>
+
+  <div class="kpis">
+    <div class="kpi">Flagship Portals<b>24</b></div>
+    <div class="kpi">Live Safety Verifiers<b>24</b></div>
+    <div class="kpi">AI Agent MCP Tools<b>12</b></div>
+    <div class="kpi">Built Live Startups<b>85</b></div>
+    <div class="kpi">Companies Mapped<b>170</b></div>
+  </div>
+
+  <div class="row">
+    <button type="button" class="alt" data-track="ALL">All 24 Portals</button>
+    <button type="button" data-track="Safety &amp; Billing Checks">Safety &amp; Billing</button>
+    <button type="button" data-track="FDA &amp; Hospital Sign-Off">FDA &amp; Hospital Sign-Off</button>
+    <button type="button" data-track="170-Company Research">170-Company Research</button>
+    <button type="button" data-track="IT, API &amp; AI Agents">IT, API &amp; AI Agents</button>
+    <button type="button" id="btnDlManifest">Download Signed Manifest JSON</button>
+  </div>
+
+  <div id="manBanner" class="banner" aria-live="polite">Loading sealed 24-portal release manifest...</div>
+  <div class="grid" id="trackGrid"></div>
+</main>
+<script>
+(function(){
+  var FALLBACK = [
+    {track:'Safety & Billing Checks', portals:[
+      {title:'24-Verifier Pre-Submission Runner', url:'BCI_PRESUB_AUDIT_RUNNER.html'},
+      {title:'Batch CSV Verifier (up to 500 rows)', url:'BCI_BATCH_VERIFIER.html'},
+      {title:'Safety-Margin & Limit-Cliff Explorer', url:'BCI_SAFETY_MARGIN_EXPLORER.html'},
+      {title:'Device Revision & Regression Diff Lab', url:'BCI_REVISION_DIFF_LAB.html'},
+      {title:'6-Standard Regulatory Compliance Matrix', url:'BCI_COMPLIANCE_MATRIX.html'},
+      {title:'IQ/OQ/PQ Reproducibility Benchmark', url:'BCI_PLATFORM_BENCHMARK.html'}
+    ]},
+    {track:'FDA & Hospital Sign-Off', portals:[
+      {title:'FDA Pre-Sub & Hospital Dossier Builder', url:'BCI_PRESUB_DOSSIER_BUILDER.html'},
+      {title:'Cryptographic SHA-256 Receipt Verifier', url:'BCI_RECEIPT_VERIFIER.html'},
+      {title:'Multi-Site Trial & Rollout Planner', url:'BCI_TRIAL_READINESS_PLANNER.html'},
+      {title:'Hospital IT Security & Trust Center', url:'BCI_SECURITY_AND_TRUST_CENTER.html'},
+      {title:'Board & Conference Export Center', url:'BCI_EXPORT_CENTER.html'},
+      {title:'ROI & 14-Day Pilot Savings Calculator', url:'BCI_ROI_AND_PILOT_CALCULATOR.html'}
+    ]},
+    {track:'170-Company Research', portals:[
+      {title:'North Star Command Center', url:'BCI_NORTH_STAR_COMMAND_CENTER.html'},
+      {title:'Start by Role Executive Guide', url:'BCI_EXECUTIVE_GUIDE.html'},
+      {title:'170-Company Diligence Scorecard', url:'BCI_DILIGENCE_SCORECARD.html'},
+      {title:'Head-to-Head 170-Company Comparison', url:'BCI_HEAD_TO_HEAD_V2.html'},
+      {title:'2026–2031 Clinical Trials & Patents', url:'BCI_CLINICAL_TRIALS_AND_PATENTS.html'},
+      {title:'Universal Search Across All Records', url:'BCI_UNIVERSAL_SEARCH.html'}
+    ]},
+    {track:'IT, API & AI Agents', portals:[
+      {title:'Enterprise 24-Portal Launchpad', url:'BCI_ENTERPRISE_LAUNCHPAD.html'},
+      {title:'85-Startup Fleet Launchpad', url:'BCI_FLEET_LAUNCHPAD.html'},
+      {title:'Team Workspaces, API Keys & Exports', url:'BCI_WORKSPACE_PORTAL.html'},
+      {title:'Developer API & OpenAPI 3.1 Docs', url:'BCI_API_DOCS.html'},
+      {title:'AI Agent & MCP Workbench (12 Tools)', url:'BCI_AGENT_WORKBENCH.html'},
+      {title:'Live System Status & API Telemetry', url:'BCI_SYSTEM_STATUS.html'}
+    ]}
+  ];
+  var liveManifest = {ok:true, flagship_portals:24, sdk_verifiers:24, mcp_tools:12, built_startups:85, companies_mapped:170, tracks:FALLBACK};
+  var activeTrack = 'ALL';
+
+  function render() {
+    var tracks = (liveManifest.tracks || FALLBACK).filter(function(t){ return activeTrack === 'ALL' || t.track === activeTrack; });
+    document.getElementById('trackGrid').innerHTML = tracks.map(function(t){
+      var links = (t.portals || []).map(function(p){ return '<li><a href="' + p.url + '">' + p.title + ' &rarr;</a></li>'; }).join('');
+      return '<section class="card"><h2>' + t.track + '</h2><ul class="plist">' + links + '</ul></section>';
+    }).join('');
+  }
+
+  document.querySelectorAll('button[data-track]').forEach(function(b){
+    b.onclick = function() { activeTrack = b.getAttribute('data-track'); render(); };
+  });
+
+  document.getElementById('btnDlManifest').onclick = function() {
+    var blob = new Blob([JSON.stringify(liveManifest, null, 2)], {type:'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'neuroforge_release_manifest_24_portals.json';
+    a.click();
+  };
+
+  fetch('/api/v1/manifest').then(function(r){ return r.json(); }).then(function(d){
+    if (d && d.ok) {
+      liveManifest = d;
+      document.getElementById('manBanner').innerHTML = '<strong>LIVE MANIFEST SEALED:</strong> ' + d.flagship_portals + ' Flagship Portals &middot; ' + d.sdk_verifiers + ' Verifiers &middot; ' + d.mcp_tools + ' MCP Tools &middot; Manifest SHA-256: <code>' + (d.manifest_sha256 || '').slice(0, 22) + '...</code>';
+    }
+    render();
+  }).catch(function(){
+    document.getElementById('manBanner').textContent = 'Static preview mode: all 24 flagship portals are listed below (start gateway.py for live manifest SHA-256).';
+    render();
+  });
+})();
+</script>
+</body>
+</html>

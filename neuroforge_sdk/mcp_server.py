@@ -124,6 +124,11 @@ MCP_TOOLS: List[Dict[str, Any]] = [
         "description": "Run all 24 verifiers twice back-to-back to prove bitwise SHA-256 reproducibility (IQ/OQ/PQ) and report p50/p95 latency.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
+    {
+        "name": "neuroforge_release_manifest",
+        "description": "Return the sealed platform release manifest indexing all 24 flagship commercial portals, 24 verifiers, 12 MCP tools, and 170 mapped companies.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
 ]
 
 
@@ -195,6 +200,8 @@ def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                 )
             elif name == "neuroforge_platform_benchmark":
                 data = client.platform_benchmark_local()
+            elif name == "neuroforge_release_manifest":
+                data = client.release_manifest_local()
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
             return {

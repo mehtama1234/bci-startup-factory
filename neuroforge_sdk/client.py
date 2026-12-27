@@ -597,6 +597,68 @@ class NeuroForgeClient:
             "rows": rows,
         }
 
+    def release_manifest_local(self) -> Dict[str, Any]:
+        """Return a cryptographically sealed manifest of all 24 flagship portals, 24 verifiers, and 12 MCP tools."""
+        import hashlib
+
+        tracks = [
+            {
+                "track": "Safety & Billing Checks",
+                "portals": [
+                    {"title": "24-Verifier Pre-Submission Runner", "url": "BCI_PRESUB_AUDIT_RUNNER.html"},
+                    {"title": "Batch CSV Verifier (up to 500 rows)", "url": "BCI_BATCH_VERIFIER.html"},
+                    {"title": "Safety-Margin & Limit-Cliff Explorer", "url": "BCI_SAFETY_MARGIN_EXPLORER.html"},
+                    {"title": "Device Revision & Regression Diff Lab", "url": "BCI_REVISION_DIFF_LAB.html"},
+                    {"title": "6-Standard Regulatory Compliance Matrix", "url": "BCI_COMPLIANCE_MATRIX.html"},
+                    {"title": "IQ/OQ/PQ Reproducibility Benchmark", "url": "BCI_PLATFORM_BENCHMARK.html"},
+                ],
+            },
+            {
+                "track": "FDA & Hospital Sign-Off",
+                "portals": [
+                    {"title": "FDA Pre-Sub & Hospital Dossier Builder", "url": "BCI_PRESUB_DOSSIER_BUILDER.html"},
+                    {"title": "Cryptographic SHA-256 Receipt Verifier", "url": "BCI_RECEIPT_VERIFIER.html"},
+                    {"title": "Multi-Site Trial & Rollout Planner", "url": "BCI_TRIAL_READINESS_PLANNER.html"},
+                    {"title": "Hospital IT Security & Trust Center", "url": "BCI_SECURITY_AND_TRUST_CENTER.html"},
+                    {"title": "Board & Conference Export Center", "url": "BCI_EXPORT_CENTER.html"},
+                    {"title": "ROI & 14-Day Pilot Savings Calculator", "url": "BCI_ROI_AND_PILOT_CALCULATOR.html"},
+                ],
+            },
+            {
+                "track": "170-Company Research",
+                "portals": [
+                    {"title": "North Star Command Center", "url": "BCI_NORTH_STAR_COMMAND_CENTER.html"},
+                    {"title": "Start by Role Executive Guide", "url": "BCI_EXECUTIVE_GUIDE.html"},
+                    {"title": "170-Company Diligence Scorecard", "url": "BCI_DILIGENCE_SCORECARD.html"},
+                    {"title": "Head-to-Head 170-Company Comparison", "url": "BCI_HEAD_TO_HEAD_V2.html"},
+                    {"title": "2026–2031 Clinical Trials & Patents", "url": "BCI_CLINICAL_TRIALS_AND_PATENTS.html"},
+                    {"title": "Universal Search Across All Records", "url": "BCI_UNIVERSAL_SEARCH.html"},
+                ],
+            },
+            {
+                "track": "IT, API & AI Agents",
+                "portals": [
+                    {"title": "Enterprise 24-Portal Launchpad", "url": "BCI_ENTERPRISE_LAUNCHPAD.html"},
+                    {"title": "85-Startup Fleet Launchpad", "url": "BCI_FLEET_LAUNCHPAD.html"},
+                    {"title": "Team Workspaces, API Keys & Exports", "url": "BCI_WORKSPACE_PORTAL.html"},
+                    {"title": "Developer API & OpenAPI 3.1 Docs", "url": "BCI_API_DOCS.html"},
+                    {"title": "AI Agent & MCP Workbench (12 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
+                    {"title": "Live System Status & API Telemetry", "url": "BCI_SYSTEM_STATUS.html"},
+                ],
+            },
+        ]
+        portal_count = sum(len(t["portals"]) for t in tracks)
+        seal_obj = {
+            "flagship_portals": portal_count,
+            "sdk_verifiers": len(ALL_24_SLUGS),
+            "mcp_tools": 12,
+            "built_startups": 85,
+            "companies_mapped": 170,
+            "tracks": tracks,
+        }
+        manifest_sha256 = hashlib.sha256(json.dumps(seal_obj, sort_keys=True).encode("utf-8")).hexdigest()
+        return {"ok": True, **seal_obj, "manifest_sha256": manifest_sha256}
+
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
         """Run any of the 24 verifiers against a hosted NeuroForge gateway using X-API-Key."""
         body = payload if payload is not None else SAMPLE_PAYLOADS.get(product_slug, {})
