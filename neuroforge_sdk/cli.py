@@ -76,6 +76,9 @@ def main(argv: list[str] | None = None) -> int:
     p_mat = sub.add_parser("matrix", help="Run all 24 verifiers and map readiness across 6 FDA, ISO, IEC, and CMS standards")
     p_mat.set_defaults(cmd="matrix")
 
+    p_dil = sub.add_parser("diligence", help="Generate a sealed diligence scorecard for any of the 170 mapped companies")
+    p_dil.add_argument("company", help="Company or program name (e.g. Neuralink, Synchron, Inspire, Medtronic)")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -139,6 +142,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if (args.fail_on_regression and out["change_status"] == "REGRESSION") else 0
     if args.cmd == "matrix":
         out = client.compliance_matrix_local()
+        print(json.dumps(out, indent=2))
+        return 0 if out["all_passed"] else 1
+    if args.cmd == "diligence":
+        out = client.company_diligence_scorecard_local(args.company)
         print(json.dumps(out, indent=2))
         return 0 if out["all_passed"] else 1
     if args.cmd == "search":

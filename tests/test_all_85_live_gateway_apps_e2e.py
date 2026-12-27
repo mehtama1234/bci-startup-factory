@@ -50,6 +50,7 @@ def main() -> None:
             assert "BCI_WORKSPACE_PORTAL.html" in body, f"Missing Commercial Workspace link in /products/{s}/"
 
         portals = [
+            "/docs/BCI_DILIGENCE_SCORECARD.html",
             "/docs/BCI_COMPLIANCE_MATRIX.html",
             "/docs/BCI_REVISION_DIFF_LAB.html",
             "/docs/BCI_SAFETY_MARGIN_EXPLORER.html",

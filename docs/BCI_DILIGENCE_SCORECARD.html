@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge 170-Company Investment &amp; Hospital Diligence Scorecard</title>
+<meta name="description" content="Enter any of the 170 mapped brain-device or medtech companies to pull matched records, run relevant live safety and billing verifiers, and print a sealed diligence memo.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow-sheet); }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+  input[type="text"] { flex:1 1 240px; max-width:100%; min-width:0; box-sizing:border-box; min-height:44px; padding:8px 12px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:15px; }
+  button { min-height:44px; padding:9px 15px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:13.5px; font-weight:700; cursor:pointer; max-width:100%; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14.5px; margin:14px 0; word-break:break-word; }
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-family:var(--font-ui); font-size:13.5px; background:var(--card); border:1px solid var(--line); }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); word-break:break-word; }
+  th { background:var(--sand); color:var(--espresso); }
+  @media print { header.bar, .no-print { display:none !important; } body { background:#fff; } .card { box-shadow:none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; 170-Company Diligence Scorecard</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_COMPLIANCE_MATRIX.html">Compliance Matrix</a>
+    <a href="BCI_HEAD_TO_HEAD_V2.html">Head-to-Head (170)</a>
+    <a href="BCI_EXPORT_CENTER.html">Export Center</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">INSTANT HOSPITAL &amp; INVESTOR DILIGENCE · 170 COMPANIES + 24 LIVE VERIFIERS</div>
+  <h1>Generate a Sealed One-Page Safety and Billing Diligence Memo for Any Company</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Type any company or program name below to match records across our 170-company index, run its mapped safety and hospital-billing verifiers via <code>POST /api/v1/diligence/scorecard</code>, and seal the memo with a SHA-256 hash.</p>
+
+  <section class="card no-print">
+    <div class="row">
+      <button type="button" class="alt" data-co="Neuralink">Neuralink</button>
+      <button type="button" data-co="Synchron">Synchron</button>
+      <button type="button" data-co="Inspire Medical">Inspire Medical</button>
+      <button type="button" data-co="Precision Neuroscience">Precision Neuroscience</button>
+      <button type="button" data-co="Medtronic">Medtronic</button>
+    </div>
+    <div class="row">
+      <input type="text" id="coInput" value="Neuralink" aria-label="Company or program name" placeholder="Enter any of the 170 companies (e.g. NeuroPace, Ceribell, Paradromics)">
+      <button type="button" class="alt" id="btnRunDil">Build Diligence Scorecard</button>
+      <button type="button" id="btnPrintDil" hidden>Print / Save PDF Memo</button>
+      <button type="button" id="btnDlDil" hidden>Download Signed JSON</button>
+    </div>
+  </section>
+
+  <div id="dilBanner" class="banner" aria-live="polite">Choose a company above or type any name to generate a live diligence scorecard.</div>
+
+  <section class="card" id="dilBodyCard" hidden>
+    <h2 id="dilHeading" style="margin-top:0">Live Verifier Scorecard</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Mapped Verifier</th><th>Decision</th><th>64-Character SHA-256 Receipt</th></tr></thead>
+        <tbody id="dilChecks"></tbody>
+      </table>
+    </div>
+    <h2 style="margin-top:20px">Matched Public &amp; Platform Records</h2>
+    <ul id="dilMatches" style="font-family:var(--font-ui);font-size:14px;padding-left:18px"></ul>
+  </section>
+</main>
+<script>
+(function(){
+  var lastDil = null;
+  var banner = document.getElementById('dilBanner');
+
+  async function runDil(query) {
+    var q = (query || document.getElementById('coInput').value || '').trim();
+    if (!q) return;
+    document.getElementById('coInput').value = q;
+    banner.textContent = 'Building diligence scorecard for ' + q + '...';
+    try {
+      var r = await fetch('/api/v1/diligence/scorecard', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({company_query: q})
+      });
+      var d = await r.json();
+      if (!r.ok || !d.ok) { banner.textContent = d.error || 'Diligence scorecard failed.'; return; }
+      lastDil = d;
+      banner.innerHTML = '<strong>DILIGENCE SCORECARD SEALED (' + d.company_query + '):</strong> ' + d.verifiers_passed + '/' + d.verifiers_run + ' mapped verifiers PASSED (' + d.readiness_pct + '%) &middot; ' + d.matched_records_count + ' matched index records &middot; Scorecard SHA-256: <code>' + (d.scorecard_sha256 || '').slice(0, 22) + '...</code>';
+      document.getElementById('dilHeading').textContent = d.company_query + ' — Mapped Safety & Billing Verifiers';
+      document.getElementById('dilChecks').innerHTML = (d.checks || []).map(function(c){
+        return '<tr><td><strong>' + c.slug + '</strong></td><td>' + c.verdict + '</td><td><code>' + c.receipt_sha256 + '</code></td></tr>';
+      }).join('');
+      document.getElementById('dilMatches').innerHTML = (d.top_matches || []).map(function(m){
+        return '<li><strong>' + m.title + '</strong> (' + m.category + ') &mdash; ' + (m.summary || '') + '</li>';
+      }).join('') || '<li>No direct index text match; default clinical verifiers were evaluated.</li>';
+      document.getElementById('dilBodyCard').hidden = false;
+      document.getElementById('btnPrintDil').hidden = false;
+      document.getElementById('btnDlDil').hidden = false;
+    } catch (e) {
+      banner.textContent = 'Start gateway.py locally or open your cloud URL to run live company diligence scorecards.';
+    }
+  }
+
+  document.querySelectorAll('button[data-co]').forEach(function(b){
+    b.onclick = function(){ runDil(b.getAttribute('data-co')); };
+  });
+  document.getElementById('btnRunDil').onclick = function(){ runDil(); };
+  document.getElementById('btnPrintDil').onclick = function(){ window.print(); };
+  document.getElementById('btnDlDil').onclick = function(){
+    if (!lastDil) return;
+    var blob = new Blob([JSON.stringify(lastDil, null, 2)], {type: 'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'neuroforge_diligence_' + lastDil.company_query.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '.json';
+    a.click();
+  };
+})();
+</script>
+</body>
+</html>

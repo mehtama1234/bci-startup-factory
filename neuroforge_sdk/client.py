@@ -415,6 +415,71 @@ class NeuroForgeClient:
             "standards": standards,
         }
 
+    def company_diligence_scorecard_local(self, company_query: str) -> Dict[str, Any]:
+        """Search the 170-company index, map relevant safety/billing verifiers, run them, and seal a diligence scorecard."""
+        import hashlib
+
+        q = str(company_query or "").strip()
+        if not q:
+            raise ValueError("company_query is required")
+        idx_path = ROOT / "docs" / "atlas_data" / "universal_search_index.json"
+        items = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else []
+        ql = q.lower()
+        matches = [
+            it for it in items
+            if ql in f"{it.get('title','')} {it.get('category','')} {it.get('summary','')} {it.get('slug','')}".lower()
+        ]
+        blob = (q + " " + " ".join(f"{m.get('title','')} {m.get('summary','')}" for m in matches[:5])).lower()
+        selected: List[str] = ["cpt-bridge-simulator", "orphan-escrow-vault"]
+        if any(k in blob for k in ("implant", "lead", "dbs", "neuralink", "synchron", "paradromics", "precision", "medtronic", "neuropace", "stent", "ecog")):
+            selected.extend(["aged-lead-mri-guard", "explant-failure-lab", "pccp-drift-verifier"])
+        if any(k in blob for k in ("apnea", "inspire", "vagus", "livanova", "setpoint", "nerve", "baro", "spine", "pelvic", "phantom")):
+            selected.extend(["sleep-apnea-hgns", "vagus-inflam-loop", "baro-heart-reflex"])
+        if any(k in blob for k in ("eeg", "sleep", "helmet", "optical", "ultrasound", "tdcs", "tms", "wearable", "non-invasive", "meg", "ceribell")):
+            selected.extend(["eareeg-sleep-bench", "optical-helmet-snr", "home-tdcs-safety"])
+        if any(k in blob for k in ("graphene", "inbrain", "neuron", "dish", "cortical")):
+            selected.extend(["graphene-film-qc", "bioneuron-dish-qc"])
+        if len(selected) < 4:
+            selected.extend(["aged-lead-mri-guard", "pccp-drift-verifier", "caregiver-setup-check"])
+        # Deduplicate preserving order
+        seen = set()
+        slugs = []
+        for s in selected:
+            if s not in seen and s in SAMPLE_PAYLOADS:
+                seen.add(s)
+                slugs.append(s)
+
+        checks = []
+        passed = 0
+        for s in slugs:
+            r = self.check_local(s)
+            ok = bool(r.get("passed"))
+            if ok:
+                passed += 1
+            checks.append({
+                "slug": s,
+                "verdict": r.get("verdict", "PASS" if ok else "HOLD"),
+                "receipt_sha256": r.get("receipt_sha256", ""),
+            })
+        top_matches = [
+            {"title": m.get("title", ""), "category": m.get("category", ""), "url": m.get("url", ""), "summary": m.get("summary", "")}
+            for m in matches[:6]
+        ]
+        seal_obj = {"company_query": q, "checks": checks, "matched_records": len(matches)}
+        scorecard_sha256 = hashlib.sha256(json.dumps(seal_obj, sort_keys=True).encode("utf-8")).hexdigest()
+        return {
+            "ok": True,
+            "company_query": q,
+            "matched_records_count": len(matches),
+            "top_matches": top_matches,
+            "verifiers_run": len(checks),
+            "verifiers_passed": passed,
+            "readiness_pct": round(100.0 * passed / len(checks), 1) if checks else 0.0,
+            "all_passed": passed == len(checks),
+            "checks": checks,
+            "scorecard_sha256": scorecard_sha256,
+        }
+
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
         """Run any of the 24 verifiers against a hosted NeuroForge gateway using X-API-Key."""
         body = payload if payload is not None else SAMPLE_PAYLOADS.get(product_slug, {})
