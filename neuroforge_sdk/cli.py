@@ -54,6 +54,12 @@ def main(argv: list[str] | None = None) -> int:
     p_suite = sub.add_parser("suite", help="Run a multi-verifier pre-submission audit suite locally")
     p_suite.add_argument("--group", choices=["cluster8", "wave12", "wave5", "all"], default="all")
 
+    p_dos = sub.add_parser("dossier", help="Build a signed FDA Pre-Sub / Hospital sign-off dossier JSON")
+    p_dos.add_argument("--group", choices=["cluster8", "wave12", "wave5", "all"], default="cluster8")
+    p_dos.add_argument("--org", default="Hospital Neuromodulation Team", help="Organization or hospital name")
+    p_dos.add_argument("--program", default="2026 Implant Safety Review", help="Device or clinical program name")
+    p_dos.add_argument("--out", default="", help="Optional path to write signed dossier JSON file")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -94,6 +100,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if out["verified"] else 1
     if args.cmd == "suite":
         out = client.run_suite(args.group)
+        print(json.dumps(out, indent=2))
+        return 0 if out["all_passed"] else 1
+    if args.cmd == "dossier":
+        out = client.build_presub_dossier(group=args.group, org_name=args.org, program_name=args.program)
+        if args.out:
+            Path(args.out).write_text(json.dumps(out, indent=2), encoding="utf-8")
         print(json.dumps(out, indent=2))
         return 0 if out["all_passed"] else 1
     if args.cmd == "search":

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Pre-Submission &amp; Hospital Sign-Off Dossier Builder</title>
+<meta name="description" content="Generate a single cryptographically sealed FDA Pre-Submission or hospital sign-off binder across 6 to 24 brain-device safety, equity, and billing verifiers.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow-sheet); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+  label { display:block; font-family:var(--font-ui); font-size:13px; font-weight:700; color:var(--espresso); margin-bottom:4px; }
+  input[type="text"], select { width:100%; max-width:100%; min-width:0; box-sizing:border-box; min-height:44px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:14px; }
+  button { min-height:44px; padding:10px 16px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:14px; font-weight:700; cursor:pointer; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14.5px; margin:14px 0; word-break:break-word; }
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-family:var(--font-ui); font-size:13.5px; background:var(--card); border:1px solid var(--line); }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); word-break:break-word; }
+  th { background:var(--sand); color:var(--espresso); }
+  .sig-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-top:16px; }
+  .sig-box { border-top:1px solid var(--espresso); padding-top:8px; font-family:var(--font-ui); font-size:13px; color:var(--mute); }
+  @media print { header.bar, .no-print { display:none !important; } body { background:#fff; } .card { box-shadow:none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Pre-Submission Dossier Builder</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_RECEIPT_VERIFIER.html">Receipt Verifier</a>
+    <a href="BCI_BATCH_VERIFIER.html">Batch CSV Verifier</a>
+    <a href="BCI_PRESUB_AUDIT_RUNNER.html">24-Verifier Runner</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">FDA PRE-SUBMISSION &amp; HOSPITAL SIGN-OFF BINDER · MASTER SHA-256 SEAL</div>
+  <h1>Build a Single Signed Safety Dossier Ready for FDA Review or Hospital Sign-Off</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Enter your hospital or company name, choose a verifier group, and seal every check decision and receipt hash into one printable PDF binder and downloadable JSON record via <code>POST /api/v1/dossier/generate</code>.</p>
+
+  <section class="card no-print">
+    <div class="grid">
+      <div>
+        <label for="dOrg">Hospital or Company Name</label>
+        <input type="text" id="dOrg" value="Mayo Clinic Neuromodulation Review Board">
+      </div>
+      <div>
+        <label for="dProg">Device or Clinical Program Name</label>
+        <input type="text" id="dProg" value="2026 Aged-Lead &amp; AI Update Pre-Sub Binder">
+      </div>
+      <div>
+        <label for="dGroup">Verifier Group</label>
+        <select id="dGroup">
+          <option value="cluster8">Cluster-8 Post-Approval Core (6 Verifiers)</option>
+          <option value="wave5">Peripheral Nerve &amp; Bioelectronics (6 Verifiers)</option>
+          <option value="wave12">Non-Invasive, Optical &amp; Surgical (12 Verifiers)</option>
+          <option value="all">Full NeuroForge Suite (All 24 Verifiers)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="alt" id="btnBuildDossier">Generate Sealed Dossier</button>
+      <button type="button" id="btnPrintDossier" hidden>Print / Save PDF Binder</button>
+      <button type="button" id="btnDlDossier" hidden>Download Signed JSON Dossier</button>
+    </div>
+  </section>
+
+  <div id="dosBanner" class="banner" aria-live="polite">Click "Generate Sealed Dossier" to run the selected checks and compute a master SHA-256 seal.</div>
+
+  <section class="card" id="dosSheet" hidden>
+    <h2 id="dosTitle" style="margin-top:0">Signed Safety Verification Dossier</h2>
+    <p id="dosMeta" style="font-family:var(--font-mono);font-size:12.5px;color:var(--mute);word-break:break-word"></p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Verifier</th><th>Decision</th><th>64-Character SHA-256 Receipt</th></tr></thead>
+        <tbody id="dosBody"></tbody>
+      </table>
+    </div>
+    <div class="sig-grid">
+      <div class="sig-box"><strong>Principal Investigator / Medical Director</strong><br>Signature &amp; Date</div>
+      <div class="sig-box"><strong>Hospital Safety / MRI Officer</strong><br>Signature &amp; Date</div>
+      <div class="sig-box"><strong>Quality &amp; Regulatory Lead</strong><br>Signature &amp; Date</div>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+  var lastDossier = null;
+
+  document.getElementById('btnBuildDossier').onclick = async function() {
+    var banner = document.getElementById('dosBanner');
+    var org = document.getElementById('dOrg').value.trim();
+    var prog = document.getElementById('dProg').value.trim();
+    var grp = document.getElementById('dGroup').value;
+    banner.textContent = 'Running ' + grp + ' verifiers and computing master SHA-256 seal...';
+    try {
+      var r = await fetch('/api/v1/dossier/generate', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({org_name: org, program_name: prog, group: grp})
+      });
+      var d = await r.json();
+      if (!r.ok || !d.ok) { banner.textContent = d.error || 'Dossier generation failed.'; return; }
+      lastDossier = d;
+      banner.innerHTML = '<strong>DOSSIER SEALED:</strong> ' + d.passed + ' of ' + d.total + ' verifiers PASSED &middot; Master SHA-256: <code>' + d.dossier_sha256.slice(0, 24) + '...</code>';
+      document.getElementById('dosTitle').textContent = d.org_name + ' — ' + d.program_name;
+      document.getElementById('dosMeta').textContent = 'Generated UTC: ' + d.generated_at_utc + ' | Group: ' + d.group + ' | Master Dossier SHA-256: ' + d.dossier_sha256;
+      document.getElementById('dosBody').innerHTML = (d.items || []).map(function(it, idx){
+        return '<tr><td>' + (idx + 1) + '</td><td><strong>' + it.slug + '</strong></td><td>' + it.verdict + '</td><td><code>' + it.receipt_sha256 + '</code></td></tr>';
+      }).join('');
+      document.getElementById('dosSheet').hidden = false;
+      document.getElementById('btnPrintDossier').hidden = false;
+      document.getElementById('btnDlDossier').hidden = false;
+    } catch (e) {
+      banner.textContent = 'Start gateway.py locally or open your cloud URL to generate a live sealed dossier.';
+    }
+  };
+
+  document.getElementById('btnPrintDossier').onclick = function() { window.print(); };
+
+  document.getElementById('btnDlDossier').onclick = function() {
+    if (!lastDossier) return;
+    var blob = new Blob([JSON.stringify(lastDossier, null, 2)], {type: 'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'neuroforge_signed_dossier_' + lastDossier.group + '.json';
+    a.click();
+  };
+})();
+</script>
+</body>
+</html>

@@ -141,12 +141,14 @@ def main() -> None:
         assert oa.get("openapi") == "3.1.0" and "/api/v1/verify/{slug}" in oa.get("paths", {})
         assert "/api/v1/verify/{slug}/batch" in oa.get("paths", {})
         assert "/api/v1/verify/{slug}/receipt" in oa.get("paths", {})
+        assert "/api/v1/dossier/generate" in oa.get("paths", {})
 
         st_ac, raw_ac = _req(f"{base}/api/v1/agent-card.json")
         assert st_ac == 200, f"Agent Card failed: {st_ac}"
         ac = json.loads(raw_ac)
         assert ac.get("verifier_count") == 24 and ac.get("total_companies_compared") == 170
         assert "verify_batch" in ac.get("endpoints", {}) and "verify_receipt" in ac.get("endpoints", {})
+        assert "generate_dossier" in ac.get("endpoints", {})
 
         st_srch, raw_srch = _req(f"{base}/api/v1/search?q=MRI")
         assert st_srch == 200, f"Search API failed: {st_srch}"
@@ -224,6 +226,27 @@ def main() -> None:
                 text=True,
             )
             assert p_rcpt.returncode == 0, f"CLI verify-receipt failed: {p_rcpt.stdout} {p_rcpt.stderr}"
+
+            dos_out = td_path / "signed_dossier.json"
+            p_dos = subprocess.run(
+                [sys.executable, "-m", "neuroforge_sdk.cli", "dossier", "--group", "cluster8", "--org", "Mayo Test", "--out", str(dos_out)],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+            )
+            assert p_dos.returncode == 0, f"CLI dossier failed: {p_dos.stdout} {p_dos.stderr}"
+            dos_disk = json.loads(dos_out.read_text(encoding="utf-8"))
+            assert dos_disk.get("all_passed") is True and len(dos_disk.get("dossier_sha256", "")) == 64
+
+        # Live gateway sealed dossier endpoint
+        st_dos, raw_dos = _req(
+            f"{base}/api/v1/dossier/generate",
+            "POST",
+            {"group": "cluster8", "org_name": "Mayo Live Test", "program_name": "2026 Q-Sub"},
+        )
+        assert st_dos == 200, f"Dossier endpoint failed: {st_dos} {raw_dos}"
+        dos_live = json.loads(raw_dos)
+        assert dos_live.get("all_passed") is True and dos_live.get("total") == 6 and len(dos_live.get("dossier_sha256", "")) == 64
 
         print(json.dumps({
             "status": "PASS",

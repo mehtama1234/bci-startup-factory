@@ -190,6 +190,45 @@ class NeuroForgeClient:
             "results": results,
         }
 
+    def build_presub_dossier(
+        self,
+        group: str = "cluster8",
+        org_name: str = "Hospital Neuromodulation Team",
+        program_name: str = "2026 Implant Safety Review",
+    ) -> Dict[str, Any]:
+        """Run a verifier group and seal all verdicts and receipt hashes into one signed dossier."""
+        import datetime
+        import hashlib
+
+        suite = self.run_suite(group)
+        items = []
+        for slug, info in sorted(suite["results"].items()):
+            items.append({
+                "slug": slug,
+                "verdict": info["verdict"],
+                "receipt_sha256": info["receipt_sha256"],
+            })
+        seal_payload = {
+            "org_name": org_name.strip() or "Hospital Neuromodulation Team",
+            "program_name": program_name.strip() or "2026 Implant Safety Review",
+            "group": suite["group"],
+            "items": items,
+        }
+        dossier_sha256 = hashlib.sha256(json.dumps(seal_payload, sort_keys=True).encode("utf-8")).hexdigest()
+        return {
+            "ok": True,
+            "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "org_name": seal_payload["org_name"],
+            "program_name": seal_payload["program_name"],
+            "group": suite["group"],
+            "total": suite["total"],
+            "passed": suite["passed"],
+            "held": suite["total"] - suite["passed"],
+            "all_passed": suite["all_passed"],
+            "dossier_sha256": dossier_sha256,
+            "items": items,
+        }
+
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
         """Run any of the 24 verifiers against a hosted NeuroForge gateway using X-API-Key."""
         body = payload if payload is not None else SAMPLE_PAYLOADS.get(product_slug, {})

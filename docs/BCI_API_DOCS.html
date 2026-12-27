@@ -56,6 +56,7 @@
         <option value="vagus-inflam-loop">vagus-inflam-loop (Vagus Immune Loop)</option>
       </select>
       <button type="button" class="alt" id="btnTryVerify">Call POST /api/v1/verify/&lt;slug&gt;</button>
+      <button type="button" id="btnTryDossier">Call POST /api/v1/dossier/generate</button>
       <button type="button" id="btnTryOpenApi">Fetch /api/v1/openapi.json</button>
     </div>
     <pre id="outApi">Click a button above to test the live gateway API.</pre>
@@ -68,6 +69,15 @@ pip install -e .
 
 # Run all 24 verifiers offline in 2 seconds
 neuroforge suite --group all
+
+# Verify a 500-row CSV spreadsheet and fail CI if any row returns HOLD
+neuroforge batch aged-lead-mri-guard leads.csv --out signed_leads.csv --fail-on-hold
+
+# Prove a saved check payload still matches its 64-character SHA-256 receipt
+neuroforge verify-receipt aged-lead-mri-guard --json lead1.json --sha256 YOUR_64_CHAR_HASH
+
+# Build a sealed FDA Pre-Sub / Hospital sign-off dossier JSON
+neuroforge dossier --group cluster8 --org "Mayo Neuromodulation" --out dossier.json
 
 # Call a hosted NeuroForge gateway with your organization API key
 neuroforge check aged-lead-mri-guard --url https://your-host.onrender.com --api-key nf_live_YOUR_KEY
@@ -90,6 +100,15 @@ curl -X POST https://your-host.onrender.com/api/v1/verify/aged-lead-mri-guard \
       out.textContent = JSON.stringify(await r.json(), null, 2);
     } catch (e) {
       out.textContent = 'Start gateway.py locally or open your cloud URL to run live API calls.';
+    }
+  };
+  document.getElementById('btnTryDossier').onclick = async function() {
+    out.textContent = 'Calling POST /api/v1/dossier/generate...';
+    try {
+      var r = await fetch('/api/v1/dossier/generate', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({group:'cluster8'})});
+      out.textContent = JSON.stringify(await r.json(), null, 2);
+    } catch (e) {
+      out.textContent = 'Start gateway.py locally to call POST /api/v1/dossier/generate.';
     }
   };
   document.getElementById('btnTryOpenApi').onclick = async function() {
