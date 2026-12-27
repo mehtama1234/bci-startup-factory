@@ -108,6 +108,40 @@ class NeuroForgeClient:
             result = {"http_status": status_code, **result}
         return result
 
+    def verify_batch_local(self, product_slug: str, rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """Run any of the 24 verifiers across a batch of up to 500 device/hospital rows."""
+        import hashlib
+
+        if not isinstance(rows, list) or not rows:
+            raise ValueError("rows must be a non-empty list of JSON objects")
+        if len(rows) > 500:
+            raise ValueError("batch size exceeds 500 rows")
+        out_rows = []
+        passed = 0
+        for idx, row in enumerate(rows):
+            r = self.check_local(product_slug, row)
+            ok = bool(r.get("passed"))
+            if ok:
+                passed += 1
+            out_rows.append({
+                "row_index": idx,
+                "device_name": r.get("device_name", row.get("device_name", f"Row-{idx+1}")),
+                "passed": ok,
+                "verdict": r.get("verdict", "PASS" if ok else "HOLD"),
+                "failed_gates": r.get("failed_gates", []),
+                "receipt_sha256": r.get("receipt_sha256", ""),
+            })
+        digest = hashlib.sha256(json.dumps(out_rows, sort_keys=True).encode("utf-8")).hexdigest()
+        return {
+            "ok": True,
+            "slug": product_slug,
+            "total": len(out_rows),
+            "passed": passed,
+            "held": len(out_rows) - passed,
+            "batch_sha256": digest,
+            "rows": out_rows,
+        }
+
     def run_suite(self, group: str = "cluster8") -> Dict[str, Any]:
         """Run a multi-verifier pre-submission audit suite locally and aggregate pass/fail verdicts."""
         if group == "cluster8":

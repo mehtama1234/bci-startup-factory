@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Batch CSV Verifier — Audit Up to 500 Devices or Hospital Cases at Once</title>
+<meta name="description" content="Upload a CSV of up to 500 aged MRI leads, graphene wafers, or hospital billing cases, run batch verification via POST /api/v1/verify/<slug>/batch, and download a signed CSV audit sheet.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1060px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow-sheet); }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:10px 0; }
+  select, input[type="file"] { min-height:44px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:14px; max-width:100%; }
+  button { min-height:44px; padding:10px 16px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:14px; font-weight:700; cursor:pointer; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14px; margin:14px 0; }
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-family:var(--font-ui); font-size:13.5px; background:var(--card); border:1px solid var(--line); }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); }
+  th { background:var(--sand); color:var(--espresso); }
+  @media print { header.bar, .no-print { display:none !important; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Batch CSV Verifier Workbench</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_PRESUB_AUDIT_RUNNER.html">24-Verifier Runner</a>
+    <a href="BCI_WORKSPACE_PORTAL.html">Workspaces</a>
+    <a href="BCI_NORTH_STAR_COMMAND_CENTER.html">Command Center</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">BATCH QUALITY &amp; HOSPITAL SCREENING · UP TO 500 ROWS PER RUN</div>
+  <h1>Verify an Entire Lot of Implants, Wafers, or Hospital Cases From One CSV File</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Load a 5-row sample MRI lead batch or upload your own CSV file to score every row through <code>POST /api/v1/verify/&lt;slug&gt;/batch</code> and download a signed SHA-256 audit spreadsheet.</p>
+
+  <section class="card no-print">
+    <div class="row">
+      <select id="bSlug" aria-label="Choose batch verifier">
+        <option value="aged-lead-mri-guard">aged-lead-mri-guard (Aged MRI Leads)</option>
+        <option value="pccp-drift-verifier">pccp-drift-verifier (FDA PCCP AI Models)</option>
+        <option value="cpt-bridge-simulator">cpt-bridge-simulator (Hospital Sites)</option>
+        <option value="orphan-escrow-vault">orphan-escrow-vault (Trial Cohorts)</option>
+        <option value="graphene-film-qc">graphene-film-qc (Graphene Wafer Lots)</option>
+      </select>
+      <button type="button" class="alt" id="btnSampleBatch">Run 5-Row Sample Batch</button>
+      <input type="file" id="csvFile" accept=".csv" aria-label="Upload CSV batch file">
+      <button type="button" id="btnDlBatchCsv" hidden>Download Signed Results CSV</button>
+    </div>
+  </section>
+
+  <div id="batchBanner" class="banner" aria-live="polite">Click "Run 5-Row Sample Batch" or upload a CSV file to start.</div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Device / Case Name</th><th>Verdict</th><th>Failed Limits</th><th>Receipt SHA-256</th></tr></thead>
+      <tbody id="batchBody"><tr><td colspan="5" style="color:var(--mute)">No batch run yet.</td></tr></tbody>
+    </table>
+  </div>
+</main>
+<script>
+(function(){
+  var lastBatch = null;
+  var SAMPLE_MRI = [
+    {device_name:"Lead-01-Straight-1.5T", lead_tip_temp_rise_c:1.1, impedance_drift_pct:8.5, mri_b1_rms_ut:1.4, min_bend_radius_mm:7.5},
+    {device_name:"Lead-02-Kinked-3T", lead_tip_temp_rise_c:3.9, impedance_drift_pct:36.0, mri_b1_rms_ut:3.2, min_bend_radius_mm:1.6},
+    {device_name:"Lead-03-Aged-LowSAR", lead_tip_temp_rise_c:1.7, impedance_drift_pct:17.2, mri_b1_rms_ut:1.2, min_bend_radius_mm:5.0},
+    {device_name:"Lead-04-HighDrift", lead_tip_temp_rise_c:1.4, impedance_drift_pct:28.0, mri_b1_rms_ut:1.5, min_bend_radius_mm:6.2},
+    {device_name:"Lead-05-Nominal-5Yr", lead_tip_temp_rise_c:0.9, impedance_drift_pct:6.1, mri_b1_rms_ut:1.1, min_bend_radius_mm:8.4}
+  ];
+
+  async function submitBatch(slug, rows) {
+    var banner = document.getElementById('batchBanner');
+    banner.textContent = 'Running ' + rows.length + ' rows through ' + slug + '...';
+    try {
+      var r = await fetch('/api/v1/verify/' + slug + '/batch', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({rows: rows})});
+      var d = await r.json();
+      if (!r.ok || !d.ok) { banner.textContent = d.error || 'Batch failed.'; return; }
+      lastBatch = d;
+      banner.innerHTML = '<strong>Batch Complete:</strong> ' + d.passed + ' PASSED &middot; ' + d.held + ' HELD (of ' + d.total + ' rows) &middot; Batch SHA-256: <code>' + (d.batch_sha256 || '').slice(0, 20) + '...</code>';
+      document.getElementById('batchBody').innerHTML = (d.rows || []).map(function(row){
+        return '<tr><td>' + (row.row_index + 1) + '</td><td><strong>' + row.device_name + '</strong></td><td>' + row.verdict + '</td><td>' + ((row.failed_gates || []).join(', ') || 'None') + '</td><td><code>' + (row.receipt_sha256 || '').slice(0, 20) + '...</code></td></tr>';
+      }).join('');
+      document.getElementById('btnDlBatchCsv').hidden = false;
+    } catch (e) {
+      banner.textContent = 'Start gateway.py locally or open your cloud URL to run live batch verification.';
+    }
+  }
+
+  document.getElementById('btnSampleBatch').onclick = function() {
+    document.getElementById('bSlug').value = 'aged-lead-mri-guard';
+    submitBatch('aged-lead-mri-guard', SAMPLE_MRI);
+  };
+
+  document.getElementById('csvFile').onchange = function(ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function() {
+      var lines = String(reader.result || '').trim().split(/\r?\n/);
+      if (lines.length < 2) return;
+      var hdrs = lines[0].split(',').map(function(h){ return h.trim(); });
+      var rows = lines.slice(1).map(function(ln){
+        var cols = ln.split(',');
+        var obj = {};
+        hdrs.forEach(function(h, i){ var v = (cols[i] || '').trim(); obj[h] = isNaN(Number(v)) || h === 'device_name' ? v : Number(v); });
+        return obj;
+      });
+      submitBatch(document.getElementById('bSlug').value, rows);
+    };
+    reader.readAsText(f);
+  };
+
+  document.getElementById('btnDlBatchCsv').onclick = function() {
+    if (!lastBatch) return;
+    var lines = ['Row,Device_Name,Verdict,Failed_Gates,Receipt_SHA256'].concat(
+      (lastBatch.rows || []).map(function(r){
+        return [r.row_index + 1, '"' + String(r.device_name).replace(/"/g,'""') + '"', r.verdict, '"' + (r.failed_gates || []).join('; ') + '"', r.receipt_sha256].join(',');
+      })
+    );
+    var blob = new Blob([lines.join('\n')], {type:'text/csv;charset=utf-8'});
+    var u = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = u; a.download = 'neuroforge-batch-audit.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(u); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>

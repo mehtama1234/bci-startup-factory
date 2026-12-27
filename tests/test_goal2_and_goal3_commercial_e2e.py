@@ -155,6 +155,19 @@ def main() -> None:
         cat = json.loads(raw_cat)
         assert cat.get("sdk_verifiers") == 24 and cat.get("flagship_commercial_portals") == 12
 
+        st_batch, raw_batch = _req(
+            f"{base}/api/v1/verify/aged-lead-mri-guard/batch",
+            "POST",
+            {"rows": [
+                {"device_name": "B1-Safe", "lead_tip_temp_rise_c": 1.1, "impedance_drift_pct": 8.0, "mri_b1_rms_ut": 1.4, "min_bend_radius_mm": 7.0},
+                {"device_name": "B2-Hot", "lead_tip_temp_rise_c": 4.0, "impedance_drift_pct": 35.0, "mri_b1_rms_ut": 3.0, "min_bend_radius_mm": 1.5},
+                {"device_name": "B3-Safe", "lead_tip_temp_rise_c": 1.5, "impedance_drift_pct": 12.0, "mri_b1_rms_ut": 1.6, "min_bend_radius_mm": 5.5},
+            ]},
+        )
+        assert st_batch == 200, f"Batch verify failed: {st_batch} {raw_batch}"
+        b_obj = json.loads(raw_batch)
+        assert b_obj.get("passed") == 2 and b_obj.get("held") == 1 and len(b_obj.get("batch_sha256", "")) == 64
+
         print(json.dumps({
             "status": "PASS",
             "goal3_sdk_local_verifiers": local_results,

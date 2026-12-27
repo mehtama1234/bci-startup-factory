@@ -1210,6 +1210,18 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     res = NeuroForgeClient().run_suite(grp)
                     self._send_json(200, {"ok": True, **res})
                     return
+                if method == "POST" and path.startswith("/api/v1/verify/") and path.endswith("/batch"):
+                    actor = _resolve_actor()
+                    slug = path[len("/api/v1/verify/"):-len("/batch")].strip("/")
+                    from neuroforge_sdk import NeuroForgeClient
+                    try:
+                        res = NeuroForgeClient().verify_batch_local(slug, body_dict.get("rows") or [])
+                        if res.get("held", 0) > 0:
+                            res["hold_webhooks_triggered"] = _pstore.record_hold_alert_if_configured(actor, f"{slug}:batch", [f"{res['held']}_rows_held"])
+                        self._send_json(200, res)
+                    except ValueError as ve:
+                        self._send_json(400, {"ok": False, "error": str(ve)})
+                    return
                 if method == "POST" and path.startswith("/api/v1/verify/"):
                     actor = _resolve_actor()
                     slug = path[len("/api/v1/verify/"):].strip("/")
