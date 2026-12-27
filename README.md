@@ -6,18 +6,15 @@ Starting a company that builds devices to read or stimulate the human brain typi
 
 Instead of rebuilding chip thermal limits, aged-lead MRI heating checks, automated FDA Predetermined Change Control Plan (PCCP) AI verifiers, hospital CPT billing simulators, and orphan-implant continuity vaults separately, every product draws from **183 indexed domain packages** (`packages/registry.json`, exposing **308 functions**) and a zero-dependency Python 3.12 standard-library runtime.
 
-## Commercial Portals, Keynotes, SDK & One-Click Cloud Deployment
+## Commercial Portals, Keynotes, SDK, 12-Tool MCP Server & Cloud Deployment
 
-- **North Star Command Center:** `docs/BCI_NORTH_STAR_COMMAND_CENTER.html` — All 9/9 white-space products, 170 companies, and Fortune-500 10-K benchmarks on one screen.
-- **Executive Role Guide:** `docs/BCI_EXECUTIVE_GUIDE.html` — Tailored paths for Hospital CFOs, Founders, VCs/M&A teams, and Ethics Boards (IRBs).
-- **16-Slide Affinity & Fortune-500 Keynote:** `docs/decks/affinity-diagram-and-fortune500-earnings-2026.html` (source: `content/research/affinity-diagram-and-fortune500-earnings-2026.md`).
-- **10-Slide Cluster-8 Commercial Pitch Deck:** `docs/decks/cluster8-commercial-opportunity-2026.html` (source: `content/research/cluster8-commercial-opportunity-2026.md`).
-- **170-Company Head-to-Head Comparator:** `docs/BCI_HEAD_TO_HEAD_V2.html` — Side-by-side diligence with CSV export and Team Workspace save.
-- **24-Verifier Pre-Submission Audit Runner:** `docs/BCI_PRESUB_AUDIT_RUNNER.html` — Run all 24 verifiers live via `POST /api/v1/suite/run`.
-- **Team Workspaces, API Keys & Audit Logs:** `docs/BCI_WORKSPACE_PORTAL.html` — Multi-tenant orgs, SHA-256 `nf_live_` API keys, 30-day usage metering, and CSV exports.
-- **ROI Calculator, Trust Center, API Docs & Clinical Radar:** `docs/BCI_ROI_AND_PILOT_CALCULATOR.html`, `docs/BCI_SECURITY_AND_TRUST_CENTER.html`, `docs/BCI_API_DOCS.html` (`/api/v1/openapi.json` & `/api/v1/agent-card.json`), and `docs/BCI_CLINICAL_TRIALS_AND_PATENTS.html`.
-- **Installable 24-Verifier CLI (`neuroforge-sdk`):** Run `pip install -e .` then `neuroforge suite --group all` offline, or call `POST /api/v1/verify/<slug>` remotely with `X-API-Key`.
-- **One-Click Cloud & Static Deploy:** `Dockerfile.gateway`, `render.yaml`, `fly.toml`, `docs/CLOUD_DEPLOYMENT_GUIDE.md`, and `.github/workflows/deploy-github-pages.yml`.
+- **Enterprise 24-Portal Launchpad:** `docs/BCI_ENTERPRISE_LAUNCHPAD.html` — Single front door indexing all **24 flagship portals** across 4 buyer tracks (`GET /api/v1/manifest`).
+- **Safety, Audit & Verification Portals:** `docs/BCI_PRESUB_AUDIT_RUNNER.html` (24-verifier runner), `docs/BCI_BATCH_VERIFIER.html` (500-row CSV batch), `docs/BCI_RECEIPT_VERIFIER.html` (SHA-256 tamper check), `docs/BCI_SAFETY_MARGIN_EXPLORER.html` (pass-to-hold cliff sweep), `docs/BCI_REVISION_DIFF_LAB.html` (Rev A vs. Rev B change control), `docs/BCI_COMPLIANCE_MATRIX.html` (6 FDA/ISO/IEC/CMS standards), `docs/BCI_PLATFORM_BENCHMARK.html` (IQ/OQ/PQ repeatability), and `docs/BCI_PRESUB_DOSSIER_BUILDER.html` (sealed PDF/JSON binder).
+- **170-Company Strategy & Clinical Planning Portals:** `docs/BCI_NORTH_STAR_COMMAND_CENTER.html`, `docs/BCI_EXECUTIVE_GUIDE.html`, `docs/BCI_DILIGENCE_SCORECARD.html`, `docs/BCI_HEAD_TO_HEAD_V2.html`, `docs/BCI_TRIAL_READINESS_PLANNER.html`, `docs/BCI_CLINICAL_TRIALS_AND_PATENTS.html`, `docs/BCI_UNIVERSAL_SEARCH.html`, and `docs/BCI_EXPORT_CENTER.html`.
+- **Enterprise IT, API & AI Agent Portals:** `docs/BCI_WORKSPACE_PORTAL.html`, `docs/BCI_ROI_AND_PILOT_CALCULATOR.html`, `docs/BCI_SECURITY_AND_TRUST_CENTER.html`, `docs/BCI_API_DOCS.html` (`/api/v1/openapi.json` & `/api/v1/agent-card.json`), `docs/BCI_AGENT_WORKBENCH.html` (12-tool JSON-RPC 2.0 MCP tester), and `docs/BCI_SYSTEM_STATUS.html`.
+- **Executive Keynotes:** 16-slide Affinity & Fortune-500 Keynote (`docs/decks/affinity-diagram-and-fortune500-earnings-2026.html`) and 10-slide Cluster-8 Commercial Deck (`docs/decks/cluster8-commercial-opportunity-2026.html`).
+- **Zero-Dependency CLI & 12-Tool MCP Server (`neuroforge-sdk`):** Run `pip install -e .` then `neuroforge suite --group all`, `neuroforge batch`, `neuroforge verify-receipt`, `neuroforge dossier`, `neuroforge sweep`, `neuroforge diff`, `neuroforge matrix`, `neuroforge diligence`, `neuroforge trial-plan`, `neuroforge benchmark`, `neuroforge manifest`, or `python -m neuroforge_sdk.mcp_server` (stdio MCP) and `POST /api/v1/mcp/rpc` (HTTP MCP).
+- **Master Release Certification & Cloud Deploy:** Run `python scripts/run_master_release_check.py` (8 automated verification gates) or deploy via `Dockerfile.gateway`, `render.yaml`, `fly.toml`, `docs/CLOUD_DEPLOYMENT_GUIDE.md`, and `.github/workflows/neuroforge-safety-gate.yml`.
 
 ## Start With the Canonical Library of 93 First-Principles Markdown Files
 

@@ -76,16 +76,68 @@ def main() -> None:
             page.click('#roiPilotForm button[type="submit"]')
             page.wait_for_function("() => document.getElementById('pMsg').textContent.includes('Pilot request saved')", timeout=15000)
 
+            # 5. Batch CSV Verifier (5-Row Sample Batch)
+            page.goto(f"{base}/docs/BCI_BATCH_VERIFIER.html", wait_until="networkidle")
+            page.click("#btnSampleBatch")
+            page.wait_for_function("() => document.getElementById('batchBanner').textContent.includes('Batch Complete')", timeout=15000)
+
+            # 6. Cryptographic Receipt Verifier (Authentic -> Tamper)
+            page.goto(f"{base}/docs/BCI_RECEIPT_VERIFIER.html", wait_until="networkidle")
+            page.click("#btnRunValid")
+            page.wait_for_function("() => document.getElementById('rcptBanner').textContent.includes('AUTHENTIC RECEIPT VERIFIED')", timeout=15000)
+            page.click("#btnTamper")
+            page.wait_for_function("() => document.getElementById('rcptBanner').textContent.includes('CHANGE DETECTED')", timeout=15000)
+
+            # 7. Sealed Pre-Submission Dossier Builder
+            page.goto(f"{base}/docs/BCI_PRESUB_DOSSIER_BUILDER.html", wait_until="networkidle")
+            page.click("#btnBuildDossier")
+            page.wait_for_function("() => document.getElementById('dosBanner').textContent.includes('DOSSIER SEALED')", timeout=15000)
+
+            # 8. AI Agent & MCP Workbench (12-Tool JSON-RPC 2.0)
+            page.goto(f"{base}/docs/BCI_AGENT_WORKBENCH.html", wait_until="networkidle")
+            page.click("#btnToolsList")
+            page.wait_for_function("() => document.getElementById('mcpOut').textContent.includes('neuroforge_release_manifest')", timeout=15000)
+
+            # 9. Safety-Margin & Limit-Cliff Explorer
+            page.goto(f"{base}/docs/BCI_SAFETY_MARGIN_EXPLORER.html", wait_until="networkidle")
+            page.click("#pMri")
+            page.wait_for_function("() => document.getElementById('swBanner').textContent.includes('SWEEP COMPLETE')", timeout=15000)
+
+            # 10. Device Revision & Regression Diff Lab
+            page.goto(f"{base}/docs/BCI_REVISION_DIFF_LAB.html", wait_until="networkidle")
+            page.click("#prReg")
+            page.wait_for_function("() => document.getElementById('diffBanner').textContent.includes('REGRESSION')", timeout=15000)
+
+            # 11. 6-Standard Regulatory Compliance Matrix
+            page.goto(f"{base}/docs/BCI_COMPLIANCE_MATRIX.html", wait_until="networkidle")
+            page.wait_for_function("() => document.getElementById('matBanner').textContent.includes('COMPLIANCE MATRIX SEALED')", timeout=20000)
+
+            # 12. 170-Company Diligence Scorecard
+            page.goto(f"{base}/docs/BCI_DILIGENCE_SCORECARD.html", wait_until="networkidle")
+            page.click('button[data-co="Neuralink"]')
+            page.wait_for_function("() => document.getElementById('dilBanner').textContent.includes('DILIGENCE SCORECARD SEALED')", timeout=15000)
+
+            # 13. Multi-Site Trial & Rollout Readiness Planner
+            page.goto(f"{base}/docs/BCI_TRIAL_READINESS_PLANNER.html", wait_until="networkidle")
+            page.click("#pImpTrial")
+            page.wait_for_function("() => document.getElementById('planBanner').textContent.includes('ROLLOUT PLAN SEALED')", timeout=15000)
+
+            # 14. IQ/OQ/PQ Reproducibility & Latency Benchmark
+            page.goto(f"{base}/docs/BCI_PLATFORM_BENCHMARK.html", wait_until="networkidle")
+            page.click("#btnRunBench")
+            page.wait_for_function("() => document.getElementById('bmBanner').textContent.includes('IQ/OQ/PQ QUALIFIED')", timeout=20000)
+
+            # 15. Enterprise 24-Portal Launchpad
+            page.goto(f"{base}/docs/BCI_ENTERPRISE_LAUNCHPAD.html", wait_until="networkidle")
+            page.wait_for_function("() => document.getElementById('manBanner').textContent.includes('LIVE MANIFEST SEALED')", timeout=15000)
+
             assert not errs, f"Unexpected page errors during interactive click-through: {errs}"
             ctx.close()
             browser.close()
 
         print(json.dumps({
             "status": "PASS",
-            "executive_guide_4_roles": "VERIFIED",
-            "audit_runner_live_24_of_24": "VERIFIED",
-            "workspace_portal_demo_key_csv_audit": "VERIFIED",
-            "roi_calculator_live_pilot_submit": "VERIFIED",
+            "interactive_portals_clicked_and_verified": 15,
             "page_errors": 0,
         }, indent=2))
     finally:
