@@ -79,6 +79,12 @@ def main(argv: list[str] | None = None) -> int:
     p_dil = sub.add_parser("diligence", help="Generate a sealed diligence scorecard for any of the 170 mapped companies")
     p_dil.add_argument("company", help="Company or program name (e.g. Neuralink, Synchron, Inspire, Medtronic)")
 
+    p_tr = sub.add_parser("trial-plan", help="Generate a sealed multi-site clinical trial & hospital rollout readiness plan")
+    p_tr.add_argument("--sites", type=int, default=12, help="Number of hospital or trial sites (1-200)")
+    p_tr.add_argument("--patients-per-site", type=int, default=10, help="Patients per site (1-500)")
+    p_tr.add_argument("--modality", choices=["implanted_brain", "peripheral_nerve", "non_invasive"], default="implanted_brain")
+    p_tr.add_argument("--program", default="2026 Multi-Site Pivotal Rollout", help="Clinical program name")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -146,6 +152,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if out["all_passed"] else 1
     if args.cmd == "diligence":
         out = client.company_diligence_scorecard_local(args.company)
+        print(json.dumps(out, indent=2))
+        return 0 if out["all_passed"] else 1
+    if args.cmd == "trial-plan":
+        out = client.trial_readiness_plan_local(args.sites, args.patients_per_site, args.modality, args.program)
         print(json.dumps(out, indent=2))
         return 0 if out["all_passed"] else 1
     if args.cmd == "search":

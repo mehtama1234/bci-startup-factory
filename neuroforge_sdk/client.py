@@ -480,6 +480,68 @@ class NeuroForgeClient:
             "scorecard_sha256": scorecard_sha256,
         }
 
+    def trial_readiness_plan_local(
+        self,
+        sites_count: int = 12,
+        patients_per_site: int = 10,
+        modality: str = "implanted_brain",
+        program_name: str = "2026 Multi-Site Pivotal Rollout",
+    ) -> Dict[str, Any]:
+        """Build a sealed multi-site clinical trial and hospital rollout plan backed by live verifiers."""
+        import hashlib
+
+        sites = int(sites_count)
+        pps = int(patients_per_site)
+        if sites < 1 or sites > 200:
+            raise ValueError("sites_count must be between 1 and 200")
+        if pps < 1 or pps > 500:
+            raise ValueError("patients_per_site must be between 1 and 500")
+        mod_map = {
+            "implanted_brain": CLUSTER8_SLUGS,
+            "peripheral_nerve": ["vagus-inflam-loop", "sleep-apnea-hgns", "baro-heart-reflex", "cpt-bridge-simulator", "orphan-escrow-vault"],
+            "non_invasive": ["eareeg-sleep-bench", "optical-helmet-snr", "home-tdcs-safety", "ultrasound-gene-bbb", "cpt-bridge-simulator"],
+        }
+        mod_key = modality if modality in mod_map else "implanted_brain"
+        slugs = mod_map[mod_key]
+        checks = []
+        passed = 0
+        for s in slugs:
+            r = self.check_local(s)
+            ok = bool(r.get("passed"))
+            if ok:
+                passed += 1
+            checks.append({"slug": s, "verdict": r.get("verdict", "PASS" if ok else "HOLD"), "receipt_sha256": r.get("receipt_sha256", "")})
+
+        total_patients = sites * pps
+        escrow_per_patient_usd = 4500 if mod_key == "implanted_brain" else (1800 if mod_key == "peripheral_nerve" else 250)
+        est_escrow_usd = total_patients * escrow_per_patient_usd
+        est_site_onboarding_weeks = 10 if mod_key == "implanted_brain" else (6 if mod_key == "peripheral_nerve" else 3)
+
+        seal_obj = {
+            "program_name": program_name.strip() or "2026 Multi-Site Pivotal Rollout",
+            "modality": mod_key,
+            "sites_count": sites,
+            "patients_per_site": pps,
+            "total_patients": total_patients,
+            "checks": checks,
+        }
+        plan_sha256 = hashlib.sha256(json.dumps(seal_obj, sort_keys=True).encode("utf-8")).hexdigest()
+        return {
+            "ok": True,
+            "program_name": seal_obj["program_name"],
+            "modality": mod_key,
+            "sites_count": sites,
+            "patients_per_site": pps,
+            "total_patients": total_patients,
+            "estimated_escrow_reserve_usd": est_escrow_usd,
+            "estimated_site_onboarding_weeks": est_site_onboarding_weeks,
+            "verifiers_run": len(checks),
+            "verifiers_passed": passed,
+            "all_passed": passed == len(checks),
+            "checks": checks,
+            "plan_sha256": plan_sha256,
+        }
+
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
         """Run any of the 24 verifiers against a hosted NeuroForge gateway using X-API-Key."""
         body = payload if payload is not None else SAMPLE_PAYLOADS.get(product_slug, {})

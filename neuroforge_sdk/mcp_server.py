@@ -106,6 +106,19 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "required": ["company_query"],
         },
     },
+    {
+        "name": "neuroforge_trial_readiness_plan",
+        "description": "Generate a sealed multi-site clinical trial and hospital rollout readiness plan with cohort size, escrow reserve estimate, and live modality verifiers.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "sites_count": {"type": "integer", "default": 12},
+                "patients_per_site": {"type": "integer", "default": 10},
+                "modality": {"type": "string", "enum": ["implanted_brain", "peripheral_nerve", "non_invasive"], "default": "implanted_brain"},
+                "program_name": {"type": "string", "default": "2026 Multi-Site Pivotal Rollout"},
+            },
+        },
+    },
 ]
 
 
@@ -168,6 +181,13 @@ def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                 data = client.compliance_matrix_local()
             elif name == "neuroforge_company_diligence":
                 data = client.company_diligence_scorecard_local(str(args.get("company_query", "")))
+            elif name == "neuroforge_trial_readiness_plan":
+                data = client.trial_readiness_plan_local(
+                    int(args.get("sites_count", 12)),
+                    int(args.get("patients_per_site", 10)),
+                    str(args.get("modality", "implanted_brain")),
+                    str(args.get("program_name", "2026 Multi-Site Pivotal Rollout")),
+                )
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
             return {
