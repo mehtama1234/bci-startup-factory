@@ -229,6 +229,63 @@ class NeuroForgeClient:
             "items": items,
         }
 
+    def sensitivity_sweep_local(
+        self,
+        product_slug: str,
+        field: str,
+        start: float,
+        stop: float,
+        steps: int = 11,
+        base_payload: Dict[str, Any] | None = None,
+    ) -> Dict[str, Any]:
+        """Sweep one numeric input across evenly spaced points to locate where PASS flips to HOLD."""
+        if product_slug not in SAMPLE_PAYLOADS:
+            raise ValueError(f"Unknown verifier '{product_slug}'")
+        if not field or not isinstance(field, str):
+            raise ValueError("field name is required")
+        steps_int = int(steps)
+        if steps_int < 3 or steps_int > 51:
+            raise ValueError("steps must be between 3 and 51")
+        base = dict(SAMPLE_PAYLOADS[product_slug])
+        if isinstance(base_payload, dict):
+            base.update(base_payload)
+        if field not in base:
+            raise ValueError(f"Unknown field '{field}' for verifier '{product_slug}'")
+        points = []
+        last_pass = None
+        first_hold = None
+        for i in range(steps_int):
+            val = round(float(start) + (float(stop) - float(start)) * (i / (steps_int - 1)), 4)
+            row = dict(base)
+            row[field] = val
+            r = self.check_local(product_slug, row)
+            ok = bool(r.get("passed"))
+            if ok:
+                last_pass = val
+            elif first_hold is None:
+                first_hold = val
+            points.append({
+                "step": i + 1,
+                "value": val,
+                "passed": ok,
+                "verdict": r.get("verdict", "PASS" if ok else "HOLD"),
+                "failed_gates": r.get("failed_gates", []),
+            })
+        pass_count = sum(1 for p in points if p["passed"])
+        return {
+            "ok": True,
+            "slug": product_slug,
+            "field": field,
+            "start": float(start),
+            "stop": float(stop),
+            "steps": steps_int,
+            "pass_count": pass_count,
+            "hold_count": steps_int - pass_count,
+            "last_pass_value": last_pass,
+            "first_hold_value": first_hold,
+            "points": points,
+        }
+
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
         """Run any of the 24 verifiers against a hosted NeuroForge gateway using X-API-Key."""
         body = payload if payload is not None else SAMPLE_PAYLOADS.get(product_slug, {})

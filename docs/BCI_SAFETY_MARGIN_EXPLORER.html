@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Safety-Margin &amp; Limit-Cliff Explorer — See Exactly Where Pass Flips to Hold</title>
+<meta name="description" content="Sweep any numeric safety, equity, or hospital-billing input across a range to plot the exact point where a passing brain device flips to a hold decision.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow-sheet); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+  label { display:block; font-family:var(--font-ui); font-size:13px; font-weight:700; color:var(--espresso); margin-bottom:4px; }
+  input, select { width:100%; max-width:100%; min-width:0; box-sizing:border-box; min-height:44px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0 4px; }
+  button { min-height:44px; padding:9px 14px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:13.5px; font-weight:700; cursor:pointer; max-width:100%; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14.5px; margin:14px 0; word-break:break-word; }
+  .svg-wrap { width:100%; overflow-x:auto; }
+  svg.cliff { width:100%; max-width:960px; height:auto; display:block; }
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-family:var(--font-ui); font-size:13.5px; background:var(--card); border:1px solid var(--line); }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); }
+  th { background:var(--sand); color:var(--espresso); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Safety-Margin Explorer</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_BATCH_VERIFIER.html">Batch CSV</a>
+    <a href="BCI_PRESUB_DOSSIER_BUILDER.html">Dossier Builder</a>
+    <a href="BCI_AGENT_WORKBENCH.html">Agent MCP</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">SENSITIVITY SWEEP · FIND THE EXACT FAILURE CLIFF BEFORE CLINIC USE</div>
+  <h1>See Exactly How Much Margin Remains Before a Safe Device Flips to Hold</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Pick one of four clinical presets or enter any numeric field to sweep across evenly spaced values through <code>POST /api/v1/verify/&lt;slug&gt;/sweep</code>.</p>
+
+  <section class="card">
+    <div class="row">
+      <button type="button" class="alt" id="pMri">Preset: Aged MRI Lead Heating (0.5&ndash;4.0 &deg;C)</button>
+      <button type="button" id="pDrift">Preset: FDA AI Drift (0&ndash;12%)</button>
+      <button type="button" id="pCare">Preset: Caregiver Setup Time (2&ndash;25 min)</button>
+      <button type="button" id="pGraph">Preset: Graphene Defect Density (0&ndash;10)</button>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div><label for="sSlug">Verifier</label><input id="sSlug" type="text" value="aged-lead-mri-guard"></div>
+      <div><label for="sField">Numeric Field</label><input id="sField" type="text" value="lead_tip_temp_rise_c"></div>
+      <div><label for="sStart">Start Value</label><input id="sStart" type="number" step="any" value="0.5"></div>
+      <div><label for="sStop">Stop Value</label><input id="sStop" type="number" step="any" value="4.0"></div>
+      <div><label for="sSteps">Steps (3&ndash;51)</label><input id="sSteps" type="number" min="3" max="51" value="15"></div>
+    </div>
+    <div class="row"><button type="button" class="alt" id="btnRunSweep">Run Safety-Margin Sweep</button></div>
+  </section>
+
+  <div id="swBanner" class="banner" aria-live="polite">Click "Run Safety-Margin Sweep" or any preset above to plot the pass-to-hold boundary.</div>
+
+  <section class="card" id="swChartCard" hidden>
+    <h2 style="margin-top:0">Pass vs. Hold Safety-Margin Chart</h2>
+    <div class="svg-wrap" id="swSvg"></div>
+  </section>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Step</th><th>Input Value</th><th>Decision</th><th>Failed Limits</th></tr></thead>
+      <tbody id="swBody"><tr><td colspan="4" style="color:var(--mute)">No sweep run yet.</td></tr></tbody>
+    </table>
+  </div>
+</main>
+<script>
+(function(){
+  async function runSweep() {
+    var banner = document.getElementById('swBanner');
+    var slug = document.getElementById('sSlug').value.trim();
+    var field = document.getElementById('sField').value.trim();
+    var start = Number(document.getElementById('sStart').value);
+    var stop = Number(document.getElementById('sStop').value);
+    var steps = Number(document.getElementById('sSteps').value);
+    banner.textContent = 'Sweeping ' + field + ' across ' + steps + ' steps on ' + slug + '...';
+    try {
+      var r = await fetch('/api/v1/verify/' + slug + '/sweep', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({field: field, start: start, stop: stop, steps: steps})
+      });
+      var d = await r.json();
+      if (!r.ok || !d.ok) { banner.textContent = d.error || 'Sweep failed.'; return; }
+      banner.innerHTML = '<strong>SWEEP COMPLETE:</strong> ' + d.pass_count + ' PASS &middot; ' + d.hold_count + ' HOLD &middot; Last Safe Value: <strong>' + (d.last_pass_value !== null ? d.last_pass_value : 'None') + '</strong> &middot; First Hold Value: <strong>' + (d.first_hold_value !== null ? d.first_hold_value : 'None') + '</strong>';
+      var pts = d.points || [];
+      var w = 720, h = 150, pad = 28;
+      var bw = Math.max(12, Math.floor((w - pad * 2) / Math.max(1, pts.length)) - 6);
+      var bars = pts.map(function(p, i){
+        var x = pad + i * (bw + 6);
+        var fill = p.passed ? '#1f6f43' : '#9a3412';
+        var bh = p.passed ? 76 : 44;
+        var y = 104 - bh;
+        return '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bh + '" rx="4" fill="' + fill + '"></rect>' +
+               '<text x="' + (x + bw / 2) + '" y="124" text-anchor="middle" font-size="10" fill="#2b2622">' + p.value + '</text>';
+      }).join('');
+      document.getElementById('swSvg').innerHTML = '<svg class="cliff" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Safety margin pass and hold bar chart">' + bars + '</svg>';
+      document.getElementById('swChartCard').hidden = false;
+      document.getElementById('swBody').innerHTML = pts.map(function(p){
+        return '<tr><td>' + p.step + '</td><td><strong>' + p.value + '</strong></td><td>' + p.verdict + '</td><td>' + ((p.failed_gates || []).join(', ') || 'None') + '</td></tr>';
+      }).join('');
+    } catch (e) {
+      banner.textContent = 'Start gateway.py locally or open your cloud URL to run live sweeps.';
+    }
+  }
+
+  function setPreset(slug, field, start, stop, steps) {
+    document.getElementById('sSlug').value = slug;
+    document.getElementById('sField').value = field;
+    document.getElementById('sStart').value = start;
+    document.getElementById('sStop').value = stop;
+    document.getElementById('sSteps').value = steps;
+    runSweep();
+  }
+
+  document.getElementById('pMri').onclick = function(){ setPreset('aged-lead-mri-guard', 'lead_tip_temp_rise_c', 0.5, 4.0, 15); };
+  document.getElementById('pDrift').onclick = function(){ setPreset('pccp-drift-verifier', 'subgroup_accuracy_drop_pct', 0.0, 12.0, 13); };
+  document.getElementById('pCare').onclick = function(){ setPreset('caregiver-setup-check', 'setup_time_minutes', 2.0, 25.0, 12); };
+  document.getElementById('pGraph').onclick = function(){ setPreset('graphene-film-qc', 'defect_density_per_cm2', 0.0, 10.0, 11); };
+  document.getElementById('btnRunSweep').onclick = runSweep;
+})();
+</script>
+</body>
+</html>

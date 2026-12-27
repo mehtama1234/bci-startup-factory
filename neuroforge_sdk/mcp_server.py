@@ -64,6 +64,21 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "neuroforge_sensitivity_sweep",
+        "description": "Sweep one numeric parameter across evenly spaced points on any of the 24 verifiers to find the exact PASS-to-HOLD safety margin cliff.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "product_slug": {"type": "string", "enum": ALL_24_SLUGS},
+                "field": {"type": "string"},
+                "start": {"type": "number"},
+                "stop": {"type": "number"},
+                "steps": {"type": "integer", "default": 11},
+            },
+            "required": ["product_slug", "field", "start", "stop"],
+        },
+    },
 ]
 
 
@@ -107,6 +122,14 @@ def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                     group=str(args.get("group", "cluster8")),
                     org_name=str(args.get("org_name", "Hospital Neuromodulation Team")),
                     program_name=str(args.get("program_name", "2026 Implant Safety Review")),
+                )
+            elif name == "neuroforge_sensitivity_sweep":
+                data = client.sensitivity_sweep_local(
+                    str(args.get("product_slug", "")),
+                    str(args.get("field", "")),
+                    float(args.get("start", 0.0)),
+                    float(args.get("stop", 1.0)),
+                    int(args.get("steps", 11)),
                 )
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}

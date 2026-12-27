@@ -989,6 +989,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                                     "parameters": [{"name": "slug", "in": "path", "required": True, "schema": {"type": "string", "enum": ALL_24_SLUGS}}],
                                 }
                             },
+                            "/api/v1/verify/{slug}/sweep": {
+                                "post": {
+                                    "summary": "Sweep one numeric parameter across evenly spaced points to locate the exact PASS-to-HOLD cliff",
+                                    "parameters": [{"name": "slug", "in": "path", "required": True, "schema": {"type": "string", "enum": ALL_24_SLUGS}}],
+                                }
+                            },
                             "/api/v1/suite/run": {"post": {"summary": "Run a batch suite (all, cluster8, wave5, wave12) of verifiers"}},
                             "/api/v1/dossier/generate": {"post": {"summary": "Generate a signed SHA-256 FDA Pre-Sub and Hospital Sign-Off Dossier for a verifier group"}},
                             "/api/v1/mcp/rpc": {"post": {"summary": "JSON-RPC 2.0 MCP endpoint (initialize, tools/list, tools/call) for all 24 verifiers"}},
@@ -1018,6 +1024,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                             "verify_one": "POST /api/v1/verify/{slug}",
                             "verify_batch": "POST /api/v1/verify/{slug}/batch",
                             "verify_receipt": "POST /api/v1/verify/{slug}/receipt",
+                            "verify_sweep": "POST /api/v1/verify/{slug}/sweep",
                             "verify_suite": "POST /api/v1/suite/run",
                             "generate_dossier": "POST /api/v1/dossier/generate",
                             "mcp_jsonrpc": "POST /api/v1/mcp/rpc",
@@ -1241,6 +1248,22 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     program_name = str(body_dict.get("program_name", "2026 Implant Safety Review"))
                     res = NeuroForgeClient().build_presub_dossier(group=grp, org_name=org_name, program_name=program_name)
                     self._send_json(200, res)
+                    return
+                if method == "POST" and path.startswith("/api/v1/verify/") and path.endswith("/sweep"):
+                    slug = path[len("/api/v1/verify/"):-len("/sweep")].strip("/")
+                    from neuroforge_sdk import NeuroForgeClient
+                    try:
+                        res = NeuroForgeClient().sensitivity_sweep_local(
+                            slug,
+                            str(body_dict.get("field", "")),
+                            float(body_dict.get("start", 0.0)),
+                            float(body_dict.get("stop", 1.0)),
+                            int(body_dict.get("steps", 11)),
+                            body_dict.get("base_payload") if isinstance(body_dict.get("base_payload"), dict) else None,
+                        )
+                        self._send_json(200, res)
+                    except (ValueError, TypeError) as ve:
+                        self._send_json(400, {"ok": False, "error": str(ve)})
                     return
                 if method == "POST" and path.startswith("/api/v1/verify/") and path.endswith("/receipt"):
                     slug = path[len("/api/v1/verify/"):-len("/receipt")].strip("/")

@@ -141,6 +141,7 @@ def main() -> None:
         assert oa.get("openapi") == "3.1.0" and "/api/v1/verify/{slug}" in oa.get("paths", {})
         assert "/api/v1/verify/{slug}/batch" in oa.get("paths", {})
         assert "/api/v1/verify/{slug}/receipt" in oa.get("paths", {})
+        assert "/api/v1/verify/{slug}/sweep" in oa.get("paths", {})
         assert "/api/v1/dossier/generate" in oa.get("paths", {})
         assert "/api/v1/mcp/rpc" in oa.get("paths", {})
 
@@ -148,7 +149,7 @@ def main() -> None:
         assert st_ac == 200, f"Agent Card failed: {st_ac}"
         ac = json.loads(raw_ac)
         assert ac.get("verifier_count") == 24 and ac.get("total_companies_compared") == 170
-        assert "verify_batch" in ac.get("endpoints", {}) and "verify_receipt" in ac.get("endpoints", {})
+        assert "verify_batch" in ac.get("endpoints", {}) and "verify_receipt" in ac.get("endpoints", {}) and "verify_sweep" in ac.get("endpoints", {})
         assert "generate_dossier" in ac.get("endpoints", {}) and "mcp_jsonrpc" in ac.get("endpoints", {})
 
         st_srch, raw_srch = _req(f"{base}/api/v1/search?q=MRI")
@@ -253,7 +254,7 @@ def main() -> None:
         st_mcp1, raw_mcp1 = _req(f"{base}/api/v1/mcp/rpc", "POST", {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         assert st_mcp1 == 200, f"MCP tools/list failed: {st_mcp1} {raw_mcp1}"
         mcp_tools = json.loads(raw_mcp1)["result"]["tools"]
-        assert len(mcp_tools) == 5
+        assert len(mcp_tools) == 6
 
         st_mcp2, raw_mcp2 = _req(
             f"{base}/api/v1/mcp/rpc",
@@ -263,6 +264,26 @@ def main() -> None:
         assert st_mcp2 == 200, f"MCP tools/call failed: {st_mcp2} {raw_mcp2}"
         mcp_res = json.loads(raw_mcp2)["result"]
         assert mcp_res.get("isError") is False and mcp_res["structuredContent"].get("passed") is True
+
+        # Live Safety-Margin Sweep endpoint + CLI sweep
+        st_swp, raw_swp = _req(
+            f"{base}/api/v1/verify/aged-lead-mri-guard/sweep",
+            "POST",
+            {"field": "lead_tip_temp_rise_c", "start": 0.5, "stop": 4.0, "steps": 8},
+        )
+        assert st_swp == 200, f"Sweep endpoint failed: {st_swp} {raw_swp}"
+        swp_obj = json.loads(raw_swp)
+        assert swp_obj.get("pass_count", 0) >= 1 and swp_obj.get("hold_count", 0) >= 1
+        assert swp_obj.get("last_pass_value") is not None and swp_obj.get("first_hold_value") is not None
+
+        p_swp = subprocess.run(
+            [sys.executable, "-m", "neuroforge_sdk.cli", "sweep", "aged-lead-mri-guard", "lead_tip_temp_rise_c", "--start", "0.5", "--stop", "4.0", "--steps", "8"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+        )
+        assert p_swp.returncode == 0, f"CLI sweep failed: {p_swp.stderr}"
+        assert json.loads(p_swp.stdout).get("first_hold_value") is not None
 
         # Live stdio JSON-RPC 2.0 MCP server subprocess test
         stdio_in = (
@@ -281,7 +302,7 @@ def main() -> None:
         stdio_lines = [json.loads(ln) for ln in p_mcp.stdout.strip().splitlines() if ln.strip()]
         assert len(stdio_lines) == 3
         assert stdio_lines[0]["result"]["serverInfo"]["name"] == "neuroforge-mcp"
-        assert len(stdio_lines[1]["result"]["tools"]) == 5
+        assert len(stdio_lines[1]["result"]["tools"]) == 6
         assert stdio_lines[2]["result"]["structuredContent"]["all_passed"] is True
 
         print(json.dumps({

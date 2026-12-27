@@ -60,6 +60,13 @@ def main(argv: list[str] | None = None) -> int:
     p_dos.add_argument("--program", default="2026 Implant Safety Review", help="Device or clinical program name")
     p_dos.add_argument("--out", default="", help="Optional path to write signed dossier JSON file")
 
+    p_swp = sub.add_parser("sweep", help="Sweep one numeric input across a range to find the exact PASS-to-HOLD cliff")
+    p_swp.add_argument("product", choices=sorted(SAMPLE_PAYLOADS.keys()))
+    p_swp.add_argument("field", help="Numeric input field name to sweep (e.g. lead_tip_temp_rise_c)")
+    p_swp.add_argument("--start", type=float, required=True, help="Start value")
+    p_swp.add_argument("--stop", type=float, required=True, help="Stop value")
+    p_swp.add_argument("--steps", type=int, default=11, help="Number of evenly spaced points (3-51)")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -111,6 +118,10 @@ def main(argv: list[str] | None = None) -> int:
             Path(args.out).write_text(json.dumps(out, indent=2), encoding="utf-8")
         print(json.dumps(out, indent=2))
         return 0 if out["all_passed"] else 1
+    if args.cmd == "sweep":
+        out = client.sensitivity_sweep_local(args.product, args.field, args.start, args.stop, args.steps)
+        print(json.dumps(out, indent=2))
+        return 0
     if args.cmd == "search":
         idx_path = Path(__file__).resolve().parents[1] / "docs" / "atlas_data" / "universal_search_index.json"
         items = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else []
