@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Live System Status &amp; API Telemetry</title>
+<meta name="description" content="Live operational status page probing NeuroForge health, 170-company catalog, OpenAPI 3.1, Agent Card, and Search API latency in real time.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:960px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1 { font-family:var(--font-display); color:var(--espresso); font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14.5px; margin:16px 0 20px; }
+  .rows { display:grid; gap:10px; }
+  .row { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; font-family:var(--font-ui); font-size:14px; }
+  .badge { font-family:var(--font-mono); font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background:var(--espresso); color:#fbf8f2; }
+  .badge.is-warn { background:var(--rust); }
+  button { min-height:44px; padding:10px 16px; border-radius:6px; border:1px solid var(--rust); background:var(--rust); color:#fbf8f2; font-family:var(--font-ui); font-size:14px; font-weight:700; cursor:pointer; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Live System Status</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_NORTH_STAR_COMMAND_CENTER.html">Command Center</a>
+    <a href="BCI_SECURITY_AND_TRUST_CENTER.html">Security Trust Center</a>
+    <a href="BCI_API_DOCS.html">API Docs</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">OPERATIONAL TELEMETRY · LIVE ENDPOINT PROBES</div>
+  <h1>Real-Time Gateway, Database, and API Endpoint Status</h1>
+  <div style="margin:12px 0"><button type="button" id="btnReprobe">Run Live Probes Now</button></div>
+  <div id="overallStatus" class="banner" aria-live="polite">Probing five core API endpoints...</div>
+  <div class="rows" id="probeRows"></div>
+</main>
+<script>
+(function(){
+  var PROBES = [
+    {name: 'Core Health & SQLite Store', url: '/api/v1/health'},
+    {name: '170-Company Catalog Summary', url: '/api/v1/catalog/summary'},
+    {name: 'OpenAPI 3.1 Specification', url: '/api/v1/openapi.json'},
+    {name: 'Agent Discovery Card (24 Verifiers)', url: '/api/v1/agent-card.json'},
+    {name: 'Universal Search API (?q=MRI)', url: '/api/v1/search?q=MRI'}
+  ];
+  var rowsEl = document.getElementById('probeRows');
+  var overallEl = document.getElementById('overallStatus');
+
+  async function runProbes() {
+    overallEl.textContent = 'Running live probes...';
+    var okCount = 0;
+    var html = [];
+    for (var i = 0; i < PROBES.length; i++) {
+      var p = PROBES[i];
+      var t0 = performance.now();
+      try {
+        var r = await fetch(p.url);
+        var ms = Math.round(performance.now() - t0);
+        if (r.ok) {
+          okCount++;
+          html.push('<div class="row"><div><strong>' + p.name + '</strong><br><code style="font-size:12px;color:var(--mute)">GET ' + p.url + '</code></div><span class="badge">HTTP ' + r.status + ' &middot; ' + ms + ' ms</span></div>');
+        } else {
+          html.push('<div class="row"><div><strong>' + p.name + '</strong><br><code style="font-size:12px;color:var(--mute)">GET ' + p.url + '</code></div><span class="badge is-warn">HTTP ' + r.status + '</span></div>');
+        }
+      } catch (e) {
+        html.push('<div class="row"><div><strong>' + p.name + '</strong><br><code style="font-size:12px;color:var(--mute)">GET ' + p.url + '</code></div><span class="badge is-warn">STATIC MODE</span></div>');
+      }
+    }
+    rowsEl.innerHTML = html.join('');
+    overallEl.innerHTML = okCount === PROBES.length
+      ? '<strong>ALL SYSTEMS OPERATIONAL</strong> &middot; ' + okCount + ' of ' + PROBES.length + ' live API probes responded HTTP 200.'
+      : '<strong>STATIC PREVIEW MODE</strong> &middot; ' + okCount + ' of ' + PROBES.length + ' live probes reachable (start gateway.py or open your cloud URL for live telemetry).';
+  }
+  document.getElementById('btnReprobe').onclick = runProbes;
+  runProbes();
+})();
+</script>
+</body>
+</html>
