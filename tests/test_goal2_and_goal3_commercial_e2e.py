@@ -147,6 +147,7 @@ def main() -> None:
         assert "/api/v1/compliance/matrix" in oa.get("paths", {})
         assert "/api/v1/diligence/scorecard" in oa.get("paths", {})
         assert "/api/v1/trials/readiness-plan" in oa.get("paths", {})
+        assert "/api/v1/benchmark/run" in oa.get("paths", {})
         assert "/api/v1/mcp/rpc" in oa.get("paths", {})
 
         st_ac, raw_ac = _req(f"{base}/api/v1/agent-card.json")
@@ -154,7 +155,7 @@ def main() -> None:
         ac = json.loads(raw_ac)
         assert ac.get("verifier_count") == 24 and ac.get("total_companies_compared") == 170
         assert "verify_batch" in ac.get("endpoints", {}) and "verify_receipt" in ac.get("endpoints", {}) and "verify_sweep" in ac.get("endpoints", {}) and "verify_diff" in ac.get("endpoints", {})
-        assert "generate_dossier" in ac.get("endpoints", {}) and "compliance_matrix" in ac.get("endpoints", {}) and "company_diligence" in ac.get("endpoints", {}) and "trial_readiness_plan" in ac.get("endpoints", {}) and "mcp_jsonrpc" in ac.get("endpoints", {})
+        assert "generate_dossier" in ac.get("endpoints", {}) and "compliance_matrix" in ac.get("endpoints", {}) and "company_diligence" in ac.get("endpoints", {}) and "trial_readiness_plan" in ac.get("endpoints", {}) and "platform_benchmark" in ac.get("endpoints", {}) and "mcp_jsonrpc" in ac.get("endpoints", {})
 
         st_srch, raw_srch = _req(f"{base}/api/v1/search?q=MRI")
         assert st_srch == 200, f"Search API failed: {st_srch}"
@@ -164,7 +165,7 @@ def main() -> None:
         st_cat, raw_cat = _req(f"{base}/api/v1/catalog/summary")
         assert st_cat == 200, f"Catalog summary failed: {st_cat}"
         cat = json.loads(raw_cat)
-        assert cat.get("sdk_verifiers") == 24 and cat.get("flagship_commercial_portals") == 22
+        assert cat.get("sdk_verifiers") == 24 and cat.get("flagship_commercial_portals") == 23
 
         st_batch, raw_batch = _req(
             f"{base}/api/v1/verify/aged-lead-mri-guard/batch",
@@ -258,7 +259,7 @@ def main() -> None:
         st_mcp1, raw_mcp1 = _req(f"{base}/api/v1/mcp/rpc", "POST", {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         assert st_mcp1 == 200, f"MCP tools/list failed: {st_mcp1} {raw_mcp1}"
         mcp_tools = json.loads(raw_mcp1)["result"]["tools"]
-        assert len(mcp_tools) == 10
+        assert len(mcp_tools) == 11
 
         st_mcp2, raw_mcp2 = _req(
             f"{base}/api/v1/mcp/rpc",
@@ -330,7 +331,7 @@ def main() -> None:
         stdio_lines = [json.loads(ln) for ln in p_mcp.stdout.strip().splitlines() if ln.strip()]
         assert len(stdio_lines) == 3
         assert stdio_lines[0]["result"]["serverInfo"]["name"] == "neuroforge-mcp"
-        assert len(stdio_lines[1]["result"]["tools"]) == 10
+        assert len(stdio_lines[1]["result"]["tools"]) == 11
         assert stdio_lines[2]["result"]["structuredContent"]["all_passed"] is True
 
         # Live Regulatory Compliance Matrix endpoint + CLI matrix
@@ -381,6 +382,21 @@ def main() -> None:
         )
         assert p_tr.returncode == 0, f"CLI trial-plan failed: {p_tr.stderr}"
         assert json.loads(p_tr.stdout).get("total_patients") == 120
+
+        # Live IQ/OQ/PQ Reproducibility Benchmark endpoint + CLI benchmark
+        st_bm, raw_bm = _req(f"{base}/api/v1/benchmark/run")
+        assert st_bm == 200, f"Benchmark failed: {st_bm} {raw_bm}"
+        bm_obj = json.loads(raw_bm)
+        assert bm_obj.get("all_reproducible") is True and bm_obj.get("verifiers_total") == 24 and len(bm_obj.get("iq_oq_sha256", "")) == 64
+
+        p_bm = subprocess.run(
+            [sys.executable, "-m", "neuroforge_sdk.cli", "benchmark"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+        )
+        assert p_bm.returncode == 0, f"CLI benchmark failed: {p_bm.stderr}"
+        assert json.loads(p_bm.stdout).get("all_reproducible") is True
 
         print(json.dumps({
             "status": "PASS",

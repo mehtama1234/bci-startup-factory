@@ -119,6 +119,11 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "neuroforge_platform_benchmark",
+        "description": "Run all 24 verifiers twice back-to-back to prove bitwise SHA-256 reproducibility (IQ/OQ/PQ) and report p50/p95 latency.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
 ]
 
 
@@ -188,6 +193,8 @@ def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                     str(args.get("modality", "implanted_brain")),
                     str(args.get("program_name", "2026 Multi-Site Pivotal Rollout")),
                 )
+            elif name == "neuroforge_platform_benchmark":
+                data = client.platform_benchmark_local()
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
             return {

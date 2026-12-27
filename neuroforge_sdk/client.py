@@ -542,6 +542,61 @@ class NeuroForgeClient:
             "plan_sha256": plan_sha256,
         }
 
+    def platform_benchmark_local(self) -> Dict[str, Any]:
+        """Run all 24 verifiers twice to prove bitwise SHA-256 reproducibility and measure latency (IQ/OQ/PQ)."""
+        import hashlib
+        import time
+
+        rows = []
+        latencies: List[float] = []
+        reproducible_count = 0
+        passed_count = 0
+        t_all = time.perf_counter()
+        for slug in ALL_24_SLUGS:
+            t0 = time.perf_counter()
+            r1 = self.check_local(slug)
+            ms1 = round((time.perf_counter() - t0) * 1000.0, 2)
+            r2 = self.check_local(slug)
+            sha1 = str(r1.get("receipt_sha256", ""))
+            sha2 = str(r2.get("receipt_sha256", ""))
+            ok = bool(r1.get("passed")) and bool(r2.get("passed"))
+            repro = bool(sha1) and sha1 == sha2
+            if ok:
+                passed_count += 1
+            if repro:
+                reproducible_count += 1
+            latencies.append(ms1)
+            rows.append({
+                "slug": slug,
+                "verdict": r1.get("verdict", "PASS" if ok else "HOLD"),
+                "latency_ms": ms1,
+                "reproducible": repro,
+                "receipt_sha256": sha1,
+            })
+        total_ms = round((time.perf_counter() - t_all) * 1000.0, 2)
+        s_lat = sorted(latencies)
+        p50 = s_lat[len(s_lat) // 2] if s_lat else 0.0
+        p95 = s_lat[min(len(s_lat) - 1, int(len(s_lat) * 0.95))] if s_lat else 0.0
+        throughput = round((len(rows) * 2) / max(0.001, total_ms / 1000.0), 1)
+        seal_obj = [
+            {"slug": r["slug"], "verdict": r["verdict"], "reproducible": r["reproducible"], "receipt_sha256": r["receipt_sha256"]}
+            for r in rows
+        ]
+        iq_oq_sha256 = hashlib.sha256(json.dumps(seal_obj, sort_keys=True).encode("utf-8")).hexdigest()
+        return {
+            "ok": True,
+            "verifiers_total": len(rows),
+            "verifiers_passed": passed_count,
+            "reproducible_count": reproducible_count,
+            "all_reproducible": reproducible_count == len(rows) and passed_count == len(rows),
+            "p50_ms": p50,
+            "p95_ms": p95,
+            "total_ms": total_ms,
+            "throughput_checks_per_sec": throughput,
+            "iq_oq_sha256": iq_oq_sha256,
+            "rows": rows,
+        }
+
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
         """Run any of the 24 verifiers against a hosted NeuroForge gateway using X-API-Key."""
         body = payload if payload is not None else SAMPLE_PAYLOADS.get(product_slug, {})

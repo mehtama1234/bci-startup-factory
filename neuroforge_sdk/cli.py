@@ -85,6 +85,9 @@ def main(argv: list[str] | None = None) -> int:
     p_tr.add_argument("--modality", choices=["implanted_brain", "peripheral_nerve", "non_invasive"], default="implanted_brain")
     p_tr.add_argument("--program", default="2026 Multi-Site Pivotal Rollout", help="Clinical program name")
 
+    p_bm = sub.add_parser("benchmark", help="Run all 24 verifiers twice to prove IQ/OQ/PQ SHA-256 reproducibility and measure latency")
+    p_bm.set_defaults(cmd="benchmark")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -158,6 +161,10 @@ def main(argv: list[str] | None = None) -> int:
         out = client.trial_readiness_plan_local(args.sites, args.patients_per_site, args.modality, args.program)
         print(json.dumps(out, indent=2))
         return 0 if out["all_passed"] else 1
+    if args.cmd == "benchmark":
+        out = client.platform_benchmark_local()
+        print(json.dumps(out, indent=2))
+        return 0 if out["all_reproducible"] else 1
     if args.cmd == "search":
         idx_path = Path(__file__).resolve().parents[1] / "docs" / "atlas_data" / "universal_search_index.json"
         items = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else []

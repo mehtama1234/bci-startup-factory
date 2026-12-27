@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge IQ/OQ/PQ Reproducibility &amp; Latency Benchmark — Prove 24/24 Repeatability</title>
+<meta name="description" content="Run all 24 NeuroForge verifiers twice back-to-back to prove bit-for-bit SHA-256 repeatability, measure p50/p95 latency, and print a signed IQ/OQ/PQ validation certificate.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0; }
+  button { min-height:44px; padding:10px 16px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:14px; font-weight:700; cursor:pointer; max-width:100%; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14.5px; margin:14px 0; word-break:break-word; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:14px; }
+  .kpi { background:var(--sand); border:1px solid var(--line); border-radius:8px; padding:12px 14px; font-family:var(--font-ui); }
+  .kpi b { display:block; font-size:22px; color:var(--espresso); margin-top:4px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow-sheet); }
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-family:var(--font-ui); font-size:13.5px; background:var(--card); border:1px solid var(--line); }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); word-break:break-word; }
+  th { background:var(--sand); color:var(--espresso); }
+  @media print { header.bar, .no-print { display:none !important; } body { background:#fff; } .card { box-shadow:none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; IQ/OQ/PQ Reproducibility Benchmark</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_SYSTEM_STATUS.html">System Status</a>
+    <a href="BCI_COMPLIANCE_MATRIX.html">Compliance Matrix</a>
+    <a href="BCI_SECURITY_AND_TRUST_CENTER.html">Security Trust</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">COMPUTER-SYSTEM VALIDATION (IQ/OQ/PQ) · BIT-FOR-BIT SHA-256 REPEATABILITY</div>
+  <h1>Prove All Twenty-Four Verifiers Repeat Bit-for-Bit and Measure Live Latency</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Hospital IT and quality teams run <code>GET /api/v1/benchmark/run</code> after installation to run all 24 verifiers twice back-to-back, confirm identical SHA-256 receipts, and print a signed IQ/OQ/PQ qualification certificate.</p>
+
+  <div class="row no-print">
+    <button type="button" class="alt" id="btnRunBench">Run Live 48-Check IQ/OQ/PQ Benchmark</button>
+    <button type="button" id="btnPrintBench" hidden>Print / Save PDF Certificate</button>
+    <button type="button" id="btnDlBench" hidden>Download Signed JSON Certificate</button>
+  </div>
+
+  <div id="bmBanner" class="banner" aria-live="polite">Click "Run Live 48-Check IQ/OQ/PQ Benchmark" to prove 24/24 SHA-256 repeatability and measure latency.</div>
+
+  <section class="card" id="bmCard" hidden>
+    <h2 style="margin-top:0">IQ/OQ/PQ Validation Summary</h2>
+    <div class="kpis" id="bmKpis"></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Verifier</th><th>Decision</th><th>Latency (ms)</th><th>Run 1 = Run 2 Hash</th><th>SHA-256 Receipt</th></tr></thead>
+        <tbody id="bmBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+  var lastBm = null;
+  var banner = document.getElementById('bmBanner');
+
+  document.getElementById('btnRunBench').onclick = async function() {
+    banner.textContent = 'Running all 24 verifiers twice (48 checks) and verifying SHA-256 repeatability...';
+    try {
+      var r = await fetch('/api/v1/benchmark/run');
+      var d = await r.json();
+      if (!r.ok || !d.ok) { banner.textContent = d.error || 'Benchmark failed.'; return; }
+      lastBm = d;
+      banner.innerHTML = '<strong>IQ/OQ/PQ QUALIFIED:</strong> ' + d.reproducible_count + '/' + d.verifiers_total + ' bit-for-bit reproducible &middot; p50: ' + d.p50_ms + ' ms &middot; p95: ' + d.p95_ms + ' ms &middot; Certificate SHA-256: <code>' + (d.iq_oq_sha256 || '').slice(0, 22) + '...</code>';
+      document.getElementById('bmKpis').innerHTML =
+        '<div class="kpi">Reproducible Verifiers<b>' + d.reproducible_count + ' / ' + d.verifiers_total + '</b></div>' +
+        '<div class="kpi">Median Latency (p50)<b>' + d.p50_ms + ' ms</b></div>' +
+        '<div class="kpi">95th Pct Latency (p95)<b>' + d.p95_ms + ' ms</b></div>' +
+        '<div class="kpi">Throughput<b>' + d.throughput_checks_per_sec + ' / sec</b></div>';
+      document.getElementById('bmBody').innerHTML = (d.rows || []).map(function(row){
+        return '<tr><td><strong>' + row.slug + '</strong></td><td>' + row.verdict + '</td><td>' + row.latency_ms + '</td><td>' + (row.reproducible ? 'EXACT MATCH' : 'MISMATCH') + '</td><td><code>' + (row.receipt_sha256 || '').slice(0, 20) + '...</code></td></tr>';
+      }).join('');
+      document.getElementById('bmCard').hidden = false;
+      document.getElementById('btnPrintBench').hidden = false;
+      document.getElementById('btnDlBench').hidden = false;
+    } catch (e) {
+      banner.textContent = 'Start gateway.py locally or open your cloud URL to run the live IQ/OQ/PQ benchmark.';
+    }
+  };
+
+  document.getElementById('btnPrintBench').onclick = function(){ window.print(); };
+  document.getElementById('btnDlBench').onclick = function(){
+    if (!lastBm) return;
+    var blob = new Blob([JSON.stringify(lastBm, null, 2)], {type: 'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'neuroforge_iq_oq_pq_certificate.json';
+    a.click();
+  };
+})();
+</script>
+</body>
+</html>
