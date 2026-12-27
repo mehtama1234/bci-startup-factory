@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge AI Agent &amp; MCP Workbench — Connect Coding and Hospital Assistants</title>
+<meta name="description" content="Inspect and test all 5 NeuroForge JSON-RPC 2.0 MCP tools live over HTTP, or copy the local stdio MCP server configuration for Claude Desktop, Cursor, or Antigravity.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow-sheet); }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:10px 0; }
+  button { min-height:44px; padding:10px 16px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:14px; font-weight:700; cursor:pointer; max-width:100%; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  pre { background:var(--sand); border:1px solid var(--line); border-radius:8px; padding:14px; font-family:var(--font-mono); font-size:12.5px; overflow-x:auto; white-space:pre-wrap; word-break:break-word; max-width:100%; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; AI Agent &amp; MCP Workbench</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_API_DOCS.html">API Docs</a>
+    <a href="BCI_PRESUB_DOSSIER_BUILDER.html">Dossier Builder</a>
+    <a href="BCI_RECEIPT_VERIFIER.html">Receipt Verifier</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">JSON-RPC 2.0 MODEL CONTEXT PROTOCOL · STDIO &amp; HTTP</div>
+  <h1>Connect Any AI Assistant to All Twenty-Four Brain-Device Safety Verifiers</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Run the zero-dependency Python MCP server locally with <code>python -m neuroforge_sdk.mcp_server</code>, or call <code>POST /api/v1/mcp/rpc</code> directly from any hosted agent.</p>
+
+  <section class="card">
+    <h2 style="margin-top:0">1. Live JSON-RPC 2.0 MCP Tester</h2>
+    <div class="row">
+      <button type="button" class="alt" id="btnToolsList">Call tools/list (5 Tools)</button>
+      <button type="button" id="btnCallVerify">Call neuroforge_verify_device</button>
+      <button type="button" id="btnCallDossier">Call neuroforge_generate_dossier</button>
+    </div>
+    <pre id="mcpOut">Click any button above to send a live JSON-RPC 2.0 request to POST /api/v1/mcp/rpc.</pre>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0">2. Copy-Ready MCP Client Configuration (Claude Desktop, Cursor, Antigravity)</h2>
+    <pre>{
+  "mcpServers": {
+    "neuroforge": {
+      "command": "python",
+      "args": ["-m", "neuroforge_sdk.mcp_server"]
+    }
+  }
+}</pre>
+  </section>
+</main>
+<script>
+(function(){
+  var out = document.getElementById('mcpOut');
+  async function rpc(method, params) {
+    out.textContent = 'Sending JSON-RPC 2.0 ' + method + '...';
+    try {
+      var r = await fetch('/api/v1/mcp/rpc', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({jsonrpc: '2.0', id: 1, method: method, params: params || {}})
+      });
+      out.textContent = JSON.stringify(await r.json(), null, 2);
+    } catch (e) {
+      out.textContent = 'Start gateway.py locally or open your cloud URL to run live JSON-RPC 2.0 MCP calls.';
+    }
+  }
+  document.getElementById('btnToolsList').onclick = function() { rpc('tools/list'); };
+  document.getElementById('btnCallVerify').onclick = function() { rpc('tools/call', {name: 'neuroforge_verify_device', arguments: {product_slug: 'aged-lead-mri-guard'}}); };
+  document.getElementById('btnCallDossier').onclick = function() { rpc('tools/call', {name: 'neuroforge_generate_dossier', arguments: {group: 'cluster8', org_name: 'Hospital AI Review'}}); };
+})();
+</script>
+</body>
+</html>

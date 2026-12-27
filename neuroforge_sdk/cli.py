@@ -67,6 +67,9 @@ def main(argv: list[str] | None = None) -> int:
     p_use.add_argument("--url", default="http://127.0.0.1:8200")
     p_use.add_argument("--api-key", required=True)
 
+    p_mcp = sub.add_parser("mcp", help="Start the local JSON-RPC 2.0 stdio MCP server for AI assistants")
+    p_mcp.set_defaults(cmd="mcp")
+
     args = parser.parse_args(argv)
     client = NeuroForgeClient()
     if args.cmd == "list":
@@ -119,6 +122,9 @@ def main(argv: list[str] | None = None) -> int:
         remote = NeuroForgeClient(base_url=args.url, api_key=args.api_key)
         print(json.dumps(remote.usage_summary(), indent=2))
         return 0
+    if args.cmd == "mcp":
+        from .mcp_server import serve_stdio
+        return serve_stdio()
     return 1
 
 

@@ -1,0 +1,154 @@
+"""Zero-dependency JSON-RPC 2.0 MCP server for all 24 NeuroForge verifiers (stdio + HTTP)."""
+from __future__ import annotations
+
+import json
+import sys
+from typing import Any, Dict, List
+
+from .client import ALL_24_SLUGS, CLUSTER8_SLUGS, WAVE5_SLUGS, WAVE12_SLUGS, NeuroForgeClient
+
+PROTOCOL_VERSION = "2024-11-05"
+
+MCP_TOOLS: List[Dict[str, Any]] = [
+    {
+        "name": "neuroforge_list_verifiers",
+        "description": "List all 24 deterministic NeuroForge brain-device safety, equity, MRI, FDA PCCP, and hospital billing verifiers grouped by wave.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "neuroforge_verify_device",
+        "description": "Run any of the 24 NeuroForge verifiers on a device or hospital payload and return a pass-or-hold decision with a 64-character SHA-256 receipt.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "product_slug": {"type": "string", "enum": ALL_24_SLUGS},
+                "payload": {"type": "object", "description": "Optional custom input parameters; defaults to sample passing payload."},
+            },
+            "required": ["product_slug"],
+        },
+    },
+    {
+        "name": "neuroforge_verify_batch",
+        "description": "Verify up to 500 device or hospital rows in one batch and return per-row verdicts plus a deterministic batch SHA-256 digest.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "product_slug": {"type": "string", "enum": ALL_24_SLUGS},
+                "rows": {"type": "array", "items": {"type": "object"}},
+            },
+            "required": ["product_slug", "rows"],
+        },
+    },
+    {
+        "name": "neuroforge_verify_receipt",
+        "description": "Re-verify a saved payload against its expected 64-character SHA-256 receipt to confirm it has not been changed.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "product_slug": {"type": "string", "enum": ALL_24_SLUGS},
+                "payload": {"type": "object"},
+                "expected_sha256": {"type": "string"},
+            },
+            "required": ["product_slug", "payload", "expected_sha256"],
+        },
+    },
+    {
+        "name": "neuroforge_generate_dossier",
+        "description": "Run a verifier group (cluster8, wave5, wave12, or all) and seal all verdicts and receipts into one signed FDA Pre-Sub / Hospital dossier.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "group": {"type": "string", "enum": ["cluster8", "wave5", "wave12", "all"], "default": "cluster8"},
+                "org_name": {"type": "string", "default": "Hospital Neuromodulation Team"},
+                "program_name": {"type": "string", "default": "2026 Implant Safety Review"},
+            },
+        },
+    },
+]
+
+
+def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
+    """Handle one JSON-RPC 2.0 MCP request dict and return a JSON-RPC 2.0 response dict."""
+    req_id = req.get("id")
+    method = str(req.get("method", ""))
+    params = req.get("params") or {}
+
+    if method == "initialize":
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "protocolVersion": PROTOCOL_VERSION,
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "neuroforge-mcp", "version": "1.0.0"},
+            },
+        }
+    if method == "tools/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": MCP_TOOLS}}
+    if method == "tools/call":
+        name = str(params.get("name", ""))
+        args = params.get("arguments") or {}
+        client = NeuroForgeClient()
+        try:
+            if name == "neuroforge_list_verifiers":
+                data: Any = {"count": len(ALL_24_SLUGS), "cluster8": CLUSTER8_SLUGS, "wave5": WAVE5_SLUGS, "wave12": WAVE12_SLUGS}
+            elif name == "neuroforge_verify_device":
+                data = client.check_local(str(args.get("product_slug", "")), args.get("payload") or None)
+            elif name == "neuroforge_verify_batch":
+                data = client.verify_batch_local(str(args.get("product_slug", "")), args.get("rows") or [])
+            elif name == "neuroforge_verify_receipt":
+                data = client.verify_receipt_local(
+                    str(args.get("product_slug", "")),
+                    args.get("payload") or {},
+                    str(args.get("expected_sha256", "")),
+                )
+            elif name == "neuroforge_generate_dossier":
+                data = client.build_presub_dossier(
+                    group=str(args.get("group", "cluster8")),
+                    org_name=str(args.get("org_name", "Hospital Neuromodulation Team")),
+                    program_name=str(args.get("program_name", "2026 Implant Safety Review")),
+                )
+            else:
+                return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps(data, indent=2)}],
+                    "structuredContent": data,
+                    "isError": False,
+                },
+            }
+        except Exception as exc:
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{"type": "text", "text": str(exc)}],
+                    "isError": True,
+                },
+            }
+    return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
+
+
+def serve_stdio() -> int:
+    """Run newline-delimited JSON-RPC 2.0 MCP server over stdin/stdout."""
+    for raw_line in sys.stdin:
+        line = raw_line.strip()
+        if not line:
+            continue
+        try:
+            req = json.loads(line)
+        except json.JSONDecodeError as exc:
+            resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": f"Parse error: {exc}"}}
+        else:
+            if req.get("id") is None and str(req.get("method", "")).startswith("notifications/"):
+                continue
+            resp = handle_rpc_request(req)
+        sys.stdout.write(json.dumps(resp) + "\n")
+        sys.stdout.flush()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(serve_stdio())

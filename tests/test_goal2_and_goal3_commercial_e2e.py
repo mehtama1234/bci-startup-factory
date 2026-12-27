@@ -142,13 +142,14 @@ def main() -> None:
         assert "/api/v1/verify/{slug}/batch" in oa.get("paths", {})
         assert "/api/v1/verify/{slug}/receipt" in oa.get("paths", {})
         assert "/api/v1/dossier/generate" in oa.get("paths", {})
+        assert "/api/v1/mcp/rpc" in oa.get("paths", {})
 
         st_ac, raw_ac = _req(f"{base}/api/v1/agent-card.json")
         assert st_ac == 200, f"Agent Card failed: {st_ac}"
         ac = json.loads(raw_ac)
         assert ac.get("verifier_count") == 24 and ac.get("total_companies_compared") == 170
         assert "verify_batch" in ac.get("endpoints", {}) and "verify_receipt" in ac.get("endpoints", {})
-        assert "generate_dossier" in ac.get("endpoints", {})
+        assert "generate_dossier" in ac.get("endpoints", {}) and "mcp_jsonrpc" in ac.get("endpoints", {})
 
         st_srch, raw_srch = _req(f"{base}/api/v1/search?q=MRI")
         assert st_srch == 200, f"Search API failed: {st_srch}"
@@ -247,6 +248,41 @@ def main() -> None:
         assert st_dos == 200, f"Dossier endpoint failed: {st_dos} {raw_dos}"
         dos_live = json.loads(raw_dos)
         assert dos_live.get("all_passed") is True and dos_live.get("total") == 6 and len(dos_live.get("dossier_sha256", "")) == 64
+
+        # Live HTTP JSON-RPC 2.0 MCP endpoint (tools/list + tools/call)
+        st_mcp1, raw_mcp1 = _req(f"{base}/api/v1/mcp/rpc", "POST", {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+        assert st_mcp1 == 200, f"MCP tools/list failed: {st_mcp1} {raw_mcp1}"
+        mcp_tools = json.loads(raw_mcp1)["result"]["tools"]
+        assert len(mcp_tools) == 5
+
+        st_mcp2, raw_mcp2 = _req(
+            f"{base}/api/v1/mcp/rpc",
+            "POST",
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "neuroforge_verify_device", "arguments": {"product_slug": "aged-lead-mri-guard"}}},
+        )
+        assert st_mcp2 == 200, f"MCP tools/call failed: {st_mcp2} {raw_mcp2}"
+        mcp_res = json.loads(raw_mcp2)["result"]
+        assert mcp_res.get("isError") is False and mcp_res["structuredContent"].get("passed") is True
+
+        # Live stdio JSON-RPC 2.0 MCP server subprocess test
+        stdio_in = (
+            json.dumps({"jsonrpc": "2.0", "id": 10, "method": "initialize"}) + "\n"
+            + json.dumps({"jsonrpc": "2.0", "id": 11, "method": "tools/list"}) + "\n"
+            + json.dumps({"jsonrpc": "2.0", "id": 12, "method": "tools/call", "params": {"name": "neuroforge_generate_dossier", "arguments": {"group": "cluster8"}}}) + "\n"
+        )
+        p_mcp = subprocess.run(
+            [sys.executable, "-m", "neuroforge_sdk.mcp_server"],
+            input=stdio_in,
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+        )
+        assert p_mcp.returncode == 0, f"Stdio MCP server failed: {p_mcp.stderr}"
+        stdio_lines = [json.loads(ln) for ln in p_mcp.stdout.strip().splitlines() if ln.strip()]
+        assert len(stdio_lines) == 3
+        assert stdio_lines[0]["result"]["serverInfo"]["name"] == "neuroforge-mcp"
+        assert len(stdio_lines[1]["result"]["tools"]) == 5
+        assert stdio_lines[2]["result"]["structuredContent"]["all_passed"] is True
 
         print(json.dumps({
             "status": "PASS",
