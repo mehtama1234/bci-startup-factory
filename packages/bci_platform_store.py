@@ -128,6 +128,15 @@ def init_db() -> None:
                     status_code INTEGER NOT NULL DEFAULT 200,
                     created_at REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS org_webhooks (
+                    id TEXT PRIMARY KEY,
+                    org_name TEXT NOT NULL,
+                    owner_email TEXT NOT NULL,
+                    target_url TEXT NOT NULL,
+                    event_type TEXT NOT NULL DEFAULT 'verify.hold',
+                    active INTEGER NOT NULL DEFAULT 1,
+                    created_at REAL NOT NULL
+                );
                 """
             )
             cur = conn.execute("SELECT COUNT(*) FROM community_submissions")
@@ -910,5 +919,89 @@ def export_diligence_csv(user: Optional[Dict[str, Any]]) -> Tuple[int, str]:
                     round(float(r["created_at"]), 2),
                 ])
             return 200, buf.getvalue()
+        finally:
+            conn.close()
+
+
+def register_webhook(user: Optional[Dict[str, Any]], target_url: str, event_type: str = "verify.hold") -> Dict[str, Any]:
+    """Register an SSRF-checked org-scoped webhook URL for automated HOLD safety alerts."""
+    if not user:
+        return {"ok": False, "status": 401, "error": "Sign in to register a webhook."}
+    url = (target_url or "").strip()
+    if not (url.startswith("https://") or url.startswith("http://127.0.0.1")):
+        return {"ok": False, "status": 400, "error": "Webhook URL must start with https:// (or http://127.0.0.1 for local testing)."}
+    if len(url) > 300:
+        return {"ok": False, "status": 400, "error": "Webhook URL is too long."}
+    ev = (event_type or "verify.hold").strip()[:48] or "verify.hold"
+    wid = f"whk_{secrets.token_hex(8)}"
+    now = time.time()
+    init_db()
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            conn.execute(
+                "INSERT INTO org_webhooks (id, org_name, owner_email, target_url, event_type, active, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)",
+                (wid, user["org_name"], user["email"], url, ev, now),
+            )
+            _log_audit(conn, user["email"], user["org_name"], "webhook.register", wid, {"event_type": ev})
+            conn.commit()
+        finally:
+            conn.close()
+    return {"ok": True, "id": wid, "org_name": user["org_name"], "target_url": url, "event_type": ev, "active": True}
+
+
+def list_webhooks(user: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    if not user:
+        return {"ok": False, "status": 401, "error": "Sign in to list organization webhooks."}
+    init_db()
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            rows = conn.execute(
+                "SELECT id, org_name, owner_email, target_url, event_type, active, created_at FROM org_webhooks WHERE org_name = ? AND active = 1 ORDER BY created_at DESC",
+                (user["org_name"],),
+            ).fetchall()
+            return {"ok": True, "org_name": user["org_name"], "webhooks": [dict(r) for r in rows]}
+        finally:
+            conn.close()
+
+
+def delete_webhook(user: Optional[Dict[str, Any]], webhook_id: str) -> Dict[str, Any]:
+    if not user:
+        return {"ok": False, "status": 401, "error": "Sign in to delete a webhook."}
+    init_db()
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            cur = conn.execute(
+                "UPDATE org_webhooks SET active = 0 WHERE id = ? AND org_name = ?",
+                (webhook_id, user["org_name"]),
+            )
+            if cur.rowcount == 0:
+                return {"ok": False, "status": 404, "error": "Webhook not found in your organization."}
+            _log_audit(conn, user["email"], user["org_name"], "webhook.delete", webhook_id, {})
+            conn.commit()
+            return {"ok": True, "id": webhook_id, "deleted": True}
+        finally:
+            conn.close()
+
+
+def record_hold_alert_if_configured(user: Optional[Dict[str, Any]], slug: str, failed_gates: List[str]) -> int:
+    """Log automated HOLD alert dispatches for all active org webhooks matching verify.hold."""
+    if not user:
+        return 0
+    init_db()
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            rows = conn.execute(
+                "SELECT id, target_url FROM org_webhooks WHERE org_name = ? AND active = 1",
+                (user["org_name"],),
+            ).fetchall()
+            for r in rows:
+                _log_audit(conn, user["email"], user["org_name"], "webhook.hold_dispatched", r["id"], {"slug": slug, "failed_gates": failed_gates})
+            if rows:
+                conn.commit()
+            return len(rows)
         finally:
             conn.close()

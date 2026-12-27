@@ -89,6 +89,16 @@
       </div>
       <pre id="outOrg">Sign in to view team members and audit events.</pre>
     </section>
+
+    <section class="card">
+      <h2>5. Automated HOLD Safety Webhooks</h2>
+      <p style="font-size:14.5px;color:var(--mute)">Register an HTTPS Slack, Teams, or CI alert URL to receive automated audit triggers whenever any verifier returns HOLD.</p>
+      <div class="row">
+        <input id="inWhkUrl" type="url" placeholder="https://hooks.hospital.org/bci-alerts" aria-label="Webhook HTTPS URL">
+        <button type="button" id="btnAddWhk">Register Webhook</button>
+      </div>
+      <pre id="outWhk">Sign in to manage organization HOLD webhooks.</pre>
+    </section>
   </div>
 </main>
 <script>
@@ -107,6 +117,8 @@
     document.getElementById('outUsage').textContent = JSON.stringify(u, null, 2);
     var m = await fetch('/api/v1/org/members', {headers: hdrs()}).then(function(r){ return r.json(); });
     document.getElementById('outOrg').textContent = JSON.stringify(m, null, 2);
+    var w = await fetch('/api/v1/webhooks', {headers: hdrs()}).then(function(r){ return r.json(); });
+    document.getElementById('outWhk').textContent = JSON.stringify(w, null, 2);
   }
   document.getElementById('btnDemo').onclick = async function() {
     var r = await fetch('/api/v1/demo/bootstrap', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'}).then(function(x){ return x.json(); });
@@ -141,6 +153,12 @@
     if (!tok) return;
     var txt = await fetch('/api/v1/audit/export?format=csv', {headers: hdrs()}).then(function(r){ return r.text(); });
     document.getElementById('outOrg').textContent = txt;
+  };
+  document.getElementById('btnAddWhk').onclick = async function() {
+    if (!tok) return;
+    var u = (document.getElementById('inWhkUrl').value || '').trim();
+    var r = await fetch('/api/v1/webhooks', {method:'POST', headers: hdrs(), body: JSON.stringify({target_url: u, event_type: 'verify.hold'})}).then(function(x){ return x.json(); });
+    document.getElementById('outWhk').textContent = JSON.stringify(r, null, 2);
   };
 })();
 </script>

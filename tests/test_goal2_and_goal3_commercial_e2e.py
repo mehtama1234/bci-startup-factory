@@ -106,6 +106,19 @@ def main() -> None:
         st, raw = _req(f"{base}/api/v1/keys/{key_id}/revoke", "POST", {}, {"Authorization": f"Bearer {tok_b}"})
         assert st == 404, f"Expected 404 when Org B tries to revoke Org A key, got {st}: {raw}"
 
+        # Org-scoped HOLD Webhook SSRF guard, trigger on HOLD, and cross-org isolation
+        st_bad_wh, _ = _req(f"{base}/api/v1/webhooks", "POST", {"target_url": "file:///etc/passwd"}, {"Authorization": f"Bearer {tok_a}"})
+        assert st_bad_wh == 400, f"Unsafe webhook URL must be rejected with 400, got {st_bad_wh}"
+        st_wh, raw_wh = _req(f"{base}/api/v1/webhooks", "POST", {"target_url": "https://hooks.apexneuro.io/mri-hold"}, {"Authorization": f"Bearer {tok_a}"})
+        assert st_wh == 200, f"Webhook register failed: {st_wh} {raw_wh}"
+        wh_id = json.loads(raw_wh)["id"]
+        rem_hold_wh = remote.check_remote("aged-lead-mri-guard", {"device_name": "HotLeadAlert", "lead_tip_temp_rise_c": 4.5, "impedance_drift_pct": 38.0, "mri_b1_rms_ut": 3.4, "min_bend_radius_mm": 1.2})
+        assert rem_hold_wh.get("passed") is False and rem_hold_wh.get("hold_webhooks_triggered") == 1, f"Expected 1 HOLD webhook triggered: {rem_hold_wh}"
+        st_cross_del, _ = _req(f"{base}/api/v1/webhooks/{wh_id}/delete", "POST", {}, {"Authorization": f"Bearer {tok_b}"})
+        assert st_cross_del == 404, f"Org B must not delete Org A webhook, got {st_cross_del}"
+        st_del, _ = _req(f"{base}/api/v1/webhooks/{wh_id}/delete", "POST", {}, {"Authorization": f"Bearer {tok_a}"})
+        assert st_del == 200, f"Org A webhook delete failed: {st_del}"
+
         # Org A revokes its own key -> subsequent X-API-Key call must return 401
         st, raw = _req(f"{base}/api/v1/keys/{key_id}/revoke", "POST", {}, {"Authorization": f"Bearer {tok_a}"})
         assert st == 200, f"Org A revoke failed: {st} {raw}"
