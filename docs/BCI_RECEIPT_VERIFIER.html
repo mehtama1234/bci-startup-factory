@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Receipt Verifier — Prove a Saved Safety Check Has Not Been Changed</title>
+<meta name="description" content="Re-run any saved NeuroForge device or hospital check payload against its SHA-256 receipt to prove the numbers have not been edited, or test tamper detection live.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:980px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow-sheet); }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:10px 0; }
+  select, input[type="text"], textarea { width:100%; max-width:100%; min-width:0; box-sizing:border-box; padding:10px 12px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font-family:var(--font-mono); font-size:13px; }
+  select { min-height:44px; font-family:var(--font-ui); font-size:14px; }
+  textarea { min-height:120px; resize:vertical; }
+  label { display:block; font-family:var(--font-ui); font-size:13.5px; font-weight:700; color:var(--espresso); margin:10px 0 4px; }
+  button { min-height:44px; padding:10px 16px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:14px; font-weight:700; cursor:pointer; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14.5px; margin:14px 0; word-break:break-word; }
+  .banner.ok { border-left-color:#1f6f43; }
+  .banner.bad { border-left-color:#8b2e1f; }
+  pre { background:var(--sand); border:1px solid var(--line); border-radius:8px; padding:14px; font-family:var(--font-mono); font-size:12.5px; overflow-x:auto; white-space:pre-wrap; word-break:break-word; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Receipt Verifier</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_BATCH_VERIFIER.html">Batch CSV Verifier</a>
+    <a href="BCI_SECURITY_AND_TRUST_CENTER.html">Security Trust Center</a>
+    <a href="BCI_API_DOCS.html">API Docs</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">TAMPER-EVIDENT AUDIT TRAIL · SHA-256 RECEIPT CHECKER</div>
+  <h1>Prove a Saved Safety Check Has Not Been Edited After Sign-Off</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Every check produces a 64-character SHA-256 fingerprint tied to its exact inputs and pass-or-hold decision. Paste any saved JSON payload and receipt hash below to verify it live through <code>POST /api/v1/verify/&lt;slug&gt;/receipt</code>.</p>
+
+  <section class="card">
+    <div class="row">
+      <button type="button" class="alt" id="btnRunValid">1. Generate &amp; Verify Authentic Receipt</button>
+      <button type="button" id="btnTamper">2. Change One Number (+0.1 &deg;C) &amp; Re-Check</button>
+      <button type="button" id="btnVerifyCustom">Verify Inputs Below</button>
+    </div>
+
+    <label for="rSlug">Verifier</label>
+    <select id="rSlug">
+      <option value="aged-lead-mri-guard">aged-lead-mri-guard (Aged MRI Leads)</option>
+      <option value="pccp-drift-verifier">pccp-drift-verifier (FDA PCCP AI Models)</option>
+      <option value="cpt-bridge-simulator">cpt-bridge-simulator (Hospital Billing)</option>
+      <option value="orphan-escrow-vault">orphan-escrow-vault (Patient Escrow)</option>
+      <option value="caregiver-setup-check">caregiver-setup-check (Home Caregiver Setup)</option>
+      <option value="explant-failure-lab">explant-failure-lab (Explant Failure Lab)</option>
+      <option value="graphene-film-qc">graphene-film-qc (Graphene Wafer Quality)</option>
+      <option value="vagus-inflam-loop">vagus-inflam-loop (Vagus Nerve Loop)</option>
+    </select>
+
+    <label for="rPayload">Saved Check Input (JSON)</label>
+    <textarea id="rPayload">{"device_name":"Lead-01-Straight-1.5T","lead_tip_temp_rise_c":1.1,"impedance_drift_pct":8.5,"mri_b1_rms_ut":1.4,"min_bend_radius_mm":7.5}</textarea>
+
+    <label for="rSha">Expected SHA-256 Receipt</label>
+    <input type="text" id="rSha" placeholder="Click button 1 to generate a live receipt, or paste a 64-character SHA-256 hash">
+  </section>
+
+  <div id="rcptBanner" class="banner" aria-live="polite">Click "1. Generate &amp; Verify Authentic Receipt" to run a live authenticity check.</div>
+
+  <section class="card">
+    <h2 style="margin-top:0">Run the Same Check in Continuous Integration (GitHub Actions)</h2>
+    <p style="font-size:15px;color:var(--mute);margin:0 0 10px">Engineering teams can gate every code change or cleanroom batch spreadsheet using the offline Python command-line tool:</p>
+    <pre id="ciYaml">name: NeuroForge Safety Gate
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m neuroforge_sdk.cli suite --group all</pre>
+  </section>
+</main>
+<script>
+(function(){
+  var banner = document.getElementById('rcptBanner');
+
+  async function verifyNow() {
+    var slug = document.getElementById('rSlug').value;
+    var sha = document.getElementById('rSha').value.trim();
+    var payload;
+    try {
+      payload = JSON.parse(document.getElementById('rPayload').value);
+    } catch (e) {
+      banner.className = 'banner bad';
+      banner.textContent = 'Invalid JSON in the saved check input box.';
+      return;
+    }
+    if (!sha) {
+      banner.className = 'banner bad';
+      banner.textContent = 'Enter a 64-character SHA-256 receipt or click button 1 first.';
+      return;
+    }
+    try {
+      var r = await fetch('/api/v1/verify/' + slug + '/receipt', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({payload: payload, expected_sha256: sha})
+      });
+      var d = await r.json();
+      if (r.ok && d.verified) {
+        banner.className = 'banner ok';
+        banner.innerHTML = '<strong>AUTHENTIC RECEIPT VERIFIED</strong> &middot; Decision: <strong>' + d.verdict + '</strong> &middot; Computed SHA-256 matches expected hash <code>' + d.computed_sha256.slice(0, 24) + '...</code>.';
+      } else if (r.ok && d.tampered) {
+        banner.className = 'banner bad';
+        banner.innerHTML = '<strong>CHANGE DETECTED &mdash; RECEIPT DOES NOT MATCH</strong> &middot; Expected <code>' + d.expected_sha256.slice(0, 20) + '...</code> but live recomputation gave <code>' + d.computed_sha256.slice(0, 20) + '...</code> (Decision: ' + d.verdict + ').';
+      } else {
+        banner.className = 'banner bad';
+        banner.textContent = d.error || 'Verification failed.';
+      }
+    } catch (e) {
+      banner.className = 'banner';
+      banner.textContent = 'Start gateway.py locally or open your cloud URL to run live SHA-256 verification.';
+    }
+  }
+
+  document.getElementById('btnRunValid').onclick = async function() {
+    var slug = document.getElementById('rSlug').value;
+    var payload;
+    try { payload = JSON.parse(document.getElementById('rPayload').value); } catch (e) { return; }
+    try {
+      var r = await fetch('/api/v1/verify/' + slug, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      var d = await r.json();
+      if (d.receipt_sha256) {
+        document.getElementById('rSha').value = d.receipt_sha256;
+        await verifyNow();
+      }
+    } catch (e) {
+      banner.textContent = 'Start gateway.py locally or open your cloud URL to generate a live receipt.';
+    }
+  };
+
+  document.getElementById('btnTamper').onclick = async function() {
+    try {
+      var payload = JSON.parse(document.getElementById('rPayload').value);
+      if (typeof payload.lead_tip_temp_rise_c === 'number') {
+        payload.lead_tip_temp_rise_c = Number((payload.lead_tip_temp_rise_c + 0.1).toFixed(2));
+      } else {
+        payload.device_name = String(payload.device_name || 'Device') + '-EDITED';
+      }
+      document.getElementById('rPayload').value = JSON.stringify(payload);
+      await verifyNow();
+    } catch (e) {}
+  };
+
+  document.getElementById('btnVerifyCustom').onclick = verifyNow;
+})();
+</script>
+</body>
+</html>

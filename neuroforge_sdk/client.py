@@ -142,6 +142,28 @@ class NeuroForgeClient:
             "rows": out_rows,
         }
 
+    def verify_receipt_local(self, product_slug: str, payload: Dict[str, Any], expected_sha256: str) -> Dict[str, Any]:
+        """Re-run a verifier on a saved payload and confirm its SHA-256 receipt has not been changed."""
+        if not isinstance(payload, dict) or not payload:
+            raise ValueError("payload must be a non-empty JSON object")
+        exp = str(expected_sha256 or "").strip().lower()
+        if not exp:
+            raise ValueError("expected_sha256 is required")
+        r = self.check_local(product_slug, payload)
+        computed = str(r.get("receipt_sha256", "")).strip().lower()
+        verified = bool(computed and computed == exp)
+        return {
+            "ok": True,
+            "slug": product_slug,
+            "verified": verified,
+            "tampered": not verified,
+            "expected_sha256": exp,
+            "computed_sha256": computed,
+            "verdict": r.get("verdict", "PASS" if r.get("passed") else "HOLD"),
+            "passed": bool(r.get("passed")),
+            "failed_gates": r.get("failed_gates", []),
+        }
+
     def run_suite(self, group: str = "cluster8") -> Dict[str, Any]:
         """Run a multi-verifier pre-submission audit suite locally and aggregate pass/fail verdicts."""
         if group == "cluster8":

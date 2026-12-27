@@ -977,6 +977,18 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                                     "parameters": [{"name": "slug", "in": "path", "required": True, "schema": {"type": "string", "enum": ALL_24_SLUGS}}],
                                 }
                             },
+                            "/api/v1/verify/{slug}/batch": {
+                                "post": {
+                                    "summary": "Run any of the 24 verifiers across a batch of up to 500 rows and return a signed batch SHA-256",
+                                    "parameters": [{"name": "slug", "in": "path", "required": True, "schema": {"type": "string", "enum": ALL_24_SLUGS}}],
+                                }
+                            },
+                            "/api/v1/verify/{slug}/receipt": {
+                                "post": {
+                                    "summary": "Re-verify a saved payload against its expected SHA-256 receipt to detect any tampering",
+                                    "parameters": [{"name": "slug", "in": "path", "required": True, "schema": {"type": "string", "enum": ALL_24_SLUGS}}],
+                                }
+                            },
                             "/api/v1/suite/run": {"post": {"summary": "Run a batch suite (all, cluster8, wave5, wave12) of verifiers"}},
                             "/api/v1/keys": {"get": {"summary": "List organization API keys"}, "post": {"summary": "Create SHA-256 hashed nf_live_ API key"}},
                             "/api/v1/keys/{id}/revoke": {"post": {"summary": "Revoke an organization API key"}},
@@ -1002,6 +1014,8 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         "groups": {"cluster8": CLUSTER8_SLUGS, "wave5": WAVE5_SLUGS, "wave12": WAVE12_SLUGS},
                         "endpoints": {
                             "verify_one": "POST /api/v1/verify/{slug}",
+                            "verify_batch": "POST /api/v1/verify/{slug}/batch",
+                            "verify_receipt": "POST /api/v1/verify/{slug}/receipt",
                             "verify_suite": "POST /api/v1/suite/run",
                             "usage": "GET /api/v1/usage/summary",
                             "diligence_csv": "GET /api/v1/exports/diligence.csv",
@@ -1209,6 +1223,19 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         grp = "all"
                     res = NeuroForgeClient().run_suite(grp)
                     self._send_json(200, {"ok": True, **res})
+                    return
+                if method == "POST" and path.startswith("/api/v1/verify/") and path.endswith("/receipt"):
+                    slug = path[len("/api/v1/verify/"):-len("/receipt")].strip("/")
+                    from neuroforge_sdk import NeuroForgeClient
+                    try:
+                        res = NeuroForgeClient().verify_receipt_local(
+                            slug,
+                            body_dict.get("payload") or {},
+                            str(body_dict.get("expected_sha256", "")),
+                        )
+                        self._send_json(200, res)
+                    except ValueError as ve:
+                        self._send_json(400, {"ok": False, "error": str(ve)})
                     return
                 if method == "POST" and path.startswith("/api/v1/verify/") and path.endswith("/batch"):
                     actor = _resolve_actor()

@@ -2,10 +2,29 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from pathlib import Path
 
 from .client import CLUSTER8_SLUGS, SAMPLE_PAYLOADS, WAVE5_SLUGS, WAVE12_SLUGS, NeuroForgeClient
+
+
+def _coerce_csv_row(raw: dict[str, str]) -> dict[str, object]:
+    out: dict[str, object] = {}
+    for k, v in raw.items():
+        if k is None:
+            continue
+        key = k.strip()
+        val = (v or "").strip()
+        if key == "device_name" or val == "":
+            out[key] = val
+            continue
+        try:
+            num = float(val)
+            out[key] = int(num) if num.is_integer() and "." not in val else num
+        except ValueError:
+            out[key] = val
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -20,6 +39,17 @@ def main(argv: list[str] | None = None) -> int:
     p_chk.add_argument("--json", dest="json_file", default="", help="Optional path to input JSON file")
     p_chk.add_argument("--url", default="", help="Optional hosted NeuroForge gateway URL")
     p_chk.add_argument("--api-key", default="", help="Optional nf_live_ API key for hosted verification")
+
+    p_batch = sub.add_parser("batch", help="Verify a CSV file of up to 500 device or hospital rows locally")
+    p_batch.add_argument("product", choices=sorted(SAMPLE_PAYLOADS.keys()))
+    p_batch.add_argument("csv_file", help="Path to input CSV file")
+    p_batch.add_argument("--out", default="", help="Optional path to write signed results CSV")
+    p_batch.add_argument("--fail-on-hold", action="store_true", help="Exit with code 1 if any row returns HOLD")
+
+    p_rcpt = sub.add_parser("verify-receipt", help="Check whether a saved payload still matches its SHA-256 receipt")
+    p_rcpt.add_argument("product", choices=sorted(SAMPLE_PAYLOADS.keys()))
+    p_rcpt.add_argument("--json", dest="json_file", required=True, help="Path to saved input payload JSON file")
+    p_rcpt.add_argument("--sha256", required=True, help="Expected 64-character SHA-256 receipt hash")
 
     p_suite = sub.add_parser("suite", help="Run a multi-verifier pre-submission audit suite locally")
     p_suite.add_argument("--group", choices=["cluster8", "wave12", "wave5", "all"], default="all")
@@ -45,6 +75,23 @@ def main(argv: list[str] | None = None) -> int:
             out = client.check_local(args.product, payload)
         print(json.dumps(out, indent=2))
         return 0
+    if args.cmd == "batch":
+        with Path(args.csv_file).open("r", encoding="utf-8-sig", newline="") as fh:
+            rows = [_coerce_csv_row(r) for r in csv.DictReader(fh)]
+        out = client.verify_batch_local(args.product, rows)
+        if args.out:
+            with Path(args.out).open("w", encoding="utf-8", newline="") as out_fh:
+                writer = csv.writer(out_fh)
+                writer.writerow(["row_index", "device_name", "verdict", "failed_gates", "receipt_sha256", "batch_sha256"])
+                for r in out["rows"]:
+                    writer.writerow([r["row_index"] + 1, r["device_name"], r["verdict"], ";".join(r["failed_gates"]), r["receipt_sha256"], out["batch_sha256"]])
+        print(json.dumps(out, indent=2))
+        return 1 if (args.fail_on_hold and out["held"] > 0) else 0
+    if args.cmd == "verify-receipt":
+        payload = json.loads(Path(args.json_file).read_text(encoding="utf-8"))
+        out = client.verify_receipt_local(args.product, payload, args.sha256)
+        print(json.dumps(out, indent=2))
+        return 0 if out["verified"] else 1
     if args.cmd == "suite":
         out = client.run_suite(args.group)
         print(json.dumps(out, indent=2))

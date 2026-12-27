@@ -139,11 +139,14 @@ def main() -> None:
         assert st_oa == 200, f"OpenAPI failed: {st_oa}"
         oa = json.loads(raw_oa)
         assert oa.get("openapi") == "3.1.0" and "/api/v1/verify/{slug}" in oa.get("paths", {})
+        assert "/api/v1/verify/{slug}/batch" in oa.get("paths", {})
+        assert "/api/v1/verify/{slug}/receipt" in oa.get("paths", {})
 
         st_ac, raw_ac = _req(f"{base}/api/v1/agent-card.json")
         assert st_ac == 200, f"Agent Card failed: {st_ac}"
         ac = json.loads(raw_ac)
         assert ac.get("verifier_count") == 24 and ac.get("total_companies_compared") == 170
+        assert "verify_batch" in ac.get("endpoints", {}) and "verify_receipt" in ac.get("endpoints", {})
 
         st_srch, raw_srch = _req(f"{base}/api/v1/search?q=MRI")
         assert st_srch == 200, f"Search API failed: {st_srch}"
@@ -168,6 +171,60 @@ def main() -> None:
         b_obj = json.loads(raw_batch)
         assert b_obj.get("passed") == 2 and b_obj.get("held") == 1 and len(b_obj.get("batch_sha256", "")) == 64
 
+        # Live cryptographic receipt verification (authentic + 1-digit tamper detection)
+        valid_payload = {"device_name": "B1-Safe", "lead_tip_temp_rise_c": 1.1, "impedance_drift_pct": 8.0, "mri_b1_rms_ut": 1.4, "min_bend_radius_mm": 7.0}
+        valid_sha = b_obj["rows"][0]["receipt_sha256"]
+        st_rcpt_ok, raw_rcpt_ok = _req(
+            f"{base}/api/v1/verify/aged-lead-mri-guard/receipt",
+            "POST",
+            {"payload": valid_payload, "expected_sha256": valid_sha},
+        )
+        assert st_rcpt_ok == 200, f"Receipt verify ok failed: {st_rcpt_ok} {raw_rcpt_ok}"
+        rcpt_ok = json.loads(raw_rcpt_ok)
+        assert rcpt_ok.get("verified") is True and rcpt_ok.get("tampered") is False
+
+        tampered_payload = {**valid_payload, "lead_tip_temp_rise_c": 1.2}
+        st_rcpt_bad, raw_rcpt_bad = _req(
+            f"{base}/api/v1/verify/aged-lead-mri-guard/receipt",
+            "POST",
+            {"payload": tampered_payload, "expected_sha256": valid_sha},
+        )
+        assert st_rcpt_bad == 200, f"Receipt verify tamper failed: {st_rcpt_bad} {raw_rcpt_bad}"
+        rcpt_bad = json.loads(raw_rcpt_bad)
+        assert rcpt_bad.get("verified") is False and rcpt_bad.get("tampered") is True
+
+        # CLI batch + verify-receipt subprocess verification
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            csv_in = td_path / "leads.csv"
+            csv_out = td_path / "leads_signed.csv"
+            json_in = td_path / "lead1.json"
+            csv_in.write_text(
+                "device_name,lead_tip_temp_rise_c,impedance_drift_pct,mri_b1_rms_ut,min_bend_radius_mm\n"
+                "B1-Safe,1.1,8.0,1.4,7.0\n"
+                "B2-Hot,4.0,35.0,3.0,1.5\n",
+                encoding="utf-8",
+            )
+            json_in.write_text(json.dumps(valid_payload), encoding="utf-8")
+            p_batch = subprocess.run(
+                [sys.executable, "-m", "neuroforge_sdk.cli", "batch", "aged-lead-mri-guard", str(csv_in), "--out", str(csv_out), "--fail-on-hold"],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+            )
+            assert p_batch.returncode == 1, f"Expected exit code 1 with --fail-on-hold, got {p_batch.returncode}: {p_batch.stderr}"
+            assert csv_out.is_file() and "batch_sha256" in csv_out.read_text(encoding="utf-8")
+
+            p_rcpt = subprocess.run(
+                [sys.executable, "-m", "neuroforge_sdk.cli", "verify-receipt", "aged-lead-mri-guard", "--json", str(json_in), "--sha256", valid_sha],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+            )
+            assert p_rcpt.returncode == 0, f"CLI verify-receipt failed: {p_rcpt.stdout} {p_rcpt.stderr}"
+
         print(json.dumps({
             "status": "PASS",
             "goal3_sdk_local_verifiers": local_results,
@@ -177,6 +234,8 @@ def main() -> None:
             "workspace_portal_http": st_html,
             "audit_runner_http": st_runner,
             "live_suite_24_of_24": f"{suite_obj['passed']}/{suite_obj['total']}",
+            "receipt_authenticity_and_tamper_detection": "VERIFIED",
+            "cli_batch_and_verify_receipt": "VERIFIED",
         }, indent=2))
     finally:
         srv.shutdown()
