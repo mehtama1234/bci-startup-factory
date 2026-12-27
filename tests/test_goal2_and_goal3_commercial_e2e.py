@@ -150,6 +150,11 @@ def main() -> None:
         srch = json.loads(raw_srch)
         assert srch.get("ok") is True and srch.get("count", 0) >= 3, f"Unexpected search results: {srch}"
 
+        st_cat, raw_cat = _req(f"{base}/api/v1/catalog/summary")
+        assert st_cat == 200, f"Catalog summary failed: {st_cat}"
+        cat = json.loads(raw_cat)
+        assert cat.get("sdk_verifiers") == 24 and cat.get("flagship_commercial_portals") == 12
+
         print(json.dumps({
             "status": "PASS",
             "goal3_sdk_local_verifiers": local_results,
