@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Universal Search — 170 Companies, 10 Portals &amp; Keynotes</title>
+<meta name="description" content="Instant search across all 85 live NeuroForge startups, 85 external BCI companies, 9/9 white-space products, 10 commercial portals, and flagship keynotes.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1080px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1 { font-family:var(--font-display); color:var(--espresso); font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .search-box { width:100%; min-height:48px; padding:10px 14px; border:1.5px solid var(--line-strong); border-radius:8px; background:var(--card); color:var(--ink); font-family:var(--font-ui); font-size:16px; margin:14px 0; box-sizing:border-box; }
+  .pills { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+  .pill { min-height:44px; padding:8px 14px; border-radius:999px; border:1.5px solid var(--line-strong); background:var(--card); color:var(--espresso); font-family:var(--font-ui); font-size:13px; font-weight:700; cursor:pointer; }
+  .pill.is-on { background:var(--rust); border-color:var(--rust); color:#fbf8f2; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(285px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:8px; box-shadow:var(--shadow-sheet); }
+  .card.is-ws { border-left:4px solid var(--rust); }
+  .card h3 { margin:0; font-family:var(--font-display); font-size:18px; color:var(--espresso); }
+  .card p { margin:0; font-size:14px; color:var(--mute); flex:1; }
+  .links { display:flex; flex-wrap:wrap; gap:8px; font-family:var(--font-ui); font-size:13px; }
+  .links a { color:var(--rust); font-weight:700; text-decoration:underline; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Universal Search (184 Indexed Items)</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_NORTH_STAR_COMMAND_CENTER.html">Command Center</a>
+    <a href="BCI_EXECUTIVE_GUIDE.html">Role Guide</a>
+    <a href="BCI_HEAD_TO_HEAD_V2.html">Compare 170</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">INSTANT PLATFORM DISCOVERY · 85 BUILT + 85 EXTERNAL + 14 PORTALS &amp; KEYNOTES</div>
+  <h1>Search Every Brain-Device Company, Live Verifier, Keynote, and Portal in One Box</h1>
+  <input id="uQuery" class="search-box" type="search" placeholder="Try: MRI, PCCP, CPT, Inspire, Ceribell, graphene, tonal, sleep, ultrasound..." aria-label="Search all 184 platform items">
+  <div class="pills" id="uPills">
+    <button type="button" class="pill is-on" data-c="ALL">All</button>
+    <button type="button" class="pill" data-c="White-Space 9/9 Product">9/9 White-Space Products</button>
+    <button type="button" class="pill" data-c="Flagship Portal">Flagship Portals</button>
+    <button type="button" class="pill" data-c="Flagship Keynote">Flagship Keynotes</button>
+    <button type="button" class="pill" data-c="Built Hardware Studio">Hardware Studios (15)</button>
+    <button type="button" class="pill" data-c="Built Software Product">Software Products</button>
+    <button type="button" class="pill" data-c="External BCI Company">External Companies (85)</button>
+  </div>
+  <p id="uCount" style="font-family:var(--font-mono);font-size:12.5px;color:var(--mute);margin:0 0 12px">Loading index...</p>
+  <div class="grid" id="uGrid"></div>
+</main>
+<script>
+(function(){
+  var DATA = [];
+  var cat = 'ALL';
+  var qEl = document.getElementById('uQuery');
+  var grid = document.getElementById('uGrid');
+  var cnt = document.getElementById('uCount');
+
+  function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function render() {
+    var term = (qEl.value || '').trim().toLowerCase();
+    var hits = DATA.filter(function(x) {
+      if (cat !== 'ALL' && x.category !== cat) return false;
+      if (!term) return true;
+      return (x.title + ' ' + x.category + ' ' + x.summary + ' ' + x.slug).toLowerCase().indexOf(term) !== -1;
+    });
+    cnt.textContent = 'Showing ' + hits.length + ' of ' + DATA.length + ' indexed items';
+    grid.innerHTML = hits.slice(0, 120).map(function(x) {
+      var ws = x.category === 'White-Space 9/9 Product' || x.category === 'Flagship Portal';
+      return '<article class="card' + (ws ? ' is-ws' : '') + '">'
+        + '<div class="kicker">' + esc(x.category) + '</div>'
+        + '<h3>' + esc(x.title) + '</h3>'
+        + '<p>' + esc(x.summary) + '</p>'
+        + '<div class="links"><a href="' + esc(x.url) + '">Open page &rarr;</a>'
+        + (x.app_url ? '<a href="' + esc(x.app_url) + '">Open live app &rarr;</a>' : '')
+        + '</div></article>';
+    }).join('');
+  }
+
+  Array.from(document.querySelectorAll('#uPills .pill')).forEach(function(b) {
+    b.addEventListener('click', function() {
+      Array.from(document.querySelectorAll('#uPills .pill')).forEach(function(x){ x.classList.remove('is-on'); });
+      b.classList.add('is-on');
+      cat = b.getAttribute('data-c');
+      render();
+    });
+  });
+  qEl.addEventListener('input', render);
+
+  fetch('atlas_data/universal_search_index.json')
+    .then(function(r){ return r.json(); })
+    .then(function(d){ DATA = d || []; render(); })
+    .catch(function(){ cnt.textContent = 'Could not load search index.'; });
+})();
+</script>
+</body>
+</html>

@@ -132,6 +132,11 @@ def main() -> None:
         ac = json.loads(raw_ac)
         assert ac.get("verifier_count") == 24 and ac.get("total_companies_compared") == 170
 
+        st_srch, raw_srch = _req(f"{base}/api/v1/search?q=MRI")
+        assert st_srch == 200, f"Search API failed: {st_srch}"
+        srch = json.loads(raw_srch)
+        assert srch.get("ok") is True and srch.get("count", 0) >= 3, f"Unexpected search results: {srch}"
+
         print(json.dumps({
             "status": "PASS",
             "goal3_sdk_local_verifiers": local_results,

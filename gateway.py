@@ -903,7 +903,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     return
 
             # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /demo, /org, /intel, /ventures, /fleet, /health)
-            if path in ("/api/v1/health", "/api/v1/openapi.json", "/api/v1/agent-card.json") or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/", "/api/v1/suite/", "/api/v1/verify/")):
+            if path in ("/api/v1/health", "/api/v1/openapi.json", "/api/v1/agent-card.json", "/api/v1/search") or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/", "/api/v1/suite/", "/api/v1/verify/")):
                 from packages import bci_platform_store as _pstore
                 tok = (self.headers.get("X-Session-Token") or "").strip()
                 if not tok:
@@ -925,6 +925,16 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         return _pstore.verify_api_key(api_key_hdr, endpoint=path)
                     return None
 
+                if method == "GET" and path == "/api/v1/search":
+                    q_term = (query.get("q", [""])[0] or "").strip().lower()
+                    idx_file = FACTORY_ROOT / "docs" / "atlas_data" / "universal_search_index.json"
+                    items = json.loads(idx_file.read_text(encoding="utf-8")) if idx_file.is_file() else []
+                    matches = [
+                        it for it in items
+                        if not q_term or q_term in f"{it.get('title','')} {it.get('category','')} {it.get('summary','')} {it.get('slug','')}".lower()
+                    ]
+                    self._send_json(200, {"ok": True, "query": q_term, "count": len(matches), "results": matches[:50]})
+                    return
                 if method == "GET" and path == "/api/v1/health":
                     self._send_json(200, _pstore.health_summary())
                     return
