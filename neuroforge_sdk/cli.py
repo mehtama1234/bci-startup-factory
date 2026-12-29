@@ -88,8 +88,12 @@ def main(argv: list[str] | None = None) -> int:
     p_bm = sub.add_parser("benchmark", help="Run all 24 verifiers twice to prove IQ/OQ/PQ SHA-256 reproducibility and measure latency")
     p_bm.set_defaults(cmd="benchmark")
 
-    p_man = sub.add_parser("manifest", help="Print the sealed release manifest of all 24 flagship portals, 24 verifiers, and 12 MCP tools")
+    p_man = sub.add_parser("manifest", help="Print the sealed release manifest of all 25 flagship portals, 24 verifiers, and 13 MCP tools")
     p_man.set_defaults(cmd="manifest")
+
+    p_pol = sub.add_parser("policy", help="Evaluate an enterprise Go-Live release gate policy pack (exits 0 on GO, 1 on NO-GO)")
+    p_pol.add_argument("--pack", choices=["hospital_golive", "fda_presub", "peripheral_launch", "all24"], default="hospital_golive")
+    p_pol.add_argument("--allow-holds", type=int, default=0, help="Maximum allowed HOLD verifiers before returning NO-GO")
 
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
@@ -171,6 +175,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "manifest":
         print(json.dumps(client.release_manifest_local(), indent=2))
         return 0
+    if args.cmd == "policy":
+        out = client.evaluate_policy_pack_local(pack=args.pack, allow_holds=args.allow_holds)
+        print(json.dumps(out, indent=2))
+        return 0 if out["approved"] else 1
     if args.cmd == "search":
         idx_path = Path(__file__).resolve().parents[1] / "docs" / "atlas_data" / "universal_search_index.json"
         items = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else []

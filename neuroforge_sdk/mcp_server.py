@@ -126,8 +126,20 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "neuroforge_release_manifest",
-        "description": "Return the sealed platform release manifest indexing all 24 flagship commercial portals, 24 verifiers, 12 MCP tools, and 170 mapped companies.",
+        "description": "Return the sealed platform release manifest indexing all 25 flagship commercial portals, 24 verifiers, 13 MCP tools, and 170 mapped companies.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "neuroforge_evaluate_policy",
+        "description": "Evaluate an enterprise Go-Live release policy pack (hospital_golive, fda_presub, peripheral_launch, or all24) with optional payload overrides and return a sealed GO or NO-GO decision.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "pack": {"type": "string", "enum": ["hospital_golive", "fda_presub", "peripheral_launch", "all24"], "default": "hospital_golive"},
+                "overrides": {"type": "object", "description": "Optional map of verifier_slug -> custom payload dict"},
+                "allow_holds": {"type": "integer", "default": 0},
+            },
+        },
     },
 ]
 
@@ -202,6 +214,12 @@ def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                 data = client.platform_benchmark_local()
             elif name == "neuroforge_release_manifest":
                 data = client.release_manifest_local()
+            elif name == "neuroforge_evaluate_policy":
+                data = client.evaluate_policy_pack_local(
+                    pack=str(args.get("pack", "hospital_golive")),
+                    overrides=args.get("overrides") if isinstance(args.get("overrides"), dict) else None,
+                    allow_holds=int(args.get("allow_holds", 0)),
+                )
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
             return {

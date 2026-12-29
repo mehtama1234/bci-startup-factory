@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Hospital &amp; MedTech Go-Live Release Gate Policy Center</title>
+<meta name="description" content="Run a named Go-Live policy pack across multiple safety and hospital-billing verifiers to produce a sealed GO or NO-GO release decision with SHA-256 proof.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow-sheet); }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+  select, input[type="number"] { min-height:44px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:14px; max-width:100%; min-width:0; }
+  label.chk { display:inline-flex; align-items:center; gap:8px; font-family:var(--font-ui); font-size:14px; cursor:pointer; min-height:44px; }
+  button { min-height:44px; padding:9px 15px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:13.5px; font-weight:700; cursor:pointer; max-width:100%; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14.5px; margin:14px 0; word-break:break-word; }
+  .banner.go { border-left-color:#1f6f43; }
+  .banner.nogo { border-left-color:#8b2e1f; }
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-family:var(--font-ui); font-size:13.5px; background:var(--card); border:1px solid var(--line); }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); word-break:break-word; }
+  th { background:var(--sand); color:var(--espresso); }
+  @media print { header.bar, .no-print { display:none !important; } body { background:#fff; } .card { box-shadow:none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Go-Live Release Gate Policy</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_ENTERPRISE_LAUNCHPAD.html">25-Portal Launchpad</a>
+    <a href="BCI_PRESUB_DOSSIER_BUILDER.html">Dossier Builder</a>
+    <a href="BCI_COMPLIANCE_MATRIX.html">Compliance Matrix</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">RELEASE SIGN-OFF GATE · SINGLE GO OR NO-GO DECISION WITH SHA-256 SEAL</div>
+  <h1>Run a Named Go-Live Policy Pack to Issue One Sealed GO or NO-GO Release Decision</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Hospital committees and medtech release teams combine multiple safety and billing checks into one release rule via <code>POST /api/v1/policy/evaluate</code>. Toggle the fault switch below to test automatic NO-GO blocking.</p>
+
+  <section class="card no-print">
+    <div class="row">
+      <select id="polPack" aria-label="Choose release policy pack">
+        <option value="hospital_golive">Hospital Implant Go-Live Policy (4 Gates)</option>
+        <option value="fda_presub">FDA Pre-Sub &amp; Adaptive AI Update Policy (4 Gates)</option>
+        <option value="peripheral_launch">Peripheral-Nerve Commercial Launch Policy (5 Gates)</option>
+        <option value="all24">Full 24-Verifier Enterprise Policy (All 24 Gates)</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="chkFault"> Simulate Unsafe 3.9 &deg;C Kinked MRI Lead</label>
+    </div>
+    <div class="row">
+      <button type="button" class="alt" id="btnEvalPolicy">Evaluate Go-Live Policy</button>
+      <button type="button" id="btnPrintPol" hidden>Print / Save PDF Sign-Off</button>
+      <button type="button" id="btnDlPol" hidden>Download Signed Policy JSON</button>
+    </div>
+  </section>
+
+  <div id="polBanner" class="banner" aria-live="polite">Click "Evaluate Go-Live Policy" to run the selected release rule and compute its SHA-256 seal.</div>
+
+  <section class="card" id="polCard" hidden>
+    <h2 id="polHeading" style="margin-top:0">Policy Evaluation Results</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Verifier</th><th>Decision</th><th>Failed Limits</th><th>64-Character SHA-256 Receipt</th></tr></thead>
+        <tbody id="polBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+  var lastPol = null;
+  var banner = document.getElementById('polBanner');
+
+  async function evalPolicy() {
+    var pack = document.getElementById('polPack').value;
+    var fault = document.getElementById('chkFault').checked;
+    var body = {pack: pack, allow_holds: 0};
+    if (fault) {
+      body.overrides = {
+        'aged-lead-mri-guard': {device_name:'Kinked-Lead-Fault', lead_tip_temp_rise_c:3.9, impedance_drift_pct:34.0, mri_b1_rms_ut:3.1, min_bend_radius_mm:1.6}
+      };
+    }
+    banner.className = 'banner';
+    banner.textContent = 'Evaluating ' + pack + ' policy pack...';
+    try {
+      var r = await fetch('/api/v1/policy/evaluate', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+      });
+      var d = await r.json();
+      if (!r.ok || !d.ok) { banner.className = 'banner nogo'; banner.textContent = d.error || 'Policy check failed.'; return; }
+      lastPol = d;
+      banner.className = d.approved ? 'banner go' : 'banner nogo';
+      var blockers = (d.blocking_verifiers || []).map(function(b){ return b.slug; }).join(', ') || 'None';
+      banner.innerHTML = '<strong>RELEASE DECISION: ' + d.decision + '</strong> &middot; ' + d.passed + '/' + d.total + ' PASSED &middot; Blocking Verifiers: ' + blockers + ' &middot; Policy SHA-256: <code>' + (d.policy_decision_sha256 || '').slice(0, 22) + '...</code>';
+      document.getElementById('polHeading').textContent = d.policy_title + ' — ' + d.decision;
+      document.getElementById('polBody').innerHTML = (d.checks || []).map(function(c){
+        return '<tr><td><strong>' + c.slug + '</strong></td><td>' + c.verdict + '</td><td>' + ((c.failed_gates || []).join(', ') || 'None') + '</td><td><code>' + c.receipt_sha256 + '</code></td></tr>';
+      }).join('');
+      document.getElementById('polCard').hidden = false;
+      document.getElementById('btnPrintPol').hidden = false;
+      document.getElementById('btnDlPol').hidden = false;
+    } catch (e) {
+      banner.textContent = 'Start gateway.py locally or open your cloud URL to evaluate live Go-Live policies.';
+    }
+  }
+
+  document.getElementById('btnEvalPolicy').onclick = evalPolicy;
+  document.getElementById('btnPrintPol').onclick = function(){ window.print(); };
+  document.getElementById('btnDlPol').onclick = function(){
+    if (!lastPol) return;
+    var blob = new Blob([JSON.stringify(lastPol, null, 2)], {type: 'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'neuroforge_policy_decision_' + lastPol.pack + '.json';
+    a.click();
+  };
+})();
+</script>
+</body>
+</html>

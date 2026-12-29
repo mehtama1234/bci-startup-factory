@@ -127,9 +127,17 @@ def main() -> None:
             page.click("#btnRunBench")
             page.wait_for_function("() => document.getElementById('bmBanner').textContent.includes('IQ/OQ/PQ QUALIFIED')", timeout=20000)
 
-            # 15. Enterprise 24-Portal Launchpad
+            # 15. Enterprise Launchpad
             page.goto(f"{base}/docs/BCI_ENTERPRISE_LAUNCHPAD.html", wait_until="networkidle")
             page.wait_for_function("() => document.getElementById('manBanner').textContent.includes('LIVE MANIFEST SEALED')", timeout=15000)
+
+            # 16. Hospital & MedTech Go-Live Release Gate Policy (GO -> NO-GO Fault Simulation)
+            page.goto(f"{base}/docs/BCI_RELEASE_GATE_POLICY.html", wait_until="networkidle")
+            page.click("#btnEvalPolicy")
+            page.wait_for_function("() => document.getElementById('polBanner').textContent.includes('RELEASE DECISION: GO')", timeout=15000)
+            page.check("#chkFault")
+            page.click("#btnEvalPolicy")
+            page.wait_for_function("() => document.getElementById('polBanner').textContent.includes('RELEASE DECISION: NO-GO')", timeout=15000)
 
             assert not errs, f"Unexpected page errors during interactive click-through: {errs}"
             ctx.close()
@@ -137,7 +145,7 @@ def main() -> None:
 
         print(json.dumps({
             "status": "PASS",
-            "interactive_portals_clicked_and_verified": 15,
+            "interactive_portals_clicked_and_verified": 16,
             "page_errors": 0,
         }, indent=2))
     finally:

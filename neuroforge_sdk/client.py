@@ -616,6 +616,7 @@ class NeuroForgeClient:
             {
                 "track": "FDA & Hospital Sign-Off",
                 "portals": [
+                    {"title": "Hospital & MedTech Go-Live Policy Gate", "url": "BCI_RELEASE_GATE_POLICY.html"},
                     {"title": "FDA Pre-Sub & Hospital Dossier Builder", "url": "BCI_PRESUB_DOSSIER_BUILDER.html"},
                     {"title": "Cryptographic SHA-256 Receipt Verifier", "url": "BCI_RECEIPT_VERIFIER.html"},
                     {"title": "Multi-Site Trial & Rollout Planner", "url": "BCI_TRIAL_READINESS_PLANNER.html"},
@@ -642,7 +643,7 @@ class NeuroForgeClient:
                     {"title": "85-Startup Fleet Launchpad", "url": "BCI_FLEET_LAUNCHPAD.html"},
                     {"title": "Team Workspaces, API Keys & Exports", "url": "BCI_WORKSPACE_PORTAL.html"},
                     {"title": "Developer API & OpenAPI 3.1 Docs", "url": "BCI_API_DOCS.html"},
-                    {"title": "AI Agent & MCP Workbench (12 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
+                    {"title": "AI Agent & MCP Workbench (13 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
                     {"title": "Live System Status & API Telemetry", "url": "BCI_SYSTEM_STATUS.html"},
                 ],
             },
@@ -651,13 +652,88 @@ class NeuroForgeClient:
         seal_obj = {
             "flagship_portals": portal_count,
             "sdk_verifiers": len(ALL_24_SLUGS),
-            "mcp_tools": 12,
+            "mcp_tools": 13,
             "built_startups": 85,
             "companies_mapped": 170,
             "tracks": tracks,
         }
         manifest_sha256 = hashlib.sha256(json.dumps(seal_obj, sort_keys=True).encode("utf-8")).hexdigest()
         return {"ok": True, **seal_obj, "manifest_sha256": manifest_sha256}
+
+    def evaluate_policy_pack_local(
+        self,
+        pack: str = "hospital_golive",
+        overrides: Dict[str, Dict[str, Any]] | None = None,
+        allow_holds: int = 0,
+    ) -> Dict[str, Any]:
+        """Evaluate a named enterprise release-gate policy pack and return a sealed GO or NO-GO decision."""
+        import hashlib
+
+        packs: Dict[str, Dict[str, Any]] = {
+            "hospital_golive": {
+                "title": "Hospital Implant Program Go-Live Policy",
+                "slugs": ["aged-lead-mri-guard", "cpt-bridge-simulator", "orphan-escrow-vault", "caregiver-setup-check"],
+            },
+            "fda_presub": {
+                "title": "FDA Pre-Sub & Adaptive AI Update Policy",
+                "slugs": ["pccp-drift-verifier", "explant-failure-lab", "aged-lead-mri-guard", "tonal-speech-bci"],
+            },
+            "peripheral_launch": {
+                "title": "Peripheral-Nerve Commercial Launch Policy",
+                "slugs": ["vagus-inflam-loop", "sleep-apnea-hgns", "baro-heart-reflex", "spine-muscle-restore", "phantom-nerve-block"],
+            },
+            "all24": {
+                "title": "Full 24-Verifier Enterprise Release Policy",
+                "slugs": ALL_24_SLUGS,
+            },
+        }
+        pack_key = pack if pack in packs else "hospital_golive"
+        spec = packs[pack_key]
+        ovr = overrides if isinstance(overrides, dict) else {}
+        max_holds = max(0, int(allow_holds))
+
+        checks = []
+        blocking = []
+        passed = 0
+        for slug in spec["slugs"]:
+            custom = ovr.get(slug) if isinstance(ovr.get(slug), dict) else None
+            r = self.check_local(slug, custom)
+            ok = bool(r.get("passed"))
+            if ok:
+                passed += 1
+            else:
+                blocking.append({"slug": slug, "failed_gates": r.get("failed_gates", [])})
+            checks.append({
+                "slug": slug,
+                "verdict": r.get("verdict", "PASS" if ok else "HOLD"),
+                "failed_gates": r.get("failed_gates", []),
+                "receipt_sha256": r.get("receipt_sha256", ""),
+            })
+        held = len(checks) - passed
+        decision = "GO" if held <= max_holds else "NO-GO"
+        seal_obj = {
+            "pack": pack_key,
+            "decision": decision,
+            "allow_holds": max_holds,
+            "passed": passed,
+            "held": held,
+            "checks": checks,
+        }
+        policy_sha256 = hashlib.sha256(json.dumps(seal_obj, sort_keys=True).encode("utf-8")).hexdigest()
+        return {
+            "ok": True,
+            "pack": pack_key,
+            "policy_title": spec["title"],
+            "decision": decision,
+            "approved": decision == "GO",
+            "allow_holds": max_holds,
+            "total": len(checks),
+            "passed": passed,
+            "held": held,
+            "blocking_verifiers": blocking,
+            "checks": checks,
+            "policy_decision_sha256": policy_sha256,
+        }
 
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
         """Run any of the 24 verifiers against a hosted NeuroForge gateway using X-API-Key."""
