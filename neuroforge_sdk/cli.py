@@ -95,6 +95,12 @@ def main(argv: list[str] | None = None) -> int:
     p_pol.add_argument("--pack", choices=["hospital_golive", "fda_presub", "peripheral_launch", "all24"], default="hospital_golive")
     p_pol.add_argument("--allow-holds", type=int, default=0, help="Maximum allowed HOLD verifiers before returning NO-GO")
 
+    p_trg = sub.add_parser("triage", help="Triage a post-market field safety incident and classify FDA MDR reporting urgency")
+    p_trg.add_argument("event_type", choices=["mri_heating", "ai_decoder_drift", "caregiver_setup_failure", "explant_hardware_fault", "vendor_insolvency_escrow", "peripheral_nerve_fault"])
+    p_trg.add_argument("--json", dest="json_file", default="", help="Optional path to incident measurement JSON file")
+    p_trg.add_argument("--patient-harm", action="store_true", help="Flag that patient harm or injury was reported")
+    p_trg.add_argument("--site", default="Hospital Neuromodulation Unit", help="Reporting hospital or clinic name")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -179,6 +185,11 @@ def main(argv: list[str] | None = None) -> int:
         out = client.evaluate_policy_pack_local(pack=args.pack, allow_holds=args.allow_holds)
         print(json.dumps(out, indent=2))
         return 0 if out["approved"] else 1
+    if args.cmd == "triage":
+        payload = json.loads(Path(args.json_file).read_text(encoding="utf-8")) if args.json_file else None
+        out = client.triage_adverse_event_local(args.event_type, payload, args.patient_harm, args.site)
+        print(json.dumps(out, indent=2))
+        return 0 if out["reporting_tier"] == "INTERNAL_CAPA_MONITOR" else 1
     if args.cmd == "search":
         idx_path = Path(__file__).resolve().parents[1] / "docs" / "atlas_data" / "universal_search_index.json"
         items = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else []

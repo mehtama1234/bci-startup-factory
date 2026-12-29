@@ -605,6 +605,7 @@ class NeuroForgeClient:
             {
                 "track": "Safety & Billing Checks",
                 "portals": [
+                    {"title": "Post-Market Adverse-Event Triage Center", "url": "BCI_ADVERSE_EVENT_TRIAGE.html"},
                     {"title": "24-Verifier Pre-Submission Runner", "url": "BCI_PRESUB_AUDIT_RUNNER.html"},
                     {"title": "Batch CSV Verifier (up to 500 rows)", "url": "BCI_BATCH_VERIFIER.html"},
                     {"title": "Safety-Margin & Limit-Cliff Explorer", "url": "BCI_SAFETY_MARGIN_EXPLORER.html"},
@@ -643,7 +644,7 @@ class NeuroForgeClient:
                     {"title": "85-Startup Fleet Launchpad", "url": "BCI_FLEET_LAUNCHPAD.html"},
                     {"title": "Team Workspaces, API Keys & Exports", "url": "BCI_WORKSPACE_PORTAL.html"},
                     {"title": "Developer API & OpenAPI 3.1 Docs", "url": "BCI_API_DOCS.html"},
-                    {"title": "AI Agent & MCP Workbench (13 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
+                    {"title": "AI Agent & MCP Workbench (14 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
                     {"title": "Live System Status & API Telemetry", "url": "BCI_SYSTEM_STATUS.html"},
                 ],
             },
@@ -652,7 +653,7 @@ class NeuroForgeClient:
         seal_obj = {
             "flagship_portals": portal_count,
             "sdk_verifiers": len(ALL_24_SLUGS),
-            "mcp_tools": 13,
+            "mcp_tools": 14,
             "built_startups": 85,
             "companies_mapped": 170,
             "tracks": tracks,
@@ -733,6 +734,112 @@ class NeuroForgeClient:
             "blocking_verifiers": blocking,
             "checks": checks,
             "policy_decision_sha256": policy_sha256,
+        }
+
+    def triage_adverse_event_local(
+        self,
+        event_type: str = "mri_heating",
+        payload: Dict[str, Any] | None = None,
+        patient_harm: bool = False,
+        site_name: str = "Hospital Neuromodulation Unit",
+    ) -> Dict[str, Any]:
+        """Triage a post-market field incident, run its mapped safety verifier, and classify FDA MDR reporting urgency."""
+        import hashlib
+
+        event_map: Dict[str, Dict[str, Any]] = {
+            "mri_heating": {
+                "title": "Aged Implant Lead MRI Heating Alert",
+                "slug": "aged-lead-mri-guard",
+                "actions": [
+                    "Pause 3T MRI scans for this lead model and switch to low-SAR 1.5T limits.",
+                    "Measure lead impedance and X-ray bend radius before any next scan.",
+                    "File FDA MedWatch / MDR report if tip temperature rose above 2.0 C or patient felt heat.",
+                ],
+            },
+            "ai_decoder_drift": {
+                "title": "Adaptive AI Decoder Accuracy Drop",
+                "slug": "pccp-drift-verifier",
+                "actions": [
+                    "Roll the patient back to the last signed passing decoder checkpoint.",
+                    "Audit accuracy across every patient subgroup before pushing any retraining patch.",
+                    "Log the drift event in the FDA Predetermined Change Control Plan (PCCP) record.",
+                ],
+            },
+            "caregiver_setup_failure": {
+                "title": "Home Caregiver Setup Delay or Skin Irritation",
+                "slug": "caregiver-setup-check",
+                "actions": [
+                    "Inspect scalp or skin contact area and pause home sessions until irritation clears.",
+                    "Schedule a 15-minute video refresher with the home caregiver on cap placement.",
+                    "Check whether sensor impedance stayed above limits for more than two sessions.",
+                ],
+            },
+            "explant_hardware_fault": {
+                "title": "Suspected Lead Fracture or Explant Hardware Fault",
+                "slug": "explant-failure-lab",
+                "actions": [
+                    "Preserve the explanted hardware in sterile saline for root-cause lab inspection.",
+                    "Quarantine any unused implants from the same cleanroom lot immediately.",
+                    "Notify the hospital risk committee and file a formal MDR hardware report.",
+                ],
+            },
+            "vendor_insolvency_escrow": {
+                "title": "Vendor Continuity or Maintenance Escrow Trigger",
+                "slug": "orphan-escrow-vault",
+                "actions": [
+                    "Verify the offline firmware signing keys and replacement charger reserve in escrow.",
+                    "Confirm 5-year battery and clinic programmer funding covers all active patients.",
+                    "Notify the hospital ethics board (IRB) and patient advocacy lead.",
+                ],
+            },
+            "peripheral_nerve_fault": {
+                "title": "Peripheral Nerve Implant Stimulation Fault",
+                "slug": "vagus-inflam-loop",
+                "actions": [
+                    "Lower stimulation duty cycle to safe resting limits and verify electrode impedance.",
+                    "Review heart-rate and voice-change logs from the last 14 days.",
+                    "Schedule an in-clinic programmer check before restoring full therapy.",
+                ],
+            },
+        }
+        ev_key = event_type if event_type in event_map else "mri_heating"
+        meta = event_map[ev_key]
+        res = self.check_local(meta["slug"], payload if isinstance(payload, dict) and payload else None)
+        passed = bool(res.get("passed"))
+        harm = bool(patient_harm)
+
+        if harm or (not passed and ev_key in ("mri_heating", "explant_hardware_fault")):
+            reporting_tier = "IMMEDIATE_5_DAY_MDR"
+        elif not passed:
+            reporting_tier = "STANDARD_30_DAY_MDR"
+        else:
+            reporting_tier = "INTERNAL_CAPA_MONITOR"
+
+        seal_obj = {
+            "event_type": ev_key,
+            "site_name": site_name.strip() or "Hospital Neuromodulation Unit",
+            "patient_harm": harm,
+            "verifier_slug": meta["slug"],
+            "verdict": res.get("verdict", "PASS" if passed else "HOLD"),
+            "failed_gates": res.get("failed_gates", []),
+            "reporting_tier": reporting_tier,
+            "receipt_sha256": res.get("receipt_sha256", ""),
+        }
+        triage_sha256 = hashlib.sha256(json.dumps(seal_obj, sort_keys=True).encode("utf-8")).hexdigest()
+        return {
+            "ok": True,
+            "event_type": ev_key,
+            "event_title": meta["title"],
+            "site_name": seal_obj["site_name"],
+            "patient_harm": harm,
+            "verifier_slug": meta["slug"],
+            "verdict": seal_obj["verdict"],
+            "passed": passed,
+            "failed_gates": seal_obj["failed_gates"],
+            "reporting_tier": reporting_tier,
+            "corrective_actions": meta["actions"],
+            "receipt_sha256": seal_obj["receipt_sha256"],
+            "triage_sha256": triage_sha256,
         }
 
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:

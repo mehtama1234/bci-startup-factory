@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Post-Market Adverse-Event &amp; Field-Safety Triage Center</title>
+<meta name="description" content="Log a field safety event, run its mapped brain-device verifier, classify FDA 5-day or 30-day reporting urgency, and download a signed SHA-256 triage record.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow-sheet); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+  label { display:block; font-family:var(--font-ui); font-size:13px; font-weight:700; color:var(--espresso); margin-bottom:4px; }
+  label.chk { display:inline-flex; align-items:center; gap:8px; font-family:var(--font-ui); font-size:14px; font-weight:600; cursor:pointer; min-height:44px; margin:0; }
+  input[type="text"], select, textarea { width:100%; max-width:100%; min-width:0; box-sizing:border-box; padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:14px; }
+  input[type="text"], select { min-height:44px; }
+  textarea { min-height:92px; font-family:var(--font-mono); font-size:12.5px; resize:vertical; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+  button { min-height:44px; padding:9px 15px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:13.5px; font-weight:700; cursor:pointer; max-width:100%; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14.5px; margin:14px 0; word-break:break-word; }
+  .banner.urgent { border-left-color:#8b2e1f; }
+  .banner.safe { border-left-color:#1f6f43; }
+  ol.steps { padding-left:20px; font-family:var(--font-ui); font-size:14.5px; }
+  ol.steps li { margin:6px 0; }
+  @media print { header.bar, .no-print { display:none !important; } body { background:#fff; } .card { box-shadow:none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Post-Market Adverse-Event Triage</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_RELEASE_GATE_POLICY.html">Go-Live Policy</a>
+    <a href="BCI_ENTERPRISE_LAUNCHPAD.html">26-Portal Launchpad</a>
+    <a href="BCI_COMPLIANCE_MATRIX.html">Compliance Matrix</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">POST-MARKET FIELD SAFETY · FDA 5-DAY &amp; 30-DAY MDR URGENCY TRIAGE</div>
+  <h1>Classify a Hospital Field Incident and Generate Signed Corrective Steps in Seconds</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Pick a field incident preset or enter live clinic readings to run the mapped verifier via <code>POST /api/v1/safety/triage</code>, classify FDA reporting urgency, and seal the triage record with a SHA-256 hash.</p>
+
+  <section class="card no-print">
+    <div class="row">
+      <button type="button" class="alt" id="prMriUrgent">Preset 1: 3.9 &deg;C MRI Lead Heating (5-Day MDR)</button>
+      <button type="button" id="prAiDrift">Preset 2: AI Speech Accuracy Drop (30-Day MDR)</button>
+      <button type="button" id="prRoutine">Preset 3: Routine Passing MRI Check (Monitor)</button>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <div>
+        <label for="evType">Incident Type</label>
+        <select id="evType">
+          <option value="mri_heating">Aged Implant Lead MRI Heating Alert</option>
+          <option value="ai_decoder_drift">Adaptive AI Decoder Accuracy Drop</option>
+          <option value="caregiver_setup_failure">Home Caregiver Setup Delay or Skin Irritation</option>
+          <option value="explant_hardware_fault">Suspected Lead Fracture or Explant Fault</option>
+          <option value="vendor_insolvency_escrow">Vendor Continuity / Escrow Trigger</option>
+          <option value="peripheral_nerve_fault">Peripheral Nerve Stimulation Fault</option>
+        </select>
+      </div>
+      <div>
+        <label for="evSite">Hospital or Clinic Name</label>
+        <input type="text" id="evSite" value="Johns Hopkins Neuromodulation Unit">
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <label for="evPayload">Optional Incident Measurements (JSON; leave blank for default passing check)</label>
+      <textarea id="evPayload">{"device_name":"Lead-4Yr-3T-Alert","lead_tip_temp_rise_c":3.9,"impedance_drift_pct":35.0,"mri_b1_rms_ut":3.1,"min_bend_radius_mm":1.6}</textarea>
+    </div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="evHarm"> Patient harm or injury was reported</label>
+    </div>
+    <div class="row">
+      <button type="button" class="alt" id="btnRunTriage">Run Field-Safety Triage</button>
+      <button type="button" id="btnPrintTriage" hidden>Print / Save PDF Triage Report</button>
+      <button type="button" id="btnDlTriage" hidden>Download Signed Triage JSON</button>
+    </div>
+  </section>
+
+  <div id="trgBanner" class="banner" aria-live="polite">Click "Run Field-Safety Triage" or choose an incident preset above to classify reporting urgency.</div>
+
+  <section class="card" id="trgCard" hidden>
+    <h2 id="trgHeading" style="margin-top:0">Triage Summary &amp; Immediate Actions</h2>
+    <p id="trgMeta" style="font-family:var(--font-mono);font-size:12.5px;color:var(--mute);word-break:break-word"></p>
+    <ol class="steps" id="trgActions"></ol>
+  </section>
+</main>
+<script>
+(function(){
+  var lastTrg = null;
+  var banner = document.getElementById('trgBanner');
+
+  async function runTriage() {
+    var evType = document.getElementById('evType').value;
+    var site = document.getElementById('evSite').value.trim();
+    var harm = document.getElementById('evHarm').checked;
+    var rawJson = document.getElementById('evPayload').value.trim();
+    var payload = null;
+    if (rawJson) {
+      try { payload = JSON.parse(rawJson); } catch (e) {
+        banner.className = 'banner urgent';
+        banner.textContent = 'Invalid JSON in Incident Measurements box.';
+        return;
+      }
+    }
+    banner.className = 'banner';
+    banner.textContent = 'Running mapped verifier and classifying FDA reporting urgency...';
+    try {
+      var r = await fetch('/api/v1/safety/triage', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({event_type: evType, site_name: site, patient_harm: harm, payload: payload})
+      });
+      var d = await r.json();
+      if (!r.ok || !d.ok) { banner.className = 'banner urgent'; banner.textContent = d.error || 'Triage failed.'; return; }
+      lastTrg = d;
+      banner.className = d.reporting_tier === 'INTERNAL_CAPA_MONITOR' ? 'banner safe' : 'banner urgent';
+      banner.innerHTML = '<strong>REPORTING TIER: ' + d.reporting_tier + '</strong> &middot; Verifier: <strong>' + d.verifier_slug + '</strong> (' + d.verdict + ') &middot; Triage SHA-256: <code>' + (d.triage_sha256 || '').slice(0, 22) + '...</code>';
+      document.getElementById('trgHeading').textContent = d.event_title + ' — ' + d.site_name;
+      document.getElementById('trgMeta').textContent = 'Failed Limits: ' + ((d.failed_gates || []).join(', ') || 'None') + ' | Receipt SHA-256: ' + d.receipt_sha256 + ' | Triage SHA-256: ' + d.triage_sha256;
+      document.getElementById('trgActions').innerHTML = (d.corrective_actions || []).map(function(a){ return '<li>' + a + '</li>'; }).join('');
+      document.getElementById('trgCard').hidden = false;
+      document.getElementById('btnPrintTriage').hidden = false;
+      document.getElementById('btnDlTriage').hidden = false;
+    } catch (e) {
+      banner.textContent = 'Start gateway.py locally or open your cloud URL to run live field-safety triage.';
+    }
+  }
+
+  document.getElementById('prMriUrgent').onclick = function() {
+    document.getElementById('evType').value = 'mri_heating';
+    document.getElementById('evHarm').checked = false;
+    document.getElementById('evPayload').value = JSON.stringify({device_name:'Lead-4Yr-3T-Alert', lead_tip_temp_rise_c:3.9, impedance_drift_pct:35.0, mri_b1_rms_ut:3.1, min_bend_radius_mm:1.6});
+    runTriage();
+  };
+  document.getElementById('prAiDrift').onclick = function() {
+    document.getElementById('evType').value = 'ai_decoder_drift';
+    document.getElementById('evHarm').checked = false;
+    document.getElementById('evPayload').value = JSON.stringify({device_name:'Decoder-v4.2-Drift', subgroup_accuracy_drop_pct:11.5, calibration_latency_ms:420, rollback_ready_score:0.45, drift_alarm_sensitivity_pct:72.0});
+    runTriage();
+  };
+  document.getElementById('prRoutine').onclick = function() {
+    document.getElementById('evType').value = 'mri_heating';
+    document.getElementById('evHarm').checked = false;
+    document.getElementById('evPayload').value = '';
+    runTriage();
+  };
+  document.getElementById('btnRunTriage').onclick = runTriage;
+  document.getElementById('btnPrintTriage').onclick = function(){ window.print(); };
+  document.getElementById('btnDlTriage').onclick = function(){
+    if (!lastTrg) return;
+    var blob = new Blob([JSON.stringify(lastTrg, null, 2)], {type: 'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'neuroforge_triage_' + lastTrg.event_type + '.json';
+    a.click();
+  };
+})();
+</script>
+</body>
+</html>

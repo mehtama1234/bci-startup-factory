@@ -141,6 +141,19 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "neuroforge_triage_adverse_event",
+        "description": "Triage a post-market field safety incident, run its mapped verifier, classify FDA MDR reporting urgency (5-day, 30-day, or internal CAPA), and seal a triage SHA-256.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "event_type": {"type": "string", "enum": ["mri_heating", "ai_decoder_drift", "caregiver_setup_failure", "explant_hardware_fault", "vendor_insolvency_escrow", "peripheral_nerve_fault"], "default": "mri_heating"},
+                "payload": {"type": "object", "description": "Optional incident measurement inputs"},
+                "patient_harm": {"type": "boolean", "default": False},
+                "site_name": {"type": "string", "default": "Hospital Neuromodulation Unit"},
+            },
+        },
+    },
 ]
 
 
@@ -219,6 +232,13 @@ def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                     pack=str(args.get("pack", "hospital_golive")),
                     overrides=args.get("overrides") if isinstance(args.get("overrides"), dict) else None,
                     allow_holds=int(args.get("allow_holds", 0)),
+                )
+            elif name == "neuroforge_triage_adverse_event":
+                data = client.triage_adverse_event_local(
+                    event_type=str(args.get("event_type", "mri_heating")),
+                    payload=args.get("payload") if isinstance(args.get("payload"), dict) else None,
+                    patient_harm=bool(args.get("patient_harm", False)),
+                    site_name=str(args.get("site_name", "Hospital Neuromodulation Unit")),
                 )
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}

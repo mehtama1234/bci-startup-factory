@@ -139,13 +139,20 @@ def main() -> None:
             page.click("#btnEvalPolicy")
             page.wait_for_function("() => document.getElementById('polBanner').textContent.includes('RELEASE DECISION: NO-GO')", timeout=15000)
 
+            # 17. Post-Market Adverse-Event & Field-Safety Triage (5-Day MDR -> Routine Monitor)
+            page.goto(f"{base}/docs/BCI_ADVERSE_EVENT_TRIAGE.html", wait_until="networkidle")
+            page.click("#prMriUrgent")
+            page.wait_for_function("() => document.getElementById('trgBanner').textContent.includes('IMMEDIATE_5_DAY_MDR')", timeout=15000)
+            page.click("#prRoutine")
+            page.wait_for_function("() => document.getElementById('trgBanner').textContent.includes('INTERNAL_CAPA_MONITOR')", timeout=15000)
+
             assert not errs, f"Unexpected page errors during interactive click-through: {errs}"
             ctx.close()
             browser.close()
 
         print(json.dumps({
             "status": "PASS",
-            "interactive_portals_clicked_and_verified": 16,
+            "interactive_portals_clicked_and_verified": 17,
             "page_errors": 0,
         }, indent=2))
     finally:
