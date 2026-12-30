@@ -191,6 +191,19 @@ def init_db() -> None:
                     """,
                     seeds,
                 )
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at REAL NOT NULL)"
+            )
+            now_mig = time.time()
+            for v_num, v_name in (
+                (1, "v1_core_multi_tenant"),
+                (2, "v2_api_keys_usage_webhooks"),
+                (3, "v3_rbac_signing_and_hot_backup"),
+            ):
+                conn.execute(
+                    "INSERT OR IGNORE INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)",
+                    (v_num, v_name, now_mig),
+                )
             conn.commit()
         finally:
             conn.close()
@@ -224,7 +237,7 @@ def register_user(email: str, password: str, name: str, org_name: str, role: str
         return {"ok": False, "error": "Password must be at least 6 characters."}
     name_n = (name or "").strip() or email_n.split("@")[0]
     org_n = (org_name or "").strip() or "Independent Workspace"
-    role_n = role if role in ("engineer", "investor", "clinician", "admin") else "engineer"
+    role_n = role if role in ("engineer", "investor", "clinician", "admin", "reviewer", "viewer") else "engineer"
 
     uid = "usr_" + secrets.token_hex(6)
     salt = secrets.token_hex(16)
@@ -757,8 +770,11 @@ def health_summary() -> Dict[str, Any]:
 
 def create_api_key(user: Optional[Dict[str, Any]], label: str = "CI / SDK Key") -> Dict[str, Any]:
     """Create a SHA-256 hashed nf_live_ API key scoped strictly to the user's organization."""
-    if not user:
-        return {"ok": False, "status": 401, "error": "Sign in to create an organization API key."}
+    from packages.enterprise_hardening import require_role
+
+    err = require_role(user, ("admin", "engineer", "investor", "clinician", "reviewer", "owner"))
+    if err:
+        return err
     clean_label = (label or "CI / SDK Key").strip()[:64] or "CI / SDK Key"
     raw_key = f"nf_live_{secrets.token_hex(24)}"
     key_hash = hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
@@ -805,8 +821,11 @@ def list_api_keys(user: Optional[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def revoke_api_key(user: Optional[Dict[str, Any]], key_id: str) -> Dict[str, Any]:
-    if not user:
-        return {"ok": False, "status": 401, "error": "Sign in to revoke an API key."}
+    from packages.enterprise_hardening import require_role
+
+    err = require_role(user, ("admin", "engineer", "investor", "clinician", "reviewer", "owner"))
+    if err:
+        return err
     init_db()
     with _DB_LOCK:
         conn = _connect()
@@ -930,6 +949,11 @@ def register_webhook(user: Optional[Dict[str, Any]], target_url: str, event_type
 
     if not user:
         return {"ok": False, "status": 401, "error": "Sign in to register a webhook."}
+    from packages.enterprise_hardening import require_role
+
+    role_err = require_role(user, ("admin", "engineer", "investor", "clinician", "reviewer", "owner"))
+    if role_err:
+        return role_err
     url = (target_url or "").strip()
     if len(url) > 300:
         return {"ok": False, "status": 400, "error": "Webhook URL is too long."}
@@ -980,8 +1004,11 @@ def list_webhooks(user: Optional[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def delete_webhook(user: Optional[Dict[str, Any]], webhook_id: str) -> Dict[str, Any]:
-    if not user:
-        return {"ok": False, "status": 401, "error": "Sign in to delete a webhook."}
+    from packages.enterprise_hardening import require_role
+
+    err = require_role(user, ("admin", "engineer", "investor", "clinician", "reviewer", "owner"))
+    if err:
+        return err
     init_db()
     with _DB_LOCK:
         conn = _connect()
@@ -1018,3 +1045,65 @@ def record_hold_alert_if_configured(user: Optional[Dict[str, Any]], slug: str, f
             return len(rows)
         finally:
             conn.close()
+
+
+def list_schema_migrations() -> List[Dict[str, Any]]:
+    init_db()
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            rows = conn.execute("SELECT version, name, applied_at FROM schema_migrations ORDER BY version ASC").fetchall()
+            return [dict(r) for r in rows]
+        finally:
+            conn.close()
+
+
+def backup_database(dest_path: str) -> Dict[str, Any]:
+    """Perform an online hot SQLite backup safe while the gateway is serving requests."""
+    from pathlib import Path
+
+    init_db()
+    dst = Path(dest_path).resolve()
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    with _DB_LOCK:
+        src_conn = _connect()
+        dst_conn = sqlite3.connect(str(dst))
+        try:
+            src_conn.backup(dst_conn)
+            integrity = dst_conn.execute("PRAGMA integrity_check").fetchone()[0]
+        finally:
+            dst_conn.close()
+            src_conn.close()
+    return {
+        "ok": integrity == "ok",
+        "backup_path": str(dst),
+        "size_bytes": dst.stat().st_size,
+        "integrity_check": integrity,
+        "migrations_applied": len(list_schema_migrations()),
+    }
+
+
+def restore_database(src_path: str) -> Dict[str, Any]:
+    """Verify SQLite integrity on src_path and hot-restore into the active database."""
+    from pathlib import Path
+
+    src = Path(src_path).resolve()
+    if not src.is_file():
+        return {"ok": False, "error": f"Backup file not found: {src}"}
+    check_conn = sqlite3.connect(str(src))
+    try:
+        integrity = check_conn.execute("PRAGMA integrity_check").fetchone()[0]
+    finally:
+        check_conn.close()
+    if integrity != "ok":
+        return {"ok": False, "error": f"Backup failed integrity_check: {integrity}"}
+    init_db()
+    with _DB_LOCK:
+        src_conn = sqlite3.connect(str(src))
+        dst_conn = _connect()
+        try:
+            src_conn.backup(dst_conn)
+        finally:
+            dst_conn.close()
+            src_conn.close()
+    return {"ok": True, "restored_from": str(src), "integrity_check": integrity}

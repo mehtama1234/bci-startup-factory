@@ -146,6 +146,12 @@ def main(argv: list[str] | None = None) -> int:
     p_pkit.add_argument("--type", dest="partner_type", choices=["hospital_system", "medtech_oem", "venture_fund"], default="hospital_system")
     p_pkit.add_argument("--modality", choices=["implanted_brain", "peripheral_nerve", "non_invasive"], default="implanted_brain")
 
+    p_bak = sub.add_parser("db-backup", help="Perform a live online hot backup of the NeuroForge SQLite database")
+    p_bak.add_argument("--out", required=True, help="Destination path for backup .db file")
+
+    p_rst = sub.add_parser("db-restore", help="Verify SQLite integrity and restore from a backup .db file")
+    p_rst.add_argument("--in", dest="in_file", required=True, help="Source backup .db file")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -275,6 +281,16 @@ def main(argv: list[str] | None = None) -> int:
         out = client.generate_pilot_kit_local(args.partner, args.partner_type, args.modality)
         print(json.dumps(out, indent=2))
         return 0
+    if args.cmd == "db-backup":
+        from packages import bci_platform_store as _ps
+        out = _ps.backup_database(args.out)
+        print(json.dumps(out, indent=2))
+        return 0 if out.get("ok") else 1
+    if args.cmd == "db-restore":
+        from packages import bci_platform_store as _ps
+        out = _ps.restore_database(args.in_file)
+        print(json.dumps(out, indent=2))
+        return 0 if out.get("ok") else 1
     if args.cmd == "search":
         idx_path = Path(__file__).resolve().parents[1] / "docs" / "atlas_data" / "universal_search_index.json"
         items = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else []

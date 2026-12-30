@@ -746,6 +746,14 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     v1_router = V1ApiRouter(store=v4_store)
     rate_limiter = TokenBucketRateLimiter(requests_per_minute=int(os.environ.get("NEUROFORGE_RATE_LIMIT_RPM", "600")))
     metrics = MetricsRegistry()
+    from packages.enterprise_hardening import (
+        EnterpriseMetricsRegistry,
+        sign_record as _ent_sign_record,
+        verify_signed_record as _ent_verify_signed_record,
+        verify_stripe_signature as _ent_verify_stripe_sig,
+    )
+    import secrets as _req_secrets
+    ent_metrics = EnterpriseMetricsRegistry()
     cors_origin = os.environ.get("NEUROFORGE_CORS_ORIGINS", "*")
 
     class GatewayHandler(BaseHTTPRequestHandler):
@@ -775,9 +783,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
         def _send_json(self, status: int, data: Any, extra_headers: Dict[str, str] | None = None) -> None:
             if status >= 400:
                 metrics.inc("http_errors_total")
+            ent_metrics.record(getattr(self, "command", "GET"), getattr(self, "path", "/"), status)
+            req_id = getattr(self, "_req_id", "") or f"req_{_req_secrets.token_hex(6)}"
             raw = json.dumps(data, indent=2).encode("utf-8")
             self.send_response(status)
             self._write_cors_headers()
+            self.send_header("X-Request-ID", req_id)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(raw)))
             for k, v in (extra_headers or {}).items():
@@ -788,8 +799,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
         def _send_bytes(self, status: int, body: bytes, content_type: str, headers: Dict[str, str] | None = None) -> None:
             if status >= 400:
                 metrics.inc("http_errors_total")
+            ent_metrics.record(getattr(self, "command", "GET"), getattr(self, "path", "/"), status)
+            req_id = getattr(self, "_req_id", "") or f"req_{_req_secrets.token_hex(6)}"
             self.send_response(status)
             self._write_cors_headers()
+            if not headers or not any(k.lower() == "x-request-id" for k in headers):
+                self.send_header("X-Request-ID", req_id)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             for k, v in (headers or {}).items():
@@ -814,6 +829,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_json(502, {"error": "product_fleet_unavailable", "detail": type(exc).__name__})
 
         def _dispatch_request(self, method: str) -> None:
+            self._req_id = f"req_{_req_secrets.token_hex(6)}"
             metrics.inc("http_requests_total")
             parsed = urlparse(self.path)
             path = parsed.path
@@ -845,6 +861,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 return
 
             body_dict: Dict[str, Any] = {}
+            raw_body: bytes = b""
             if method == "POST":
                 length = int(self.headers.get("Content-Length", "0") or "0")
                 if length > 0:
@@ -903,7 +920,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     return
 
             # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /demo, /org, /intel, /ventures, /fleet, /health)
-            if path in ("/api/v1/health", "/api/v1/openapi.json", "/api/v1/agent-card.json", "/api/v1/search", "/api/v1/catalog/summary", "/api/v1/manifest", "/api/v1/certification/latest", "/api/v1/production/readiness") or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/pilot/", "/api/v1/data/", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/", "/api/v1/suite/", "/api/v1/dossier/", "/api/v1/compliance/", "/api/v1/diligence/", "/api/v1/trials/", "/api/v1/benchmark/", "/api/v1/policy/", "/api/v1/safety/", "/api/v1/reimbursement/", "/api/v1/procurement/", "/api/v1/irb/", "/api/v1/board/", "/api/v1/mcp/", "/api/v1/verify/", "/api/v1/webhooks")):
+            if path in ("/api/v1/health", "/api/v1/metrics", "/api/v1/openapi.json", "/api/v1/agent-card.json", "/api/v1/search", "/api/v1/catalog/summary", "/api/v1/manifest", "/api/v1/certification/latest", "/api/v1/production/readiness") or path.startswith(("/api/v1/auth/", "/api/v1/sign/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/pilot/", "/api/v1/data/", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/", "/api/v1/suite/", "/api/v1/dossier/", "/api/v1/compliance/", "/api/v1/diligence/", "/api/v1/trials/", "/api/v1/benchmark/", "/api/v1/policy/", "/api/v1/safety/", "/api/v1/reimbursement/", "/api/v1/procurement/", "/api/v1/irb/", "/api/v1/board/", "/api/v1/mcp/", "/api/v1/verify/", "/api/v1/webhooks")):
                 from packages import bci_platform_store as _pstore
                 tok = (self.headers.get("X-Session-Token") or "").strip()
                 if not tok:
@@ -950,6 +967,33 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         if not q_term or q_term in f"{it.get('title','')} {it.get('category','')} {it.get('summary','')} {it.get('slug','')}".lower()
                     ]
                     self._send_json(200, {"ok": True, "query": q_term, "count": len(matches), "results": matches[:50]})
+                    return
+                if method == "GET" and path == "/api/v1/metrics":
+                    self._send_bytes(200, ent_metrics.render_prometheus().encode("utf-8"), "text/plain; version=0.0.4; charset=utf-8")
+                    return
+                if method == "POST" and path == "/api/v1/sign/record":
+                    try:
+                        pl = body_dict.get("payload") if isinstance(body_dict.get("payload"), dict) else body_dict
+                        self._send_json(200, _ent_sign_record(pl))
+                    except ValueError as ve:
+                        self._send_json(400, {"ok": False, "error": str(ve)})
+                    return
+                if method == "POST" and path == "/api/v1/sign/verify":
+                    try:
+                        pl = body_dict.get("payload") if isinstance(body_dict.get("payload"), dict) else {}
+                        sig = str(body_dict.get("signature_hmac_sha256", ""))
+                        self._send_json(200, _ent_verify_signed_record(pl, sig))
+                    except ValueError as ve:
+                        self._send_json(400, {"ok": False, "error": str(ve)})
+                    return
+                if method == "POST" and path == "/api/v1/billing/stripe-webhook":
+                    sig_hdr = self.headers.get("Stripe-Signature", "")
+                    ok_sig, reason = _ent_verify_stripe_sig(raw_body, sig_hdr)
+                    if not ok_sig:
+                        self._send_json(400, {"ok": False, "error": reason})
+                        return
+                    ev_type = str(body_dict.get("type", "unknown"))
+                    self._send_json(200, {"ok": True, "received": True, "event_type": ev_type, "signature_verified": True})
                     return
                 if method == "GET" and path == "/api/v1/health":
                     self._send_json(200, _pstore.health_summary())
@@ -4123,14 +4167,26 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
 
 
 def main() -> None:
+    import signal
+
     port = int(os.environ.get("PORT", "8200"))
     server, fleet = build_gateway_server("0.0.0.0", port)
     print(f"[NeuroForge OS Gateway] {len(fleet)} BCI startups live at http://127.0.0.1:{port}/")
+
+    def _graceful_stop(_signum: int, _frame: Any) -> None:
+        threading.Thread(target=server.shutdown, daemon=True).start()
+
+    for sig_name in ("SIGTERM", "SIGINT"):
+        sig_obj = getattr(signal, sig_name, None)
+        if sig_obj is not None:
+            try:
+                signal.signal(sig_obj, _graceful_stop)
+            except Exception:
+                pass
     try:
         server.serve_forever()
     finally:
-        for entry in fleet.values():
-            entry["app"].ledger.close()
+        server.server_close()
 
 
 if __name__ == "__main__":
