@@ -126,6 +126,11 @@ def main(argv: list[str] | None = None) -> int:
     p_bmemo.add_argument("--pack", choices=["hospital_golive", "fda_presub", "peripheral_launch", "all24"], default="hospital_golive")
     p_bmemo.add_argument("--committee", default="Hospital Capital & Venture Board", help="Board or committee name")
 
+    p_bnd = sub.add_parser("bundle", help="Export one complete sealed Hospital/FDA/VC JSON evidence bundle (6 linked SHA-256 seals)")
+    p_bnd.add_argument("company", nargs="?", default="Neuralink", help="Company or program name")
+    p_bnd.add_argument("--hospital", default="Mass General Brigham", help="Hospital or health system name")
+    p_bnd.add_argument("--out", default="", help="Optional path to write the sealed JSON bundle")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -231,6 +236,12 @@ def main(argv: list[str] | None = None) -> int:
         out = client.executive_board_memo_local(args.company, args.pathway, args.cases, args.pack, args.committee)
         print(json.dumps(out, indent=2))
         return 0 if out["recommended_action"] == "APPROVE_PILOT_AND_CONTRACTING" else 1
+    if args.cmd == "bundle":
+        out = client.export_evidence_bundle_local(company_query=args.company, hospital_name=args.hospital)
+        if args.out:
+            Path(args.out).write_text(json.dumps(out, indent=2), encoding="utf-8")
+        print(json.dumps({"ok": out["ok"], "all_gates_passed": out["all_gates_passed"], "bundle_sha256": out["bundle_sha256"], "seals": out["seals"]}, indent=2))
+        return 0 if out["all_gates_passed"] else 1
     if args.cmd == "search":
         idx_path = Path(__file__).resolve().parents[1] / "docs" / "atlas_data" / "universal_search_index.json"
         items = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else []

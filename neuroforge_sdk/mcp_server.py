@@ -207,6 +207,19 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "neuroforge_export_evidence_bundle",
+        "description": "Export one self-contained, cryptographically sealed Hospital/FDA/VC JSON evidence bundle combining manifest, 6-standard matrix, board memo, procurement packet, IRB sheet, and IQ/OQ/PQ benchmark.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "company_query": {"type": "string", "default": "Neuralink"},
+                "hospital_name": {"type": "string", "default": "Mass General Brigham"},
+                "pathway": {"type": "string", "enum": ["inpatient_implant", "outpatient_peripheral", "home_monitoring"], "default": "inpatient_implant"},
+                "modality": {"type": "string", "enum": ["implanted_brain", "peripheral_nerve", "non_invasive"], "default": "implanted_brain"},
+            },
+        },
+    },
 ]
 
 
@@ -321,6 +334,13 @@ def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                     annual_cases=int(args.get("annual_cases", 30)),
                     policy_pack=str(args.get("policy_pack", "hospital_golive")),
                     committee_name=str(args.get("committee_name", "Hospital Capital & Venture Board")),
+                )
+            elif name == "neuroforge_export_evidence_bundle":
+                data = client.export_evidence_bundle_local(
+                    company_query=str(args.get("company_query", "Neuralink")),
+                    hospital_name=str(args.get("hospital_name", "Mass General Brigham")),
+                    pathway=str(args.get("pathway", "inpatient_implant")),
+                    modality=str(args.get("modality", "implanted_brain")),
                 )
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}

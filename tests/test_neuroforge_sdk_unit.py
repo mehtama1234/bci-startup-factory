@@ -71,10 +71,71 @@ def main() -> None:
         out = json.loads(p_s.stdout)
         assert out["total"] == expected and out["passed"] == expected and out["all_passed"] is True
 
+    # 5. Full 19-tool JSON-RPC 2.0 MCP contract + boundary error handling
+    from neuroforge_sdk.mcp_server import handle_rpc_request  # noqa: E402
+
+    init_r = handle_rpc_request({"jsonrpc": "2.0", "id": 1, "method": "initialize"})
+    assert init_r["result"]["serverInfo"]["name"] == "neuroforge-mcp"
+    tools_r = handle_rpc_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+    tools = tools_r["result"]["tools"]
+    assert len(tools) == 19, f"Expected 19 MCP tools, got {len(tools)}"
+
+    mri_safe = SAMPLE_PAYLOADS["aged-lead-mri-guard"]
+    mri_sha = client.check_local("aged-lead-mri-guard")["receipt_sha256"]
+    mcp_smoke_args = {
+        "neuroforge_list_verifiers": {},
+        "neuroforge_verify_device": {"product_slug": "aged-lead-mri-guard"},
+        "neuroforge_verify_batch": {"product_slug": "aged-lead-mri-guard", "rows": [mri_safe]},
+        "neuroforge_verify_receipt": {"product_slug": "aged-lead-mri-guard", "payload": mri_safe, "expected_sha256": mri_sha},
+        "neuroforge_generate_dossier": {"group": "cluster8"},
+        "neuroforge_sensitivity_sweep": {"product_slug": "aged-lead-mri-guard", "field": "lead_tip_temp_rise_c", "start": 0.5, "stop": 3.5, "steps": 5},
+        "neuroforge_compare_revisions": {"product_slug": "aged-lead-mri-guard", "baseline": mri_safe, "candidate": mri_safe},
+        "neuroforge_compliance_matrix": {},
+        "neuroforge_company_diligence": {"company_query": "Neuralink"},
+        "neuroforge_trial_readiness_plan": {"sites_count": 6, "patients_per_site": 5},
+        "neuroforge_platform_benchmark": {},
+        "neuroforge_release_manifest": {},
+        "neuroforge_evaluate_policy": {"pack": "hospital_golive"},
+        "neuroforge_triage_adverse_event": {"event_type": "mri_heating"},
+        "neuroforge_reimbursement_brief": {"pathway": "inpatient_implant", "annual_cases": 20},
+        "neuroforge_procurement_packet": {"hospital_name": "Test Hospital", "seats": 10},
+        "neuroforge_irb_consent_sheet": {"modality": "implanted_brain"},
+        "neuroforge_board_memo": {"company_query": "Neuralink"},
+        "neuroforge_export_evidence_bundle": {"company_query": "Neuralink", "hospital_name": "Test Hospital"},
+    }
+    assert set(mcp_smoke_args.keys()) == {t["name"] for t in tools}
+    for idx, (tname, targs) in enumerate(mcp_smoke_args.items(), start=10):
+        resp = handle_rpc_request({"jsonrpc": "2.0", "id": idx, "method": "tools/call", "params": {"name": tname, "arguments": targs}})
+        assert resp["result"]["isError"] is False, f"MCP tool {tname} returned error: {resp}"
+
+    # Error & boundary checks
+    assert "error" in handle_rpc_request({"jsonrpc": "2.0", "id": 99, "method": "unknown/method"})
+    assert "error" in handle_rpc_request({"jsonrpc": "2.0", "id": 100, "method": "tools/call", "params": {"name": "no_such_tool"}})
+    for bad_call in (
+        lambda: client.verify_batch_local("aged-lead-mri-guard", []),
+        lambda: client.verify_receipt_local("aged-lead-mri-guard", mri_safe, ""),
+        lambda: client.sensitivity_sweep_local("aged-lead-mri-guard", "lead_tip_temp_rise_c", 0.5, 4.0, steps=2),
+        lambda: client.trial_readiness_plan_local(sites_count=0),
+        lambda: client.reimbursement_brief_local(annual_cases=0),
+        lambda: client.vendor_procurement_packet_local(seats=0),
+    ):
+        try:
+            bad_call()
+            raise AssertionError("Expected ValueError on boundary input")
+        except ValueError:
+            pass
+
+    bnd_out = Path(tempfile.mkdtemp()) / "master_bundle.json"
+    p_bnd = subprocess.run([sys.executable, "-m", "neuroforge_sdk.cli", "bundle", "Neuralink", "--out", str(bnd_out)], capture_output=True, text=True, env=env, check=True)
+    assert json.loads(p_bnd.stdout)["all_gates_passed"] is True
+    assert len(json.loads(bnd_out.read_text(encoding="utf-8"))["bundle_sha256"]) == 64
+
     print(json.dumps({
         "status": "PASS",
         "verifiers_pass_checked": pass_checked,
         "verifiers_fail_checked": fail_checked,
+        "mcp_tools_contract_verified": len(mcp_smoke_args),
+        "boundary_error_checks_verified": 8,
         "cli_groups_verified": ["cluster8 (6)", "wave5 (6)", "wave12 (12)", "all (24)"],
         "zero_runtime_warnings": True,
     }, indent=2))

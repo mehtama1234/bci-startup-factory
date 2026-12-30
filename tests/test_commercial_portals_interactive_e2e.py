@@ -166,13 +166,18 @@ def main() -> None:
             page.click("#prBoardBrain")
             page.wait_for_function("() => document.getElementById('bmemoBanner').textContent.includes('APPROVE_PILOT_AND_CONTRACTING')", timeout=20000)
 
+            # 22. Board & Investor Export Center (Live Sealed Master Evidence Bundle)
+            page.goto(f"{base}/docs/BCI_EXPORT_CENTER.html", wait_until="networkidle")
+            page.click("#btnDlBundle")
+            page.wait_for_function("() => document.getElementById('bundleMsg').textContent.includes('BUNDLE SEALED')", timeout=25000)
+
             assert not errs, f"Unexpected page errors during interactive click-through: {errs}"
             ctx.close()
             browser.close()
 
         print(json.dumps({
             "status": "PASS",
-            "interactive_portals_clicked_and_verified": 21,
+            "interactive_portals_clicked_and_verified": 22,
             "page_errors": 0,
         }, indent=2))
     finally:

@@ -62,6 +62,14 @@
         <a class="btn" href="/api/v1/agent-card.json">Agent Card JSON</a>
       </div>
     </article>
+    <article class="card is-rust">
+      <h3>Master Hospital &amp; FDA Sealed Evidence Bundle</h3>
+      <p>Combine the 30-portal manifest, 6-standard compliance matrix, executive board memo, IT security packet, IRB handout, and IQ/OQ/PQ repeatability proof into one SHA-256 sealed JSON archive.</p>
+      <div class="btns">
+        <button type="button" class="alt" id="btnDlBundle">Generate &amp; Download Sealed Bundle</button>
+      </div>
+      <div id="bundleMsg" style="font-family:var(--font-mono);font-size:12px;color:var(--mute);word-break:break-word"></div>
+    </article>
   </div>
 
   <h2>2. Printable Conference Keynotes &amp; Executive Reports</h2>
@@ -118,6 +126,28 @@
     var a = document.createElement('a'); a.href = u; a.download = 'neuroforge-170-companies-master.csv';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(u); }, 1000);
+  };
+
+  document.getElementById('btnDlBundle').onclick = async function() {
+    var msg = document.getElementById('bundleMsg');
+    msg.textContent = 'Sealing 6-part hospital & FDA evidence bundle...';
+    try {
+      var r = await fetch('/api/v1/exports/evidence-bundle.json', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({company_query: 'Neuralink', hospital_name: 'Mass General Brigham'})
+      });
+      var d = await r.json();
+      if (!r.ok || !d.ok) { msg.textContent = d.error || 'Bundle export failed.'; return; }
+      msg.textContent = 'BUNDLE SEALED · Master SHA-256: ' + (d.bundle_sha256 || '').slice(0, 24) + '...';
+      var blob = new Blob([JSON.stringify(d, null, 2)], {type:'application/json'});
+      var u = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href = u; a.download = 'neuroforge-master-evidence-bundle.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(u); }, 1000);
+    } catch (e) {
+      msg.textContent = 'Start gateway.py locally or open your cloud URL to export the live sealed bundle.';
+    }
   };
 })();
 </script>

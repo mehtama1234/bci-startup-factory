@@ -648,7 +648,7 @@ class NeuroForgeClient:
                     {"title": "85-Startup Fleet Launchpad", "url": "BCI_FLEET_LAUNCHPAD.html"},
                     {"title": "Team Workspaces, API Keys & Exports", "url": "BCI_WORKSPACE_PORTAL.html"},
                     {"title": "Developer API & OpenAPI 3.1 Docs", "url": "BCI_API_DOCS.html"},
-                    {"title": "AI Agent & MCP Workbench (18 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
+                    {"title": "AI Agent & MCP Workbench (19 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
                     {"title": "Live System Status & API Telemetry", "url": "BCI_SYSTEM_STATUS.html"},
                 ],
             },
@@ -657,7 +657,7 @@ class NeuroForgeClient:
         seal_obj = {
             "flagship_portals": portal_count,
             "sdk_verifiers": len(ALL_24_SLUGS),
-            "mcp_tools": 18,
+            "mcp_tools": 19,
             "built_startups": 85,
             "companies_mapped": 170,
             "tracks": tracks,
@@ -1150,6 +1150,55 @@ class NeuroForgeClient:
             },
             "checks": dil["checks"],
             "board_memo_sha256": board_memo_sha256,
+        }
+
+    def export_evidence_bundle_local(
+        self,
+        company_query: str = "Neuralink",
+        hospital_name: str = "Mass General Brigham",
+        pathway: str = "inpatient_implant",
+        modality: str = "implanted_brain",
+    ) -> Dict[str, Any]:
+        """Export one complete, tamper-evident hospital/FDA/VC evidence bundle combining all 6 core seals."""
+        import datetime
+        import hashlib
+
+        manifest = self.release_manifest_local()
+        matrix = self.compliance_matrix_local()
+        board = self.executive_board_memo_local(company_query=company_query, pathway=pathway, committee_name=hospital_name)
+        proc = self.vendor_procurement_packet_local(hospital_name=hospital_name)
+        irb = self.irb_consent_sheet_local(modality=modality, institution_name=hospital_name)
+        bench = self.platform_benchmark_local()
+
+        seals = {
+            "manifest_sha256": manifest["manifest_sha256"],
+            "matrix_sha256": matrix["matrix_sha256"],
+            "board_memo_sha256": board["board_memo_sha256"],
+            "procurement_sha256": proc["packet_sha256"],
+            "irb_sheet_sha256": irb["consent_sheet_sha256"],
+            "iq_oq_sha256": bench["iq_oq_sha256"],
+        }
+        bundle_sha256 = hashlib.sha256(json.dumps(seals, sort_keys=True).encode("utf-8")).hexdigest()
+        return {
+            "ok": True,
+            "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "company_query": board["company_query"],
+            "hospital_name": proc["hospital_name"],
+            "all_gates_passed": bool(
+                matrix["all_passed"]
+                and board["recommended_action"] == "APPROVE_PILOT_AND_CONTRACTING"
+                and proc["all_passed"]
+                and irb["all_passed"]
+                and bench["all_reproducible"]
+            ),
+            "seals": seals,
+            "bundle_sha256": bundle_sha256,
+            "manifest": manifest,
+            "compliance_matrix": matrix,
+            "executive_board_memo": board,
+            "procurement_packet": proc,
+            "irb_consent_sheet": irb,
+            "iq_oq_benchmark": bench,
         }
 
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
