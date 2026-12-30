@@ -38,8 +38,10 @@
   <div class="kicker">OPERATIONAL TELEMETRY · LIVE ENDPOINT PROBES</div>
   <h1>Real-Time Gateway, Database, and API Endpoint Status</h1>
   <div style="margin:12px 0"><button type="button" id="btnReprobe">Run Live Probes Now</button></div>
-  <div id="overallStatus" class="banner" aria-live="polite">Probing five core API endpoints...</div>
+  <div id="overallStatus" class="banner" aria-live="polite">Probing core API endpoints...</div>
   <div class="rows" id="probeRows"></div>
+  <h2 style="font-family:var(--font-display);color:var(--espresso);margin:26px 0 10px">Latest 10-Gate Master Release Certification Scorecard</h2>
+  <div id="certBox" class="banner" aria-live="polite">Loading latest signed 10-gate release certification...</div>
 </main>
 <script>
 (function(){
@@ -51,7 +53,8 @@
     {name: 'Agent Discovery Card (24 Verifiers, 12 MCP Tools)', url: '/api/v1/agent-card.json'},
     {name: 'Universal Search API (?q=MRI)', url: '/api/v1/search?q=MRI'},
     {name: '6-Standard Regulatory Compliance Matrix', url: '/api/v1/compliance/matrix'},
-    {name: 'IQ/OQ/PQ 24-Verifier Repeatability Benchmark', url: '/api/v1/benchmark/run'}
+    {name: 'IQ/OQ/PQ 24-Verifier Repeatability Benchmark', url: '/api/v1/benchmark/run'},
+    {name: '10-Gate Master Release Certification', url: '/api/v1/certification/latest'}
   ];
   var rowsEl = document.getElementById('probeRows');
   var overallEl = document.getElementById('overallStatus');
@@ -83,6 +86,19 @@
   }
   document.getElementById('btnReprobe').onclick = runProbes;
   runProbes();
+
+  fetch('/api/v1/certification/latest')
+    .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+    .catch(function(){ return fetch('atlas_data/release_certification_latest.json').then(function(r){ return r.json(); }); })
+    .then(function(c){
+      if (!c) return;
+      document.getElementById('certBox').innerHTML =
+        '<strong>' + (c.release_status || 'PENDING') + '</strong> &middot; ' + (c.gates_passed || 0) + ' / ' + (c.gates_total || 10) +
+        ' gates passed &middot; Seal SHA-256: <code>' + String(c.certification_sha256 || '').slice(0, 22) + '...</code>';
+    })
+    .catch(function(){
+      document.getElementById('certBox').textContent = 'Run python scripts/run_master_release_check.py to generate the signed 10-gate scorecard.';
+    });
 })();
 </script>
 </body>

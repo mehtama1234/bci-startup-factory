@@ -903,7 +903,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     return
 
             # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /demo, /org, /intel, /ventures, /fleet, /health)
-            if path in ("/api/v1/health", "/api/v1/openapi.json", "/api/v1/agent-card.json", "/api/v1/search", "/api/v1/catalog/summary", "/api/v1/manifest") or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/", "/api/v1/suite/", "/api/v1/dossier/", "/api/v1/compliance/", "/api/v1/diligence/", "/api/v1/trials/", "/api/v1/benchmark/", "/api/v1/policy/", "/api/v1/safety/", "/api/v1/reimbursement/", "/api/v1/procurement/", "/api/v1/irb/", "/api/v1/board/", "/api/v1/mcp/", "/api/v1/verify/", "/api/v1/webhooks")):
+            if path in ("/api/v1/health", "/api/v1/openapi.json", "/api/v1/agent-card.json", "/api/v1/search", "/api/v1/catalog/summary", "/api/v1/manifest", "/api/v1/certification/latest") or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/", "/api/v1/suite/", "/api/v1/dossier/", "/api/v1/compliance/", "/api/v1/diligence/", "/api/v1/trials/", "/api/v1/benchmark/", "/api/v1/policy/", "/api/v1/safety/", "/api/v1/reimbursement/", "/api/v1/procurement/", "/api/v1/irb/", "/api/v1/board/", "/api/v1/mcp/", "/api/v1/verify/", "/api/v1/webhooks")):
                 from packages import bci_platform_store as _pstore
                 tok = (self.headers.get("X-Session-Token") or "").strip()
                 if not tok:
@@ -1007,7 +1007,8 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                             "/api/v1/diligence/scorecard": {"post": {"summary": "Generate a sealed company due-diligence scorecard across the 170-company index and live verifiers"}},
                             "/api/v1/trials/readiness-plan": {"post": {"summary": "Generate a sealed multi-site clinical trial and hospital rollout readiness plan"}},
                             "/api/v1/benchmark/run": {"get": {"summary": "Run all 24 verifiers twice to prove IQ/OQ/PQ SHA-256 reproducibility and measure latency"}, "post": {"summary": "Run all 24 verifiers twice to prove IQ/OQ/PQ SHA-256 reproducibility and measure latency"}},
-                            "/api/v1/manifest": {"get": {"summary": "Return the sealed release manifest of all 25 flagship portals, 24 verifiers, and 13 MCP tools"}},
+                            "/api/v1/manifest": {"get": {"summary": "Return the sealed release manifest of all 30 flagship portals, 24 verifiers, and 20 MCP tools"}},
+                            "/api/v1/certification/latest": {"get": {"summary": "Return the latest signed 10-gate Master Release Certification scorecard"}},
                             "/api/v1/policy/evaluate": {"post": {"summary": "Evaluate an enterprise Go-Live release policy pack and return a sealed GO or NO-GO decision"}},
                             "/api/v1/safety/triage": {"post": {"summary": "Triage a post-market field safety incident and classify FDA MDR reporting urgency"}},
                             "/api/v1/reimbursement/brief": {"post": {"summary": "Build a sealed Hospital CFO and Payer Coverage Brief with per-case margin and break-even"}},
@@ -1052,6 +1053,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                             "trial_readiness_plan": "POST /api/v1/trials/readiness-plan",
                             "platform_benchmark": "GET /api/v1/benchmark/run",
                             "release_manifest": "GET /api/v1/manifest",
+                            "release_certification": "GET /api/v1/certification/latest",
                             "evaluate_policy": "POST /api/v1/policy/evaluate",
                             "triage_adverse_event": "POST /api/v1/safety/triage",
                             "reimbursement_brief": "POST /api/v1/reimbursement/brief",
@@ -1381,6 +1383,13 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         self._send_json(200, res)
                     except (ValueError, TypeError) as ve:
                         self._send_json(400, {"ok": False, "error": str(ve)})
+                    return
+                if method == "GET" and path == "/api/v1/certification/latest":
+                    cert_f = FACTORY_ROOT / "docs" / "atlas_data" / "release_certification_latest.json"
+                    if cert_f.is_file():
+                        self._send_json(200, json.loads(cert_f.read_text(encoding="utf-8")))
+                    else:
+                        self._send_json(200, {"ok": True, "release_status": "PENDING", "gates_passed": 0, "gates_total": 10})
                     return
                 if method == "GET" and path == "/api/v1/manifest":
                     from neuroforge_sdk import NeuroForgeClient

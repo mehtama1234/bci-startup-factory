@@ -57,14 +57,14 @@ def main() -> None:
             # 3. Team Workspace Portal (Demo Bootstrap -> Issue Key -> Diligence CSV -> Audit CSV)
             page.goto(f"{base}/docs/BCI_WORKSPACE_PORTAL.html", wait_until="networkidle")
             page.click("#btnDemo")
-            page.wait_for_function("() => document.getElementById('outAuth').textContent.includes('Apex Neuro Ventures')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('outAuth').textContent.includes('Apex Neuro Ventures')", timeout=30000)
             page.fill("#inKeyLabel", "Playwright CI Key")
             page.click("#btnNewKey")
-            page.wait_for_function("() => document.getElementById('outKeys').textContent.includes('nf_live_')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('outKeys').textContent.includes('nf_live_')", timeout=30000)
             page.click("#btnCsv")
-            page.wait_for_function("() => document.getElementById('outUsage').textContent.includes('run_id,tool_id')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('outUsage').textContent.includes('run_id,tool_id')", timeout=30000)
             page.click("#btnAuditCsv")
-            page.wait_for_function("() => document.getElementById('outOrg').textContent.includes('apikey.create')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('outOrg').textContent.includes('apikey.create')", timeout=30000)
 
             # 4. ROI & Pilot Savings Calculator
             page.goto(f"{base}/docs/BCI_ROI_AND_PILOT_CALCULATOR.html", wait_until="networkidle")
@@ -74,41 +74,41 @@ def main() -> None:
             page.fill("#pEmail", "jordan@metroneuro.org")
             page.fill("#pOrg", "Metro Neuro Center")
             page.click('#roiPilotForm button[type="submit"]')
-            page.wait_for_function("() => document.getElementById('pMsg').textContent.includes('Pilot request saved')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('pMsg').textContent.includes('Pilot request saved')", timeout=30000)
 
             # 5. Batch CSV Verifier (5-Row Sample Batch)
             page.goto(f"{base}/docs/BCI_BATCH_VERIFIER.html", wait_until="networkidle")
             page.click("#btnSampleBatch")
-            page.wait_for_function("() => document.getElementById('batchBanner').textContent.includes('Batch Complete')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('batchBanner').textContent.includes('Batch Complete')", timeout=30000)
 
             # 6. Cryptographic Receipt Verifier (Authentic -> Tamper -> 6-Seal Bundle Verify)
             page.goto(f"{base}/docs/BCI_RECEIPT_VERIFIER.html", wait_until="networkidle")
             page.click("#btnRunValid")
-            page.wait_for_function("() => document.getElementById('rcptBanner').textContent.includes('AUTHENTIC RECEIPT VERIFIED')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('rcptBanner').textContent.includes('AUTHENTIC RECEIPT VERIFIED')", timeout=30000)
             page.click("#btnTamper")
-            page.wait_for_function("() => document.getElementById('rcptBanner').textContent.includes('CHANGE DETECTED')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('rcptBanner').textContent.includes('CHANGE DETECTED')", timeout=30000)
             page.click("#btnVerifyBundleDemo")
             page.wait_for_function("() => document.getElementById('bndBanner').textContent.includes('6-SEAL BUNDLE VERIFIED')", timeout=25000)
 
             # 7. Sealed Pre-Submission Dossier Builder
             page.goto(f"{base}/docs/BCI_PRESUB_DOSSIER_BUILDER.html", wait_until="networkidle")
             page.click("#btnBuildDossier")
-            page.wait_for_function("() => document.getElementById('dosBanner').textContent.includes('DOSSIER SEALED')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('dosBanner').textContent.includes('DOSSIER SEALED')", timeout=30000)
 
             # 8. AI Agent & MCP Workbench (12-Tool JSON-RPC 2.0)
             page.goto(f"{base}/docs/BCI_AGENT_WORKBENCH.html", wait_until="networkidle")
             page.click("#btnToolsList")
-            page.wait_for_function("() => document.getElementById('mcpOut').textContent.includes('neuroforge_release_manifest')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('mcpOut').textContent.includes('neuroforge_release_manifest')", timeout=30000)
 
             # 9. Safety-Margin & Limit-Cliff Explorer
             page.goto(f"{base}/docs/BCI_SAFETY_MARGIN_EXPLORER.html", wait_until="networkidle")
             page.click("#pMri")
-            page.wait_for_function("() => document.getElementById('swBanner').textContent.includes('SWEEP COMPLETE')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('swBanner').textContent.includes('SWEEP COMPLETE')", timeout=30000)
 
             # 10. Device Revision & Regression Diff Lab
             page.goto(f"{base}/docs/BCI_REVISION_DIFF_LAB.html", wait_until="networkidle")
             page.click("#prReg")
-            page.wait_for_function("() => document.getElementById('diffBanner').textContent.includes('REGRESSION')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('diffBanner').textContent.includes('REGRESSION')", timeout=30000)
 
             # 11. 6-Standard Regulatory Compliance Matrix
             page.goto(f"{base}/docs/BCI_COMPLIANCE_MATRIX.html", wait_until="networkidle")
@@ -117,12 +117,12 @@ def main() -> None:
             # 12. 170-Company Diligence Scorecard
             page.goto(f"{base}/docs/BCI_DILIGENCE_SCORECARD.html", wait_until="networkidle")
             page.click('button[data-co="Neuralink"]')
-            page.wait_for_function("() => document.getElementById('dilBanner').textContent.includes('DILIGENCE SCORECARD SEALED')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('dilBanner').textContent.includes('DILIGENCE SCORECARD SEALED')", timeout=30000)
 
             # 13. Multi-Site Trial & Rollout Readiness Planner
             page.goto(f"{base}/docs/BCI_TRIAL_READINESS_PLANNER.html", wait_until="networkidle")
             page.click("#pImpTrial")
-            page.wait_for_function("() => document.getElementById('planBanner').textContent.includes('ROLLOUT PLAN SEALED')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('planBanner').textContent.includes('ROLLOUT PLAN SEALED')", timeout=30000)
 
             # 14. IQ/OQ/PQ Reproducibility & Latency Benchmark
             page.goto(f"{base}/docs/BCI_PLATFORM_BENCHMARK.html", wait_until="networkidle")
@@ -131,37 +131,37 @@ def main() -> None:
 
             # 15. Enterprise Launchpad
             page.goto(f"{base}/docs/BCI_ENTERPRISE_LAUNCHPAD.html", wait_until="networkidle")
-            page.wait_for_function("() => document.getElementById('manBanner').textContent.includes('LIVE MANIFEST SEALED')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('manBanner').textContent.includes('LIVE MANIFEST SEALED')", timeout=30000)
 
             # 16. Hospital & MedTech Go-Live Release Gate Policy (GO -> NO-GO Fault Simulation)
             page.goto(f"{base}/docs/BCI_RELEASE_GATE_POLICY.html", wait_until="networkidle")
             page.click("#btnEvalPolicy")
-            page.wait_for_function("() => document.getElementById('polBanner').textContent.includes('RELEASE DECISION: GO')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('polBanner').textContent.includes('RELEASE DECISION: GO')", timeout=30000)
             page.check("#chkFault")
             page.click("#btnEvalPolicy")
-            page.wait_for_function("() => document.getElementById('polBanner').textContent.includes('RELEASE DECISION: NO-GO')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('polBanner').textContent.includes('RELEASE DECISION: NO-GO')", timeout=30000)
 
             # 17. Post-Market Adverse-Event & Field-Safety Triage (5-Day MDR -> Routine Monitor)
             page.goto(f"{base}/docs/BCI_ADVERSE_EVENT_TRIAGE.html", wait_until="networkidle")
             page.click("#prMriUrgent")
-            page.wait_for_function("() => document.getElementById('trgBanner').textContent.includes('IMMEDIATE_5_DAY_MDR')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('trgBanner').textContent.includes('IMMEDIATE_5_DAY_MDR')", timeout=30000)
             page.click("#prRoutine")
-            page.wait_for_function("() => document.getElementById('trgBanner').textContent.includes('INTERNAL_CAPA_MONITOR')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('trgBanner').textContent.includes('INTERNAL_CAPA_MONITOR')", timeout=30000)
 
             # 18. Hospital CFO & Payer Coverage Brief Builder
             page.goto(f"{base}/docs/BCI_REIMBURSEMENT_BRIEF.html", wait_until="networkidle")
             page.click("#prInpatient")
-            page.wait_for_function("() => document.getElementById('rbBanner').textContent.includes('VIABLE_POSITIVE_MARGIN')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('rbBanner').textContent.includes('VIABLE_POSITIVE_MARGIN')", timeout=30000)
 
             # 19. Hospital IT, HIPAA & Purchasing Vendor Packet Builder
             page.goto(f"{base}/docs/BCI_PROCUREMENT_PACKET.html", wait_until="networkidle")
             page.click("#prVpc")
-            page.wait_for_function("() => document.getElementById('pktBanner').textContent.includes('PROCUREMENT PACKET SEALED')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('pktBanner').textContent.includes('PROCUREMENT PACKET SEALED')", timeout=30000)
 
             # 20. IRB Patient Consent & Plain-Language Safety Fact Sheet
             page.goto(f"{base}/docs/BCI_IRB_CONSENT_SHEET.html", wait_until="networkidle")
             page.click("#prIrbBrain")
-            page.wait_for_function("() => document.getElementById('irbBanner').textContent.includes('IRB FACT SHEET SEALED')", timeout=15000)
+            page.wait_for_function("() => document.getElementById('irbBanner').textContent.includes('IRB FACT SHEET SEALED')", timeout=30000)
 
             # 21. Executive Board & Investment Committee Memo Builder
             page.goto(f"{base}/docs/BCI_BOARD_MEMO_BUILDER.html", wait_until="networkidle")

@@ -559,6 +559,10 @@ def main() -> None:
         assert st_veb == 200, f"Verify bundle failed: {st_veb} {raw_veb}"
         assert json.loads(raw_veb).get("verified") is True
 
+        st_cert, raw_cert = _req(f"{base}/api/v1/certification/latest")
+        assert st_cert == 200, f"Certification latest failed: {st_cert} {raw_cert}"
+        assert "release_status" in json.loads(raw_cert)
+
         print(json.dumps({
             "status": "PASS",
             "goal3_sdk_local_verifiers": local_results,
