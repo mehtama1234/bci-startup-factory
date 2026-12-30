@@ -1,6 +1,6 @@
 # Brain-Interface Trends & Sub-Trends Library (8 Big Trends, 24 Deep Reports & Keynote Decks)
 
-> **Summary:** Based on our review of 170 brain-device companies, Fortune-500 public medical filings, and human clinical trials across Nature, Science, NEJM, The Lancet, IEEE, and NeurIPS, this library breaks the field into 8 major trends and 24 specific sub-trends. Each sub-trend has one hand-crafted plain-language research report (`.md`) and one interactive 10-slide keynote deck (`.html`) with custom diagrams.
+> **Summary:** Based on our review of 170 brain-device companies, Fortune-500 public medical filings, and human clinical trials across Nature, Science, NEJM, The Lancet, IEEE, and NeurIPS, this library breaks the field into 8 major trends and 24 specific sub-trends. Each sub-trend has one hand-crafted plain-language research report (`.md`) and one interactive 10-slide keynote deck (`.html`) with custom diagrams. See [TREND_TO_PLATFORM_MATRIX.md](TREND_TO_PLATFORM_MATRIX.md) (or `docs/trends/platform-matrix.html`) for how every sub-trend maps directly to our 85 live startups, 24 safety verifiers, and 22 AI MCP tools.
 
 ## Trend 1: Getting Inside the Brain With Less Surgery
 - **1A — Thin Flexible Surface Films on Top of the Brain:** [Report](1a-thin-flexible-surface-films.md) · [10-Slide Deck](../../docs/trends/1a-thin-flexible-surface-films-deck.html)
