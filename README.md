@@ -6,6 +6,11 @@ Starting a company that builds devices to read or stimulate the human brain typi
 
 Instead of rebuilding chip thermal limits, aged-lead MRI heating checks, automated FDA Predetermined Change Control Plan (PCCP) AI verifiers, hospital CPT billing simulators, and orphan-implant continuity vaults separately, every product draws from **183 indexed domain packages** (`packages/registry.json`, exposing **308 functions**) and a zero-dependency Python 3.12 standard-library runtime.
 
+## One-Command Local Install & One-Click Cloud Deploy
+
+- **Install CLI & 22-Tool MCP Server in one command:** `pip install git+https://github.com/mehtama1234/bci-startup-factory.git` (or from a local clone: `.\install.ps1` on Windows / `bash install.sh` on macOS & Linux).
+- **Deploy live in one click:** [Deploy to Google Cloud Run](https://deploy.cloud.run/?git_repo=https://github.com/mehtama1234/bci-startup-factory) · [Deploy to Render](https://render.com/deploy?repo=https://github.com/mehtama1234/bci-startup-factory) · or self-host with automatic HTTPS via `docker-compose.prod.yml` + `deploy/Caddyfile` (see [docs/CLOUD_DEPLOYMENT_GUIDE.md](docs/CLOUD_DEPLOYMENT_GUIDE.md)).
+
 ## Commercial Portals, Keynotes, SDK, 22-Tool MCP Server & Cloud Deployment
 
 - **Enterprise 31-Portal Launchpad & Production/Pilot Hub:** `docs/BCI_ENTERPRISE_LAUNCHPAD.html` (all **31 flagship portals**) and `docs/BCI_PRODUCTION_AND_PILOT_OPS.html` (live Docker/TLS/DB/SSO readiness, real lab CSV validator, and 14-day pilot SOW & outreach generator).

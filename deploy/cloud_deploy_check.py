@@ -16,6 +16,9 @@ if str(ROOT) not in sys.path:
 def main() -> None:
     required = [
         "Dockerfile.gateway",
+        "cloudbuild.yaml",
+        "install.sh",
+        "install.ps1",
         "docker-compose.prod.yml",
         "deploy/Caddyfile",
         ".env.production.example",
