@@ -1,6 +1,6 @@
-# Brain-Interface Trends & Sub-Trends Library (6 Big Trends, 18 Deep Reports & Keynote Decks)
+# Brain-Interface Trends & Sub-Trends Library (8 Big Trends, 24 Deep Reports & Keynote Decks)
 
-> **Summary:** Based on our review of 170 brain-device companies, Fortune-500 public medical filings, and human clinical trials across Nature, Science, NEJM, The Lancet, IEEE, and NeurIPS, this library breaks the field into 6 major trends and 18 specific sub-trends. Each sub-trend has one hand-crafted plain-language research report (`.md`) and one interactive 10-slide keynote deck (`.html`) with custom diagrams.
+> **Summary:** Based on our review of 170 brain-device companies, Fortune-500 public medical filings, and human clinical trials across Nature, Science, NEJM, The Lancet, IEEE, and NeurIPS, this library breaks the field into 8 major trends and 24 specific sub-trends. Each sub-trend has one hand-crafted plain-language research report (`.md`) and one interactive 10-slide keynote deck (`.html`) with custom diagrams.
 
 ## Trend 1: Getting Inside the Brain With Less Surgery
 - **1A — Thin Flexible Surface Films on Top of the Brain:** [Report](1a-thin-flexible-surface-films.md) · [10-Slide Deck](../../docs/trends/1a-thin-flexible-surface-films-deck.html)
@@ -31,3 +31,13 @@
 - **6A — Five-Minute Morning Setup for Tired, Unpaid Family Caregivers:** [Report](6a-five-minute-caregiver-morning-setup.md) · [10-Slide Deck](../../docs/trends/6a-five-minute-caregiver-morning-setup-deck.html)
 - **6B — Hospital Billing-Code Math (CPT & Medicare) That Decides Adoption:** [Report](6b-hospital-billing-codes-and-margin-math.md) · [10-Slide Deck](../../docs/trends/6b-hospital-billing-codes-and-margin-math-deck.html)
 - **6C — Orphaned Implants & Shared Failure Labs When Startups Run Out of Money:** [Report](6c-orphaned-implants-and-failure-labs.md) · [10-Slide Deck](../../docs/trends/6c-orphaned-implants-and-failure-labs-deck.html)
+
+## Trend 7: Next-Wave Biological, Genetic & Surgical Frontiers
+- **7A — Living-Cell (Biohybrid) Brain Interfaces:** [Report](7a-living-cell-biohybrid-interfaces.md) · [10-Slide Deck](../../docs/trends/7a-living-cell-biohybrid-interfaces-deck.html)
+- **7B — Light- and Magnet-Controlled Gene Therapy (Optogenetics & Magnetogenetics):** [Report](7b-optogenetics-and-magnetogenetics.md) · [10-Slide Deck](../../docs/trends/7b-optogenetics-and-magnetogenetics-deck.html)
+- **7C — Automated Micro-Surgical Robots & Live Blood-Vessel Mapping:** [Report](7c-automated-microsurgical-robots.md) · [10-Slide Deck](../../docs/trends/7c-automated-microsurgical-robots-deck.html)
+
+## Trend 8: Privacy, Data Standards & Home Mental-Health Reality
+- **8A — Brain-Data Privacy, Neurorights & Implant Cybersecurity (FDA 524B):** [Report](8a-brain-privacy-neurorights-cybersecurity.md) · [10-Slide Deck](../../docs/trends/8a-brain-privacy-neurorights-cybersecurity-deck.html)
+- **8B — Shared Brain-Data Standards & Multi-Patient AI Models:** [Report](8b-shared-brain-data-standards-ai-models.md) · [10-Slide Deck](../../docs/trends/8b-shared-brain-data-standards-ai-models-deck.html)
+- **8C — Home Sleep, Memory & Depression Wearables (Separating Real Medicine From Hype):** [Report](8c-home-sleep-memory-depression-wearables.md) · [10-Slide Deck](../../docs/trends/8c-home-sleep-memory-depression-wearables-deck.html)

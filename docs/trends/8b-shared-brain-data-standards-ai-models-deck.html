@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trend 8B: Shared Brain-Data Standards &amp; Multi-Patient AI Models — 10-Slide Deck</title>
+<meta name="description" content="Why 1-to-10 patient BCI silos stall progress, and how NWB, BIDS, LSL, DANDI, OpenNeuro, and neural foundation models (POYO, LaBraM, BIOT, CBraMod) enable cross-patient scaling.">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #faf7f2; color: #1c1917; font-family: var(--font-read, Georgia, serif); line-height: 1.55; overflow-x: hidden; }
+  header.bar { background: #1c1917; color: #faf7f2; padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  header.bar a { color: #faf7f2; text-decoration: none; font-family: var(--font-ui, system-ui, sans-serif); font-size: 13px; padding: 7px 11px; border: 1px solid #44403c; border-radius: 6px; min-height: 40px; display: inline-flex; align-items: center; }
+  header.bar a:hover { background: #292524; }
+  .progress-track { height: 4px; background: #e7e0d6; width: 100%; }
+  .progress-fill { height: 4px; background: #b45309; width: 10%; transition: width .2s ease; }
+  main { max-width: 1020px; margin: 0 auto; padding: 22px 16px 64px; }
+  .deck-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; font-family: var(--font-ui, system-ui, sans-serif); }
+  .deck-controls button { min-height: 44px; padding: 8px 16px; border-radius: 6px; border: 1px solid #1c1917; background: #1c1917; color: #faf7f2; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .deck-controls button.ghost { background: transparent; color: #1c1917; }
+  .deck-controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .slide { display: none; background: #ffffff; border: 1px solid #e7e0d6; border-radius: 14px; padding: clamp(20px, 3.5vw, 40px); box-shadow: 0 10px 30px rgba(28, 25, 23, 0.06); min-height: 460px; }
+  .slide.active { display: block; }
+  .kicker { font-family: var(--font-mono, monospace); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #b45309; font-weight: 700; }
+  h1, h2 { font-family: var(--font-display, Georgia, serif); color: #1c1917; line-height: 1.18; margin: 8px 0 14px; }
+  h1 { font-size: clamp(26px, 4vw, 40px); }
+  h2 { font-size: clamp(22px, 3vw, 31px); }
+  .sub { font-size: 17px; color: #57534e; margin: 0 0 18px; max-width: 68ch; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-top: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+  .tile { background: #f3ede4; border: 1px solid #e7e0d6; border-radius: 10px; padding: 14px 16px; font-family: var(--font-ui, system-ui, sans-serif); font-size: 14px; color: #1c1917; }
+  .tile b { display: block; font-size: 15.5px; color: #1c1917; margin-bottom: 4px; }
+  .tile.teal { border-left: 4px solid #1e6b5c; }
+  .tile.rust { border-left: 4px solid #b45309; }
+  .big-num { font-size: 32px; font-weight: 800; color: #b45309; line-height: 1.1; margin-bottom: 4px; font-family: var(--font-ui, system-ui, sans-serif); }
+  .big-num.teal { color: #1e6b5c; }
+  .slide svg { width: 100%; height: auto; display: block; margin-top: 12px; }
+  table.cmp { width: 100%; border-collapse: collapse; margin-top: 12px; font-family: var(--font-ui, system-ui, sans-serif); font-size: 13.5px; }
+  table.cmp th, table.cmp td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e7e0d6; }
+  table.cmp th { background: #f3ede4; color: #1c1917; font-weight: 700; }
+  .tbl-wrap { overflow-x: auto; }
+  .dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; justify-content: center; }
+  .dots button { min-width: 36px; min-height: 36px; border-radius: 6px; border: 1px solid #e7e0d6; background: #ffffff; color: #1c1917; font-family: var(--font-mono, monospace); font-size: 12px; cursor: pointer; }
+  .dots button.active { background: #b45309; color: #ffffff; border-color: #b45309; font-weight: 700; }
+  .cite { font-family: var(--font-ui, system-ui, sans-serif); font-size: 12.5px; color: #57534e; margin-top: 14px; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>Trend 8B</strong> &middot; Shared Brain-Data Standards &amp; Multi-Patient AI (10 Slides)</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="index.html">Trends Hub</a>
+    <a href="../BCI_ENTERPRISE_LAUNCHPAD.html">Enterprise Launchpad</a>
+    <a href="../MODULAR_ARCHITECTURE_WHITEPAPER.html">Architecture Whitepaper</a>
+  </nav>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+
+<main>
+  <div class="deck-controls">
+    <div id="slideCounter" style="font-weight:700">Slide 1 of 10</div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="ghost" id="btnPrev">&larr; Previous</button>
+      <button type="button" id="btnNext">Next &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Slide 1 -->
+  <section class="slide active" data-slide="1">
+    <div class="kicker">TREND 8B &middot; SLIDE 1 &middot; THE 1-TO-10 PATIENT TRAP</div>
+    <h1>Why Brain AI Cannot Scale While Every Lab Uses Private File Formats</h1>
+    <p class="sub">Most clinical BCI studies enroll 1 to 10 participants and lock recordings inside incompatible custom files. Shared formats (NWB, BIDS, LSL) and multi-patient foundation models finally break that silo.</p>
+    <div class="grid-3">
+      <div class="tile rust"><div class="big-num">1&ndash;10</div><b>Patients Per BCI Study</b>Tiny clinical cohorts force every new patient to start decoder calibration nearly from zero.</div>
+      <div class="tile teal"><div class="big-num teal">40,000+</div><b>Participants on OpenNeuro</b>Plus hundreds of terabytes of NWB spike and ECoG data hosted publicly on NIH DANDI.</div>
+      <div class="tile teal"><div class="big-num teal">2,500 hrs</div><b>Pre-Training EEG Scale</b>LaBraM (<em>ICLR</em> 2024) and POYO (<em>NeurIPS</em> 2023) prove brain models can pool mismatched sensors.</div>
+    </div>
+  </section>
+
+  <!-- Slide 2 -->
+  <section class="slide" data-slide="2">
+    <div class="kicker">SLIDE 2 &middot; BIOLOGICAL HARD LIMITS</div>
+    <h2>Why Pooling Human Brains Is Harder Than Pooling Photos or Text</h2>
+    <p class="sub">Every English word has the same spelling on every computer. Human brains never share identical wiring or sensor layouts.</p>
+    <div class="grid-2">
+      <div class="tile rust">
+        <b>Unique Brain Folding (10&ndash;25 mm Shift)</b>
+        Cortical ridges (gyri) and grooves (sulci) are as unique as fingerprints. The hand or speech zone shifts 10 to 25 mm across healthy adults.
+      </div>
+      <div class="tile rust">
+        <b>Mismatched Electrodes &amp; Neurons</b>
+        Surgeons route strips around each patient's veins. Micro-needles in Person A never touch the same physical neurons as needles in Person B.
+      </div>
+      <div class="tile rust">
+        <b>Incompatible File &amp; Clock Formats</b>
+        Labs mix 30 kHz spike binaries (.ns5), 500 Hz EEG (.edf), and custom .mat files. A 50 ms clock drift breaks speech-to-brain alignment.
+      </div>
+      <div class="tile rust">
+        <b>HIPAA &amp; IRB Hospital Firewalls</b>
+        Brain MRI meshes reveal faces and speech audio reveals identity, blocking hospitals from uploading raw files to public clouds.
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 3 -->
+  <section class="slide" data-slide="3">
+    <div class="kicker">SLIDE 3 &middot; THE THREE OPEN STANDARDS</div>
+    <h2>NWB, BIDS, and LSL Form the Common Language of Brain Data</h2>
+    <p class="sub">Instead of writing custom file parsers for every hospital, teams adopt three open, community-maintained standards.</p>
+    <div class="grid-3">
+      <div class="tile teal">
+        <b>NWB (Neurodata Without Borders)</b>
+        <em>eLife</em> (2022). HDF5/Zarr file format packing raw neural waves, spike times, 3D sensor coordinates, and behavioral events into one portable file.
+      </div>
+      <div class="tile teal">
+        <b>BIDS (Brain Imaging Data Structure)</b>
+        <em>Scientific Data</em> (2016; EEG/iEEG 2019). Standardized folder names and JSON metadata sidecars so one script reads 100 hospital datasets cleanly.
+      </div>
+      <div class="tile teal">
+        <b>LSL (Lab Streaming Layer)</b>
+        Open real-time network protocol that stamps live EEG, ECoG, eye tracking, and speech audio to sub-millisecond clock alignment.
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 4 (SVG #1: Federated Multi-Hospital + Standards Architecture) -->
+  <section class="slide" data-slide="4">
+    <div class="kicker">SLIDE 4 &middot; MULTI-HOSPITAL SCALING ARCHITECTURE</div>
+    <h2>From Siloed Hospitals to a Shared Multi-Patient Neural Foundation Model</h2>
+    <svg viewBox="0 0 880 300" role="img" aria-label="Diagram showing three hospitals converting raw brain signals via LSL and BIDS/NWB locally, sharing only encrypted weight updates to a federated neural foundation model">
+      <rect x="0" y="0" width="880" height="300" rx="12" fill="#fbf8f3"/>
+
+      <!-- 3 Hospitals -->
+      <rect x="24" y="22" width="230" height="74" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+      <text x="139" y="47" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1c1917">Hospital A (Epilepsy iEEG)</text>
+      <text x="139" y="67" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="#57534e">64-ch strips &rarr; BIDS / NWB</text>
+      <text x="139" y="84" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#b45309">Raw files stay inside firewall</text>
+
+      <rect x="24" y="113" width="230" height="74" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+      <text x="139" y="138" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1c1917">Hospital B (Speech BCI)</text>
+      <text x="139" y="158" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="#57534e">256-ch spikes + LSL &rarr; NWB</text>
+      <text x="139" y="175" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#b45309">Voiceprints stripped locally</text>
+
+      <rect x="24" y="204" width="230" height="74" rx="8" fill="#ffffff" stroke="#1e6b5c" stroke-width="1.8"/>
+      <text x="139" y="229" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1c1917">Public Archives (DANDI / OpenNeuro)</text>
+      <text x="139" y="249" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="#57534e">De-identified NWB &amp; BIDS</text>
+      <text x="139" y="266" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#1e6b5c">40,000+ open participants</text>
+
+      <!-- Arrows to Federated Aggregator -->
+      <line x1="254" y1="59" x2="364" y2="128" stroke="#1e6b5c" stroke-width="2.2" stroke-dasharray="5 3"/>
+      <line x1="254" y1="150" x2="364" y2="150" stroke="#1e6b5c" stroke-width="2.2" stroke-dasharray="5 3"/>
+      <line x1="254" y1="241" x2="364" y2="172" stroke="#1e6b5c" stroke-width="2.2"/>
+      <text x="310" y="138" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#1e6b5c">Weight updates</text>
+      <text x="310" y="166" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#57534e">only (no PHI)</text>
+
+      <!-- Foundation Model Box -->
+      <rect x="368" y="72" width="240" height="156" rx="10" fill="#1c1917"/>
+      <text x="488" y="102" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#faf7f2">Neural Foundation Model</text>
+      <text x="488" y="124" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="#d6d3d1">POYO &middot; LaBraM &middot; BIOT &middot; CBraMod</text>
+      <rect x="386" y="140" width="204" height="70" rx="7" fill="#292524"/>
+      <text x="488" y="162" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="#faf7f2">Tokenizes spikes &amp; channels</text>
+      <text x="488" y="180" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="#faf7f2">Handles variable sensor counts</text>
+      <text x="488" y="198" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="#f59e0b">Learns shared brain geometry</text>
+
+      <!-- Arrow to New Patient -->
+      <line x1="608" y1="150" x2="660" y2="150" stroke="#b45309" stroke-width="2.8"/>
+      <polygon points="660,144 672,150 660,156" fill="#b45309"/>
+
+      <!-- New Patient Outcome -->
+      <rect x="676" y="84" width="180" height="132" rx="10" fill="#f3ede4" stroke="#1e6b5c" stroke-width="2"/>
+      <text x="766" y="114" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1e6b5c">Brand-New Patient</text>
+      <text x="766" y="140" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="#1c1917">Fast local fine-tuning</text>
+      <text x="766" y="162" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="#1c1917">Minutes instead of days</text>
+      <text x="766" y="194" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#b45309">Higher Day-1 Accuracy</text>
+    </svg>
+  </section>
+
+  <!-- Slide 5 -->
+  <section class="slide" data-slide="5">
+    <div class="kicker">SLIDE 5 &middot; PUBLISHED FOUNDATION MODELS</div>
+    <h2>Four Peer-Reviewed Models Breaking the Single-Patient Wall</h2>
+    <div class="grid-2">
+      <div class="tile teal">
+        <b>POYO (<em>NeurIPS</em> 2023)</b>
+        Azabou et al. Tokenizes individual neural spikes with rotary time embeddings and PerceiverIO across 100+ sessions, cutting new-subject calibration sharply.
+      </div>
+      <div class="tile teal">
+        <b>LaBraM (<em>ICLR</em> 2024)</b>
+        Jiang et al. Pre-trained on ~2,500 hours of scalp EEG across ~20 heterogeneous datasets using masked brain-wave patch prediction.
+      </div>
+      <div class="tile teal">
+        <b>BIOT (<em>NeurIPS</em> 2023)</b>
+        Yang et al. Biosignal Transformer built to handle mismatched channel counts, missing electrodes, and variable recording lengths in clinical EEG.
+      </div>
+      <div class="tile teal">
+        <b>CBraMod (<em>ICLR</em> 2025)</b>
+        Wang et al. Criss-Cross Brain Foundation Model separating spatial (across electrodes) and temporal attention across 10+ clinical EEG benchmarks.
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 6 (SVG #2: Quantitative Calibration & Scale Comparison) -->
+  <section class="slide" data-slide="6">
+    <div class="kicker">SLIDE 6 &middot; WHY PRE-TRAINING MATTERS CLINICALLY</div>
+    <h2>How Multi-Patient Pre-Training Shrinks New-Patient Calibration Burden</h2>
+    <p class="sub">When a decoder already understands shared neural dynamics from hundreds of prior sessions, a newly implanted or fitted patient spends far less energy on repetitive training drills.</p>
+    <svg viewBox="0 0 880 250" role="img" aria-label="Bar chart comparing relative new-patient labeled calibration time for single-patient models versus multi-patient foundation models">
+      <rect x="0" y="0" width="880" height="250" rx="10" fill="#fbf8f3"/>
+      <text x="24" y="34" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1c1917">Typical New-Patient Calibration Effort Before Usable Decoding</text>
+
+      <!-- Row 1 -->
+      <text x="24" y="84" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#b45309">Single-Patient From Scratch</text>
+      <rect x="270" y="66" width="460" height="26" rx="4" fill="#b45309"/>
+      <text x="742" y="84" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#b45309">Hours to Days</text>
+
+      <!-- Row 2 -->
+      <text x="24" y="138" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#57534e">Same-Rig Cross-Session Model</text>
+      <rect x="270" y="120" width="230" height="26" rx="4" fill="#78716c"/>
+      <text x="512" y="138" font-family="system-ui,sans-serif" font-size="12.5" fill="#57534e">30&ndash;60 min (same layout only)</text>
+
+      <!-- Row 3 -->
+      <text x="24" y="192" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1e6b5c">Pre-Trained Foundation + Fine-Tune</text>
+      <rect x="270" y="174" width="95" height="26" rx="4" fill="#1e6b5c"/>
+      <text x="377" y="192" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#1e6b5c">5&ndash;15 min few-shot adaptation</text>
+    </svg>
+  </section>
+
+  <!-- Slide 7 -->
+  <section class="slide" data-slide="7">
+    <div class="kicker">SLIDE 7 &middot; PUBLIC ARCHIVES VS. HOSPITAL REALITY</div>
+    <h2>Open Archives Proved the Concept; Hospitals Hold the Clinical Scale</h2>
+    <div class="grid-2">
+      <div class="tile teal">
+        <b>Public Research Archives (DANDI &amp; OpenNeuro)</b>
+        NIH BRAIN Initiative funding made hundreds of terabytes of NWB and BIDS recordings free to download, accelerating POYO, LaBraM, and BIOT.
+      </div>
+      <div class="tile rust">
+        <b>Untapped Hospital Epilepsy Units</b>
+        U.S. and European hospitals record tens of thousands of hours of clinical intracranial EEG every year—yet ~90% stays locked in proprietary archive drives.
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 8 -->
+  <section class="slide" data-slide="8">
+    <div class="kicker">SLIDE 8 &middot; HEAD-TO-HEAD COMPARISON</div>
+    <h2>Comparing Four Brain-Data and Modeling Strategies</h2>
+    <div class="tbl-wrap">
+      <table class="cmp">
+        <thead>
+          <tr><th>Approach</th><th>Cross-Patient Transfer</th><th>Mixed Sensor Counts</th><th>Hospital Privacy Fit</th><th>Main Trade-Off</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Private Lab .mat Silos</strong></td><td>None</td><td>No</td><td>High (local)</td><td>1&ndash;10 patient trap</td></tr>
+          <tr><td><strong>Public NWB / BIDS Archives</strong></td><td>Moderate&ndash;high</td><td>Yes (via metadata)</td><td>Needs de-ID</td><td>Few chronic human implants</td></tr>
+          <tr><td><strong>Foundation Models (POYO / LaBraM)</strong></td><td>High (few-shot)</td><td>Yes (tokenized)</td><td>Depends on data</td><td>Still needs local tuning</td></tr>
+          <tr><td><strong>Federated Multi-Hospital</strong></td><td>High in clinics</td><td>Yes (shared schema)</td><td>Very high</td><td>Hospital IT setup effort</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Slide 9 -->
+  <section class="slide" data-slide="9">
+    <div class="kicker">SLIDE 9 &middot; WHAT STILL BREAKS TODAY</div>
+    <h2>Three Honest Gaps Before Zero-Calibration Clinical BCIs Arrive</h2>
+    <div class="grid-3">
+      <div class="tile rust"><b>Lab-to-Bedside Drop</b>Models trained on clean lab EEG lose accuracy in noisy hospital rooms with ICU monitors, movement, and medication shifts.</div>
+      <div class="tile rust"><b>Painful Data Conversion</b>Turning messy hospital EDF and vendor binary exports into valid NWB or BIDS still requires custom data-engineering scripts.</div>
+      <div class="tile rust"><b>Data Hoarding by Startups</b>Commercial implant makers treat patient neural recordings as closed trade secrets, slowing multi-year chronic benchmarks.</div>
+    </div>
+  </section>
+
+  <!-- Slide 10 -->
+  <section class="slide" data-slide="10">
+    <div class="kicker">SLIDE 10 &middot; WHERE REAL COMMERCIAL VALUE SITS</div>
+    <h2>Software Infrastructure That Scales Across Every Implant and Pharma Trial</h2>
+    <p class="sub">You do not have to build a surgical implant to profit from multi-patient brain AI. Data tooling and federated clinical training sell across the entire industry.</p>
+    <div class="grid-2">
+      <div class="tile teal"><b>Automated Bedside BIDS/NWB Ingestion</b>Turn hospital epilepsy and sleep-unit recordings into clean, de-identified standard files automatically—selling to CNS pharma trials.</div>
+      <div class="tile teal"><b>Federated Multi-Site Decoder Platform</b>Let 20 hospitals co-train fast-adapting speech and seizure models without raw patient brain data ever leaving hospital walls.</div>
+    </div>
+    <p class="cite">Sources: Rübel et al., <em>eLife</em> 2022 (NWB); Gorgolewski et al., <em>Sci. Data</em> 2016 (BIDS); Azabou et al., <em>NeurIPS</em> 2023 (POYO); Jiang et al., <em>ICLR</em> 2024 (LaBraM); Yang et al., <em>NeurIPS</em> 2023 (BIOT); Wang et al., <em>ICLR</em> 2025 (CBraMod).</p>
+  </section>
+
+  <div class="dots" id="dots"></div>
+</main>
+
+<script>
+(function() {
+  var slides = Array.from(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var cur = 0;
+  var counter = document.getElementById('slideCounter');
+  var prog = document.getElementById('progFill');
+  var btnPrev = document.getElementById('btnPrev');
+  var btnNext = document.getElementById('btnNext');
+  var dotsEl = document.getElementById('dots');
+
+  for (var i = 0; i < total; i++) {
+    (function(idx) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = String(idx + 1);
+      b.setAttribute('aria-label', 'Go to slide ' + (idx + 1));
+      b.addEventListener('click', function() { show(idx); });
+      dotsEl.appendChild(b);
+    })(i);
+  }
+  var dotBtns = Array.from(dotsEl.querySelectorAll('button'));
+
+  function show(n) {
+    if (n < 0) n = 0;
+    if (n >= total) n = total - 1;
+    cur = n;
+    slides.forEach(function(s, i) { s.classList.toggle('active', i === cur); });
+    dotBtns.forEach(function(b, i) { b.classList.toggle('active', i === cur); });
+    counter.textContent = 'Slide ' + (cur + 1) + ' of ' + total;
+    prog.style.width = (((cur + 1) / total) * 100) + '%';
+    btnPrev.disabled = (cur === 0);
+    btnNext.disabled = (cur === total - 1);
+  }
+
+  btnPrev.addEventListener('click', function() { show(cur - 1); });
+  btnNext.addEventListener('click', function() { show(cur + 1); });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+  show(0);
+})();
+</script>
+</body>
+</html>
