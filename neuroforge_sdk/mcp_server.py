@@ -168,6 +168,18 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "neuroforge_procurement_packet",
+        "description": "Generate a sealed Hospital IT, HIPAA, and FDA 524B vendor security & purchasing packet with an 8-point questionnaire, license sizing, and live verifier receipts.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "hospital_name": {"type": "string", "default": "Mass General Brigham"},
+                "deployment_mode": {"type": "string", "enum": ["local_airgapped", "hospital_vpc_docker", "managed_cloud"], "default": "hospital_vpc_docker"},
+                "seats": {"type": "integer", "default": 25},
+            },
+        },
+    },
 ]
 
 
@@ -261,6 +273,12 @@ def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                     device_cost_usd=float(args.get("device_cost_usd", 32000.0)),
                     hospital_payment_usd=float(args.get("hospital_payment_usd", 48500.0)),
                     org_name=str(args.get("org_name", "Regional Brain & Spine Center")),
+                )
+            elif name == "neuroforge_procurement_packet":
+                data = client.vendor_procurement_packet_local(
+                    hospital_name=str(args.get("hospital_name", "Mass General Brigham")),
+                    deployment_mode=str(args.get("deployment_mode", "hospital_vpc_docker")),
+                    seats=int(args.get("seats", 25)),
                 )
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}

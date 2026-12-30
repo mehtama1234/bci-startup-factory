@@ -108,6 +108,11 @@ def main(argv: list[str] | None = None) -> int:
     p_reimb.add_argument("--payment", type=float, default=48500.0, help="Hospital reimbursement payment per case (USD)")
     p_reimb.add_argument("--org", default="Regional Brain & Spine Center", help="Hospital or health system name")
 
+    p_proc = sub.add_parser("procure", help="Generate a sealed Hospital IT, HIPAA, and FDA 524B vendor procurement packet")
+    p_proc.add_argument("--hospital", default="Mass General Brigham", help="Hospital or health system name")
+    p_proc.add_argument("--mode", choices=["local_airgapped", "hospital_vpc_docker", "managed_cloud"], default="hospital_vpc_docker")
+    p_proc.add_argument("--seats", type=int, default=25, help="Number of clinical and quality team seats")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -201,6 +206,10 @@ def main(argv: list[str] | None = None) -> int:
         out = client.reimbursement_brief_local(args.pathway, args.cases, args.device_cost, args.payment, args.org)
         print(json.dumps(out, indent=2))
         return 0 if out["financial_viability"] == "VIABLE_POSITIVE_MARGIN" else 1
+    if args.cmd == "procure":
+        out = client.vendor_procurement_packet_local(args.hospital, args.mode, args.seats)
+        print(json.dumps(out, indent=2))
+        return 0 if out["all_passed"] else 1
     if args.cmd == "search":
         idx_path = Path(__file__).resolve().parents[1] / "docs" / "atlas_data" / "universal_search_index.json"
         items = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else []

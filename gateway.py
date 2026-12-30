@@ -903,7 +903,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     return
 
             # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /demo, /org, /intel, /ventures, /fleet, /health)
-            if path in ("/api/v1/health", "/api/v1/openapi.json", "/api/v1/agent-card.json", "/api/v1/search", "/api/v1/catalog/summary", "/api/v1/manifest") or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/", "/api/v1/suite/", "/api/v1/dossier/", "/api/v1/compliance/", "/api/v1/diligence/", "/api/v1/trials/", "/api/v1/benchmark/", "/api/v1/policy/", "/api/v1/safety/", "/api/v1/reimbursement/", "/api/v1/mcp/", "/api/v1/verify/", "/api/v1/webhooks")):
+            if path in ("/api/v1/health", "/api/v1/openapi.json", "/api/v1/agent-card.json", "/api/v1/search", "/api/v1/catalog/summary", "/api/v1/manifest") or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/", "/api/v1/keys", "/api/v1/usage/", "/api/v1/exports/", "/api/v1/suite/", "/api/v1/dossier/", "/api/v1/compliance/", "/api/v1/diligence/", "/api/v1/trials/", "/api/v1/benchmark/", "/api/v1/policy/", "/api/v1/safety/", "/api/v1/reimbursement/", "/api/v1/procurement/", "/api/v1/mcp/", "/api/v1/verify/", "/api/v1/webhooks")):
                 from packages import bci_platform_store as _pstore
                 tok = (self.headers.get("X-Session-Token") or "").strip()
                 if not tok:
@@ -938,7 +938,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         "total_companies_mapped": hw_n + sw_n + eco_n + 1,
                         "sdk_verifiers": len(ALL_24_SLUGS),
                         "white_space_problems_solved": 9,
-                        "flagship_commercial_portals": 27,
+                        "flagship_commercial_portals": 28,
                     })
                     return
                 if method == "GET" and path == "/api/v1/search":
@@ -1011,6 +1011,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                             "/api/v1/policy/evaluate": {"post": {"summary": "Evaluate an enterprise Go-Live release policy pack and return a sealed GO or NO-GO decision"}},
                             "/api/v1/safety/triage": {"post": {"summary": "Triage a post-market field safety incident and classify FDA MDR reporting urgency"}},
                             "/api/v1/reimbursement/brief": {"post": {"summary": "Build a sealed Hospital CFO and Payer Coverage Brief with per-case margin and break-even"}},
+                            "/api/v1/procurement/packet": {"post": {"summary": "Generate a sealed Hospital IT, HIPAA, and FDA 524B vendor procurement packet"}},
                             "/api/v1/mcp/rpc": {"post": {"summary": "JSON-RPC 2.0 MCP endpoint (initialize, tools/list, tools/call) for all 24 verifiers"}},
                             "/api/v1/keys": {"get": {"summary": "List organization API keys"}, "post": {"summary": "Create SHA-256 hashed nf_live_ API key"}},
                             "/api/v1/keys/{id}/revoke": {"post": {"summary": "Revoke an organization API key"}},
@@ -1050,6 +1051,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                             "evaluate_policy": "POST /api/v1/policy/evaluate",
                             "triage_adverse_event": "POST /api/v1/safety/triage",
                             "reimbursement_brief": "POST /api/v1/reimbursement/brief",
+                            "procurement_packet": "POST /api/v1/procurement/packet",
                             "mcp_jsonrpc": "POST /api/v1/mcp/rpc",
                             "usage": "GET /api/v1/usage/summary",
                             "diligence_csv": "GET /api/v1/exports/diligence.csv",
@@ -1257,6 +1259,18 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         grp = "all"
                     res = NeuroForgeClient().run_suite(grp)
                     self._send_json(200, {"ok": True, **res})
+                    return
+                if method == "POST" and path == "/api/v1/procurement/packet":
+                    from neuroforge_sdk import NeuroForgeClient
+                    try:
+                        res = NeuroForgeClient().vendor_procurement_packet_local(
+                            hospital_name=str(body_dict.get("hospital_name", "Mass General Brigham")),
+                            deployment_mode=str(body_dict.get("deployment_mode", "hospital_vpc_docker")),
+                            seats=int(body_dict.get("seats", 25)),
+                        )
+                        self._send_json(200, res)
+                    except (ValueError, TypeError) as ve:
+                        self._send_json(400, {"ok": False, "error": str(ve)})
                     return
                 if method == "POST" and path == "/api/v1/reimbursement/brief":
                     from neuroforge_sdk import NeuroForgeClient

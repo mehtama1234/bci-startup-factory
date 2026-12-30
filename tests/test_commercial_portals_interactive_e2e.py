@@ -151,13 +151,18 @@ def main() -> None:
             page.click("#prInpatient")
             page.wait_for_function("() => document.getElementById('rbBanner').textContent.includes('VIABLE_POSITIVE_MARGIN')", timeout=15000)
 
+            # 19. Hospital IT, HIPAA & Purchasing Vendor Packet Builder
+            page.goto(f"{base}/docs/BCI_PROCUREMENT_PACKET.html", wait_until="networkidle")
+            page.click("#prVpc")
+            page.wait_for_function("() => document.getElementById('pktBanner').textContent.includes('PROCUREMENT PACKET SEALED')", timeout=15000)
+
             assert not errs, f"Unexpected page errors during interactive click-through: {errs}"
             ctx.close()
             browser.close()
 
         print(json.dumps({
             "status": "PASS",
-            "interactive_portals_clicked_and_verified": 18,
+            "interactive_portals_clicked_and_verified": 19,
             "page_errors": 0,
         }, indent=2))
     finally:

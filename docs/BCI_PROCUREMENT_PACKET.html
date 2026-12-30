@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Hospital IT, HIPAA &amp; Purchasing Vendor Packet Builder</title>
+<meta name="description" content="Generate a sealed Hospital IT security, HIPAA privacy, and FDA 524B vendor procurement packet with an 8-point completed questionnaire and live verifier receipts.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow-sheet); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:14px; }
+  .kpi { background:var(--sand); border:1px solid var(--line); border-radius:8px; padding:12px 14px; font-family:var(--font-ui); }
+  .kpi b { display:block; font-size:21px; color:var(--espresso); margin-top:4px; }
+  label { display:block; font-family:var(--font-ui); font-size:13px; font-weight:700; color:var(--espresso); margin-bottom:4px; }
+  input, select { width:100%; max-width:100%; min-width:0; box-sizing:border-box; min-height:44px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+  button { min-height:44px; padding:9px 15px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:13.5px; font-weight:700; cursor:pointer; max-width:100%; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14.5px; margin:14px 0; word-break:break-word; }
+  .banner.ok { border-left-color:#1f6f43; }
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-family:var(--font-ui); font-size:13.5px; background:var(--card); border:1px solid var(--line); }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); word-break:break-word; }
+  th { background:var(--sand); color:var(--espresso); }
+  @media print { header.bar, .no-print { display:none !important; } body { background:#fff; } .card { box-shadow:none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Hospital IT &amp; Purchasing Packet</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_SECURITY_AND_TRUST_CENTER.html">Security Trust</a>
+    <a href="BCI_REIMBURSEMENT_BRIEF.html">CFO Coverage Brief</a>
+    <a href="BCI_ENTERPRISE_LAUNCHPAD.html">28-Portal Launchpad</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">VENDOR SECURITY &amp; PURCHASING QUESTIONNAIRE · HIPAA · FDA 524B · ZERO-PHI</div>
+  <h1>Generate a Sealed Hospital IT, Privacy, and Purchasing Packet Ready for Review</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Select your hospital's deployment mode and seat count to build a completed 8-point IT security questionnaire and live verifier packet via <code>POST /api/v1/procurement/packet</code>.</p>
+
+  <section class="card no-print">
+    <div class="row">
+      <button type="button" class="alt" id="prVpc">Preset 1: Hospital VPC Docker (25 Seats)</button>
+      <button type="button" id="prAir">Preset 2: Air-Gapped Local CLI (10 Seats)</button>
+      <button type="button" id="prCloud">Preset 3: Dedicated Cloud Gateway (50 Seats)</button>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <div><label for="pHosp">Hospital or Health System</label><input id="pHosp" type="text" value="Mass General Brigham"></div>
+      <div><label for="pMode">Deployment Mode</label>
+        <select id="pMode">
+          <option value="hospital_vpc_docker">Self-Hosted Hospital VPC Container</option>
+          <option value="local_airgapped">Air-Gapped Local Python CLI (Zero Network)</option>
+          <option value="managed_cloud">Dedicated Cloud Gateway (TLS + X-API-Key)</option>
+        </select>
+      </div>
+      <div><label for="pSeats">Team Seats</label><input id="pSeats" type="number" min="1" max="5000" value="25"></div>
+    </div>
+    <div class="row">
+      <button type="button" class="alt" id="btnBuildPkt">Build Sealed Procurement Packet</button>
+      <button type="button" id="btnPrintPkt" hidden>Print / Save PDF Packet</button>
+      <button type="button" id="btnDlPkt" hidden>Download Signed Packet JSON</button>
+    </div>
+  </section>
+
+  <div id="pktBanner" class="banner" aria-live="polite">Click "Build Sealed Procurement Packet" or choose a preset above to generate the hospital purchasing packet.</div>
+
+  <section class="card" id="pktCard" hidden>
+    <h2 id="pktHeading" style="margin-top:0">Completed IT Security &amp; Purchasing Questionnaire</h2>
+    <div class="kpis" id="pktKpis"></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Review Area</th><th>Hospital Question</th><th>Verified Answer</th><th>Status</th></tr></thead>
+        <tbody id="pktBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+  var lastPkt = null;
+  var banner = document.getElementById('pktBanner');
+
+  async function buildPacket() {
+    var payload = {
+      hospital_name: document.getElementById('pHosp').value.trim(),
+      deployment_mode: document.getElementById('pMode').value,
+      seats: Number(document.getElementById('pSeats').value)
+    };
+    banner.className = 'banner';
+    banner.textContent = 'Building sealed hospital procurement packet...';
+    try {
+      var r = await fetch('/api/v1/procurement/packet', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      var d = await r.json();
+      if (!r.ok || !d.ok) { banner.textContent = d.error || 'Packet build failed.'; return; }
+      lastPkt = d;
+      banner.className = 'banner ok';
+      banner.innerHTML = '<strong>PROCUREMENT PACKET SEALED:</strong> ' + d.questionnaire_passed + '/' + d.questionnaire_total + ' IT &amp; HIPAA checks PASSED &middot; ' + d.verifiers_passed + '/' + d.verifiers_total + ' live verifiers PASSED &middot; Packet SHA-256: <code>' + (d.packet_sha256 || '').slice(0, 22) + '...</code>';
+      document.getElementById('pktHeading').textContent = d.hospital_name + ' — ' + d.deployment_label;
+      document.getElementById('pktKpis').innerHTML =
+        '<div class="kpi">Annual License Estimate<b>$' + d.annual_license_usd.toLocaleString() + '</b></div>' +
+        '<div class="kpi">Team Seats<b>' + d.seats.toLocaleString() + '</b></div>' +
+        '<div class="kpi">Patient Data Exposure<b>' + d.phi_exposure + '</b></div>';
+      document.getElementById('pktBody').innerHTML = (d.questionnaire || []).map(function(q){
+        return '<tr><td><strong>' + q.id + '</strong></td><td>' + q.domain + '</td><td>' + q.question + '</td><td>' + q.answer + '</td><td><strong>' + q.status + '</strong></td></tr>';
+      }).join('');
+      document.getElementById('pktCard').hidden = false;
+      document.getElementById('btnPrintPkt').hidden = false;
+      document.getElementById('btnDlPkt').hidden = false;
+    } catch (e) {
+      banner.textContent = 'Start gateway.py locally or open your cloud URL to build a live procurement packet.';
+    }
+  }
+
+  function applyPreset(mode, seats) {
+    document.getElementById('pMode').value = mode;
+    document.getElementById('pSeats').value = seats;
+    buildPacket();
+  }
+
+  document.getElementById('prVpc').onclick = function(){ applyPreset('hospital_vpc_docker', 25); };
+  document.getElementById('prAir').onclick = function(){ applyPreset('local_airgapped', 10); };
+  document.getElementById('prCloud').onclick = function(){ applyPreset('managed_cloud', 50); };
+  document.getElementById('btnBuildPkt').onclick = buildPacket;
+  document.getElementById('btnPrintPkt').onclick = function(){ window.print(); };
+  document.getElementById('btnDlPkt').onclick = function(){
+    if (!lastPkt) return;
+    var blob = new Blob([JSON.stringify(lastPkt, null, 2)], {type: 'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'neuroforge_hospital_procurement_packet_' + lastPkt.deployment_mode + '.json';
+    a.click();
+  };
+})();
+</script>
+</body>
+</html>
