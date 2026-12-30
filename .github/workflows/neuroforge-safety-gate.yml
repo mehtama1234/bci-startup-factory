@@ -8,7 +8,11 @@ on:
 
 jobs:
   safety-verifiers:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -18,11 +22,18 @@ jobs:
           python-version: "3.12"
       - name: Run all 24 local NeuroForge safety, equity, and billing verifiers
         run: python -m neuroforge_sdk.cli suite --group all
-      - name: Run full SDK, boundary, and 20-tool MCP contract unit tests
+      - name: Run full SDK, boundary, and 22-tool MCP contract unit tests
         run: python tests/test_neuroforge_sdk_unit.py
       - name: Run 12-mutant adversarial mutation testing gate
         run: python tests/test_sdk_mutation_gate.py
       - name: Run concurrent load and security hardening gate
         run: python tests/test_gateway_load_and_security_gate.py
+      - name: Run 85-startup enterprise wiring gate
+        run: python tests/test_all_85_enterprise_wiring.py
+      - name: Run platform reusability, 85/85 live sweep, and stdio MCP proof
+        run: python tests/test_platform_reusability_effectiveness.py
+      - name: Run cross-domain, disaster recovery, MCP stress, 5k CSV, contract & soak proofs
+        run: python tests/test_enterprise_deep_verification.py
       - name: Run red-team, 576-case property fuzz, WCAG HCI & 200-req stress gate
+        if: runner.os == 'Linux'
         run: python tests/test_redteam_property_hci_stress.py

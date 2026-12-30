@@ -38,9 +38,13 @@ def _db_path() -> pathlib.Path:
 
 def _connect() -> sqlite3.Connection:
     conn = sqlite3.connect(str(_db_path()), timeout=10.0)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL;")
-    conn.execute("PRAGMA foreign_keys=ON;")
+    try:
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA foreign_keys=ON;")
+    except Exception:
+        conn.close()
+        raise
     return conn
 
 
@@ -1097,8 +1101,16 @@ def restore_database(src_path: str) -> Dict[str, Any]:
         check_conn.close()
     if integrity != "ok":
         return {"ok": False, "error": f"Backup failed integrity_check: {integrity}"}
-    init_db()
     with _DB_LOCK:
+        dst_path = _db_path()
+        # If the active primary DB is corrupted, remove it and stale WAL/SHM sidecars before restoring
+        try:
+            probe = _connect()
+            probe.close()
+        except sqlite3.DatabaseError:
+            for sidecar in (dst_path, Path(f"{dst_path}-wal"), Path(f"{dst_path}-shm")):
+                if sidecar.exists():
+                    sidecar.unlink()
         src_conn = sqlite3.connect(str(src))
         dst_conn = _connect()
         try:
@@ -1106,4 +1118,5 @@ def restore_database(src_path: str) -> Dict[str, Any]:
         finally:
             dst_conn.close()
             src_conn.close()
+    init_db()
     return {"ok": True, "restored_from": str(src), "integrity_check": integrity}
