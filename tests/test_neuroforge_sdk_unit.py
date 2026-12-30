@@ -71,17 +71,18 @@ def main() -> None:
         out = json.loads(p_s.stdout)
         assert out["total"] == expected and out["passed"] == expected and out["all_passed"] is True
 
-    # 5. Full 19-tool JSON-RPC 2.0 MCP contract + boundary error handling
+    # 5. Full 20-tool JSON-RPC 2.0 MCP contract + boundary error handling
     from neuroforge_sdk.mcp_server import handle_rpc_request  # noqa: E402
 
     init_r = handle_rpc_request({"jsonrpc": "2.0", "id": 1, "method": "initialize"})
     assert init_r["result"]["serverInfo"]["name"] == "neuroforge-mcp"
     tools_r = handle_rpc_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
     tools = tools_r["result"]["tools"]
-    assert len(tools) == 19, f"Expected 19 MCP tools, got {len(tools)}"
+    assert len(tools) == 20, f"Expected 20 MCP tools, got {len(tools)}"
 
     mri_safe = SAMPLE_PAYLOADS["aged-lead-mri-guard"]
     mri_sha = client.check_local("aged-lead-mri-guard")["receipt_sha256"]
+    sample_bundle = client.export_evidence_bundle_local("Neuralink", "Test Hospital")
     mcp_smoke_args = {
         "neuroforge_list_verifiers": {},
         "neuroforge_verify_device": {"product_slug": "aged-lead-mri-guard"},
@@ -102,6 +103,7 @@ def main() -> None:
         "neuroforge_irb_consent_sheet": {"modality": "implanted_brain"},
         "neuroforge_board_memo": {"company_query": "Neuralink"},
         "neuroforge_export_evidence_bundle": {"company_query": "Neuralink", "hospital_name": "Test Hospital"},
+        "neuroforge_verify_evidence_bundle": {"bundle": sample_bundle},
     }
     assert set(mcp_smoke_args.keys()) == {t["name"] for t in tools}
     for idx, (tname, targs) in enumerate(mcp_smoke_args.items(), start=10):
@@ -129,6 +131,14 @@ def main() -> None:
     p_bnd = subprocess.run([sys.executable, "-m", "neuroforge_sdk.cli", "bundle", "Neuralink", "--out", str(bnd_out)], capture_output=True, text=True, env=env, check=True)
     assert json.loads(p_bnd.stdout)["all_gates_passed"] is True
     assert len(json.loads(bnd_out.read_text(encoding="utf-8"))["bundle_sha256"]) == 64
+
+    p_vbnd = subprocess.run([sys.executable, "-m", "neuroforge_sdk.cli", "verify-bundle", str(bnd_out)], capture_output=True, text=True, env=env, check=True)
+    assert json.loads(p_vbnd.stdout)["verified"] is True
+
+    tampered = json.loads(bnd_out.read_text(encoding="utf-8"))
+    tampered["manifest"]["manifest_sha256"] = "0" * 64
+    v_bad = client.verify_evidence_bundle_local(tampered)
+    assert v_bad["verified"] is False and v_bad["tampered"] is True and "manifest_sha256" in v_bad["mismatched_seals"]
 
     print(json.dumps({
         "status": "PASS",

@@ -648,7 +648,7 @@ class NeuroForgeClient:
                     {"title": "85-Startup Fleet Launchpad", "url": "BCI_FLEET_LAUNCHPAD.html"},
                     {"title": "Team Workspaces, API Keys & Exports", "url": "BCI_WORKSPACE_PORTAL.html"},
                     {"title": "Developer API & OpenAPI 3.1 Docs", "url": "BCI_API_DOCS.html"},
-                    {"title": "AI Agent & MCP Workbench (19 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
+                    {"title": "AI Agent & MCP Workbench (20 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
                     {"title": "Live System Status & API Telemetry", "url": "BCI_SYSTEM_STATUS.html"},
                 ],
             },
@@ -657,7 +657,7 @@ class NeuroForgeClient:
         seal_obj = {
             "flagship_portals": portal_count,
             "sdk_verifiers": len(ALL_24_SLUGS),
-            "mcp_tools": 19,
+            "mcp_tools": 20,
             "built_startups": 85,
             "companies_mapped": 170,
             "tracks": tracks,
@@ -1199,6 +1199,48 @@ class NeuroForgeClient:
             "procurement_packet": proc,
             "irb_consent_sheet": irb,
             "iq_oq_benchmark": bench,
+        }
+
+    def verify_evidence_bundle_local(self, bundle: Dict[str, Any]) -> Dict[str, Any]:
+        """Independently verify a Master Evidence Bundle's top-level SHA-256 and all 6 embedded sub-document seals."""
+        import hashlib
+
+        if not isinstance(bundle, dict) or not bundle:
+            raise ValueError("bundle must be a non-empty JSON object")
+        seals = bundle.get("seals")
+        expected_top = str(bundle.get("bundle_sha256", "")).strip().lower()
+        if not isinstance(seals, dict) or not expected_top:
+            raise ValueError("bundle must contain 'seals' and 'bundle_sha256'")
+
+        required_map = [
+            ("manifest_sha256", "manifest", "manifest_sha256"),
+            ("matrix_sha256", "compliance_matrix", "matrix_sha256"),
+            ("board_memo_sha256", "executive_board_memo", "board_memo_sha256"),
+            ("procurement_sha256", "procurement_packet", "packet_sha256"),
+            ("irb_sheet_sha256", "irb_consent_sheet", "consent_sheet_sha256"),
+            ("iq_oq_sha256", "iq_oq_benchmark", "iq_oq_sha256"),
+        ]
+        mismatched = []
+        for seal_key, section_key, field_key in required_map:
+            seal_val = str(seals.get(seal_key, "")).strip().lower()
+            sec = bundle.get(section_key)
+            sec_val = str(sec.get(field_key, "")).strip().lower() if isinstance(sec, dict) else ""
+            if len(seal_val) != 64 or seal_val != sec_val:
+                mismatched.append(seal_key)
+
+        computed_top = hashlib.sha256(json.dumps(seals, sort_keys=True).encode("utf-8")).hexdigest()
+        top_ok = computed_top == expected_top
+        if not top_ok:
+            mismatched.append("bundle_sha256")
+        verified = top_ok and len(mismatched) == 0
+        return {
+            "ok": True,
+            "verified": verified,
+            "tampered": not verified,
+            "seals_checked": len(required_map),
+            "mismatched_seals": mismatched,
+            "expected_bundle_sha256": expected_top,
+            "computed_bundle_sha256": computed_top,
         }
 
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:

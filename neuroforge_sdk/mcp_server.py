@@ -220,6 +220,15 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "neuroforge_verify_evidence_bundle",
+        "description": "Independently verify a saved Master Evidence Bundle JSON against its top-level bundle_sha256 and all 6 embedded sub-document SHA-256 seals.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"bundle": {"type": "object", "description": "Exported Master Evidence Bundle JSON object"}},
+            "required": ["bundle"],
+        },
+    },
 ]
 
 
@@ -342,6 +351,8 @@ def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                     pathway=str(args.get("pathway", "inpatient_implant")),
                     modality=str(args.get("modality", "implanted_brain")),
                 )
+            elif name == "neuroforge_verify_evidence_bundle":
+                data = client.verify_evidence_bundle_local(args.get("bundle") or {})
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
             return {

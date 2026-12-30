@@ -81,12 +81,14 @@ def main() -> None:
             page.click("#btnSampleBatch")
             page.wait_for_function("() => document.getElementById('batchBanner').textContent.includes('Batch Complete')", timeout=15000)
 
-            # 6. Cryptographic Receipt Verifier (Authentic -> Tamper)
+            # 6. Cryptographic Receipt Verifier (Authentic -> Tamper -> 6-Seal Bundle Verify)
             page.goto(f"{base}/docs/BCI_RECEIPT_VERIFIER.html", wait_until="networkidle")
             page.click("#btnRunValid")
             page.wait_for_function("() => document.getElementById('rcptBanner').textContent.includes('AUTHENTIC RECEIPT VERIFIED')", timeout=15000)
             page.click("#btnTamper")
             page.wait_for_function("() => document.getElementById('rcptBanner').textContent.includes('CHANGE DETECTED')", timeout=15000)
+            page.click("#btnVerifyBundleDemo")
+            page.wait_for_function("() => document.getElementById('bndBanner').textContent.includes('6-SEAL BUNDLE VERIFIED')", timeout=25000)
 
             # 7. Sealed Pre-Submission Dossier Builder
             page.goto(f"{base}/docs/BCI_PRESUB_DOSSIER_BUILDER.html", wait_until="networkidle")

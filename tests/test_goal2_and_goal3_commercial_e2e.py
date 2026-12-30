@@ -156,6 +156,7 @@ def main() -> None:
         assert "/api/v1/irb/consent-sheet" in oa.get("paths", {})
         assert "/api/v1/board/memo" in oa.get("paths", {})
         assert "/api/v1/exports/evidence-bundle.json" in oa.get("paths", {})
+        assert "/api/v1/exports/verify-bundle" in oa.get("paths", {})
         assert "/api/v1/mcp/rpc" in oa.get("paths", {})
 
         st_ac, raw_ac = _req(f"{base}/api/v1/agent-card.json")
@@ -163,7 +164,7 @@ def main() -> None:
         ac = json.loads(raw_ac)
         assert ac.get("verifier_count") == 24 and ac.get("total_companies_compared") == 170
         assert "verify_batch" in ac.get("endpoints", {}) and "verify_receipt" in ac.get("endpoints", {}) and "verify_sweep" in ac.get("endpoints", {}) and "verify_diff" in ac.get("endpoints", {})
-        assert "generate_dossier" in ac.get("endpoints", {}) and "compliance_matrix" in ac.get("endpoints", {}) and "company_diligence" in ac.get("endpoints", {}) and "trial_readiness_plan" in ac.get("endpoints", {}) and "platform_benchmark" in ac.get("endpoints", {}) and "release_manifest" in ac.get("endpoints", {}) and "evaluate_policy" in ac.get("endpoints", {}) and "triage_adverse_event" in ac.get("endpoints", {}) and "reimbursement_brief" in ac.get("endpoints", {}) and "procurement_packet" in ac.get("endpoints", {}) and "irb_consent_sheet" in ac.get("endpoints", {}) and "board_memo" in ac.get("endpoints", {}) and "evidence_bundle" in ac.get("endpoints", {}) and "mcp_jsonrpc" in ac.get("endpoints", {})
+        assert "generate_dossier" in ac.get("endpoints", {}) and "compliance_matrix" in ac.get("endpoints", {}) and "company_diligence" in ac.get("endpoints", {}) and "trial_readiness_plan" in ac.get("endpoints", {}) and "platform_benchmark" in ac.get("endpoints", {}) and "release_manifest" in ac.get("endpoints", {}) and "evaluate_policy" in ac.get("endpoints", {}) and "triage_adverse_event" in ac.get("endpoints", {}) and "reimbursement_brief" in ac.get("endpoints", {}) and "procurement_packet" in ac.get("endpoints", {}) and "irb_consent_sheet" in ac.get("endpoints", {}) and "board_memo" in ac.get("endpoints", {}) and "evidence_bundle" in ac.get("endpoints", {}) and "verify_evidence_bundle" in ac.get("endpoints", {}) and "mcp_jsonrpc" in ac.get("endpoints", {})
 
         st_srch, raw_srch = _req(f"{base}/api/v1/search?q=MRI")
         assert st_srch == 200, f"Search API failed: {st_srch}"
@@ -267,7 +268,7 @@ def main() -> None:
         st_mcp1, raw_mcp1 = _req(f"{base}/api/v1/mcp/rpc", "POST", {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         assert st_mcp1 == 200, f"MCP tools/list failed: {st_mcp1} {raw_mcp1}"
         mcp_tools = json.loads(raw_mcp1)["result"]["tools"]
-        assert len(mcp_tools) == 19
+        assert len(mcp_tools) == 20
 
         st_mcp2, raw_mcp2 = _req(
             f"{base}/api/v1/mcp/rpc",
@@ -339,7 +340,7 @@ def main() -> None:
         stdio_lines = [json.loads(ln) for ln in p_mcp.stdout.strip().splitlines() if ln.strip()]
         assert len(stdio_lines) == 3
         assert stdio_lines[0]["result"]["serverInfo"]["name"] == "neuroforge-mcp"
-        assert len(stdio_lines[1]["result"]["tools"]) == 19
+        assert len(stdio_lines[1]["result"]["tools"]) == 20
         assert stdio_lines[2]["result"]["structuredContent"]["all_passed"] is True
 
         # Live Regulatory Compliance Matrix endpoint + CLI matrix
@@ -410,7 +411,7 @@ def main() -> None:
         st_man, raw_man = _req(f"{base}/api/v1/manifest")
         assert st_man == 200, f"Manifest failed: {st_man} {raw_man}"
         man_obj = json.loads(raw_man)
-        assert man_obj.get("flagship_portals") == 30 and man_obj.get("mcp_tools") == 19 and len(man_obj.get("manifest_sha256", "")) == 64
+        assert man_obj.get("flagship_portals") == 30 and man_obj.get("mcp_tools") == 20 and len(man_obj.get("manifest_sha256", "")) == 64
 
         p_man = subprocess.run(
             [sys.executable, "-m", "neuroforge_sdk.cli", "manifest"],
@@ -544,7 +545,7 @@ def main() -> None:
         assert p_bmemo.returncode == 0, f"CLI board-memo failed: {p_bmemo.stderr}"
         assert json.loads(p_bmemo.stdout).get("recommended_action") == "APPROVE_PILOT_AND_CONTRACTING"
 
-        # Live Master Evidence Bundle export endpoint
+        # Live Master Evidence Bundle export + live verify-bundle endpoint
         st_eb, raw_eb = _req(
             f"{base}/api/v1/exports/evidence-bundle.json",
             "POST",
@@ -553,6 +554,10 @@ def main() -> None:
         assert st_eb == 200, f"Evidence bundle failed: {st_eb} {raw_eb}"
         eb_obj = json.loads(raw_eb)
         assert eb_obj.get("all_gates_passed") is True and len(eb_obj.get("bundle_sha256", "")) == 64 and len(eb_obj.get("seals", {})) == 6
+
+        st_veb, raw_veb = _req(f"{base}/api/v1/exports/verify-bundle", "POST", {"bundle": eb_obj})
+        assert st_veb == 200, f"Verify bundle failed: {st_veb} {raw_veb}"
+        assert json.loads(raw_veb).get("verified") is True
 
         print(json.dumps({
             "status": "PASS",

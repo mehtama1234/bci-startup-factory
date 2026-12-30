@@ -131,6 +131,9 @@ def main(argv: list[str] | None = None) -> int:
     p_bnd.add_argument("--hospital", default="Mass General Brigham", help="Hospital or health system name")
     p_bnd.add_argument("--out", default="", help="Optional path to write the sealed JSON bundle")
 
+    p_vbnd = sub.add_parser("verify-bundle", help="Verify a saved Master Evidence Bundle JSON file against all 6 linked SHA-256 seals")
+    p_vbnd.add_argument("bundle_file", help="Path to exported Master Evidence Bundle JSON file")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -242,6 +245,11 @@ def main(argv: list[str] | None = None) -> int:
             Path(args.out).write_text(json.dumps(out, indent=2), encoding="utf-8")
         print(json.dumps({"ok": out["ok"], "all_gates_passed": out["all_gates_passed"], "bundle_sha256": out["bundle_sha256"], "seals": out["seals"]}, indent=2))
         return 0 if out["all_gates_passed"] else 1
+    if args.cmd == "verify-bundle":
+        bundle_obj = json.loads(Path(args.bundle_file).read_text(encoding="utf-8"))
+        out = client.verify_evidence_bundle_local(bundle_obj)
+        print(json.dumps(out, indent=2))
+        return 0 if out["verified"] else 1
     if args.cmd == "search":
         idx_path = Path(__file__).resolve().parents[1] / "docs" / "atlas_data" / "universal_search_index.json"
         items = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else []

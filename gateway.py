@@ -1021,6 +1021,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                             "/api/v1/runs": {"get": {"summary": "List organization saved runs"}, "post": {"summary": "Save a private organization run"}},
                             "/api/v1/exports/diligence.csv": {"get": {"summary": "Download organization diligence runs as CSV"}},
                             "/api/v1/exports/evidence-bundle.json": {"post": {"summary": "Export one complete sealed Hospital/FDA/VC JSON evidence bundle (6 linked SHA-256 seals)"}},
+                            "/api/v1/exports/verify-bundle": {"post": {"summary": "Independently verify a Master Evidence Bundle JSON against all 6 linked SHA-256 seals"}},
                             "/api/v1/audit/export": {"get": {"summary": "Export organization audit trail as JSON or CSV"}},
                             "/api/v1/pilots": {"post": {"summary": "Submit a 14-day hospital or medtech pilot request"}},
                         },
@@ -1058,6 +1059,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                             "irb_consent_sheet": "POST /api/v1/irb/consent-sheet",
                             "board_memo": "POST /api/v1/board/memo",
                             "evidence_bundle": "POST /api/v1/exports/evidence-bundle.json",
+                            "verify_evidence_bundle": "POST /api/v1/exports/verify-bundle",
                             "mcp_jsonrpc": "POST /api/v1/mcp/rpc",
                             "usage": "GET /api/v1/usage/summary",
                             "diligence_csv": "GET /api/v1/exports/diligence.csv",
@@ -1265,6 +1267,15 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         grp = "all"
                     res = NeuroForgeClient().run_suite(grp)
                     self._send_json(200, {"ok": True, **res})
+                    return
+                if method == "POST" and path == "/api/v1/exports/verify-bundle":
+                    from neuroforge_sdk import NeuroForgeClient
+                    try:
+                        bundle_in = body_dict.get("bundle") if isinstance(body_dict.get("bundle"), dict) else body_dict
+                        res = NeuroForgeClient().verify_evidence_bundle_local(bundle_in)
+                        self._send_json(200, res)
+                    except (ValueError, TypeError) as ve:
+                        self._send_json(400, {"ok": False, "error": str(ve)})
                     return
                 if method == "POST" and path == "/api/v1/exports/evidence-bundle.json":
                     from neuroforge_sdk import NeuroForgeClient

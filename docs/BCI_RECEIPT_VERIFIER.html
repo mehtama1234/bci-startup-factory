@@ -75,6 +75,16 @@
   <div id="rcptBanner" class="banner" aria-live="polite">Click "1. Generate &amp; Verify Authentic Receipt" to run a live authenticity check.</div>
 
   <section class="card">
+    <h2 style="margin-top:0">Verify a Full 6-Seal Master Evidence Bundle (.json)</h2>
+    <p style="font-size:15px;color:var(--mute);margin:0 0 10px">Auditors and hospital compliance teams can upload any exported Master Evidence Bundle or run a live 6-seal verification test via <code>POST /api/v1/exports/verify-bundle</code>.</p>
+    <div class="row">
+      <button type="button" class="alt" id="btnVerifyBundleDemo">Generate &amp; Verify Live 6-Seal Bundle</button>
+      <input type="file" id="bndFile" accept=".json" aria-label="Upload Master Evidence Bundle JSON">
+    </div>
+    <div id="bndBanner" class="banner" aria-live="polite" style="margin-bottom:0">Click above to verify all 6 linked SHA-256 seals in a Master Evidence Bundle.</div>
+  </section>
+
+  <section class="card">
     <h2 style="margin-top:0">Run the Same Check in Continuous Integration (GitHub Actions)</h2>
     <p style="font-size:15px;color:var(--mute);margin:0 0 10px">Engineering teams can gate every code change or cleanroom batch spreadsheet using the offline Python command-line tool:</p>
     <pre id="ciYaml">name: NeuroForge Safety Gate
@@ -167,6 +177,53 @@ jobs:
   };
 
   document.getElementById('btnVerifyCustom').onclick = verifyNow;
+
+  var bndBanner = document.getElementById('bndBanner');
+  async function checkBundleObj(obj) {
+    try {
+      var r = await fetch('/api/v1/exports/verify-bundle', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({bundle: obj})
+      });
+      var d = await r.json();
+      if (r.ok && d.verified) {
+        bndBanner.className = 'banner ok';
+        bndBanner.innerHTML = '<strong>6-SEAL BUNDLE VERIFIED</strong> &middot; All ' + d.seals_checked + ' embedded sub-document seals match master hash <code>' + (d.computed_bundle_sha256 || '').slice(0, 22) + '...</code>.';
+      } else {
+        bndBanner.className = 'banner bad';
+        bndBanner.textContent = 'BUNDLE MISMATCH DETECTED · Mismatched seals: ' + ((d.mismatched_seals || []).join(', ') || d.error || 'invalid');
+      }
+    } catch (e) {
+      bndBanner.className = 'banner';
+      bndBanner.textContent = 'Start gateway.py locally or open your cloud URL to verify a Master Evidence Bundle.';
+    }
+  }
+
+  document.getElementById('btnVerifyBundleDemo').onclick = async function() {
+    bndBanner.className = 'banner';
+    bndBanner.textContent = 'Generating live 6-seal bundle and verifying all hashes...';
+    try {
+      var r = await fetch('/api/v1/exports/evidence-bundle.json', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({company_query:'Neuralink'})});
+      var b = await r.json();
+      await checkBundleObj(b);
+    } catch (e) {
+      bndBanner.textContent = 'Start gateway.py locally to run live bundle verification.';
+    }
+  };
+
+  document.getElementById('bndFile').onchange = function(ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function() {
+      try { checkBundleObj(JSON.parse(String(rd.result || ''))); } catch (e) {
+        bndBanner.className = 'banner bad';
+        bndBanner.textContent = 'Uploaded file is not valid JSON.';
+      }
+    };
+    rd.readAsText(f);
+  };
 })();
 </script>
 </body>
