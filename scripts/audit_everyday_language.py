@@ -60,7 +60,7 @@ def audit_all() -> Dict[str, object]:
     targets.extend(sorted((ROOT / "content").rglob("*.md")))
     targets.extend(sorted(ROOT.glob("apps/*/landing.html")))
     targets.extend(sorted(ROOT.glob("products/*/landing.html")))
-    for sub in ("lean", "research", "papers", "decks", "course"):
+    for sub in ("lean", "research", "papers", "decks", "course", "trends"):
         for p in sorted((ROOT / "docs" / sub).glob("*.html")):
             if p.name != "index.html":
                 targets.append(p)

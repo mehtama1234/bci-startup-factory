@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trend 3A: Ultra-Low-Power Brain Chips Under the 2 °C Heating Limit — 10-Slide Keynote Deck</title>
+<meta name="description" content="Plain-language 10-slide keynote deck on ISO 14708-3 2 degree Celsius cranial heating limits, 10 to 40 mW neural ASIC budgets, thermal noise floors, and on-chip spike compression.">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper, #faf7f2); color: var(--ink, #1c1917); font-family: var(--font-read, Georgia, serif); line-height: 1.55; overflow-x: hidden; }
+  header.bar { background: var(--bar, #1c1917); color: var(--on-bar, #faf7f2); padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  header.bar a { color: var(--on-bar, #faf7f2); text-decoration: none; font-family: var(--font-ui, system-ui, sans-serif); font-size: 13px; padding: 7px 11px; border: 1px solid var(--bar-line, #44403c); border-radius: 6px; min-height: 40px; display: inline-flex; align-items: center; }
+  .progress-track { height: 4px; background: var(--line, #e7e0d6); width: 100%; }
+  .progress-fill { height: 4px; background: var(--rust, #b45309); width: 10%; transition: width .2s ease; }
+  main { max-width: 1020px; margin: 0 auto; padding: 22px 16px 64px; }
+  .deck-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; font-family: var(--font-ui, system-ui, sans-serif); }
+  .deck-controls button { min-height: 44px; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--espresso, #1c1917); background: var(--espresso, #1c1917); color: #faf7f2; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .deck-controls button.ghost { background: transparent; color: var(--espresso, #1c1917); }
+  .deck-controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .slide { display: none; background: var(--card, #ffffff); border: 1px solid var(--line, #e7e0d6); border-radius: 14px; padding: clamp(20px, 3.5vw, 40px); box-shadow: 0 10px 30px rgba(28, 25, 23, 0.06); min-height: 470px; }
+  .slide.active { display: block; }
+  .kicker { font-family: var(--font-mono, monospace); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--rust, #b45309); font-weight: 700; }
+  h1, h2 { font-family: var(--font-display, Georgia, serif); color: var(--espresso, #1c1917); line-height: 1.18; margin: 8px 0 14px; }
+  h1 { font-size: clamp(26px, 3.8vw, 40px); }
+  h2 { font-size: clamp(22px, 3vw, 31px); }
+  .sub { font-size: 17px; color: var(--mute, #57534e); margin: 0 0 18px; max-width: 68ch; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-top: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+  .tile { background: var(--sand, #f3ede4); border: 1px solid var(--line, #e7e0d6); border-radius: 10px; padding: 14px 16px; font-family: var(--font-ui, system-ui, sans-serif); font-size: 14px; color: var(--ink, #1c1917); }
+  .tile b { display: block; font-size: 16px; color: var(--espresso, #1c1917); margin-bottom: 4px; }
+  .tile.accent { border-left: 4px solid #b45309; }
+  .tile.teal { border-left: 4px solid #1e6b5c; }
+  .big-num { font-size: 30px; font-weight: 800; color: var(--rust, #b45309); line-height: 1.1; margin-bottom: 4px; font-family: var(--font-ui, system-ui, sans-serif); }
+  .big-num.teal { color: #1e6b5c; }
+  .slide svg { width: 100%; height: auto; display: block; margin-top: 12px; }
+  table.cmp { width: 100%; border-collapse: collapse; margin-top: 14px; font-family: var(--font-ui, system-ui, sans-serif); font-size: 13.5px; }
+  table.cmp th, table.cmp td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line, #e7e0d6); vertical-align: top; }
+  table.cmp th { background: var(--sand, #f3ede4); color: var(--espresso, #1c1917); font-weight: 700; }
+  .table-wrap { overflow-x: auto; }
+  .dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; justify-content: center; }
+  .dots button { min-width: 36px; min-height: 36px; border-radius: 6px; border: 1px solid var(--line, #e7e0d6); background: var(--card, #ffffff); color: var(--espresso, #1c1917); font-family: var(--font-mono, monospace); font-size: 12px; cursor: pointer; }
+  .dots button.active { background: var(--rust, #b45309); color: #ffffff; border-color: var(--rust, #b45309); font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>Trend 3A</strong> &middot; Brain Chips Under the 2 °C Heating Limit (10 Slides)</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="index.html">Trends Hub</a>
+    <a href="../BCI_ENTERPRISE_LAUNCHPAD.html">Enterprise Launchpad</a>
+    <a href="../MODULAR_ARCHITECTURE_WHITEPAPER.html">Architecture Whitepaper</a>
+  </nav>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+
+<main>
+  <div class="deck-controls">
+    <div id="slideCounter" style="font-weight:700">Slide 1 of 10</div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="ghost" id="btnPrev">&larr; Previous</button>
+      <button type="button" id="btnNext">Next &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Slide 1 -->
+  <section class="slide active" data-slide="1">
+    <div class="kicker">TREND 3A &middot; SLIDE 1 &middot; THE CORE LIMIT</div>
+    <h1>Brain Chips Must Run on Hearing-Aid Power to Stay Below the 2 °C Fever Line</h1>
+    <p class="sub">Removing scalp cables prevents skin infections, but sealing an active microchip inside the human skull creates an unforgiving thermal wall: warm the cortex by more than 2 °C and you injure the cells you need to hear.</p>
+    <div class="grid-3">
+      <div class="tile"><div class="big-num">2.0 °C</div><b>ISO 14708-3 Ceiling</b>Maximum allowed outer surface warming above 37 °C normal body temperature.</div>
+      <div class="tile"><div class="big-num teal">10–40 mW</div><b>Total Skull Power Budget</b>Less than 1% of a smartphone chip's heat—roughly one tiny dim LED.</div>
+      <div class="tile"><div class="big-num">300+ Mbps</div><b>Raw 1,024-Channel Flood</b>Streaming every 30 kHz waveform wirelessly blows past the heat ceiling.</div>
+    </div>
+  </section>
+
+  <!-- Slide 2 -->
+  <section class="slide" data-slide="2">
+    <div class="kicker">TREND 3A &middot; SLIDE 2 &middot; THE HUMAN PROBLEM</div>
+    <h2>Why Tethered Wires Had to Go—and What Replaced Them</h2>
+    <p class="sub">A patient with severe paralysis needs 12 to 16 hours of reliable daily cursor and speech control at home, with zero open wounds on the head.</p>
+    <div class="grid-2">
+      <div class="tile accent"><b>Tethered Lab Plugs (Old Way)</b>Metal pedestals poking through the scalp let big wall-powered amplifiers sit outside the head, but carry a 10%–20% long-term skin infection rate and require daily caregiver cleaning.</div>
+      <div class="tile teal"><b>Fully Implanted Wireless Chips (New Way)</b>Closing the skin eliminates the infection path, but traps every milliwatt of amplifier, converter, and radio heat inside a sealed bony skull with no fan and no airflow.</div>
+    </div>
+  </section>
+
+  <!-- Slide 3 -->
+  <section class="slide" data-slide="3">
+    <div class="kicker">TREND 3A &middot; SLIDE 3 &middot; PHYSICAL CUTAWAY</div>
+    <h2>Where Heat Goes Inside the Human Skull</h2>
+    <p class="sub">Thermal studies in <em>IEEE TNSRE</em> and <em>Journal of Neural Engineering</em> show how quickly a coin-sized cranial implant reaches the 39 °C cortical limit if power exceeds 40 mW.</p>
+    <svg viewBox="0 0 880 310" role="img" aria-label="Cross-section cutaway of scalp, skull bone, coin-sized neural implant, cerebrospinal fluid, and cortex showing 37 C normal temperature and 39 C ISO 14708-3 limit">
+      <rect x="0" y="0" width="880" height="310" rx="10" fill="#fbf8f3"/>
+      <!-- Scalp -->
+      <rect x="30" y="24" width="520" height="36" rx="6" fill="#e7d5c0" stroke="#a89078" stroke-width="1.5"/>
+      <text x="50" y="47" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#2a1f19">Scalp &amp; Skin (Max safe temp: 41 °C during wireless charging)</text>
+      <!-- Skull bone -->
+      <rect x="30" y="64" width="160" height="58" rx="4" fill="#efe7da" stroke="#b9a98f" stroke-width="1.5"/>
+      <rect x="390" y="64" width="160" height="58" rx="4" fill="#efe7da" stroke="#b9a98f" stroke-width="1.5"/>
+      <text x="110" y="98" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#54493f">Skull Bone</text>
+      <text x="470" y="98" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#54493f">Skull Bone</text>
+      <!-- Implant Coin -->
+      <rect x="196" y="62" width="188" height="62" rx="8" fill="#1c1917" stroke="#b45309" stroke-width="2.5"/>
+      <text x="290" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#faf7f2">Cranial ASIC Coin (23 mm)</text>
+      <text x="290" y="108" text-anchor="middle" font-family="monospace" font-size="12" fill="#f6c177">Budget: 10–40 mW total</text>
+      <!-- CSF layer -->
+      <rect x="30" y="128" width="520" height="28" rx="4" fill="#dbeafe" stroke="#60a5fa" stroke-width="1"/>
+      <text x="50" y="147" font-family="system-ui,sans-serif" font-size="12.5" fill="#1e3a8a">Cerebrospinal Fluid (CSF) &amp; Dura — thin thermal cushion</text>
+      <!-- Cortex -->
+      <rect x="30" y="162" width="520" height="122" rx="10" fill="#f6e9dc" stroke="#b45309" stroke-width="1.5"/>
+      <text x="50" y="188" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#2a1f19">Cerebral Cortex (Normal: 37.0 °C | Hard Limit: 39.0 °C)</text>
+      <!-- Electrodes -->
+      <line x1="250" y1="124" x2="250" y2="236" stroke="#1e6b5c" stroke-width="2.5"/>
+      <line x1="276" y1="124" x2="276" y2="246" stroke="#1e6b5c" stroke-width="2.5"/>
+      <line x1="304" y1="124" x2="304" y2="242" stroke="#1e6b5c" stroke-width="2.5"/>
+      <line x1="330" y1="124" x2="330" y2="232" stroke="#1e6b5c" stroke-width="2.5"/>
+      <circle cx="250" cy="238" r="4" fill="#1e6b5c"/>
+      <circle cx="276" cy="248" r="4" fill="#1e6b5c"/>
+      <circle cx="304" cy="244" r="4" fill="#1e6b5c"/>
+      <circle cx="330" cy="234" r="4" fill="#1e6b5c"/>
+      <text x="290" y="272" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#1e6b5c">Microelectrodes listening to 50–150 µV spikes</text>
+      <!-- Heat arrows -->
+      <path d="M215 124 L215 170" stroke="#b45309" stroke-width="2.5" stroke-dasharray="4 3"/>
+      <polygon points="215,176 210,166 220,166" fill="#b45309"/>
+      <path d="M365 124 L365 170" stroke="#b45309" stroke-width="2.5" stroke-dasharray="4 3"/>
+      <polygon points="365,176 360,166 370,166" fill="#b45309"/>
+      <!-- Right side callout box -->
+      <rect x="575" y="24" width="280" height="260" rx="10" fill="#ffffff" stroke="#dccfba" stroke-width="1.5"/>
+      <text x="595" y="54" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#1c1917">Where Every Milliwatt Goes</text>
+      <text x="595" y="84" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1e6b5c">1. Front-End Amplifiers</text>
+      <text x="595" y="103" font-family="system-ui,sans-serif" font-size="12.5" fill="#57534e">0.5–30 µW/ch to beat 2–3 µV noise</text>
+      <text x="595" y="135" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1e6b5c">2. Digital Converters &amp; Compression</text>
+      <text x="595" y="154" font-family="system-ui,sans-serif" font-size="12.5" fill="#57534e">1–8 mW to detect spikes on-chip</text>
+      <text x="595" y="186" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#b45309">3. Wireless Radio (Biggest Danger)</text>
+      <text x="595" y="205" font-family="system-ui,sans-serif" font-size="12.5" fill="#57534e">300 Mbps raw = 30–90 mW (FAIL)</text>
+      <text x="595" y="224" font-family="system-ui,sans-serif" font-size="12.5" fill="#1e6b5c">1 Mbps spikes = 2–6 mW (PASS)</text>
+      <text x="595" y="256" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#b45309">4. Charging Coil Waste Heat</text>
+      <text x="595" y="274" font-family="system-ui,sans-serif" font-size="12" fill="#57534e">40%–70% lost as scalp warmth</text>
+    </svg>
+  </section>
+
+  <!-- Slide 4 -->
+  <section class="slide" data-slide="4">
+    <div class="kicker">TREND 3A &middot; SLIDE 4 &middot; TWO PHYSICS WALLS</div>
+    <h2>Why You Cannot Just Turn Down the Power Dial</h2>
+    <p class="sub">Shrinking electrical current blindly makes the chip deaf to neurons, while transmitting raw data makes the radio overheat the skull.</p>
+    <div class="grid-2">
+      <div class="tile">
+        <b>Physics Wall 1: The 2–3 µV Thermal Noise Floor</b>
+        Warm salt water and tiny electrodes create random electrical hiss (Johnson-Nyquist noise) around 2–5 µV RMS. To hear 50–150 µV neuron spikes cleanly, transistor physics forces a steep trade-off: cutting amplifier noise in half requires 4x more electrical current.
+      </div>
+      <div class="tile">
+        <b>Physics Wall 2: The 300 Mbps Radio Energy Trap</b>
+        Sampling 1,024 channels at 30 kHz and 12 bits creates 368 Mbps of raw waveforms. Even an efficient 150 picojoule-per-bit medical radio burns 55 mW just to push those bits across the scalp—breaking ISO 14708-3 before amplifiers even power on.
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 5 -->
+  <section class="slide" data-slide="5">
+    <div class="kicker">TREND 3A &middot; SLIDE 5 &middot; FOUR COMPETING ARCHITECTURES</div>
+    <h2>How Leading Labs and Startups Stay Cool</h2>
+    <div class="grid-2">
+      <div class="tile"><b>1. Wired Research ASICs (Intan RHD2164)</b>2.4 µV RMS noise at ~33 µW/channel. Ideal for benchtop science, but raw 20–30 kHz streaming cannot scale wirelessly to 1,024 channels inside the skull.</div>
+      <div class="tile accent"><b>2. Cranial Spike Detection (Neuralink N1)</b>PRIME Study (NCT06429735). Detects spikes on-chip inside a 23 mm skull coin and streams ~1 Mbps over Bluetooth Low Energy—cutting radio traffic by over 100x.</div>
+      <div class="tile teal"><b>3. Sub-µW Compression (Stanford, Columbia, EPFL, U. Michigan)</b>IEEE ISSCC / JSSC chips drawing 0.5–1.5 µW/ch. Binned spike counts and 300–1,000 Hz spiking-band power cut data 100x–1,000x with &lt;1% decoding loss.</div>
+      <div class="tile"><b>4. Split Chest Pack (Paradromics Connexus)</b>Keeps a passive or ultra-low-power array on the brain and tunnels a shielded lead to a chest transceiver—moving radio and battery heat away from the cortex.</div>
+    </div>
+  </section>
+
+  <!-- Slide 6 -->
+  <section class="slide" data-slide="6">
+    <div class="kicker">TREND 3A &middot; SLIDE 6 &middot; QUANTITATIVE COMPARISON</div>
+    <h2>Total 1,024-Channel Cranial Power vs. the 40 mW Safety Ceiling</h2>
+    <p class="sub">Moving signal compression onto the silicon chip is the difference between failing FDA thermal review and running cool all day.</p>
+    <svg viewBox="0 0 880 280" role="img" aria-label="Horizontal bar chart comparing total 1,024-channel cranial power across raw streaming, on-chip spike detection, spiking-band power, and sub-microwatt binned compression against the 40 mW thermal limit">
+      <rect x="0" y="0" width="880" height="280" rx="10" fill="#fbf8f3"/>
+      <!-- 40 mW limit line: scale 0 to 100 mW -> x=250 to x=830 (5.8 px per mW). 40 mW = 250 + 232 = 482 -->
+      <line x1="482" y1="26" x2="482" y2="236" stroke="#b45309" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <text x="488" y="40" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#b45309">~40 mW Skull 2 °C Limit</text>
+
+      <!-- Bar 1: Raw 30 kHz wireless streaming (~90 mW) -->
+      <text x="24" y="84" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#1c1917">Raw 30 kHz Wireless</text>
+      <text x="24" y="101" font-family="system-ui,sans-serif" font-size="11.5" fill="#57534e">300+ Mbps (Amps + UWB Radio)</text>
+      <rect x="250" y="68" width="522" height="32" rx="5" fill="#b45309"/>
+      <text x="780" y="89" font-family="monospace" font-size="13" font-weight="700" fill="#b45309">~90 mW</text>
+
+      <!-- Bar 2: Cranial On-Chip Spike Detection (~28 mW) -->
+      <text x="24" y="138" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#1c1917">On-Chip Spike Detection</text>
+      <text x="24" y="155" font-family="system-ui,sans-serif" font-size="11.5" fill="#57534e">~1 Mbps BLE (e.g., N1 class)</text>
+      <rect x="250" y="122" width="162" height="32" rx="5" fill="#1c1917"/>
+      <text x="422" y="143" font-family="monospace" font-size="13" font-weight="700" fill="#1c1917">~28 mW</text>
+
+      <!-- Bar 3: Spiking-Band Power 300-1000 Hz (~9 mW) -->
+      <text x="24" y="192" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#1c1917">Spiking-Band Power</text>
+      <text x="24" y="209" font-family="system-ui,sans-serif" font-size="11.5" fill="#57534e">2 kHz band energy (U. Michigan)</text>
+      <rect x="250" y="176" width="52" height="32" rx="5" fill="#1e6b5c"/>
+      <text x="312" y="197" font-family="monospace" font-size="13" font-weight="700" fill="#1e6b5c">~9 mW</text>
+
+      <!-- Bar 4: Sub-uW Binned Compression (~4 mW) -->
+      <text x="24" y="244" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#1c1917">Sub-µW Binned Counts</text>
+      <text x="24" y="261" font-family="system-ui,sans-serif" font-size="11.5" fill="#57534e">&lt;200 kbps (ISSCC / Nat. Biomed. Eng.)</text>
+      <rect x="250" y="228" width="24" height="32" rx="5" fill="#1e6b5c"/>
+      <text x="284" y="249" font-family="monospace" font-size="13" font-weight="700" fill="#1e6b5c">~4 mW</text>
+    </svg>
+  </section>
+
+  <!-- Slide 7 -->
+  <section class="slide" data-slide="7">
+    <div class="kicker">TREND 3A &middot; SLIDE 7 &middot; PUBLISHED EVIDENCE</div>
+    <h2>What Peer-Reviewed Trials and Chip Papers Prove</h2>
+    <div class="table-wrap">
+      <table class="cmp">
+        <thead>
+          <tr><th>Approach</th><th>Published Source / Trial</th><th>Power &amp; Data Rate</th><th>Main Trade-Off</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Wired Research ASIC</b></td><td>Intan RHD2164 datasheet &amp; lab benchmarks</td><td>~33 µW/ch; raw 20–30 kHz</td><td>Cannot go wireless at 1,024 ch</td></tr>
+          <tr><td><b>On-Chip Spike Snippets</b></td><td>Neuralink N1 (JMIR 2019; PRIME NCT06429735)</td><td>~20–40 mW total; ~1 Mbps BLE</td><td>Fixed thresholds face electrode drift</td></tr>
+          <tr><td><b>Binned Spike Compression</b></td><td>Even-Chen et al., <em>Nat. Biomed. Eng.</em> 2020; IEEE ISSCC</td><td>0.5–1.5 µW/ch; &lt;200 kbps</td><td>Harder to inspect raw waveform faults</td></tr>
+          <tr><td><b>Split Chest Transceiver</b></td><td>Paradromics Connexus (FDA IDE)</td><td>Moves radio heat out of skull</td><td>Requires neck lead tunneling surgery</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Slide 8 -->
+  <section class="slide" data-slide="8">
+    <div class="kicker">TREND 3A &middot; SLIDE 8 &middot; WHAT STILL BREAKS</div>
+    <h2>Two Hidden Failure Modes That Still Stall Commercial Implants</h2>
+    <p class="sub">Passing a 10-minute bench power test is easy. Surviving 5 years of daily home charging and shifting brain tissue is where devices stumble.</p>
+    <div class="grid-2">
+      <div class="tile accent">
+        <b>1. Wireless Charging Is Hotter Than Recording</b>
+        Inductive charging coils across the scalp lose 40% to 70% of their magnetic energy as heat. Slow charging keeps the scalp below 41 °C and the cortex below 39 °C, but frustrates patients who want quick top-ups.
+      </div>
+      <div class="tile accent">
+        <b>2. Rigid On-Chip Thresholds Go Blind Over Time</b>
+        As microelectrodes shift by tens of micrometers and scar tissue builds up, neuron spike heights shrink. If the chip cannot adapt its detection threshold automatically, cursor and speech accuracy slowly fade.
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 9 -->
+  <section class="slide" data-slide="9">
+    <div class="kicker">TREND 3A &middot; SLIDE 9 &middot; COMMERCIAL OPPORTUNITY</div>
+    <h2>Who Pays and What a Winning Product Must Prove</h2>
+    <p class="sub">Hospital neurosurgery teams and payers (Medicare and private insurers) only adopt implants that run safely at home without a field engineer on call.</p>
+    <div class="grid-3">
+      <div class="tile teal"><b>&lt;1.5 °C Peak Rise</b>Proven thermal safety during both full-channel recording and daily inductive charging.</div>
+      <div class="tile teal"><b>12+ Hours Daily Runtime</b>Full waking-day battery life without overheating the scalp during recharge.</div>
+      <div class="tile teal"><b>Adaptive Compression IP</b>Auto-tracking thresholds plus on-demand short raw waveform clips for remote clinic checks.</div>
+    </div>
+  </section>
+
+  <!-- Slide 10 -->
+  <section class="slide" data-slide="10">
+    <div class="kicker">TREND 3A &middot; SLIDE 10 &middot; KEY TAKEAWAYS</div>
+    <h2>Plain-Language Summary &amp; Next Steps</h2>
+    <div class="grid-2">
+      <div class="tile"><b>The Aha Insight</b>Inside the skull, radio energy—not just amplifier power—is the real thermal wall. Compressing neural data 100x to 1,000x right on the silicon chip is mandatory for wireless 1,000+ channel brain implants.</div>
+      <div class="tile"><b>Where Startups Win</b>Ultra-low-power mixed-signal neural ASICs (&lt;1 µW/ch), high-efficiency wireless charging coils, and drift-tolerant on-chip spike compressors power every cranial BCI heading into FDA trials.</div>
+    </div>
+    <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;font-family:var(--font-ui,system-ui,sans-serif)">
+      <a href="3b-ten-year-encapsulation-and-scar-tissue-deck.html" style="padding:10px 16px;background:#1c1917;color:#faf7f2;text-decoration:none;border-radius:6px;font-weight:700">Next: Trend 3B Deck (10-Year Packaging) &rarr;</a>
+      <a href="index.html" style="padding:10px 16px;background:#b45309;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:700">Back to Trends Hub &rarr;</a>
+    </div>
+  </section>
+
+  <div class="dots" id="slideDots" aria-label="Jump to slide"></div>
+</main>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter = document.getElementById('slideCounter');
+  var progFill = document.getElementById('progFill');
+  var btnPrev = document.getElementById('btnPrev');
+  var btnNext = document.getElementById('btnNext');
+  var dotsBox = document.getElementById('slideDots');
+  var idx = 0;
+
+  slides.forEach(function(_, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = String(i + 1);
+    b.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+    b.addEventListener('click', function(){ show(i); });
+    dotsBox.appendChild(b);
+  });
+
+  function show(n) {
+    idx = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function(s, i){ s.classList.toggle('active', i === idx); });
+    var dotBtns = dotsBox.querySelectorAll('button');
+    dotBtns.forEach(function(d, i){ d.classList.toggle('active', i === idx); });
+    counter.textContent = 'Slide ' + (idx + 1) + ' of ' + slides.length;
+    progFill.style.width = (((idx + 1) / slides.length) * 100) + '%';
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === slides.length - 1;
+  }
+
+  btnPrev.addEventListener('click', function(){ show(idx - 1); });
+  btnNext.addEventListener('click', function(){ show(idx + 1); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') show(idx + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(idx - 1);
+  });
+  show(0);
+})();
+</script>
+</body>
+</html>

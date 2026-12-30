@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trend 4A: Self-Updating Brain Decoders That Handle Overnight Drift — 10-Slide Keynote Deck</title>
+<meta name="description" content="Plain-language 10-slide keynote deck explaining why implanted brain decoders break overnight and how manifold alignment, LLM self-recalibration, and neural foundation models keep home speech BCIs accurate.">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper, #faf7f2); color: var(--ink, #1c1917); font-family: var(--font-read, Georgia, serif); line-height: 1.55; overflow-x: hidden; }
+  header.bar { background: var(--bar, #1c1917); color: var(--on-bar, #faf7f2); padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  header.bar a { color: var(--on-bar, #faf7f2); text-decoration: none; font-family: var(--font-ui, system-ui, sans-serif); font-size: 13px; padding: 7px 11px; border: 1px solid var(--bar-line, #44403c); border-radius: 6px; min-height: 40px; display: inline-flex; align-items: center; }
+  .progress-track { height: 4px; background: var(--line, #e7e0d6); width: 100%; }
+  .progress-fill { height: 4px; background: var(--rust, #b45309); width: 10%; transition: width .2s ease; }
+  main { max-width: 1020px; margin: 0 auto; padding: 22px 16px 64px; }
+  .deck-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; font-family: var(--font-ui, system-ui, sans-serif); }
+  .deck-controls button { min-height: 44px; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--espresso, #1c1917); background: var(--espresso, #1c1917); color: #faf7f2; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .deck-controls button.ghost { background: transparent; color: var(--espresso, #1c1917); }
+  .deck-controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .slide { display: none; background: var(--card, #ffffff); border: 1px solid var(--line, #e7e0d6); border-radius: 14px; padding: clamp(20px, 3.5vw, 40px); box-shadow: 0 10px 30px rgba(28, 25, 23, 0.06); min-height: 460px; }
+  .slide.active { display: block; }
+  .kicker { font-family: var(--font-mono, monospace); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--rust, #b45309); font-weight: 700; }
+  h1, h2 { font-family: var(--font-display, Georgia, serif); color: var(--espresso, #1c1917); line-height: 1.18; margin: 8px 0 14px; }
+  h1 { font-size: clamp(26px, 4vw, 40px); }
+  h2 { font-size: clamp(22px, 3vw, 31px); }
+  .sub { font-size: 17px; color: var(--mute, #57534e); margin: 0 0 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-top: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+  .tile { background: var(--sand, #f3ede4); border: 1px solid var(--line, #e7e0d6); border-radius: 10px; padding: 14px 16px; font-family: var(--font-ui, system-ui, sans-serif); font-size: 14px; }
+  .tile b { display: block; font-size: 16px; color: var(--espresso, #1c1917); margin-bottom: 4px; }
+  .big-num { font-size: 32px; font-weight: 800; color: var(--rust, #b45309); line-height: 1.1; margin-bottom: 4px; }
+  .big-num.teal { color: #1e6b5c; }
+  .slide svg { width: 100%; height: auto; display: block; margin-top: 12px; }
+  .tbl-wrap { overflow-x: auto; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; font-family: var(--font-ui, system-ui, sans-serif); font-size: 13.5px; }
+  th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line, #e7e0d6); }
+  th { background: var(--sand, #f3ede4); color: var(--espresso, #1c1917); font-weight: 700; }
+  .dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; justify-content: center; }
+  .dots button { min-width: 36px; min-height: 36px; border-radius: 6px; border: 1px solid var(--line, #e7e0d6); background: var(--card, #ffffff); color: var(--espresso, #1c1917); font-family: var(--font-mono, monospace); font-size: 12px; cursor: pointer; }
+  .dots button.active { background: var(--rust, #b45309); color: #ffffff; border-color: var(--rust, #b45309); font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>Trend 4A</strong> &middot; Self-Updating Brain Decoders (10 Slides)</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="index.html">Trends Hub</a>
+    <a href="../BCI_ENTERPRISE_LAUNCHPAD.html">Enterprise Launchpad</a>
+    <a href="../MODULAR_ARCHITECTURE_WHITEPAPER.html">Architecture Whitepaper</a>
+  </nav>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+
+<main>
+  <div class="deck-controls">
+    <div id="slideCounter" style="font-weight:700">Slide 1 of 10</div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="ghost" id="btnPrev">&larr; Previous</button>
+      <button type="button" id="btnNext">Next &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Slide 1 -->
+  <section class="slide active" data-slide="1">
+    <div class="kicker">SLIDE 1 &middot; TREND 4A EXECUTIVE BRIEF</div>
+    <h1>Why Brain Decoders Break Overnight — and How Self-Updating Models Keep Them Working</h1>
+    <p class="sub">Today's leading speech implants reach 32 to 78 words per minute in the lab, yet a fixed model trained on Monday often garbles words by Wednesday morning. Solving 24-hour signal drift is the bridge from clinical demos to daily home use.</p>
+    <div class="grid-3">
+      <div class="tile"><div class="big-num">78 WPM</div><b>UCSF BRAVO Trial</b>Metzger et al. (<em>Nature</em>, 2023) decoded 1,024-word speech and facial avatars from a 253-contact ECoG grid.</div>
+      <div class="tile"><div class="big-num teal">97.5%</div><b>UC Davis 8.4-Month Accuracy</b>Card et al. (<em>NEJM</em>, 2024) held 2.5% word error on 125,000 words using quiet self-recalibration.</div>
+      <div class="tile"><div class="big-num">25 &mu;m</div><b>The Overnight Drift Scale</b>A shift narrower than a human hair moves a needle tip from one neuron to its neighbor.</div>
+    </div>
+  </section>
+
+  <!-- Slide 2 -->
+  <section class="slide" data-slide="2">
+    <div class="kicker">SLIDE 2 &middot; THE HUMAN PROBLEM</div>
+    <h2>The Morning Calibration Tax That Kills Home Adoption</h2>
+    <p class="sub">For a person with ALS or brainstem stroke, waiting 30 minutes for a technician to retune software before asking for water is unacceptable.</p>
+    <div class="grid-2">
+      <div class="tile"><b>What Happens on Day 1 (Lab)</b>Engineers collect 200 prompted sentences. Stanford's Willett et al. (<em>Nature</em>, 2023, NCT00912041) hit 62 words per minute on a 125,000-word vocabulary with Participant T12.</div>
+      <div class="tile"><b>What Happens on Day 2 (Home)</b>After one night of sleep, the same fixed decoder can drop from 95% accuracy below 50%. Caregivers are not PhD neuroscientists; without fast self-alignment, devices get abandoned.</div>
+    </div>
+  </section>
+
+  <!-- Slide 3 -->
+  <section class="slide" data-slide="3">
+    <div class="kicker">SLIDE 3 &middot; PHYSICAL &amp; BIOLOGICAL MECHANISM</div>
+    <h2>Why 24 Hours Changes What Every Electrode Hears</h2>
+    <p class="sub">Pulsing blood flow, posture shifts during sleep, microscopic scar wrapping, and overnight synaptic rescaling alter signals continuously.</p>
+    <svg viewBox="0 0 880 310" role="img" aria-label="Cutaway diagram showing a cortical microelectrode shifting 25 micrometers overnight from Neuron A to Neuron B while a gliosis layer raises impedance">
+      <rect x="0" y="0" width="880" height="310" rx="12" fill="#fbf8f3"/>
+      <!-- Left panel: Day 1 -->
+      <rect x="20" y="20" width="405" height="270" rx="10" fill="#ffffff" stroke="#e7e0d6" stroke-width="1.5"/>
+      <text x="40" y="46" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#1e6b5c">DAY 1 &middot; CLEAN ALIGNMENT (100 &mu;V SPIKE)</text>
+      <!-- Brain tissue -->
+      <rect x="35" y="76" width="375" height="198" rx="8" fill="#f3ede4"/>
+      <text x="48" y="96" font-family="system-ui,sans-serif" font-size="11.5" fill="#57534e">Living Cortical Tissue (pulses 100&ndash;500 &mu;m with heartbeat)</text>
+      <!-- Neuron A -->
+      <circle cx="170" cy="185" r="24" fill="#1e6b5c" fill-opacity="0.2" stroke="#1e6b5c" stroke-width="2"/>
+      <text x="170" y="182" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#1e6b5c">Neuron A</text>
+      <text x="170" y="196" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e6b5c">("ba" sound)</text>
+      <!-- Neuron B -->
+      <circle cx="290" cy="195" r="24" fill="#b45309" fill-opacity="0.16" stroke="#b45309" stroke-width="2"/>
+      <text x="290" y="192" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#b45309">Neuron B</text>
+      <text x="290" y="206" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#b45309">("ta" sound)</text>
+      <!-- Electrode shank Day 1 -->
+      <polygon points="186,62 198,62 194,172 190,172" fill="#1c1917"/>
+      <circle cx="192" cy="172" r="5" fill="#1e6b5c"/>
+      <text x="208" y="128" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#1c1917">Electrode Tip</text>
+      <text x="208" y="143" font-family="system-ui,sans-serif" font-size="11" fill="#57534e">Impedance: ~100 k&Omega;</text>
+      <!-- Listening radius -->
+      <circle cx="192" cy="172" r="42" fill="none" stroke="#1e6b5c" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+      <!-- Right panel: Day 2+ -->
+      <rect x="455" y="20" width="405" height="270" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+      <text x="475" y="46" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#b45309">DAY 2+ &middot; 25 &mu;m SHIFT + SCAR SHEATH (15 &mu;V)</text>
+      <rect x="470" y="76" width="375" height="198" rx="8" fill="#f3ede4"/>
+      <text x="483" y="96" font-family="system-ui,sans-serif" font-size="11.5" fill="#57534e">Sleep Posture Shift + Microglia Wrapping + Synaptic Drift</text>
+      <!-- Neuron A left behind -->
+      <circle cx="570" cy="185" r="24" fill="#1e6b5c" fill-opacity="0.12" stroke="#1e6b5c" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <text x="570" y="182" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#57534e">Neuron A</text>
+      <text x="570" y="196" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#57534e">(out of range)</text>
+      <!-- Neuron B now heard -->
+      <circle cx="715" cy="195" r="24" fill="#b45309" fill-opacity="0.25" stroke="#b45309" stroke-width="2.5"/>
+      <text x="715" y="192" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#b45309">Neuron B</text>
+      <text x="715" y="206" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#b45309">(now dominant)</text>
+      <!-- Gliosis sheath -->
+      <path d="M674,104 Q686,190 698,104" fill="#b45309" fill-opacity="0.18"/>
+      <!-- Shifted electrode shank -->
+      <polygon points="680,62 692,62 688,176 684,176" fill="#1c1917"/>
+      <circle cx="686" cy="176" r="5" fill="#b45309"/>
+      <circle cx="686" cy="176" r="42" fill="none" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <!-- Shift arrow -->
+      <line x1="608" y1="132" x2="672" y2="132" stroke="#b45309" stroke-width="2"/>
+      <polygon points="672,127 682,132 672,137" fill="#b45309"/>
+      <text x="640" y="124" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#b45309">25 &mu;m shift</text>
+      <text x="706" y="140" font-family="system-ui,sans-serif" font-size="11" fill="#57534e">Impedance &gt;1 M&Omega;</text>
+      <text x="706" y="154" font-family="system-ui,sans-serif" font-size="11" fill="#b45309">Gliosis layer</text>
+    </svg>
+  </section>
+
+  <!-- Slide 4 -->
+  <section class="slide" data-slide="4">
+    <div class="kicker">SLIDE 4 &middot; APPROACH 1: NEURAL MANIFOLD ALIGNMENT</div>
+    <h2>Rotating the Population Shape Back to Day 1</h2>
+    <p class="sub">Individual neurons come and go, but the shared rhythm across 100+ electrodes keeps the same geometric shape.</p>
+    <div class="grid-2">
+      <div class="tile"><b>The Key Discovery</b>Gallego et al. (<em>Nature Neuroscience</em>, 2020) and Degenhart et al. (<em>Nature Biomedical Engineering</em>, 2020) proved that low-dimensional population patterns stay stable for months even when single-electrode signals drift.</div>
+      <div class="tile"><b>How Procrustes &amp; CCA Fix Drift</b>Instead of retraining from scratch, the decoder projects today's 100+ channels into a 15-dimensional cloud and mathematically rotates it back onto Day 1's reference cloud in 2 to 5 minutes with minimal prompts.</div>
+    </div>
+  </section>
+
+  <!-- Slide 5 -->
+  <section class="slide" data-slide="5">
+    <div class="kicker">SLIDE 5 &middot; APPROACH 2 &amp; 3: SELF-RECALIBRATION &amp; FOUNDATION MODELS</div>
+    <h2>Quiet Background Learning Without Asking for Prompts</h2>
+    <div class="grid-2">
+      <div class="tile"><b>LLM-Guided Self-Recalibration</b>Used in UC Davis's <em>NEJM</em> 2024 trial: as the patient speaks freely, a built-in language model corrects likely syllable mistakes using sentence context, then quietly updates neural weights using those corrected sentences overnight.</div>
+      <div class="tile"><b>Neural Foundation Models (POYO, LaBraM, CBraMod)</b>Pre-trained on thousands of hours of neural recordings across people and sessions (<em>NeurIPS</em> 2023, <em>ICLR</em> 2024 &amp; 2025). Millions of core weights stay frozen; only a tiny daily session adapter updates in seconds.</div>
+    </div>
+  </section>
+
+  <!-- Slide 6 -->
+  <section class="slide" data-slide="6">
+    <div class="kicker">SLIDE 6 &middot; PUBLISHED BENCHMARKS &amp; DRIFT STABILITY</div>
+    <h2>Speed vs. Long-Term Stability Across Leading Clinical Trials</h2>
+    <svg viewBox="0 0 880 300" role="img" aria-label="Two-panel chart showing speech BCI word speeds across Stanford, UCSF, and UC Davis trials alongside 30-day accuracy curves for fixed vs self-updating decoders">
+      <rect x="0" y="0" width="880" height="300" rx="12" fill="#fbf8f3"/>
+      <!-- Left chart: Published WPM -->
+      <rect x="20" y="20" width="405" height="260" rx="10" fill="#ffffff" stroke="#e7e0d6"/>
+      <text x="38" y="46" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#1c1917">PUBLISHED SPEECH SPEED (WORDS / MIN)</text>
+      <!-- Bars -->
+      <text x="38" y="92" font-family="system-ui,sans-serif" font-size="12" fill="#44403c">UCSF Metzger (Nature 2023, 1k words)</text>
+      <rect x="38" y="100" width="320" height="22" rx="4" fill="#1e6b5c"/>
+      <text x="366" y="116" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#1e6b5c">78</text>
+
+      <text x="38" y="152" font-family="system-ui,sans-serif" font-size="12" fill="#44403c">Stanford Willett (Nature 2023, 125k words)</text>
+      <rect x="38" y="160" width="254" height="22" rx="4" fill="#b45309"/>
+      <text x="300" y="176" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#b45309">62</text>
+
+      <text x="38" y="212" font-family="system-ui,sans-serif" font-size="12" fill="#44403c">UC Davis Card (NEJM 2024, 97.5% acc.)</text>
+      <rect x="38" y="220" width="131" height="22" rx="4" fill="#1c1917"/>
+      <text x="177" y="236" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#1c1917">32</text>
+
+      <!-- Right chart: 30-day accuracy -->
+      <rect x="455" y="20" width="405" height="260" rx="10" fill="#ffffff" stroke="#e7e0d6"/>
+      <text x="473" y="46" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#1c1917">30-DAY ACCURACY WITHOUT MANUAL PROMPTS</text>
+      <!-- Axes -->
+      <line x1="505" y1="75" x2="505" y2="235" stroke="#a8a29e" stroke-width="1.5"/>
+      <line x1="505" y1="235" x2="835" y2="235" stroke="#a8a29e" stroke-width="1.5"/>
+      <text x="498" y="84" text-anchor="end" font-family="system-ui,sans-serif" font-size="10.5" fill="#57534e">100%</text>
+      <text x="498" y="158" text-anchor="end" font-family="system-ui,sans-serif" font-size="10.5" fill="#57534e">50%</text>
+      <text x="498" y="235" text-anchor="end" font-family="system-ui,sans-serif" font-size="10.5" fill="#57534e">0%</text>
+      <text x="505" y="253" font-family="system-ui,sans-serif" font-size="10.5" fill="#57534e">Day 1</text>
+      <text x="665" y="253" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#57534e">Day 15</text>
+      <text x="830" y="253" text-anchor="end" font-family="system-ui,sans-serif" font-size="10.5" fill="#57534e">Day 30</text>
+      <!-- Self-updating curve (teal) -->
+      <polyline points="505,86 565,90 630,92 700,89 770,91 830,88" fill="none" stroke="#1e6b5c" stroke-width="3"/>
+      <text x="720" y="79" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#1e6b5c">Self-Updating (~95%)</text>
+      <!-- Fixed decoder curve (rust) -->
+      <polyline points="505,86 545,128 595,162 665,188 745,202 830,212" fill="none" stroke="#b45309" stroke-width="3" stroke-dasharray="6 4"/>
+      <text x="685" y="180" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#b45309">Fixed Model (Drops &lt;45%)</text>
+    </svg>
+  </section>
+
+  <!-- Slide 7 -->
+  <section class="slide" data-slide="7">
+    <div class="kicker">SLIDE 7 &middot; HEAD-TO-HEAD COMPARISON</div>
+    <h2>Comparing the Four Ways Teams Fight Signal Drift</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Strategy</th><th>Daily Setup Time</th><th>Main Strength</th><th>Main Weakness</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Manifold Alignment</strong></td><td>2&ndash;5 minutes</td><td>Recovers geometry with little or no labeled text</td><td>Breaks if over half of electrodes go silent</td></tr>
+          <tr><td><strong>LLM Self-Recalibration</strong></td><td>0&ndash;2 minutes</td><td>Proven 97.5% accuracy over 8.4 months (<em>NEJM</em>)</td><td>Wrong guesses can poison overnight retraining</td></tr>
+          <tr><td><strong>Neural Foundation Models</strong></td><td>&lt;1 minute</td><td>Tiny session adapters avoid erasing core skills</td><td>High compute and battery draw on wearables</td></tr>
+          <tr><td><strong>Surface / Vascular Arrays</strong></td><td>Minimal weekly</td><td>Population averaging slows physical drift</td><td>Lower peak detail than single-neuron needles</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Slide 8 -->
+  <section class="slide" data-slide="8">
+    <div class="kicker">SLIDE 8 &middot; WHAT STILL BREAKS AT HOME</div>
+    <h2>Two Silent Traps: Catastrophic Forgetting &amp; Quiet Accuracy Drop</h2>
+    <div class="grid-2">
+      <div class="tile"><b>Trap 1: Catastrophic Forgetting</b>If a patient coughs, shifts in a hoist, or feels drowsy from medication, an aggressive online updater treats that noisy afternoon as truth — overwriting months of stable phoneme weights in minutes.</div>
+      <div class="tile"><b>Trap 2: Silent Accuracy Drop</b>A built-in language model can make errors sound grammatically smooth ("water" becomes "later"). If the decoder retrains on its own smooth mistakes, accuracy quietly collapses until the patient stops trusting it.</div>
+    </div>
+  </section>
+
+  <!-- Slide 9 -->
+  <section class="slide" data-slide="9">
+    <div class="kicker">SLIDE 9 &middot; COMMERCIAL OPPORTUNITY</div>
+    <h2>What Implant Makers and Hospital Payers Will Actually Buy</h2>
+    <p class="sub">Hardware teams (Neuralink, Paradromics, Precision Neuroscience, Synchron) cannot afford to send field engineers to every patient's living room.</p>
+    <div class="grid-3">
+      <div class="tile"><b>60-Second Morning Wake</b>Zero-prompt alignment from waking up to accurate first sentence in under one minute.</div>
+      <div class="tile"><b>50-Milliwatt Edge Chip</b>Runs compact adapter updates locally on a wearable puck without cloud latency or privacy leaks.</div>
+      <div class="tile"><b>Automatic Drift Freeze</b>Detects fatigue or impedance spikes, pauses weight updates, and reverts to the last proven checkpoint.</div>
+    </div>
+  </section>
+
+  <!-- Slide 10 -->
+  <section class="slide" data-slide="10">
+    <div class="kicker">SLIDE 10 &middot; KEY TAKEAWAY</div>
+    <h2>Stability at Home Beats Peak Speed in the Lab</h2>
+    <p class="sub">A 40-word-per-minute decoder that works reliably every morning for five years changes lives; an 80-word-per-minute decoder that breaks every Tuesday stays in a drawer.</p>
+    <div class="grid-2">
+      <div class="tile"><b>Next Step in Trend 4</b>Once a decoder updates itself overnight, how do you prove to the FDA that tomorrow's update is still safe? See <strong>Trend 4B: Automated FDA Safety Checks (PCCP)</strong>.</div>
+      <div class="tile"><b>Explore Related Resources</b>Jump back to the Trends Hub or test NeuroForge's safety verifiers across all 85 enterprise startups.</div>
+    </div>
+    <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;font-family:var(--font-ui,system-ui,sans-serif)">
+      <a href="4b-fda-pccp-safe-ai-updates-deck.html" style="padding:10px 16px;background:#b45309;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:700">Next Deck: Trend 4B (FDA PCCP) &rarr;</a>
+      <a href="index.html" style="padding:10px 16px;background:#1c1917;color:#faf7f2;text-decoration:none;border-radius:6px;font-weight:700">Back to Trends Hub</a>
+    </div>
+  </section>
+
+  <div class="dots" id="slideDots" aria-label="Jump to slide"></div>
+</main>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter = document.getElementById('slideCounter');
+  var progFill = document.getElementById('progFill');
+  var btnPrev = document.getElementById('btnPrev');
+  var btnNext = document.getElementById('btnNext');
+  var dotsBox = document.getElementById('slideDots');
+  var idx = 0;
+
+  slides.forEach(function(_, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = String(i + 1);
+    b.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+    b.addEventListener('click', function(){ show(i); });
+    dotsBox.appendChild(b);
+  });
+
+  function show(n) {
+    idx = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function(s, i){ s.classList.toggle('active', i === idx); });
+    var dotBtns = dotsBox.querySelectorAll('button');
+    dotBtns.forEach(function(d, i){ d.classList.toggle('active', i === idx); });
+    counter.textContent = 'Slide ' + (idx + 1) + ' of ' + slides.length;
+    progFill.style.width = (((idx + 1) / slides.length) * 100) + '%';
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === slides.length - 1;
+  }
+
+  btnPrev.addEventListener('click', function(){ show(idx - 1); });
+  btnNext.addEventListener('click', function(){ show(idx + 1); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') show(idx + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(idx - 1);
+  });
+  show(0);
+})();
+</script>
+</body>
+</html>
