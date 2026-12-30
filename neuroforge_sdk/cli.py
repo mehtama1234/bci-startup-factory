@@ -113,6 +113,12 @@ def main(argv: list[str] | None = None) -> int:
     p_proc.add_argument("--mode", choices=["local_airgapped", "hospital_vpc_docker", "managed_cloud"], default="hospital_vpc_docker")
     p_proc.add_argument("--seats", type=int, default=25, help="Number of clinical and quality team seats")
 
+    p_irb = sub.add_parser("irb-sheet", help="Generate a plain-language IRB patient consent safety fact sheet with live verifier receipts")
+    p_irb.add_argument("--modality", choices=["implanted_brain", "peripheral_nerve", "non_invasive"], default="implanted_brain")
+    p_irb.add_argument("--study", default="Home Speech & Cursor Control Study", help="Clinical study title")
+    p_irb.add_argument("--institution", default="Stanford Clinical Neuroscience IRB", help="Hospital or IRB name")
+    p_irb.add_argument("--pi", default="Dr. Elena Vance", help="Principal investigator name")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -208,6 +214,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if out["financial_viability"] == "VIABLE_POSITIVE_MARGIN" else 1
     if args.cmd == "procure":
         out = client.vendor_procurement_packet_local(args.hospital, args.mode, args.seats)
+        print(json.dumps(out, indent=2))
+        return 0 if out["all_passed"] else 1
+    if args.cmd == "irb-sheet":
+        out = client.irb_consent_sheet_local(args.modality, args.study, args.institution, args.pi)
         print(json.dumps(out, indent=2))
         return 0 if out["all_passed"] else 1
     if args.cmd == "search":

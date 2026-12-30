@@ -180,6 +180,19 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "neuroforge_irb_consent_sheet",
+        "description": "Generate a plain-language IRB patient consent safety fact sheet (6 everyday-word Q&A sections + live modality safety verifier receipts) sealed with a SHA-256 hash.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "modality": {"type": "string", "enum": ["implanted_brain", "peripheral_nerve", "non_invasive"], "default": "implanted_brain"},
+                "study_title": {"type": "string", "default": "Home Speech & Cursor Control Study"},
+                "institution_name": {"type": "string", "default": "Stanford Clinical Neuroscience IRB"},
+                "pi_name": {"type": "string", "default": "Dr. Elena Vance"},
+            },
+        },
+    },
 ]
 
 
@@ -279,6 +292,13 @@ def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                     hospital_name=str(args.get("hospital_name", "Mass General Brigham")),
                     deployment_mode=str(args.get("deployment_mode", "hospital_vpc_docker")),
                     seats=int(args.get("seats", 25)),
+                )
+            elif name == "neuroforge_irb_consent_sheet":
+                data = client.irb_consent_sheet_local(
+                    modality=str(args.get("modality", "implanted_brain")),
+                    study_title=str(args.get("study_title", "Home Speech & Cursor Control Study")),
+                    institution_name=str(args.get("institution_name", "Stanford Clinical Neuroscience IRB")),
+                    pi_name=str(args.get("pi_name", "Dr. Elena Vance")),
                 )
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}

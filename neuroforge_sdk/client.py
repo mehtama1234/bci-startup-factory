@@ -617,6 +617,7 @@ class NeuroForgeClient:
             {
                 "track": "FDA & Hospital Sign-Off",
                 "portals": [
+                    {"title": "IRB Patient Consent & Safety Fact Sheet", "url": "BCI_IRB_CONSENT_SHEET.html"},
                     {"title": "Hospital CFO & Payer Coverage Brief Builder", "url": "BCI_REIMBURSEMENT_BRIEF.html"},
                     {"title": "Hospital & MedTech Go-Live Policy Gate", "url": "BCI_RELEASE_GATE_POLICY.html"},
                     {"title": "FDA Pre-Sub & Hospital Dossier Builder", "url": "BCI_PRESUB_DOSSIER_BUILDER.html"},
@@ -642,11 +643,11 @@ class NeuroForgeClient:
                 "track": "IT, API & AI Agents",
                 "portals": [
                     {"title": "Hospital IT & Purchasing Vendor Packet", "url": "BCI_PROCUREMENT_PACKET.html"},
-                    {"title": "Enterprise 28-Portal Launchpad", "url": "BCI_ENTERPRISE_LAUNCHPAD.html"},
+                    {"title": "Enterprise 29-Portal Launchpad", "url": "BCI_ENTERPRISE_LAUNCHPAD.html"},
                     {"title": "85-Startup Fleet Launchpad", "url": "BCI_FLEET_LAUNCHPAD.html"},
                     {"title": "Team Workspaces, API Keys & Exports", "url": "BCI_WORKSPACE_PORTAL.html"},
                     {"title": "Developer API & OpenAPI 3.1 Docs", "url": "BCI_API_DOCS.html"},
-                    {"title": "AI Agent & MCP Workbench (16 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
+                    {"title": "AI Agent & MCP Workbench (17 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
                     {"title": "Live System Status & API Telemetry", "url": "BCI_SYSTEM_STATUS.html"},
                 ],
             },
@@ -655,7 +656,7 @@ class NeuroForgeClient:
         seal_obj = {
             "flagship_portals": portal_count,
             "sdk_verifiers": len(ALL_24_SLUGS),
-            "mcp_tools": 16,
+            "mcp_tools": 17,
             "built_startups": 85,
             "companies_mapped": 170,
             "tracks": tracks,
@@ -1012,6 +1013,90 @@ class NeuroForgeClient:
             "all_passed": passed == len(checks),
             "checks": checks,
             "packet_sha256": packet_sha256,
+        }
+
+    def irb_consent_sheet_local(
+        self,
+        modality: str = "implanted_brain",
+        study_title: str = "Home Speech & Cursor Control Study",
+        institution_name: str = "Stanford Clinical Neuroscience IRB",
+        pi_name: str = "Dr. Elena Vance",
+    ) -> Dict[str, Any]:
+        """Generate a plain-language IRB patient consent safety fact sheet backed by live modality verifiers."""
+        import hashlib
+
+        specs: Dict[str, Dict[str, Any]] = {
+            "implanted_brain": {
+                "label": "Implanted Brain Device (Surgery Required)",
+                "slugs": ["aged-lead-mri-guard", "orphan-escrow-vault", "caregiver-setup-check", "explant-failure-lab"],
+                "qa": [
+                    {"topic": "Where the device sits", "answer": "A small sensor sits on or inside the brain, wired to a sealed case under the skin."},
+                    {"topic": "MRI scan rules", "answer": "Before any future MRI scan, the hospital checks lead age, wire shape, and scanner heat limits so the tip stays below a 2.0 C rise."},
+                    {"topic": "Daily home care", "answer": "A family member or caregiver puts on the outer charger and checks the signal in under 10 minutes each morning."},
+                    {"topic": "Software updates", "answer": "Any speech or cursor decoder update is tested against strict accuracy limits and can be rolled back to the prior version in minutes."},
+                    {"topic": "If the company closes", "answer": "A dedicated escrow fund holds 5 years of replacement chargers, clinic programmer support, and offline firmware keys for enrolled patients."},
+                    {"topic": "Stopping or removal", "answer": "You may turn off the device at any time. Removal requires a planned hospital surgery reviewed with your neurosurgeon."},
+                ],
+            },
+            "peripheral_nerve": {
+                "label": "Implanted Nerve Stimulator (Neck or Body Surgery)",
+                "slugs": ["vagus-inflam-loop", "sleep-apnea-hgns", "orphan-escrow-vault"],
+                "qa": [
+                    {"topic": "Where the device sits", "answer": "A small cuff wraps around a nerve in the neck or chest and connects to a battery pack under the collarbone."},
+                    {"topic": "MRI scan rules", "answer": "Carry your device card to every imaging visit so the scanner uses approved low-power settings."},
+                    {"topic": "Daily home care", "answer": "Turn therapy on before sleep or let the automatic schedule run; recharge or check battery level weekly."},
+                    {"topic": "Software updates", "answer": "Clinicians adjust pulse strength in the office while watching heart rate, breathing, and voice comfort."},
+                    {"topic": "If the company closes", "answer": "Escrow reserves cover replacement handheld remotes and clinic programmer visits for enrolled patients."},
+                    {"topic": "Stopping or removal", "answer": "You can pause stimulation immediately with your handheld remote or ask your surgeon about removal."},
+                ],
+            },
+            "non_invasive": {
+                "label": "Non-Invasive Wearable Headband or Cap (No Surgery)",
+                "slugs": ["eareeg-sleep-bench", "home-tdcs-safety", "optical-helmet-snr"],
+                "qa": [
+                    {"topic": "Where the device sits", "answer": "Soft sensors rest outside the skin on the scalp, forehead, or outer ear with no surgery or cuts."},
+                    {"topic": "MRI scan rules", "answer": "Take the wearable off before entering an MRI room; nothing remains inside your body."},
+                    {"topic": "Daily home care", "answer": "Wipe sensors clean with a mild cloth and check skin comfort before each session."},
+                    {"topic": "Software updates", "answer": "App updates run automatically and keep stimulation current strictly below safe skin limits."},
+                    {"topic": "If the company closes", "answer": "No surgical follow-up is needed; you can stop using the wearable at any time."},
+                    {"topic": "Stopping or removal", "answer": "Lift the headband or ear sensor off immediately if you feel tingling, warmth, or discomfort."},
+                ],
+            },
+        }
+        m_key = modality if modality in specs else "implanted_brain"
+        meta = specs[m_key]
+        checks = []
+        passed = 0
+        for s in meta["slugs"]:
+            r = self.check_local(s)
+            ok = bool(r.get("passed"))
+            if ok:
+                passed += 1
+            checks.append({"slug": s, "verdict": r.get("verdict", "PASS" if ok else "HOLD"), "receipt_sha256": r.get("receipt_sha256", "")})
+
+        seal_obj = {
+            "modality": m_key,
+            "study_title": study_title.strip() or "Home Speech & Cursor Control Study",
+            "institution_name": institution_name.strip() or "Stanford Clinical Neuroscience IRB",
+            "pi_name": pi_name.strip() or "Dr. Elena Vance",
+            "qa_count": len(meta["qa"]),
+            "checks": checks,
+        }
+        sheet_sha256 = hashlib.sha256(json.dumps(seal_obj, sort_keys=True).encode("utf-8")).hexdigest()
+        return {
+            "ok": True,
+            "modality": m_key,
+            "modality_label": meta["label"],
+            "study_title": seal_obj["study_title"],
+            "institution_name": seal_obj["institution_name"],
+            "pi_name": seal_obj["pi_name"],
+            "reading_level": "Plain everyday words (Grade 8 target)",
+            "qa_sections": meta["qa"],
+            "verifiers_passed": passed,
+            "verifiers_total": len(checks),
+            "all_passed": passed == len(checks),
+            "checks": checks,
+            "consent_sheet_sha256": sheet_sha256,
         }
 
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:

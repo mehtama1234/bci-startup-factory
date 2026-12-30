@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge IRB Patient Consent &amp; Plain-Language Safety Fact Sheet</title>
+<meta name="description" content="Generate a plain-language hospital Ethics Board (IRB) patient safety fact sheet explaining placement, MRI rules, home care, escrow, and live verifier receipts.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow-sheet); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  label { display:block; font-family:var(--font-ui); font-size:13px; font-weight:700; color:var(--espresso); margin-bottom:4px; }
+  input, select { width:100%; max-width:100%; min-width:0; box-sizing:border-box; min-height:44px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+  button { min-height:44px; padding:9px 15px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:13.5px; font-weight:700; cursor:pointer; max-width:100%; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14.5px; margin:14px 0; word-break:break-word; }
+  .banner.ok { border-left-color:#1f6f43; }
+  .qa-item { border-top:1px solid var(--line); padding:10px 0; }
+  .qa-item h3 { font-family:var(--font-ui); font-size:15px; color:var(--espresso); margin:0 0 4px; }
+  .qa-item p { margin:0; font-size:15px; }
+  .tbl-wrap { overflow-x:auto; margin-top:14px; }
+  table { width:100%; border-collapse:collapse; font-family:var(--font-ui); font-size:13.5px; background:var(--card); border:1px solid var(--line); }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); word-break:break-word; }
+  th { background:var(--sand); color:var(--espresso); }
+  @media print { header.bar, .no-print { display:none !important; } body { background:#fff; } .card { box-shadow:none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; IRB Patient Consent Fact Sheet</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_TRIAL_READINESS_PLANNER.html">Trial Planner</a>
+    <a href="BCI_PROCUREMENT_PACKET.html">Procurement Packet</a>
+    <a href="BCI_ENTERPRISE_LAUNCHPAD.html">29-Portal Launchpad</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">ETHICS BOARD (IRB) &amp; PATIENT HANDOUT · PLAIN EVERYDAY WORDS · SHA-256 SEALED</div>
+  <h1>Build a Plain-Language Patient Consent Safety Fact Sheet Backed by Live Checks</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Select a device type and enter your study details to generate a six-part patient safety handout and live verifier receipts via <code>POST /api/v1/irb/consent-sheet</code>.</p>
+
+  <section class="card no-print">
+    <div class="row">
+      <button type="button" class="alt" id="prIrbBrain">Preset 1: Implanted Brain Study</button>
+      <button type="button" id="prIrbNerve">Preset 2: Peripheral Nerve Implant</button>
+      <button type="button" id="prIrbWear">Preset 3: Non-Invasive Wearable</button>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <div><label for="iStudy">Study Title</label><input id="iStudy" type="text" value="Home Speech &amp; Cursor Control Study"></div>
+      <div><label for="iInst">Hospital or IRB Name</label><input id="iInst" type="text" value="Stanford Clinical Neuroscience IRB"></div>
+      <div><label for="iPi">Principal Investigator</label><input id="iPi" type="text" value="Dr. Elena Vance"></div>
+      <div><label for="iMod">Device Type</label>
+        <select id="iMod">
+          <option value="implanted_brain">Implanted Brain Device</option>
+          <option value="peripheral_nerve">Implanted Nerve Stimulator</option>
+          <option value="non_invasive">Non-Invasive Wearable (No Surgery)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="alt" id="btnBuildIrb">Generate Plain-Language IRB Fact Sheet</button>
+      <button type="button" id="btnPrintIrb" hidden>Print / Save PDF Handout</button>
+      <button type="button" id="btnDlIrb" hidden>Download Signed Fact Sheet JSON</button>
+    </div>
+  </section>
+
+  <div id="irbBanner" class="banner" aria-live="polite">Click "Generate Plain-Language IRB Fact Sheet" or choose a preset above to create the patient handout.</div>
+
+  <section class="card" id="irbCard" hidden>
+    <h2 id="irbHeading" style="margin-top:0">Patient Safety Fact Sheet</h2>
+    <p id="irbMeta" style="font-family:var(--font-mono);font-size:12.5px;color:var(--mute);word-break:break-word"></p>
+    <div id="irbQa"></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Live Safety Verifier</th><th>Decision</th><th>64-Character SHA-256 Receipt</th></tr></thead>
+        <tbody id="irbChecks"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+  var lastSheet = null;
+  var banner = document.getElementById('irbBanner');
+
+  async function buildSheet() {
+    var payload = {
+      modality: document.getElementById('iMod').value,
+      study_title: document.getElementById('iStudy').value.trim(),
+      institution_name: document.getElementById('iInst').value.trim(),
+      pi_name: document.getElementById('iPi').value.trim()
+    };
+    banner.className = 'banner';
+    banner.textContent = 'Building plain-language IRB fact sheet and running live safety verifiers...';
+    try {
+      var r = await fetch('/api/v1/irb/consent-sheet', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      var d = await r.json();
+      if (!r.ok || !d.ok) { banner.textContent = d.error || 'IRB fact sheet failed.'; return; }
+      lastSheet = d;
+      banner.className = 'banner ok';
+      banner.innerHTML = '<strong>IRB FACT SHEET SEALED:</strong> ' + d.verifiers_passed + '/' + d.verifiers_total + ' live verifiers PASSED &middot; ' + d.reading_level + ' &middot; Sheet SHA-256: <code>' + (d.consent_sheet_sha256 || '').slice(0, 22) + '...</code>';
+      document.getElementById('irbHeading').textContent = d.study_title + ' — ' + d.modality_label;
+      document.getElementById('irbMeta').textContent = 'Institution: ' + d.institution_name + ' | Investigator: ' + d.pi_name + ' | Sheet SHA-256: ' + d.consent_sheet_sha256;
+      document.getElementById('irbQa').innerHTML = (d.qa_sections || []).map(function(q){
+        return '<div class="qa-item"><h3>' + q.topic + '</h3><p>' + q.answer + '</p></div>';
+      }).join('');
+      document.getElementById('irbChecks').innerHTML = (d.checks || []).map(function(c){
+        return '<tr><td><strong>' + c.slug + '</strong></td><td>' + c.verdict + '</td><td><code>' + c.receipt_sha256 + '</code></td></tr>';
+      }).join('');
+      document.getElementById('irbCard').hidden = false;
+      document.getElementById('btnPrintIrb').hidden = false;
+      document.getElementById('btnDlIrb').hidden = false;
+    } catch (e) {
+      banner.textContent = 'Start gateway.py locally or open your cloud URL to generate a live IRB fact sheet.';
+    }
+  }
+
+  function applyPreset(mod, study) {
+    document.getElementById('iMod').value = mod;
+    document.getElementById('iStudy').value = study;
+    buildSheet();
+  }
+
+  document.getElementById('prIrbBrain').onclick = function(){ applyPreset('implanted_brain', 'Home Speech & Cursor Control Study'); };
+  document.getElementById('prIrbNerve').onclick = function(){ applyPreset('peripheral_nerve', 'Vagus Nerve Inflammation & Sleep Study'); };
+  document.getElementById('prIrbWear').onclick = function(){ applyPreset('non_invasive', 'Home Ear-EEG Sleep & Focus Study'); };
+  document.getElementById('btnBuildIrb').onclick = buildSheet;
+  document.getElementById('btnPrintIrb').onclick = function(){ window.print(); };
+  document.getElementById('btnDlIrb').onclick = function(){
+    if (!lastSheet) return;
+    var blob = new Blob([JSON.stringify(lastSheet, null, 2)], {type: 'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'neuroforge_irb_consent_sheet_' + lastSheet.modality + '.json';
+    a.click();
+  };
+})();
+</script>
+</body>
+</html>

@@ -156,13 +156,18 @@ def main() -> None:
             page.click("#prVpc")
             page.wait_for_function("() => document.getElementById('pktBanner').textContent.includes('PROCUREMENT PACKET SEALED')", timeout=15000)
 
+            # 20. IRB Patient Consent & Plain-Language Safety Fact Sheet
+            page.goto(f"{base}/docs/BCI_IRB_CONSENT_SHEET.html", wait_until="networkidle")
+            page.click("#prIrbBrain")
+            page.wait_for_function("() => document.getElementById('irbBanner').textContent.includes('IRB FACT SHEET SEALED')", timeout=15000)
+
             assert not errs, f"Unexpected page errors during interactive click-through: {errs}"
             ctx.close()
             browser.close()
 
         print(json.dumps({
             "status": "PASS",
-            "interactive_portals_clicked_and_verified": 19,
+            "interactive_portals_clicked_and_verified": 20,
             "page_errors": 0,
         }, indent=2))
     finally:
