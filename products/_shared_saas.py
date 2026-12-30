@@ -27,6 +27,12 @@ if str(FACTORY_ROOT) not in sys.path:
 
 from packages.bci_prod_guard import ProdSecurityGuard
 from packages.bci_storage import SQLiteProjectStore
+from packages.enterprise_hardening import (
+    require_role,
+    sign_record,
+    verify_signed_record,
+    verify_stripe_signature,
+)
 from packages.kernel.enterprise_extras import (
     LeadAndEventStore,
     RuntimeMetrics,
@@ -39,9 +45,12 @@ from server.middleware import build_security_headers, make_request_id
 
 
 def verify_stripe_webhook_stub(payload_bytes: bytes, sig_header: str, secret: str) -> bool:
-    """Verify HMAC-SHA256 webhook signature (Stripe-compatible pattern, zero external deps)."""
+    """Verify Stripe-Signature (t=...,v1=...) with replay guard, with fallback to raw HMAC-SHA256."""
     if not sig_header:
         return False
+    if "t=" in sig_header and "v1=" in sig_header:
+        ok, _reason = verify_stripe_signature(payload_bytes, sig_header, webhook_secret=secret)
+        return ok
     expected = hmac.new(secret.encode("utf-8"), payload_bytes, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, sig_header.strip())
 
@@ -75,6 +84,9 @@ def handle_enterprise_routes(
         return 200, {"ok": True, "usage": store.usage_summary(tid)}
 
     if method == "POST" and path == "/api/keys":
+        denied = require_role(claims, ("founder", "admin", "owner", "member", "engineer"))
+        if denied:
+            return denied["status"], denied
         key = store.create_api_key(tid, actor, label=str(body.get("label", "CI/CD Key")), role=role, tier=tier)
         return 201, {"ok": True, "key": key}
 
@@ -82,6 +94,9 @@ def handle_enterprise_routes(
         return 200, {"ok": True, "keys": store.list_api_keys(tid)}
 
     if method == "DELETE" and path.startswith("/api/keys/"):
+        denied = require_role(claims, ("founder", "admin", "owner"))
+        if denied:
+            return denied["status"], denied
         key_id = path[len("/api/keys/"):].strip("/")
         revoked = store.revoke_api_key(tid, key_id)
         if not revoked:
@@ -100,6 +115,9 @@ def handle_enterprise_routes(
         return 200, {"ok": True, **v}
 
     if method == "POST" and path == "/api/webhooks":
+        denied = require_role(claims, ("founder", "admin", "owner", "member", "engineer"))
+        if denied:
+            return denied["status"], denied
         try:
             wh = store.create_webhook(tid, str(body.get("url", "")), events=body.get("events"), secret=body.get("secret"))
             return 201, {"ok": True, "webhook": wh}
@@ -119,7 +137,26 @@ def handle_enterprise_routes(
     if method == "GET" and path == "/api/billing/subscription":
         return 200, {"ok": True, "subscription": store.get_subscription(tid)}
 
+    if method == "POST" and path == "/api/compliance/sign-record":
+        denied = require_role(claims, ("founder", "admin", "owner", "member", "engineer"))
+        if denied:
+            return denied["status"], denied
+        payload_obj = body.get("payload")
+        if not isinstance(payload_obj, dict) or not payload_obj:
+            return 400, {"ok": False, "error": "payload_must_be_non_empty_object"}
+        return 200, sign_record(payload_obj)
+
+    if method == "POST" and path == "/api/compliance/verify-record":
+        payload_obj = body.get("payload")
+        sig = str(body.get("signature_hmac_sha256") or body.get("signature") or "")
+        if not isinstance(payload_obj, dict) or not payload_obj:
+            return 400, {"ok": False, "error": "payload_must_be_non_empty_object"}
+        return 200, verify_signed_record(payload_obj, sig)
+
     if method == "DELETE" and path == "/api/tenant/purge":
+        denied = require_role(claims, ("founder", "admin", "owner"))
+        if denied:
+            return denied["status"], denied
         purge = store.purge_tenant_data(tid)
         return 200, {"ok": True, **purge}
 
@@ -310,7 +347,19 @@ def build_standalone_product_server(
 
             if method == "GET" and path == "/api/healthz":
                 rt_metrics.record(200, (time.perf_counter() - t0) * 1000.0)
-                self._send_json(200, {"status": "ok", "product": product_slug, "name": product_name, "ts": round(time.time(), 3)}, req_id)
+                self._send_json(
+                    200,
+                    {
+                        "status": "ok",
+                        "product": product_slug,
+                        "name": product_name,
+                        "enterprise_hardening": True,
+                        "cfr_part11_signing": "HMAC-SHA256",
+                        "rbac_enforced": True,
+                        "ts": round(time.time(), 3),
+                    },
+                    req_id,
+                )
                 return
 
             if method == "GET" and path == "/api/pricing":
@@ -374,7 +423,7 @@ def build_standalone_product_server(
                 return
 
             if method == "POST" and path == "/api/billing/webhook":
-                sig = self.headers.get("X-Stripe-Signature", "")
+                sig = self.headers.get("Stripe-Signature") or self.headers.get("X-Stripe-Signature") or ""
                 if not verify_stripe_webhook_stub(raw_body, sig, webhook_secret):
                     self._send_json(400, {"ok": False, "error": "invalid_webhook_signature"}, req_id)
                     return

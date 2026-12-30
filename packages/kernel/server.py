@@ -25,6 +25,12 @@ from .ledger import AuditLedger
 from .metering import MeteringTracker
 from .onboarding import TenantRegistry
 from .pg_store import get_persistence_status
+from packages.enterprise_hardening import (
+    require_role,
+    sign_record,
+    verify_signed_record,
+    verify_stripe_signature,
+)
 import uuid
 
 
@@ -143,6 +149,9 @@ class FactoryAppServer:
                 "timestamp": round(time.time(), 3),
                 "audit_valid": self.ledger.verify_chain(tenant_id=ctx.tenant_id)["valid"],
                 "persistence_mode": get_persistence_status()["mode"],
+                "enterprise_hardening": True,
+                "cfr_part11_signing": "HMAC-SHA256",
+                "rbac_enforced": True,
             }
 
         def get_audit(_body: Dict[str, Any], ctx: TenantContext, q: Dict[str, list[str]]) -> Tuple[int, Dict[str, Any]]:
@@ -200,6 +209,31 @@ class FactoryAppServer:
         def get_events_summary(_body: Dict[str, Any], _ctx: TenantContext, _q: Dict[str, list[str]]) -> Tuple[int, Dict[str, Any]]:
             return 200, self.lead_store.events_summary(self.app_name)
 
+        def post_compliance_sign(body: Dict[str, Any], ctx: TenantContext, _q: Dict[str, list[str]]) -> Tuple[int, Dict[str, Any]]:
+            denied = require_role({"role": getattr(ctx, "role", "admin")}, ("founder", "admin", "owner", "member", "operator", "engineer", "reviewer"))
+            if denied:
+                return denied["status"], denied
+            payload_obj = body.get("payload")
+            if not isinstance(payload_obj, dict) or not payload_obj:
+                return 400, {"ok": False, "error": "payload_must_be_non_empty_object"}
+            signed = sign_record(payload_obj)
+            self.ledger.append(
+                tenant_id=ctx.tenant_id,
+                domain="compliance",
+                actor=ctx.actor,
+                action="cfr_part11_record_signed",
+                resource_id=signed["signature_hmac_sha256"][:16],
+                payload={"key_id": signed["key_id"], "algorithm": signed["algorithm"]},
+            )
+            return 200, signed
+
+        def post_compliance_verify(body: Dict[str, Any], _ctx: TenantContext, _q: Dict[str, list[str]]) -> Tuple[int, Dict[str, Any]]:
+            payload_obj = body.get("payload")
+            sig = str(body.get("signature_hmac_sha256") or body.get("signature") or "")
+            if not isinstance(payload_obj, dict) or not payload_obj:
+                return 400, {"ok": False, "error": "payload_must_be_non_empty_object"}
+            return 200, verify_signed_record(payload_obj, sig)
+
         self.route("GET", "/metrics", get_prometheus_metrics)
         self.route("GET", "/llms.txt", get_llms_txt)
         self.route("GET", "/.well-known/agent.json", get_agent_card)
@@ -208,6 +242,8 @@ class FactoryAppServer:
         self.route("GET", "/api/leads/summary", get_leads_summary)
         self.route("POST", "/api/events", post_event)
         self.route("GET", "/api/events/summary", get_events_summary)
+        self.route("POST", "/api/compliance/sign-record", post_compliance_sign)
+        self.route("POST", "/api/compliance/verify-record", post_compliance_verify)
 
         def register_tenant(body: Dict[str, Any], _ctx: TenantContext, _q: Dict[str, list[str]]) -> Tuple[int, Dict[str, Any]]:
             try:
@@ -290,7 +326,14 @@ class FactoryAppServer:
                 if raw_body is not None
                 else json.dumps(body, separators=(",", ":"), sort_keys=True).encode("utf-8")
             )
-            if not self.billing.verify_webhook(payload_bytes, sig_header):
+            wh_verified = self.billing.verify_webhook(payload_bytes, sig_header)
+            if not wh_verified and "t=" in sig_header and "v1=" in sig_header:
+                wh_verified, _reason = verify_stripe_signature(
+                    payload_bytes,
+                    sig_header,
+                    webhook_secret=getattr(self.billing, "_webhook_secret", None),
+                )
+            if not wh_verified:
                 return 400, {"error": "invalid_signature", "verified": False}
             event_id = str(body.get("id") or f"evt_{int(time.time())}")
             event_type = str(body.get("type") or "stripe.webhook")

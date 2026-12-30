@@ -21,10 +21,12 @@ from typing import Any, Callable, Dict, Optional, Set
 ROLE_PERMISSIONS: Dict[str, Set[str]] = {
     "admin": {"project:read", "project:write", "tool:run", "export:download", "usage:read", "token:revoke"},
     "founder": {"project:read", "project:write", "tool:run", "export:download", "usage:read", "token:revoke"},
+    "member": {"project:read", "project:write", "tool:run", "export:download", "usage:read"},
     "engineer": {"project:read", "project:write", "tool:run", "export:download", "usage:read"},
     "clinician": {"project:read", "tool:run", "export:download", "usage:read"},
     "investor": {"project:read", "export:download", "usage:read"},
     "auditor": {"project:read", "usage:read"},
+    "viewer": {"project:read", "usage:read"},
 }
 
 TIER_QUOTAS: Dict[str, int] = {
