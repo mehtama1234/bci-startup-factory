@@ -119,6 +119,13 @@ def main(argv: list[str] | None = None) -> int:
     p_irb.add_argument("--institution", default="Stanford Clinical Neuroscience IRB", help="Hospital or IRB name")
     p_irb.add_argument("--pi", default="Dr. Elena Vance", help="Principal investigator name")
 
+    p_bmemo = sub.add_parser("board-memo", help="Compose a sealed 1-page Executive Board & Investment Committee Memo")
+    p_bmemo.add_argument("company", help="Company or program name (e.g. Neuralink, Synchron, Inspire)")
+    p_bmemo.add_argument("--pathway", choices=["inpatient_implant", "outpatient_peripheral", "home_monitoring"], default="inpatient_implant")
+    p_bmemo.add_argument("--cases", type=int, default=30, help="Annual hospital case volume")
+    p_bmemo.add_argument("--pack", choices=["hospital_golive", "fda_presub", "peripheral_launch", "all24"], default="hospital_golive")
+    p_bmemo.add_argument("--committee", default="Hospital Capital & Venture Board", help="Board or committee name")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -220,6 +227,10 @@ def main(argv: list[str] | None = None) -> int:
         out = client.irb_consent_sheet_local(args.modality, args.study, args.institution, args.pi)
         print(json.dumps(out, indent=2))
         return 0 if out["all_passed"] else 1
+    if args.cmd == "board-memo":
+        out = client.executive_board_memo_local(args.company, args.pathway, args.cases, args.pack, args.committee)
+        print(json.dumps(out, indent=2))
+        return 0 if out["recommended_action"] == "APPROVE_PILOT_AND_CONTRACTING" else 1
     if args.cmd == "search":
         idx_path = Path(__file__).resolve().parents[1] / "docs" / "atlas_data" / "universal_search_index.json"
         items = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else []

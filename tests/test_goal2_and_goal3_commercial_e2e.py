@@ -154,6 +154,7 @@ def main() -> None:
         assert "/api/v1/reimbursement/brief" in oa.get("paths", {})
         assert "/api/v1/procurement/packet" in oa.get("paths", {})
         assert "/api/v1/irb/consent-sheet" in oa.get("paths", {})
+        assert "/api/v1/board/memo" in oa.get("paths", {})
         assert "/api/v1/mcp/rpc" in oa.get("paths", {})
 
         st_ac, raw_ac = _req(f"{base}/api/v1/agent-card.json")
@@ -161,7 +162,7 @@ def main() -> None:
         ac = json.loads(raw_ac)
         assert ac.get("verifier_count") == 24 and ac.get("total_companies_compared") == 170
         assert "verify_batch" in ac.get("endpoints", {}) and "verify_receipt" in ac.get("endpoints", {}) and "verify_sweep" in ac.get("endpoints", {}) and "verify_diff" in ac.get("endpoints", {})
-        assert "generate_dossier" in ac.get("endpoints", {}) and "compliance_matrix" in ac.get("endpoints", {}) and "company_diligence" in ac.get("endpoints", {}) and "trial_readiness_plan" in ac.get("endpoints", {}) and "platform_benchmark" in ac.get("endpoints", {}) and "release_manifest" in ac.get("endpoints", {}) and "evaluate_policy" in ac.get("endpoints", {}) and "triage_adverse_event" in ac.get("endpoints", {}) and "reimbursement_brief" in ac.get("endpoints", {}) and "procurement_packet" in ac.get("endpoints", {}) and "irb_consent_sheet" in ac.get("endpoints", {}) and "mcp_jsonrpc" in ac.get("endpoints", {})
+        assert "generate_dossier" in ac.get("endpoints", {}) and "compliance_matrix" in ac.get("endpoints", {}) and "company_diligence" in ac.get("endpoints", {}) and "trial_readiness_plan" in ac.get("endpoints", {}) and "platform_benchmark" in ac.get("endpoints", {}) and "release_manifest" in ac.get("endpoints", {}) and "evaluate_policy" in ac.get("endpoints", {}) and "triage_adverse_event" in ac.get("endpoints", {}) and "reimbursement_brief" in ac.get("endpoints", {}) and "procurement_packet" in ac.get("endpoints", {}) and "irb_consent_sheet" in ac.get("endpoints", {}) and "board_memo" in ac.get("endpoints", {}) and "mcp_jsonrpc" in ac.get("endpoints", {})
 
         st_srch, raw_srch = _req(f"{base}/api/v1/search?q=MRI")
         assert st_srch == 200, f"Search API failed: {st_srch}"
@@ -171,7 +172,7 @@ def main() -> None:
         st_cat, raw_cat = _req(f"{base}/api/v1/catalog/summary")
         assert st_cat == 200, f"Catalog summary failed: {st_cat}"
         cat = json.loads(raw_cat)
-        assert cat.get("sdk_verifiers") == 24 and cat.get("flagship_commercial_portals") == 29
+        assert cat.get("sdk_verifiers") == 24 and cat.get("flagship_commercial_portals") == 30
 
         st_batch, raw_batch = _req(
             f"{base}/api/v1/verify/aged-lead-mri-guard/batch",
@@ -265,7 +266,7 @@ def main() -> None:
         st_mcp1, raw_mcp1 = _req(f"{base}/api/v1/mcp/rpc", "POST", {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         assert st_mcp1 == 200, f"MCP tools/list failed: {st_mcp1} {raw_mcp1}"
         mcp_tools = json.loads(raw_mcp1)["result"]["tools"]
-        assert len(mcp_tools) == 17
+        assert len(mcp_tools) == 18
 
         st_mcp2, raw_mcp2 = _req(
             f"{base}/api/v1/mcp/rpc",
@@ -337,7 +338,7 @@ def main() -> None:
         stdio_lines = [json.loads(ln) for ln in p_mcp.stdout.strip().splitlines() if ln.strip()]
         assert len(stdio_lines) == 3
         assert stdio_lines[0]["result"]["serverInfo"]["name"] == "neuroforge-mcp"
-        assert len(stdio_lines[1]["result"]["tools"]) == 17
+        assert len(stdio_lines[1]["result"]["tools"]) == 18
         assert stdio_lines[2]["result"]["structuredContent"]["all_passed"] is True
 
         # Live Regulatory Compliance Matrix endpoint + CLI matrix
@@ -408,7 +409,7 @@ def main() -> None:
         st_man, raw_man = _req(f"{base}/api/v1/manifest")
         assert st_man == 200, f"Manifest failed: {st_man} {raw_man}"
         man_obj = json.loads(raw_man)
-        assert man_obj.get("flagship_portals") == 29 and man_obj.get("mcp_tools") == 17 and len(man_obj.get("manifest_sha256", "")) == 64
+        assert man_obj.get("flagship_portals") == 30 and man_obj.get("mcp_tools") == 18 and len(man_obj.get("manifest_sha256", "")) == 64
 
         p_man = subprocess.run(
             [sys.executable, "-m", "neuroforge_sdk.cli", "manifest"],
@@ -417,7 +418,7 @@ def main() -> None:
             text=True,
         )
         assert p_man.returncode == 0, f"CLI manifest failed: {p_man.stderr}"
-        assert json.loads(p_man.stdout).get("flagship_portals") == 29
+        assert json.loads(p_man.stdout).get("flagship_portals") == 30
 
         # Live Go-Live Policy Gate endpoint (GO + NO-GO override) + CLI policy
         st_pol_go, raw_pol_go = _req(f"{base}/api/v1/policy/evaluate", "POST", {"pack": "hospital_golive"})
@@ -522,6 +523,25 @@ def main() -> None:
         )
         assert p_irb.returncode == 0, f"CLI irb-sheet failed: {p_irb.stderr}"
         assert len(json.loads(p_irb.stdout).get("qa_sections", [])) == 6
+
+        # Live Executive Board Memo endpoint + CLI board-memo
+        st_bmemo, raw_bmemo = _req(
+            f"{base}/api/v1/board/memo",
+            "POST",
+            {"company_query": "Neuralink", "pathway": "inpatient_implant", "annual_cases": 30, "policy_pack": "hospital_golive"},
+        )
+        assert st_bmemo == 200, f"Board memo failed: {st_bmemo} {raw_bmemo}"
+        bmemo_obj = json.loads(raw_bmemo)
+        assert bmemo_obj.get("recommended_action") == "APPROVE_PILOT_AND_CONTRACTING" and len(bmemo_obj.get("board_memo_sha256", "")) == 64
+
+        p_bmemo = subprocess.run(
+            [sys.executable, "-m", "neuroforge_sdk.cli", "board-memo", "Inspire", "--pathway", "outpatient_peripheral", "--cases", "80", "--pack", "peripheral_launch"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+        )
+        assert p_bmemo.returncode == 0, f"CLI board-memo failed: {p_bmemo.stderr}"
+        assert json.loads(p_bmemo.stdout).get("recommended_action") == "APPROVE_PILOT_AND_CONTRACTING"
 
         print(json.dumps({
             "status": "PASS",

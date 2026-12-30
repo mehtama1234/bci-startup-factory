@@ -631,6 +631,7 @@ class NeuroForgeClient:
             {
                 "track": "170-Company Research",
                 "portals": [
+                    {"title": "Executive Board & Investment Memo Builder", "url": "BCI_BOARD_MEMO_BUILDER.html"},
                     {"title": "North Star Command Center", "url": "BCI_NORTH_STAR_COMMAND_CENTER.html"},
                     {"title": "Start by Role Executive Guide", "url": "BCI_EXECUTIVE_GUIDE.html"},
                     {"title": "170-Company Diligence Scorecard", "url": "BCI_DILIGENCE_SCORECARD.html"},
@@ -643,11 +644,11 @@ class NeuroForgeClient:
                 "track": "IT, API & AI Agents",
                 "portals": [
                     {"title": "Hospital IT & Purchasing Vendor Packet", "url": "BCI_PROCUREMENT_PACKET.html"},
-                    {"title": "Enterprise 29-Portal Launchpad", "url": "BCI_ENTERPRISE_LAUNCHPAD.html"},
+                    {"title": "Enterprise 30-Portal Launchpad", "url": "BCI_ENTERPRISE_LAUNCHPAD.html"},
                     {"title": "85-Startup Fleet Launchpad", "url": "BCI_FLEET_LAUNCHPAD.html"},
                     {"title": "Team Workspaces, API Keys & Exports", "url": "BCI_WORKSPACE_PORTAL.html"},
                     {"title": "Developer API & OpenAPI 3.1 Docs", "url": "BCI_API_DOCS.html"},
-                    {"title": "AI Agent & MCP Workbench (17 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
+                    {"title": "AI Agent & MCP Workbench (18 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
                     {"title": "Live System Status & API Telemetry", "url": "BCI_SYSTEM_STATUS.html"},
                 ],
             },
@@ -656,7 +657,7 @@ class NeuroForgeClient:
         seal_obj = {
             "flagship_portals": portal_count,
             "sdk_verifiers": len(ALL_24_SLUGS),
-            "mcp_tools": 17,
+            "mcp_tools": 18,
             "built_startups": 85,
             "companies_mapped": 170,
             "tracks": tracks,
@@ -1097,6 +1098,58 @@ class NeuroForgeClient:
             "all_passed": passed == len(checks),
             "checks": checks,
             "consent_sheet_sha256": sheet_sha256,
+        }
+
+    def executive_board_memo_local(
+        self,
+        company_query: str = "Neuralink",
+        pathway: str = "inpatient_implant",
+        annual_cases: int = 30,
+        policy_pack: str = "hospital_golive",
+        committee_name: str = "Hospital Capital & Venture Board",
+    ) -> Dict[str, Any]:
+        """Compose a sealed 1-page Executive Board & Investment Committee Memo combining diligence, CFO economics, and Go-Live policy."""
+        import hashlib
+
+        dil = self.company_diligence_scorecard_local(company_query)
+        econ = self.reimbursement_brief_local(pathway=pathway, annual_cases=annual_cases, org_name=committee_name)
+        pol = self.evaluate_policy_pack_local(pack=policy_pack)
+
+        recommended_action = (
+            "APPROVE_PILOT_AND_CONTRACTING"
+            if (dil["all_passed"] and pol["approved"] and econ["financial_viability"] == "VIABLE_POSITIVE_MARGIN")
+            else "HOLD_FOR_REMEDIATION"
+        )
+        seal_obj = {
+            "committee_name": committee_name.strip() or "Hospital Capital & Venture Board",
+            "company_query": dil["company_query"],
+            "recommended_action": recommended_action,
+            "diligence_sha256": dil["scorecard_sha256"],
+            "economics_sha256": econ["brief_sha256"],
+            "policy_sha256": pol["policy_decision_sha256"],
+        }
+        board_memo_sha256 = hashlib.sha256(json.dumps(seal_obj, sort_keys=True).encode("utf-8")).hexdigest()
+        return {
+            "ok": True,
+            "committee_name": seal_obj["committee_name"],
+            "company_query": dil["company_query"],
+            "recommended_action": recommended_action,
+            "policy_decision": pol["decision"],
+            "policy_title": pol["policy_title"],
+            "financial_viability": econ["financial_viability"],
+            "margin_per_case_usd": econ["margin_per_case_usd"],
+            "annual_net_usd": econ["annual_net_usd"],
+            "breakeven_cases": econ["breakeven_cases"],
+            "diligence_verifiers_passed": dil["verifiers_passed"],
+            "diligence_verifiers_run": dil["verifiers_run"],
+            "matched_company_records": dil["matched_records_count"],
+            "sub_seals": {
+                "diligence_sha256": dil["scorecard_sha256"],
+                "economics_sha256": econ["brief_sha256"],
+                "policy_sha256": pol["policy_decision_sha256"],
+            },
+            "checks": dil["checks"],
+            "board_memo_sha256": board_memo_sha256,
         }
 
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:

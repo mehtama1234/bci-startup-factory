@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Executive Board &amp; Investment Committee Memo Builder</title>
+<meta name="description" content="Compose a sealed one-page Hospital Board or Investment Committee decision memo combining 170-company diligence, CFO hospital margin, and Go-Live policy gate results.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow-sheet); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:14px; }
+  .kpi { background:var(--sand); border:1px solid var(--line); border-radius:8px; padding:12px 14px; font-family:var(--font-ui); }
+  .kpi b { display:block; font-size:21px; color:var(--espresso); margin-top:4px; }
+  label { display:block; font-family:var(--font-ui); font-size:13px; font-weight:700; color:var(--espresso); margin-bottom:4px; }
+  input, select { width:100%; max-width:100%; min-width:0; box-sizing:border-box; min-height:44px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+  button { min-height:44px; padding:9px 15px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:13.5px; font-weight:700; cursor:pointer; max-width:100%; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14.5px; margin:14px 0; word-break:break-word; }
+  .banner.ok { border-left-color:#1f6f43; }
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-family:var(--font-ui); font-size:13.5px; background:var(--card); border:1px solid var(--line); }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); word-break:break-word; }
+  th { background:var(--sand); color:var(--espresso); }
+  .sig-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-top:18px; }
+  .sig-box { border-top:1px solid var(--espresso); padding-top:8px; font-family:var(--font-ui); font-size:13px; color:var(--mute); }
+  @media print { header.bar, .no-print { display:none !important; } body { background:#fff; } .card { box-shadow:none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Executive Board &amp; IC Memo Builder</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_ENTERPRISE_LAUNCHPAD.html">30-Portal Launchpad</a>
+    <a href="BCI_DILIGENCE_SCORECARD.html">Diligence Scorecard</a>
+    <a href="BCI_REIMBURSEMENT_BRIEF.html">CFO Brief</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">EXECUTIVE DECISION MEMO · DILIGENCE + CFO MARGIN + GO-LIVE POLICY SEAL</div>
+  <h1>Compose a Sealed One-Page Hospital Board or Investment Committee Memo</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Combine live company diligence, hospital service-line economics, and Go-Live safety policy results into one printable board decision sheet via <code>POST /api/v1/board/memo</code>.</p>
+
+  <section class="card no-print">
+    <div class="row">
+      <button type="button" class="alt" id="prBoardBrain">Preset 1: Implanted Brain Program (Neuralink)</button>
+      <button type="button" id="prBoardNerve">Preset 2: Peripheral-Nerve Launch (Inspire)</button>
+      <button type="button" id="prBoardNonInv">Preset 3: Non-Invasive Clinic Program (Ceribell)</button>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <div><label for="mComm">Board or Committee Name</label><input id="mComm" type="text" value="Hospital Capital &amp; Venture Board"></div>
+      <div><label for="mComp">Company or Program</label><input id="mComp" type="text" value="Neuralink"></div>
+      <div><label for="mPath">Billing Pathway</label>
+        <select id="mPath">
+          <option value="inpatient_implant">Inpatient Brain Implant (DRG / NTAP)</option>
+          <option value="outpatient_peripheral">Outpatient Peripheral-Nerve (ASC / HOPD)</option>
+          <option value="home_monitoring">Clinic &amp; Home Monitoring (RTM CPT)</option>
+        </select>
+      </div>
+      <div><label for="mCases">Annual Cases</label><input id="mCases" type="number" min="1" max="10000" value="30"></div>
+      <div><label for="mPack">Go-Live Policy Pack</label>
+        <select id="mPack">
+          <option value="hospital_golive">Hospital Go-Live Policy</option>
+          <option value="fda_presub">FDA Pre-Sub AI Update Policy</option>
+          <option value="peripheral_launch">Peripheral-Nerve Launch Policy</option>
+          <option value="all24">All-24 Enterprise Policy</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="alt" id="btnBuildMemo">Generate Sealed Board Memo</button>
+      <button type="button" id="btnPrintMemo" hidden>Print / Save PDF Board Memo</button>
+      <button type="button" id="btnDlMemo" hidden>Download Signed Memo JSON</button>
+    </div>
+  </section>
+
+  <div id="bmemoBanner" class="banner" aria-live="polite">Click "Generate Sealed Board Memo" or choose a preset above to run live diligence, CFO, and policy checks.</div>
+
+  <section class="card" id="bmemoCard" hidden>
+    <h2 id="bmemoHeading" style="margin-top:0">Executive Decision Summary</h2>
+    <p id="bmemoMeta" style="font-family:var(--font-mono);font-size:12.5px;color:var(--mute);word-break:break-word"></p>
+    <div class="kpis" id="bmemoKpis"></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Live Diligence Verifier</th><th>Decision</th><th>64-Character SHA-256 Receipt</th></tr></thead>
+        <tbody id="bmemoChecks"></tbody>
+      </table>
+    </div>
+    <div class="sig-grid">
+      <div class="sig-box"><strong>Board Chair / Investment Partner</strong><br>Signature &amp; Date</div>
+      <div class="sig-box"><strong>Chief Financial Officer</strong><br>Signature &amp; Date</div>
+      <div class="sig-box"><strong>Chief Medical / Safety Officer</strong><br>Signature &amp; Date</div>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+  var lastMemo = null;
+  var banner = document.getElementById('bmemoBanner');
+
+  async function buildMemo() {
+    var payload = {
+      committee_name: document.getElementById('mComm').value.trim(),
+      company_query: document.getElementById('mComp').value.trim(),
+      pathway: document.getElementById('mPath').value,
+      annual_cases: Number(document.getElementById('mCases').value),
+      policy_pack: document.getElementById('mPack').value
+    };
+    banner.className = 'banner';
+    banner.textContent = 'Running diligence, hospital margin, and Go-Live policy checks...';
+    try {
+      var r = await fetch('/api/v1/board/memo', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      var d = await r.json();
+      if (!r.ok || !d.ok) { banner.textContent = d.error || 'Board memo failed.'; return; }
+      lastMemo = d;
+      banner.className = d.recommended_action === 'APPROVE_PILOT_AND_CONTRACTING' ? 'banner ok' : 'banner';
+      banner.innerHTML = '<strong>BOARD MEMO SEALED (' + d.recommended_action + '):</strong> Policy: ' + d.policy_decision + ' &middot; Diligence: ' + d.diligence_verifiers_passed + '/' + d.diligence_verifiers_run + ' PASS &middot; Memo SHA-256: <code>' + (d.board_memo_sha256 || '').slice(0, 22) + '...</code>';
+      document.getElementById('bmemoHeading').textContent = d.committee_name + ' — ' + d.company_query;
+      document.getElementById('bmemoMeta').textContent = 'Policy: ' + d.policy_title + ' | Master Memo SHA-256: ' + d.board_memo_sha256;
+      document.getElementById('bmemoKpis').innerHTML =
+        '<div class="kpi">Policy Gate<b>' + d.policy_decision + '</b></div>' +
+        '<div class="kpi">Margin per Case<b>$' + d.margin_per_case_usd.toLocaleString() + '</b></div>' +
+        '<div class="kpi">Annual Net Contribution<b>$' + d.annual_net_usd.toLocaleString() + '</b></div>' +
+        '<div class="kpi">Matched Records<b>' + d.matched_company_records + '</b></div>';
+      document.getElementById('bmemoChecks').innerHTML = (d.checks || []).map(function(c){
+        return '<tr><td><strong>' + c.slug + '</strong></td><td>' + c.verdict + '</td><td><code>' + c.receipt_sha256 + '</code></td></tr>';
+      }).join('');
+      document.getElementById('bmemoCard').hidden = false;
+      document.getElementById('btnPrintMemo').hidden = false;
+      document.getElementById('btnDlMemo').hidden = false;
+    } catch (e) {
+      banner.textContent = 'Start gateway.py locally or open your cloud URL to compose a live board memo.';
+    }
+  }
+
+  function applyPreset(comp, path, cases, pack) {
+    document.getElementById('mComp').value = comp;
+    document.getElementById('mPath').value = path;
+    document.getElementById('mCases').value = cases;
+    document.getElementById('mPack').value = pack;
+    buildMemo();
+  }
+
+  document.getElementById('prBoardBrain').onclick = function(){ applyPreset('Neuralink', 'inpatient_implant', 30, 'hospital_golive'); };
+  document.getElementById('prBoardNerve').onclick = function(){ applyPreset('Inspire', 'outpatient_peripheral', 80, 'peripheral_launch'); };
+  document.getElementById('prBoardNonInv').onclick = function(){ applyPreset('Ceribell', 'home_monitoring', 250, 'fda_presub'); };
+  document.getElementById('btnBuildMemo').onclick = buildMemo;
+  document.getElementById('btnPrintMemo').onclick = function(){ window.print(); };
+  document.getElementById('btnDlMemo').onclick = function(){
+    if (!lastMemo) return;
+    var blob = new Blob([JSON.stringify(lastMemo, null, 2)], {type: 'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'neuroforge_board_memo_' + lastMemo.company_query.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '.json';
+    a.click();
+  };
+})();
+</script>
+</body>
+</html>

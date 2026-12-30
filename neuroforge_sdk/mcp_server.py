@@ -193,6 +193,20 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "neuroforge_board_memo",
+        "description": "Compose a sealed 1-page Executive Board & Investment Committee Memo combining 170-company diligence, CFO hospital margins, and Go-Live policy gate results.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "company_query": {"type": "string", "default": "Neuralink"},
+                "pathway": {"type": "string", "enum": ["inpatient_implant", "outpatient_peripheral", "home_monitoring"], "default": "inpatient_implant"},
+                "annual_cases": {"type": "integer", "default": 30},
+                "policy_pack": {"type": "string", "enum": ["hospital_golive", "fda_presub", "peripheral_launch", "all24"], "default": "hospital_golive"},
+                "committee_name": {"type": "string", "default": "Hospital Capital & Venture Board"},
+            },
+        },
+    },
 ]
 
 
@@ -299,6 +313,14 @@ def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                     study_title=str(args.get("study_title", "Home Speech & Cursor Control Study")),
                     institution_name=str(args.get("institution_name", "Stanford Clinical Neuroscience IRB")),
                     pi_name=str(args.get("pi_name", "Dr. Elena Vance")),
+                )
+            elif name == "neuroforge_board_memo":
+                data = client.executive_board_memo_local(
+                    company_query=str(args.get("company_query", "Neuralink")),
+                    pathway=str(args.get("pathway", "inpatient_implant")),
+                    annual_cases=int(args.get("annual_cases", 30)),
+                    policy_pack=str(args.get("policy_pack", "hospital_golive")),
+                    committee_name=str(args.get("committee_name", "Hospital Capital & Venture Board")),
                 )
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
