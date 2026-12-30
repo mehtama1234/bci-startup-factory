@@ -1,4 +1,4 @@
-"""One-command Master Release Certification runner executing all 10 flagship verification & audit gates."""
+"""One-command Master Release Certification runner executing all 11 flagship verification & audit gates."""
 from __future__ import annotations
 
 import datetime
@@ -15,6 +15,7 @@ GATES = [
     ("sdk_24x2_unit", [sys.executable, "tests/test_neuroforge_sdk_unit.py"]),
     ("sdk_12_mutant_adversarial_gate", [sys.executable, "tests/test_sdk_mutation_gate.py"]),
     ("gateway_load_and_security_gate", [sys.executable, "tests/test_gateway_load_and_security_gate.py"]),
+    ("redteam_property_hci_stress_gate", [sys.executable, "tests/test_redteam_property_hci_stress.py"]),
     ("commercial_api_webhooks_e2e", [sys.executable, "tests/test_goal2_and_goal3_commercial_e2e.py"]),
     ("all_85_apps_and_portals_e2e", [sys.executable, "tests/test_all_85_live_gateway_apps_e2e.py"]),
     ("portals_playwright_clickthrough", [sys.executable, "tests/test_commercial_portals_interactive_e2e.py"]),
