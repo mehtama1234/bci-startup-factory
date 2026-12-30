@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Modular Architecture — 10-Slide Keynote Deck (Humans &amp; AI Agents)</title>
+<meta name="description" content="Interactive 10-slide presentation explaining how 6 reusable building blocks and 2 shared server bases power 85 enterprise startups for both humans and AI agents.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper, #faf7f2); color: var(--ink, #1c1917); font-family: var(--font-read, Georgia, serif); line-height: 1.55; overflow-x: hidden; }
+  header.bar { background: var(--bar, #1c1917); color: var(--on-bar, #faf7f2); padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  header.bar a { color: var(--on-bar, #faf7f2); text-decoration: none; font-family: var(--font-ui, system-ui, sans-serif); font-size: 13px; padding: 7px 11px; border: 1px solid var(--bar-line, #44403c); border-radius: 6px; min-height: 40px; display: inline-flex; align-items: center; }
+  .progress-track { height: 4px; background: var(--line, #e7e0d6); width: 100%; }
+  .progress-fill { height: 4px; background: var(--rust, #b45309); width: 10%; transition: width .2s ease; }
+  main { max-width: 1020px; margin: 0 auto; padding: 22px 16px 64px; }
+  .deck-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; font-family: var(--font-ui, system-ui, sans-serif); }
+  .deck-controls button { min-height: 44px; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--espresso, #1c1917); background: var(--espresso, #1c1917); color: #faf7f2; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .deck-controls button.ghost { background: transparent; color: var(--espresso, #1c1917); }
+  .deck-controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .slide { display: none; background: var(--card, #ffffff); border: 1px solid var(--line, #e7e0d6); border-radius: 14px; padding: clamp(20px, 3.5vw, 40px); box-shadow: 0 10px 30px rgba(28, 25, 23, 0.06); min-height: 460px; }
+  .slide.active { display: block; }
+  .kicker { font-family: var(--font-mono, monospace); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--rust, #b45309); font-weight: 700; }
+  h1, h2 { font-family: var(--font-display, Georgia, serif); color: var(--espresso, #1c1917); line-height: 1.18; margin: 8px 0 14px; }
+  h1 { font-size: clamp(28px, 4vw, 42px); }
+  h2 { font-size: clamp(23px, 3vw, 32px); }
+  .sub { font-size: 17px; color: var(--mute, #57534e); margin: 0 0 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-top: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+  .tile { background: var(--sand, #f3ede4); border: 1px solid var(--line, #e7e0d6); border-radius: 10px; padding: 14px 16px; font-family: var(--font-ui, system-ui, sans-serif); font-size: 14px; }
+  .tile b { display: block; font-size: 16px; color: var(--espresso, #1c1917); margin-bottom: 4px; }
+  .big-num { font-size: 32px; font-weight: 800; color: var(--rust, #b45309); line-height: 1.1; margin-bottom: 4px; }
+  .code { background: #1c1917; color: #f5f0e8; padding: 12px 14px; border-radius: 8px; font-family: var(--font-mono, monospace); font-size: 13px; overflow-x: auto; line-height: 1.5; margin-top: 10px; }
+  .slide svg { width: 100%; height: auto; display: block; margin-top: 10px; }
+  .dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; justify-content: center; }
+  .dots button { min-width: 36px; min-height: 36px; border-radius: 6px; border: 1px solid var(--line, #e7e0d6); background: var(--card, #ffffff); color: var(--espresso, #1c1917); font-family: var(--font-mono, monospace); font-size: 12px; cursor: pointer; }
+  .dots button.active { background: var(--rust, #b45309); color: #ffffff; border-color: var(--rust, #b45309); font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Modular Architecture Deck (10 Slides)</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="MODULAR_ARCHITECTURE_WHITEPAPER.html">Read Whitepaper</a>
+    <a href="BCI_ENTERPRISE_LAUNCHPAD.html">31-Portal Launchpad</a>
+    <a href="BCI_FLEET_LAUNCHPAD.html">85 Live Startups</a>
+  </nav>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+
+<main>
+  <div class="deck-controls">
+    <div id="slideCounter" style="font-weight:700">Slide 1 of 10</div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="ghost" id="btnPrev">&larr; Previous</button>
+      <button type="button" id="btnNext">Next &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Slide 1 -->
+  <section class="slide active" data-slide="1">
+    <div class="kicker">SLIDE 1 &middot; EXECUTIVE OVERVIEW</div>
+    <h1>Build Security and Compliance Once. Power 85 Medical Startups Automatically.</h1>
+    <p class="sub">How NeuroForge uses 6 reusable enterprise building blocks and 2 shared server bases so humans and AI agents run verified safety checks with zero copied boilerplate.</p>
+    <div class="grid-3">
+      <div class="tile"><div class="big-num">6</div><b>Reusable Building Blocks</b>Auth, compliance signing, verifiers, shared servers, cloud deploy, and QA gates.</div>
+      <div class="tile"><div class="big-num">85 / 85</div><b>Startups Powered</b>70 software products + 15 hardware studios wired into shared enterprise controls.</div>
+      <div class="tile"><div class="big-num">22</div><b>AI Agent MCP Tools</b>Every safety verifier works identically for humans in a browser and AI agents.</div>
+    </div>
+  </section>
+
+  <!-- Slide 2 -->
+  <section class="slide" data-slide="2">
+    <div class="kicker">SLIDE 2 &middot; THE PROBLEM</div>
+    <h2>Why Most Medical Software Teams Stall Before Clinical Testing</h2>
+    <p class="sub">Every new brain-interface product has to solve the same seven operational requirements before a hospital or regulator will touch it.</p>
+    <div class="grid-2">
+      <div class="tile"><b>Without Modularity (85 Separate Copies)</b>Rebuilding login, SHA-256 API keys, role checks, Stripe webhooks, 21 CFR Part 11 signing, and metrics inside every product means one security fix requires 85 separate edits and 85 separate audits.</div>
+      <div class="tile"><b>With NeuroForge (2 Shared Bases)</b>Every startup inherits security, compliance signing, metrics, and AI discovery from one shared Python base. Each startup folder only holds its own physics rules and user interface.</div>
+    </div>
+  </section>
+
+  <!-- Slide 3 -->
+  <section class="slide" data-slide="3">
+    <div class="kicker">SLIDE 3 &middot; THE 6 BUILDING BLOCKS</div>
+    <h2>Six Clean Layers That Every Startup Reuses</h2>
+    <div class="grid-3">
+      <div class="tile"><b>1. Enterprise Hardening</b>21 CFR Part 11 HMAC-SHA256 signing, RBAC 403 viewer blocks, Stripe replay guard, SSRF blocking, hot SQLite backups.</div>
+      <div class="tile"><b>2. 24 Verifiers &amp; 22 MCP Tools</b>Deterministic safety checks via Python SDK, <code>neuroforge</code> CLI, stdio MCP, and HTTP JSON-RPC.</div>
+      <div class="tile"><b>3. Software Server Base</b><code>products/_shared_saas.py</code> powers all 70 software products with auth, rate limits, exports, and compliance routes.</div>
+      <div class="tile"><b>4. Hardware Studio Base</b><code>FactoryAppServer</code> powers all 15 hardware studios with hash-chained ledgers, jobs, and compliance routes.</div>
+      <div class="tile"><b>5. Install &amp; Cloud Pack</b><code>install.ps1</code>, <code>install.sh</code>, <code>cloudbuild.yaml</code>, <code>render.yaml</code>, <code>fly.toml</code>, and Caddy auto-HTTPS.</div>
+      <div class="tile"><b>6. 11-Check Release Gate</b>576-case property fuzzer, 12/12 mutant gate, SQLi/XSS/IDOR red-team, 200-req load test, and Playwright HCI.</div>
+    </div>
+  </section>
+
+  <!-- Slide 4 -->
+  <section class="slide" data-slide="4">
+    <div class="kicker">SLIDE 4 &middot; ZERO-DUPLICATION ARCHITECTURE</div>
+    <h2>Two Shared Server Bases Fan Out to All 85 Live Startups</h2>
+    <svg viewBox="0 0 880 280" role="img" aria-label="Fan-out diagram from 1 enterprise hardening module into 2 shared bases and 85 startups">
+      <rect x="0" y="0" width="880" height="280" rx="10" fill="#fbf8f3"/>
+      <rect x="260" y="18" width="360" height="58" rx="8" fill="#1c1917"/>
+      <text x="440" y="43" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#faf7f2">packages/enterprise_hardening.py</text>
+      <text x="440" y="62" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#d6d3d1">HMAC-SHA256 Signing &middot; RBAC 403 &middot; Stripe Replay Guard</text>
+
+      <line x1="360" y1="76" x2="220" y2="118" stroke="#b45309" stroke-width="2.5"/>
+      <line x1="520" y1="76" x2="660" y2="118" stroke="#1e6b5c" stroke-width="2.5"/>
+
+      <rect x="40" y="120" width="360" height="60" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+      <text x="220" y="146" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#b45309">products/_shared_saas.py</text>
+      <text x="220" y="166" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="#44403c">Shared Software SaaS Server Base</text>
+
+      <rect x="480" y="120" width="360" height="60" rx="8" fill="#ffffff" stroke="#1e6b5c" stroke-width="2"/>
+      <text x="660" y="146" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#1e6b5c">packages/kernel/server.py</text>
+      <text x="660" y="166" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="#44403c">FactoryAppServer Hardware Studio Base</text>
+
+      <line x1="220" y1="180" x2="220" y2="212" stroke="#b45309" stroke-width="2.5"/>
+      <line x1="660" y1="180" x2="660" y2="212" stroke="#1e6b5c" stroke-width="2.5"/>
+
+      <rect x="40" y="214" width="360" height="48" rx="8" fill="#f3ede4" stroke="#b45309"/>
+      <text x="220" y="243" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#1c1917">70 / 70 Live Software Startups</text>
+
+      <rect x="480" y="214" width="360" height="48" rx="8" fill="#f3ede4" stroke="#1e6b5c"/>
+      <text x="660" y="243" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#1c1917">15 / 15 Live Hardware Studios</text>
+    </svg>
+  </section>
+
+  <!-- Slide 5 -->
+  <section class="slide" data-slide="5">
+    <div class="kicker">SLIDE 5 &middot; LAUNCHING A NEW STARTUP</div>
+    <h2>Only 3 Small Files Are Needed to Launch Startup #86</h2>
+    <p class="sub">Because security, billing, signed receipts, metrics, and AI discovery live in the shared base, new products stay small and easy to audit.</p>
+    <div class="grid-3">
+      <div class="tile"><b>1. startup.json</b>Product slug, parameter ranges, safety limits, and units.</div>
+      <div class="tile"><b>2. server.py</b>Calls <code>build_standalone_product_server()</code> and evaluates the product rules.</div>
+      <div class="tile"><b>3. index.html</b>Plain-language web form and pass/fail report view for humans.</div>
+    </div>
+    <div class="code"># Every new startup automatically inherits:
+GET  /api/healthz                 # enterprise_hardening: true
+POST /api/compliance/sign-record  # 21 CFR Part 11 HMAC-SHA256 seal
+POST /api/compliance/verify-record# Tamper check ("tampered": false/true)
+GET  /llms.txt  &amp;  /openapi.json  # Machine-readable AI discovery</div>
+  </section>
+
+  <!-- Slide 6 -->
+  <section class="slide" data-slide="6">
+    <div class="kicker">SLIDE 6 &middot; FOR HUMANS</div>
+    <h2>How Engineers, Clinicians, and Buyers Use NeuroForge</h2>
+    <div class="grid-2">
+      <div class="tile"><b>One-Command Free Local Install</b>Run <code>.\install.ps1</code> (Windows) or <code>bash install.sh</code> (Mac/Linux). Installs the SDK, CLI, and MCP server and runs a 24-verifier self-test at $0 cloud cost.</div>
+      <div class="tile"><b>31 Interactive Browser Portals</b>Run CSV batch verification, compare Rev A vs. Rev B changes, build FDA Pre-Sub dossiers, and verify SHA-256 receipts without writing code.</div>
+      <div class="tile"><b>One-Click Public Cloud Deploy</b>Deploy live to Google Cloud Run (<code>cloudbuild.yaml</code>), Render (<code>render.yaml</code>), or self-hosted HTTPS (<code>docker-compose.prod.yml</code>).</div>
+      <div class="tile"><b>Hot Online SQLite Backups</b>Run <code>neuroforge db-backup --out backup.sqlite3</code> with zero downtime and verified schema migrations.</div>
+    </div>
+  </section>
+
+  <!-- Slide 7 -->
+  <section class="slide" data-slide="7">
+    <div class="kicker">SLIDE 7 &middot; FOR AI AGENTS</div>
+    <h2>How AI Agents Call Deterministic Safety Tools Without Guessing</h2>
+    <div class="grid-2">
+      <div class="tile"><b>Local Stdio MCP (<code>neuroforge-mcp</code>)</b>Connect Claude Desktop, Cursor, or Antigravity directly to 22 structured tools for implant safety, CSV batch checks, release gates, and adverse-event triage.</div>
+      <div class="tile"><b>Remote HTTPS MCP (<code>/api/v1/mcp/rpc</code>)</b>Hosted AI agents authenticate with an <code>X-API-Key: nf_live_...</code> header and invoke JSON-RPC 2.0 <code>tools/list</code> and <code>tools/call</code>.</div>
+      <div class="tile"><b>Zero-Guess Discovery (85 / 85)</b>Every startup serves <code>/llms.txt</code>, <code>/.well-known/agent.json</code>, and <code>/openapi.json</code> so agents know exact field names and limits.</div>
+      <div class="tile"><b>Human-Verifiable Receipts</b>Agents sign verified outputs with <code>HMAC-SHA256</code>; human reviewers verify the exact signature before FDA submission.</div>
+    </div>
+  </section>
+
+  <!-- Slide 8 -->
+  <section class="slide" data-slide="8">
+    <div class="kicker">SLIDE 8 &middot; ENTERPRISE SECURITY &amp; COMPLIANCE</div>
+    <h2>Hardened Controls Proven Across Both Gateway and All 85 Startups</h2>
+    <div class="grid-3">
+      <div class="tile"><b>21 CFR Part 11 Signing</b>Keyed <code>HMAC-SHA256</code> seals detect any 1-character tamper immediately.</div>
+      <div class="tile"><b>RBAC Enforcement</b>Read-only <code>viewer</code> tokens receive HTTP <code>403</code> on signing, key creation, webhooks, and purges.</div>
+      <div class="tile"><b>Stripe Replay Guard</b>Validates <code>Stripe-Signature</code> timestamp and signature; rejects stale replays.</div>
+      <div class="tile"><b>SSRF &amp; Traversal Blocks</b>Blocks private/loopback webhook targets and directory traversal attempts.</div>
+      <div class="tile"><b>Prometheus &amp; Tracing</b>Live <code>/metrics</code> counters and <code>X-Request-ID</code> headers on every response.</div>
+      <div class="tile"><b>Zero External DB Server</b>Runs on embedded SQLite WAL with online hot backup and migration tracking.</div>
+    </div>
+  </section>
+
+  <!-- Slide 9 -->
+  <section class="slide" data-slide="9">
+    <div class="kicker">SLIDE 9 &middot; VERIFIED QUALITY</div>
+    <h2>11 Automated Release Checks + 85/85 Live Wiring Verification</h2>
+    <div class="grid-2">
+      <div class="tile"><b>Adversarial &amp; Fuzz Testing</b>576-case property fuzzer across 24 verifiers, 12/12 mutation gate killed, 9 SQL injection vectors blocked, 3 cross-org IDOR attempts blocked.</div>
+      <div class="tile"><b>Load, Browser &amp; Language Audits</b>200/200 concurrent read/write stress test (0 DB locks), 19/19 WCAG 2.1 AA Playwright HCI portals, and 0 jargon hits across 761 files.</div>
+    </div>
+    <div class="code">python tests/test_all_85_enterprise_wiring.py   # PASS: 70/70 software + 15/15 hardware
+python scripts/run_master_release_check.py      # PASS: 11/11 release gates</div>
+  </section>
+
+  <!-- Slide 10 -->
+  <section class="slide" data-slide="10">
+    <div class="kicker">SLIDE 10 &middot; START IN TWO MINUTES</div>
+    <h2>Try It Free Locally — Deploy to the Cloud Only When Ready</h2>
+    <div class="grid-2">
+      <div class="tile"><b>Step 1: Install Locally ($0, No Card)</b><code>powershell -ExecutionPolicy Bypass -File .\install.ps1</code> or <code>bash install.sh</code></div>
+      <div class="tile"><b>Step 2: Launch Gateway or MCP Server</b>Run <code>python gateway.py</code> for browser portals or <code>neuroforge-mcp</code> for AI agents.</div>
+    </div>
+    <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;font-family:var(--font-ui,system-ui,sans-serif)">
+      <a href="MODULAR_ARCHITECTURE_WHITEPAPER.html" style="padding:10px 16px;background:#1c1917;color:#faf7f2;text-decoration:none;border-radius:6px;font-weight:700">Open Full Whitepaper &rarr;</a>
+      <a href="BCI_ENTERPRISE_LAUNCHPAD.html" style="padding:10px 16px;background:#b45309;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:700">Open 31-Portal Launchpad &rarr;</a>
+    </div>
+  </section>
+
+  <div class="dots" id="slideDots" aria-label="Jump to slide"></div>
+</main>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter = document.getElementById('slideCounter');
+  var progFill = document.getElementById('progFill');
+  var btnPrev = document.getElementById('btnPrev');
+  var btnNext = document.getElementById('btnNext');
+  var dotsBox = document.getElementById('slideDots');
+  var idx = 0;
+
+  slides.forEach(function(_, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = String(i + 1);
+    b.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+    b.addEventListener('click', function(){ show(i); });
+    dotsBox.appendChild(b);
+  });
+
+  function show(n) {
+    idx = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function(s, i){ s.classList.toggle('active', i === idx); });
+    var dotBtns = dotsBox.querySelectorAll('button');
+    dotBtns.forEach(function(d, i){ d.classList.toggle('active', i === idx); });
+    counter.textContent = 'Slide ' + (idx + 1) + ' of ' + slides.length;
+    progFill.style.width = (((idx + 1) / slides.length) * 100) + '%';
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === slides.length - 1;
+  }
+
+  btnPrev.addEventListener('click', function(){ show(idx - 1); });
+  btnNext.addEventListener('click', function(){ show(idx + 1); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') show(idx + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(idx - 1);
+  });
+  show(0);
+})();
+</script>
+</body>
+</html>

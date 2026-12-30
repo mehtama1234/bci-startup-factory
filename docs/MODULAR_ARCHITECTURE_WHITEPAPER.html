@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Modular Architecture Whitepaper — 6 Building Blocks, 85 Startups, Humans &amp; AI Agents</title>
+<meta name="description" content="Plain-language architecture whitepaper showing how 6 reusable enterprise building blocks and 2 shared server bases power 85 live startups for both humans and AI agents.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper, #faf7f2); color: var(--ink, #1c1917); font-family: var(--font-read, Georgia, serif); line-height: 1.62; overflow-x: hidden; }
+  header.bar { background: var(--bar, #1c1917); color: var(--on-bar, #faf7f2); padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  header.bar a { color: var(--on-bar, #faf7f2); text-decoration: none; font-family: var(--font-ui, system-ui, sans-serif); font-size: 13.5px; padding: 8px 12px; border: 1px solid var(--bar-line, #44403c); border-radius: 6px; min-height: 44px; display: inline-flex; align-items: center; }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 18px 80px; }
+  .kicker { font-family: var(--font-mono, monospace); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--rust, #b45309); font-weight: 700; }
+  h1, h2, h3 { font-family: var(--font-display, Georgia, serif); color: var(--espresso, #1c1917); line-height: 1.2; }
+  h1 { font-size: clamp(28px, 4vw, 42px); margin: 8px 0 14px; }
+  h2 { font-size: clamp(22px, 2.8vw, 28px); margin: 36px 0 12px; border-bottom: 1px solid var(--line, #e7e0d6); padding-bottom: 8px; }
+  .lead { font-size: 18px; color: var(--mute, #57534e); margin: 0 0 22px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 18px 0 26px; }
+  .kpi { background: var(--sand, #f3ede4); border: 1px solid var(--line, #e7e0d6); border-radius: 8px; padding: 14px; font-family: var(--font-ui, system-ui, sans-serif); font-size: 13px; }
+  .kpi b { display: block; font-size: 26px; color: var(--espresso, #1c1917); margin-top: 2px; }
+  .figure-box { background: var(--card, #ffffff); border: 1px solid var(--line, #e7e0d6); border-radius: 12px; padding: 18px; margin: 22px 0; box-shadow: 0 6px 20px rgba(28, 25, 23, 0.05); }
+  .figure-box svg { width: 100%; height: auto; display: block; }
+  .figure-cap { font-family: var(--font-ui, system-ui, sans-serif); font-size: 13px; color: var(--mute, #57534e); margin-top: 10px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 16px 0; }
+  .card { background: var(--card, #ffffff); border: 1px solid var(--line, #e7e0d6); border-radius: 10px; padding: 18px; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .badge { display: inline-block; font-family: var(--font-mono, monospace); font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--sand, #f3ede4); color: var(--rust, #b45309); border: 1px solid var(--line, #e7e0d6); margin-bottom: 8px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .tabs button { min-height: 44px; padding: 9px 16px; border-radius: 6px; border: 1px solid var(--espresso, #1c1917); background: transparent; color: var(--espresso, #1c1917); font-family: var(--font-ui, system-ui, sans-serif); font-size: 14px; font-weight: 700; cursor: pointer; }
+  .tabs button.active { background: var(--espresso, #1c1917); color: #faf7f2; }
+  .code-block { background: #1c1917; color: #f5f0e8; padding: 14px 16px; border-radius: 8px; font-family: var(--font-mono, monospace); font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 10px 0; }
+  .tbl-wrap { overflow-x: auto; margin: 16px 0; }
+  table { width: 100%; border-collapse: collapse; font-family: var(--font-ui, system-ui, sans-serif); font-size: 14px; background: var(--card, #ffffff); border: 1px solid var(--line, #e7e0d6); }
+  th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line, #e7e0d6); vertical-align: top; }
+  th { background: var(--sand, #f3ede4); font-weight: 700; color: var(--espresso, #1c1917); }
+  .glossary dt { font-family: var(--font-ui, system-ui, sans-serif); font-weight: 700; color: var(--espresso, #1c1917); margin-top: 12px; }
+  .glossary dd { margin: 3px 0 0 0; color: var(--mute, #44403c); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Modular Architecture Whitepaper</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="MODULAR_ARCHITECTURE_DECK.html">10-Slide Deck</a>
+    <a href="BCI_ENTERPRISE_LAUNCHPAD.html">31-Portal Launchpad</a>
+    <a href="BCI_AGENT_WORKBENCH.html">22-Tool MCP Console</a>
+    <a href="BCI_FLEET_LAUNCHPAD.html">85 Live Startups</a>
+  </nav>
+</header>
+
+<main>
+  <div class="kicker">ARCHITECTURE WHITEPAPER &middot; ZERO-DUPLICATION MODULARITY &middot; HUMANS &amp; AI AGENTS</div>
+  <h1>How 6 Reusable Building Blocks Power 85 Enterprise Startups for Both Humans and AI Agents</h1>
+  <p class="lead">Every medical and brain-interface startup needs the same security, role controls, signed compliance records, billing webhooks, and machine-readable AI tool interfaces. Instead of copying that code into 85 folders, NeuroForge places all shared controls into 6 building blocks behind 2 shared server bases.</p>
+
+  <div class="kpis">
+    <div class="kpi">Reusable Building Blocks<b>6</b></div>
+    <div class="kpi">Shared Server Bases<b>2</b></div>
+    <div class="kpi">Startups Powered<b>85 / 85</b></div>
+    <div class="kpi">Deterministic Verifiers<b>24</b></div>
+    <div class="kpi">JSON-RPC MCP Tools<b>22</b></div>
+    <div class="kpi">Release Checks<b>11 / 11</b></div>
+  </div>
+
+  <section class="figure-box" aria-label="2.5D Layered Modular Architecture Diagram">
+    <svg viewBox="0 0 960 410" role="img" aria-labelledby="archTitle archDesc">
+      <title id="archTitle">NeuroForge 2.5D Layered Modular Architecture</title>
+      <desc id="archDesc">Diagram showing Human Operators and AI Agents connecting through the Unified Gateway into two shared server bases powering 70 software startups and 15 hardware studios on top of enterprise hardening and 24 deterministic verifiers.</desc>
+      <rect x="0" y="0" width="960" height="410" rx="10" fill="#fbf8f3"/>
+
+      <!-- Layer 1: Dual Consumers -->
+      <g>
+        <rect x="44" y="26" width="405" height="74" rx="10" fill="#1c1917"/>
+        <rect x="38" y="20" width="405" height="74" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+        <text x="58" y="46" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#b45309">HUMANS (ENGINEERS, CLINICIANS, BUYERS)</text>
+        <text x="58" y="68" font-family="system-ui,sans-serif" font-size="13" fill="#44403c">31 Browser Portals &middot; neuroforge CLI &middot; 1-Command Install &middot; 1-Click Cloud</text>
+
+        <rect x="516" y="26" width="405" height="74" rx="10" fill="#1e6b5c"/>
+        <rect x="510" y="20" width="405" height="74" rx="10" fill="#ffffff" stroke="#1e6b5c" stroke-width="2"/>
+        <text x="530" y="46" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#1e6b5c">AI AGENTS (CLAUDE, CURSOR, ANTIGRAVITY)</text>
+        <text x="530" y="68" font-family="system-ui,sans-serif" font-size="13" fill="#44403c">22 MCP Tools (stdio &amp; HTTP) &middot; /llms.txt &middot; /.well-known/agent.json &middot; OpenAPI</text>
+      </g>
+
+      <!-- Connectors -->
+      <line x1="240" y1="94" x2="240" y2="128" stroke="#78716c" stroke-width="2"/>
+      <line x1="712" y1="94" x2="712" y2="128" stroke="#1e6b5c" stroke-width="2"/>
+      <polygon points="235,126 245,126 240,135" fill="#78716c"/>
+      <polygon points="707,126 717,126 712,135" fill="#1e6b5c"/>
+
+      <!-- Layer 2: Unified Gateway -->
+      <rect x="44" y="142" width="878" height="68" rx="10" fill="#d6ccc2"/>
+      <rect x="38" y="136" width="878" height="68" rx="10" fill="#f3ede4" stroke="#b45309" stroke-width="2"/>
+      <text x="58" y="162" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#1c1917">UNIFIED GATEWAY (gateway.py &middot; Port 8200)</text>
+      <text x="58" y="185" font-family="system-ui,sans-serif" font-size="13" fill="#44403c">Org Workspaces &middot; SHA-256 nf_live_ API Keys &middot; POST /api/v1/mcp/rpc &middot; Stripe Checkout &middot; Prometheus /api/v1/metrics &middot; Hot SQLite Backup</text>
+
+      <!-- Split connectors -->
+      <line x1="255" y1="204" x2="255" y2="236" stroke="#b45309" stroke-width="2"/>
+      <line x1="705" y1="204" x2="705" y2="236" stroke="#1e6b5c" stroke-width="2"/>
+      <polygon points="250,234 260,234 255,243" fill="#b45309"/>
+      <polygon points="700,234 710,234 705,243" fill="#1e6b5c"/>
+
+      <!-- Layer 3: Two Shared Server Bases -->
+      <rect x="44" y="250" width="420" height="72" rx="10" fill="#d6ccc2"/>
+      <rect x="38" y="244" width="420" height="72" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+      <text x="58" y="270" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#b45309">SOFTWARE BASE: products/_shared_saas.py</text>
+      <text x="58" y="292" font-family="system-ui,sans-serif" font-size="13" fill="#1c1917">Powers 70 / 70 Software Startups (products/*)</text>
+      <text x="58" y="308" font-family="system-ui,sans-serif" font-size="12" fill="#57534e">Each startup only adds startup.json + rules + UI</text>
+
+      <rect x="502" y="250" width="420" height="72" rx="10" fill="#d6ccc2"/>
+      <rect x="496" y="244" width="420" height="72" rx="10" fill="#ffffff" stroke="#1e6b5c" stroke-width="2"/>
+      <text x="516" y="270" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#1e6b5c">HARDWARE BASE: packages/kernel/server.py</text>
+      <text x="516" y="292" font-family="system-ui,sans-serif" font-size="13" fill="#1c1917">Powers 15 / 15 Hardware Studios (apps/*)</text>
+      <text x="516" y="308" font-family="system-ui,sans-serif" font-size="12" fill="#57534e">FactoryAppServer + hash-chained audit ledger</text>
+
+      <!-- Layer 4: Shared Enterprise Hardening & Verification Foundation -->
+      <rect x="44" y="340" width="878" height="54" rx="10" fill="#1c1917"/>
+      <rect x="38" y="334" width="878" height="54" rx="10" fill="#292524"/>
+      <text x="58" y="358" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#faf7f2">SHARED FOUNDATION: packages/enterprise_hardening.py + neuroforge_sdk/ (24 Verifiers, 22 MCP Tools)</text>
+      <text x="58" y="377" font-family="system-ui,sans-serif" font-size="12.5" fill="#d6d3d1">21 CFR Part 11 HMAC-SHA256 Signing &middot; RBAC HTTP 403 Viewer Block &middot; Replay-Protected Stripe Webhooks &middot; 11-Check Release Gate</text>
+    </svg>
+    <div class="figure-cap">Figure 1: All 85 live startups inherit enterprise security, compliance signing, billing verification, and AI discovery from 2 shared Python server bases — zero duplicated security code across folders.</div>
+  </section>
+
+  <h2>1. The 6 Reusable Enterprise Building Blocks</h2>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Building Block</th><th>Core Files</th><th>What Every Startup Inherits Automatically</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td><strong>Security, Compliance &amp; Billing</strong></td><td><code>packages/enterprise_hardening.py</code>, <code>packages/bci_platform_store.py</code>, <code>packages/bci_prod_guard/guard.py</code></td><td>Org isolation, SHA-256 <code>nf_live_</code> API keys, RBAC (<code>viewer</code> gets HTTP 403 on writes), 21 CFR Part 11 HMAC-SHA256 signing/verification, replay-protected <code>Stripe-Signature</code> webhooks, SSRF protection, and hot SQLite backup.</td></tr>
+        <tr><td>2</td><td><strong>Deterministic Verifiers &amp; MCP</strong></td><td><code>neuroforge_sdk/client.py</code>, <code>cli.py</code>, <code>mcp_server.py</code></td><td>24 deterministic safety verifiers, the <code>neuroforge</code> CLI, and 22 JSON-RPC 2.0 MCP tools over local <code>stdio</code> or HTTP <code>POST /api/v1/mcp/rpc</code>.</td></tr>
+        <tr><td>3</td><td><strong>Software Server Base (70/70)</strong></td><td><code>products/_shared_saas.py</code>, <code>_report_export.py</code></td><td>Shared HTTP server, auth, rate limiting, CSV/report export, <code>/api/compliance/sign-record</code>, <code>/api/compliance/verify-record</code>, <code>/metrics</code>, <code>/llms.txt</code>, <code>/.well-known/agent.json</code>, and <code>/openapi.json</code>.</td></tr>
+        <tr><td>4</td><td><strong>Hardware Studio Base (15/15)</strong></td><td><code>packages/kernel/server.py</code>, <code>auth.py</code>, <code>ledger.py</code>, <code>billing.py</code></td><td><code>FactoryAppServer</code> with hash-chained audit ledger, tenant onboarding, metering, async jobs, 21 CFR Part 11 HMAC signing, RBAC 403 enforcement, and agent discovery endpoints.</td></tr>
+        <tr><td>5</td><td><strong>Install &amp; Cloud Deploy Pack</strong></td><td><code>install.ps1</code>, <code>install.sh</code>, <code>Dockerfile.gateway</code>, <code>docker-compose.prod.yml</code>, <code>cloudbuild.yaml</code>, <code>render.yaml</code>, <code>fly.toml</code></td><td>One-command local install with 24-verifier self-test, one-click deploy to Google Cloud Run or Render, and self-hosted HTTPS with Caddy.</td></tr>
+        <tr><td>6</td><td><strong>Automated Certification Gate</strong></td><td><code>scripts/run_master_release_check.py</code>, <code>tests/test_all_85_enterprise_wiring.py</code></td><td>11-check release certification: 576-case property fuzzer, 12-mutant adversarial gate, SQLi/XSS/SSRF/IDOR checks, 200-concurrent load test, WCAG 2.1 AA Playwright audit, and 85/85 enterprise wiring check.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>2. How Both Humans and AI Agents Use the Exact Same Platform</h2>
+  <p>Switch between the Human workflow and the AI Agent workflow below — both execute the exact same deterministic checks and produce the exact same verifiable cryptographic receipts.</p>
+
+  <div class="tabs" role="tablist" aria-label="Usage mode selector">
+    <button type="button" class="active" data-mode="both">Side-by-Side View</button>
+    <button type="button" data-mode="human">Human Workflow Only</button>
+    <button type="button" data-mode="ai">AI Agent Workflow Only</button>
+  </div>
+
+  <div class="grid-2" id="workflowGrid">
+    <div class="card" data-lane="human">
+      <span class="badge">FOR HUMANS</span>
+      <h3>Browser Portals, CLI &amp; 1-Command Install</h3>
+      <ol>
+        <li><strong>Install free locally:</strong> Run <code>.\install.ps1</code> (Windows), <code>bash install.sh</code> (Mac/Linux), or <code>pip install git+https://github.com/mehtama1234/bci-startup-factory.git</code>.</li>
+        <li><strong>Check safety from terminal:</strong> Run <code>neuroforge verify --list</code> or run batch CSV verification on lab measurements.</li>
+        <li><strong>Open 31 portals &amp; 85 startups:</strong> Start <code>python gateway.py</code> and open <code>http://127.0.0.1:8200/docs/BCI_ENTERPRISE_LAUNCHPAD.html</code>.</li>
+        <li><strong>Export signed proof:</strong> Download 21 CFR Part 11 HMAC-signed receipts for FDA Pre-Sub reviewers, hospital IT, or investors.</li>
+      </ol>
+      <div class="code-block">powershell -ExecutionPolicy Bypass -File .\install.ps1
+neuroforge verify --list
+python gateway.py</div>
+    </div>
+
+    <div class="card" data-lane="ai">
+      <span class="badge" style="color:#1e6b5c">FOR AI AGENTS</span>
+      <h3>22 MCP Tools, OpenAPI &amp; Zero-Guess Discovery</h3>
+      <ol>
+        <li><strong>Discover automatically:</strong> Any AI agent reads <code>GET /llms.txt</code>, <code>GET /.well-known/agent.json</code>, or <code>GET /openapi.json</code> on any of the 85 startups.</li>
+        <li><strong>Connect 22 MCP tools:</strong> Run <code>neuroforge-mcp</code> over <code>stdio</code> (Claude Desktop, Cursor, Antigravity) or call <code>POST /api/v1/mcp/rpc</code> with an <code>X-API-Key: nf_live_...</code> header.</li>
+        <li><strong>Run deterministic checks:</strong> Call <code>verify_implant_safety</code>, <code>verify_batch_csv</code>, <code>evaluate_release_gate</code>, or <code>triage_adverse_event</code> instead of guessing limits.</li>
+        <li><strong>Sign &amp; verify outputs:</strong> Sign results via <code>POST /api/compliance/sign-record</code>; humans verify them via <code>POST /api/compliance/verify-record</code>.</li>
+      </ol>
+      <div class="code-block">neuroforge-mcp
+# Or over HTTPS JSON-RPC 2.0:
+POST /api/v1/mcp/rpc  {"jsonrpc":"2.0","id":1,"method":"tools/list"}</div>
+    </div>
+  </div>
+
+  <h2>3. Plain Definitions for Every Term Used on This Page</h2>
+  <dl class="glossary">
+    <dt>Deterministic verifier</dt>
+    <dd>A fixed calculation that always gives the exact same pass or fail answer for the same input numbers, with zero guessing.</dd>
+    <dt>HMAC-SHA256 signature (21 CFR Part 11)</dt>
+    <dd>A keyed cryptographic seal over a JSON test record. Changing even one digit causes verification to return <code>"tampered": true</code>.</dd>
+    <dt>MCP (Model Context Protocol)</dt>
+    <dd>A standard JSON-RPC message format that allows AI assistants to discover and call real software tools reliably.</dd>
+    <dt>RBAC (Role-Based Access Control)</dt>
+    <dd>Permission rules tied to each user or API key. Read-only <code>viewer</code> tokens can verify receipts and inspect data, but receive HTTP <code>403</code> if they try to sign records, create API keys, or delete data.</dd>
+    <dt>Shared server base (<code>_shared_saas.py</code> and <code>FactoryAppServer</code>)</dt>
+    <dd>Common Python code imported by all 85 startups so security fixes and compliance endpoints are written once and inherited everywhere.</dd>
+  </dl>
+</main>
+
+<script>
+(function(){
+  var buttons = document.querySelectorAll('.tabs button[data-mode]');
+  var lanes = document.querySelectorAll('#workflowGrid [data-lane]');
+  buttons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var mode = btn.getAttribute('data-mode');
+      buttons.forEach(function(b){ b.classList.toggle('active', b === btn); });
+      lanes.forEach(function(el){
+        var lane = el.getAttribute('data-lane');
+        el.style.display = (mode === 'both' || mode === lane) ? '' : 'none';
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
