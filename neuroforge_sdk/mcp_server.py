@@ -154,6 +154,20 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "neuroforge_reimbursement_brief",
+        "description": "Build a sealed Hospital CFO & Payer Coverage Brief calculating per-case margin, annual net service-line contribution, break-even cases, and live billing/safety verifier receipts.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "pathway": {"type": "string", "enum": ["inpatient_implant", "outpatient_peripheral", "home_monitoring"], "default": "inpatient_implant"},
+                "annual_cases": {"type": "integer", "default": 30},
+                "device_cost_usd": {"type": "number", "default": 32000},
+                "hospital_payment_usd": {"type": "number", "default": 48500},
+                "org_name": {"type": "string", "default": "Regional Brain & Spine Center"},
+            },
+        },
+    },
 ]
 
 
@@ -239,6 +253,14 @@ def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                     payload=args.get("payload") if isinstance(args.get("payload"), dict) else None,
                     patient_harm=bool(args.get("patient_harm", False)),
                     site_name=str(args.get("site_name", "Hospital Neuromodulation Unit")),
+                )
+            elif name == "neuroforge_reimbursement_brief":
+                data = client.reimbursement_brief_local(
+                    pathway=str(args.get("pathway", "inpatient_implant")),
+                    annual_cases=int(args.get("annual_cases", 30)),
+                    device_cost_usd=float(args.get("device_cost_usd", 32000.0)),
+                    hospital_payment_usd=float(args.get("hospital_payment_usd", 48500.0)),
+                    org_name=str(args.get("org_name", "Regional Brain & Spine Center")),
                 )
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}

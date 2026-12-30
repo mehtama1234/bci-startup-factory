@@ -617,6 +617,7 @@ class NeuroForgeClient:
             {
                 "track": "FDA & Hospital Sign-Off",
                 "portals": [
+                    {"title": "Hospital CFO & Payer Coverage Brief Builder", "url": "BCI_REIMBURSEMENT_BRIEF.html"},
                     {"title": "Hospital & MedTech Go-Live Policy Gate", "url": "BCI_RELEASE_GATE_POLICY.html"},
                     {"title": "FDA Pre-Sub & Hospital Dossier Builder", "url": "BCI_PRESUB_DOSSIER_BUILDER.html"},
                     {"title": "Cryptographic SHA-256 Receipt Verifier", "url": "BCI_RECEIPT_VERIFIER.html"},
@@ -644,7 +645,7 @@ class NeuroForgeClient:
                     {"title": "85-Startup Fleet Launchpad", "url": "BCI_FLEET_LAUNCHPAD.html"},
                     {"title": "Team Workspaces, API Keys & Exports", "url": "BCI_WORKSPACE_PORTAL.html"},
                     {"title": "Developer API & OpenAPI 3.1 Docs", "url": "BCI_API_DOCS.html"},
-                    {"title": "AI Agent & MCP Workbench (14 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
+                    {"title": "AI Agent & MCP Workbench (15 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
                     {"title": "Live System Status & API Telemetry", "url": "BCI_SYSTEM_STATUS.html"},
                 ],
             },
@@ -653,7 +654,7 @@ class NeuroForgeClient:
         seal_obj = {
             "flagship_portals": portal_count,
             "sdk_verifiers": len(ALL_24_SLUGS),
-            "mcp_tools": 14,
+            "mcp_tools": 15,
             "built_startups": 85,
             "companies_mapped": 170,
             "tracks": tracks,
@@ -840,6 +841,98 @@ class NeuroForgeClient:
             "corrective_actions": meta["actions"],
             "receipt_sha256": seal_obj["receipt_sha256"],
             "triage_sha256": triage_sha256,
+        }
+
+    def reimbursement_brief_local(
+        self,
+        pathway: str = "inpatient_implant",
+        annual_cases: int = 30,
+        device_cost_usd: float = 32000.0,
+        hospital_payment_usd: float = 48500.0,
+        org_name: str = "Regional Brain & Spine Center",
+    ) -> Dict[str, Any]:
+        """Build a sealed Hospital CFO & Payer Coverage Brief backed by live billing and safety verifiers."""
+        import hashlib
+        import math
+
+        cases = int(annual_cases)
+        if cases < 1 or cases > 10000:
+            raise ValueError("annual_cases must be between 1 and 10000")
+        dev_cost = float(device_cost_usd)
+        pay = float(hospital_payment_usd)
+        if dev_cost < 0 or pay < 0:
+            raise ValueError("device_cost_usd and hospital_payment_usd must be non-negative")
+
+        pathways: Dict[str, Dict[str, Any]] = {
+            "inpatient_implant": {
+                "title": "Inpatient Brain Implant (Medicare DRG / NTAP + CPT 61867)",
+                "overhead_per_case_usd": 8500.0,
+                "fixed_setup_usd": 65000.0,
+                "slugs": ["cpt-bridge-simulator", "orphan-escrow-vault", "aged-lead-mri-guard"],
+            },
+            "outpatient_peripheral": {
+                "title": "Outpatient Peripheral-Nerve Implant (ASC / HOPD CPT 64568-64582)",
+                "overhead_per_case_usd": 4200.0,
+                "fixed_setup_usd": 28000.0,
+                "slugs": ["cpt-bridge-simulator", "sleep-apnea-hgns", "vagus-inflam-loop"],
+            },
+            "home_monitoring": {
+                "title": "Clinic & Home Non-Invasive Monitoring (RTM CPT 98975-98981)",
+                "overhead_per_case_usd": 350.0,
+                "fixed_setup_usd": 12000.0,
+                "slugs": ["cpt-bridge-simulator", "eareeg-sleep-bench", "home-tdcs-safety"],
+            },
+        }
+        p_key = pathway if pathway in pathways else "inpatient_implant"
+        meta = pathways[p_key]
+        overhead = meta["overhead_per_case_usd"]
+        fixed_setup = meta["fixed_setup_usd"]
+
+        margin_per_case = round(pay - dev_cost - overhead, 2)
+        annual_net_usd = round(margin_per_case * cases - fixed_setup, 2)
+        breakeven_cases = math.ceil(fixed_setup / margin_per_case) if margin_per_case > 0 else None
+        financial_viability = "VIABLE_POSITIVE_MARGIN" if (margin_per_case > 0 and annual_net_usd > 0) else "NEGATIVE_MARGIN_REVIEW_REQUIRED"
+
+        checks = []
+        passed = 0
+        for s in meta["slugs"]:
+            r = self.check_local(s)
+            ok = bool(r.get("passed"))
+            if ok:
+                passed += 1
+            checks.append({"slug": s, "verdict": r.get("verdict", "PASS" if ok else "HOLD"), "receipt_sha256": r.get("receipt_sha256", "")})
+
+        seal_obj = {
+            "org_name": org_name.strip() or "Regional Brain & Spine Center",
+            "pathway": p_key,
+            "annual_cases": cases,
+            "device_cost_usd": dev_cost,
+            "hospital_payment_usd": pay,
+            "margin_per_case_usd": margin_per_case,
+            "annual_net_usd": annual_net_usd,
+            "financial_viability": financial_viability,
+            "checks": checks,
+        }
+        brief_sha256 = hashlib.sha256(json.dumps(seal_obj, sort_keys=True).encode("utf-8")).hexdigest()
+        return {
+            "ok": True,
+            "org_name": seal_obj["org_name"],
+            "pathway": p_key,
+            "pathway_title": meta["title"],
+            "annual_cases": cases,
+            "device_cost_usd": dev_cost,
+            "hospital_payment_usd": pay,
+            "overhead_per_case_usd": overhead,
+            "fixed_program_setup_usd": fixed_setup,
+            "margin_per_case_usd": margin_per_case,
+            "annual_net_usd": annual_net_usd,
+            "breakeven_cases": breakeven_cases,
+            "financial_viability": financial_viability,
+            "verifiers_run": len(checks),
+            "verifiers_passed": passed,
+            "all_verifiers_passed": passed == len(checks),
+            "checks": checks,
+            "brief_sha256": brief_sha256,
         }
 
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:

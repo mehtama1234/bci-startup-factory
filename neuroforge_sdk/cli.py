@@ -101,6 +101,13 @@ def main(argv: list[str] | None = None) -> int:
     p_trg.add_argument("--patient-harm", action="store_true", help="Flag that patient harm or injury was reported")
     p_trg.add_argument("--site", default="Hospital Neuromodulation Unit", help="Reporting hospital or clinic name")
 
+    p_reimb = sub.add_parser("reimburse", help="Build a sealed Hospital CFO & Payer Coverage Brief with per-case margin and break-even")
+    p_reimb.add_argument("--pathway", choices=["inpatient_implant", "outpatient_peripheral", "home_monitoring"], default="inpatient_implant")
+    p_reimb.add_argument("--cases", type=int, default=30, help="Annual hospital case volume")
+    p_reimb.add_argument("--device-cost", type=float, default=32000.0, help="Device acquisition cost per case (USD)")
+    p_reimb.add_argument("--payment", type=float, default=48500.0, help="Hospital reimbursement payment per case (USD)")
+    p_reimb.add_argument("--org", default="Regional Brain & Spine Center", help="Hospital or health system name")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -190,6 +197,10 @@ def main(argv: list[str] | None = None) -> int:
         out = client.triage_adverse_event_local(args.event_type, payload, args.patient_harm, args.site)
         print(json.dumps(out, indent=2))
         return 0 if out["reporting_tier"] == "INTERNAL_CAPA_MONITOR" else 1
+    if args.cmd == "reimburse":
+        out = client.reimbursement_brief_local(args.pathway, args.cases, args.device_cost, args.payment, args.org)
+        print(json.dumps(out, indent=2))
+        return 0 if out["financial_viability"] == "VIABLE_POSITIVE_MARGIN" else 1
     if args.cmd == "search":
         idx_path = Path(__file__).resolve().parents[1] / "docs" / "atlas_data" / "universal_search_index.json"
         items = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else []

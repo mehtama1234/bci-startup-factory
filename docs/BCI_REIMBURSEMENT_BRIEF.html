@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Hospital CFO &amp; Payer Coverage Brief Builder</title>
+<meta name="description" content="Calculate per-case hospital margin, annual net service-line contribution, and break-even volume alongside live safety and billing verifier receipts.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1040px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow-sheet); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:14px; }
+  .kpi { background:var(--sand); border:1px solid var(--line); border-radius:8px; padding:12px 14px; font-family:var(--font-ui); }
+  .kpi b { display:block; font-size:22px; color:var(--espresso); margin-top:4px; }
+  label { display:block; font-family:var(--font-ui); font-size:13px; font-weight:700; color:var(--espresso); margin-bottom:4px; }
+  input, select { width:100%; max-width:100%; min-width:0; box-sizing:border-box; min-height:44px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+  button { min-height:44px; padding:9px 15px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:13.5px; font-weight:700; cursor:pointer; max-width:100%; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:14px 16px; font-family:var(--font-ui); font-size:14.5px; margin:14px 0; word-break:break-word; }
+  .banner.ok { border-left-color:#1f6f43; }
+  .banner.bad { border-left-color:#8b2e1f; }
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-family:var(--font-ui); font-size:13.5px; background:var(--card); border:1px solid var(--line); }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); word-break:break-word; }
+  th { background:var(--sand); color:var(--espresso); }
+  @media print { header.bar, .no-print { display:none !important; } body { background:#fff; } .card { box-shadow:none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Hospital CFO &amp; Payer Coverage Brief</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_ROI_AND_PILOT_CALCULATOR.html">ROI Calculator</a>
+    <a href="BCI_RELEASE_GATE_POLICY.html">Go-Live Policy</a>
+    <a href="BCI_ENTERPRISE_LAUNCHPAD.html">27-Portal Launchpad</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">HOSPITAL FINANCE &amp; MEDICARE BILLING · SEALED ONE-PAGE COVERAGE BRIEF</div>
+  <h1>Model Per-Case Hospital Margin, Break-Even Volume, and Live Billing Checks in One Brief</h1>
+  <p style="font-size:17px;color:var(--mute);margin:0 0 14px">Pick a care setting or enter your hospital's device cost and payer payment to build a sealed CFO coverage brief via <code>POST /api/v1/reimbursement/brief</code>.</p>
+
+  <section class="card no-print">
+    <div class="row">
+      <button type="button" class="alt" id="prInpatient">Preset 1: Inpatient Brain Implant (DRG/NTAP)</button>
+      <button type="button" id="prOutpatient">Preset 2: Outpatient Nerve Implant (ASC/HOPD)</button>
+      <button type="button" id="prHome">Preset 3: Home Monitoring (RTM CPT 98975)</button>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <div><label for="rOrg">Hospital or Health System</label><input id="rOrg" type="text" value="Regional Brain &amp; Spine Center"></div>
+      <div><label for="rPath">Billing Pathway</label>
+        <select id="rPath">
+          <option value="inpatient_implant">Inpatient Brain Implant (DRG / NTAP)</option>
+          <option value="outpatient_peripheral">Outpatient Peripheral-Nerve (ASC / HOPD)</option>
+          <option value="home_monitoring">Clinic &amp; Home Monitoring (RTM CPT)</option>
+        </select>
+      </div>
+      <div><label for="rCases">Annual Cases</label><input id="rCases" type="number" min="1" max="10000" value="30"></div>
+      <div><label for="rCost">Device Cost per Case ($)</label><input id="rCost" type="number" min="0" step="100" value="32000"></div>
+      <div><label for="rPay">Hospital Payment per Case ($)</label><input id="rPay" type="number" min="0" step="100" value="48500"></div>
+    </div>
+    <div class="row">
+      <button type="button" class="alt" id="btnBuildBrief">Generate Sealed CFO Brief</button>
+      <button type="button" id="btnPrintBrief" hidden>Print / Save PDF Brief</button>
+      <button type="button" id="btnDlBrief" hidden>Download Signed Brief JSON</button>
+    </div>
+  </section>
+
+  <div id="rbBanner" class="banner" aria-live="polite">Click "Generate Sealed CFO Brief" or choose a preset above to run live financial and billing checks.</div>
+
+  <section class="card" id="rbCard" hidden>
+    <h2 id="rbHeading" style="margin-top:0">Hospital Service-Line Economics</h2>
+    <div class="kpis" id="rbKpis"></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Mapped Billing / Safety Verifier</th><th>Decision</th><th>64-Character SHA-256 Receipt</th></tr></thead>
+        <tbody id="rbBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+  var lastBrief = null;
+  var banner = document.getElementById('rbBanner');
+
+  async function buildBrief() {
+    var payload = {
+      org_name: document.getElementById('rOrg').value.trim(),
+      pathway: document.getElementById('rPath').value,
+      annual_cases: Number(document.getElementById('rCases').value),
+      device_cost_usd: Number(document.getElementById('rCost').value),
+      hospital_payment_usd: Number(document.getElementById('rPay').value)
+    };
+    banner.className = 'banner';
+    banner.textContent = 'Calculating service-line margin and running billing verifiers...';
+    try {
+      var r = await fetch('/api/v1/reimbursement/brief', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      var d = await r.json();
+      if (!r.ok || !d.ok) { banner.className = 'banner bad'; banner.textContent = d.error || 'Brief calculation failed.'; return; }
+      lastBrief = d;
+      banner.className = d.financial_viability === 'VIABLE_POSITIVE_MARGIN' ? 'banner ok' : 'banner bad';
+      banner.innerHTML = '<strong>FINANCIAL STATUS: ' + d.financial_viability + '</strong> &middot; ' + d.verifiers_passed + '/' + d.verifiers_run + ' verifiers PASSED &middot; Brief SHA-256: <code>' + (d.brief_sha256 || '').slice(0, 22) + '...</code>';
+      document.getElementById('rbHeading').textContent = d.org_name + ' — ' + d.pathway_title;
+      document.getElementById('rbKpis').innerHTML =
+        '<div class="kpi">Margin per Case<b>$' + d.margin_per_case_usd.toLocaleString() + '</b></div>' +
+        '<div class="kpi">Annual Net Contribution<b>$' + d.annual_net_usd.toLocaleString() + '</b></div>' +
+        '<div class="kpi">Break-Even Volume<b>' + (d.breakeven_cases !== null ? d.breakeven_cases + ' cases' : 'N/A') + '</b></div>' +
+        '<div class="kpi">Annual Cases<b>' + d.annual_cases.toLocaleString() + '</b></div>';
+      document.getElementById('rbBody').innerHTML = (d.checks || []).map(function(c){
+        return '<tr><td><strong>' + c.slug + '</strong></td><td>' + c.verdict + '</td><td><code>' + c.receipt_sha256 + '</code></td></tr>';
+      }).join('');
+      document.getElementById('rbCard').hidden = false;
+      document.getElementById('btnPrintBrief').hidden = false;
+      document.getElementById('btnDlBrief').hidden = false;
+    } catch (e) {
+      banner.textContent = 'Start gateway.py locally or open your cloud URL to generate a live CFO brief.';
+    }
+  }
+
+  function applyPreset(path, cases, cost, pay) {
+    document.getElementById('rPath').value = path;
+    document.getElementById('rCases').value = cases;
+    document.getElementById('rCost').value = cost;
+    document.getElementById('rPay').value = pay;
+    buildBrief();
+  }
+
+  document.getElementById('prInpatient').onclick = function(){ applyPreset('inpatient_implant', 30, 32000, 48500); };
+  document.getElementById('prOutpatient').onclick = function(){ applyPreset('outpatient_peripheral', 80, 18500, 27400); };
+  document.getElementById('prHome').onclick = function(){ applyPreset('home_monitoring', 250, 420, 1280); };
+  document.getElementById('btnBuildBrief').onclick = buildBrief;
+  document.getElementById('btnPrintBrief').onclick = function(){ window.print(); };
+  document.getElementById('btnDlBrief').onclick = function(){
+    if (!lastBrief) return;
+    var blob = new Blob([JSON.stringify(lastBrief, null, 2)], {type: 'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'neuroforge_cfo_reimbursement_brief_' + lastBrief.pathway + '.json';
+    a.click();
+  };
+})();
+</script>
+</body>
+</html>

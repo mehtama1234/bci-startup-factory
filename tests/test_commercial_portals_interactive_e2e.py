@@ -146,13 +146,18 @@ def main() -> None:
             page.click("#prRoutine")
             page.wait_for_function("() => document.getElementById('trgBanner').textContent.includes('INTERNAL_CAPA_MONITOR')", timeout=15000)
 
+            # 18. Hospital CFO & Payer Coverage Brief Builder
+            page.goto(f"{base}/docs/BCI_REIMBURSEMENT_BRIEF.html", wait_until="networkidle")
+            page.click("#prInpatient")
+            page.wait_for_function("() => document.getElementById('rbBanner').textContent.includes('VIABLE_POSITIVE_MARGIN')", timeout=15000)
+
             assert not errs, f"Unexpected page errors during interactive click-through: {errs}"
             ctx.close()
             browser.close()
 
         print(json.dumps({
             "status": "PASS",
-            "interactive_portals_clicked_and_verified": 17,
+            "interactive_portals_clicked_and_verified": 18,
             "page_errors": 0,
         }, indent=2))
     finally:
