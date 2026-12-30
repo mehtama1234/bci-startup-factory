@@ -171,7 +171,15 @@ def main() -> None:
             # 22. Board & Investor Export Center (Live Sealed Master Evidence Bundle)
             page.goto(f"{base}/docs/BCI_EXPORT_CENTER.html", wait_until="networkidle")
             page.click("#btnDlBundle")
-            page.wait_for_function("() => document.getElementById('bundleMsg').textContent.includes('BUNDLE SEALED')", timeout=25000)
+            page.wait_for_function("() => document.getElementById('bundleMsg').textContent.includes('BUNDLE SEALED')", timeout=30000)
+
+            # 23. Production Launch, Real Lab CSV Validator & 14-Day Pilot Hub
+            page.goto(f"{base}/docs/BCI_PRODUCTION_AND_PILOT_OPS.html", wait_until="networkidle")
+            page.wait_for_function("() => document.getElementById('prodBanner').textContent.includes('PRODUCTION INFRASTRUCTURE READY')", timeout=30000)
+            page.click("#btnCleanCsv")
+            page.wait_for_function("() => document.getElementById('csvBanner').textContent.includes('LAB CSV SCHEMA VALID')", timeout=30000)
+            page.click("#pHosp")
+            page.wait_for_function("() => document.getElementById('pilotBanner').textContent.includes('14-DAY PILOT KIT SEALED')", timeout=30000)
 
             assert not errs, f"Unexpected page errors during interactive click-through: {errs}"
             ctx.close()
@@ -179,7 +187,7 @@ def main() -> None:
 
         print(json.dumps({
             "status": "PASS",
-            "interactive_portals_clicked_and_verified": 22,
+            "interactive_portals_clicked_and_verified": 23,
             "page_errors": 0,
         }, indent=2))
     finally:

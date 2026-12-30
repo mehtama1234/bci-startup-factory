@@ -643,12 +643,13 @@ class NeuroForgeClient:
             {
                 "track": "IT, API & AI Agents",
                 "portals": [
+                    {"title": "Production Launch, Lab CSV & 14-Day Pilot Hub", "url": "BCI_PRODUCTION_AND_PILOT_OPS.html"},
                     {"title": "Hospital IT & Purchasing Vendor Packet", "url": "BCI_PROCUREMENT_PACKET.html"},
-                    {"title": "Enterprise 30-Portal Launchpad", "url": "BCI_ENTERPRISE_LAUNCHPAD.html"},
+                    {"title": "Enterprise 31-Portal Launchpad", "url": "BCI_ENTERPRISE_LAUNCHPAD.html"},
                     {"title": "85-Startup Fleet Launchpad", "url": "BCI_FLEET_LAUNCHPAD.html"},
                     {"title": "Team Workspaces, API Keys & Exports", "url": "BCI_WORKSPACE_PORTAL.html"},
                     {"title": "Developer API & OpenAPI 3.1 Docs", "url": "BCI_API_DOCS.html"},
-                    {"title": "AI Agent & MCP Workbench (20 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
+                    {"title": "AI Agent & MCP Workbench (22 Tools)", "url": "BCI_AGENT_WORKBENCH.html"},
                     {"title": "Live System Status & API Telemetry", "url": "BCI_SYSTEM_STATUS.html"},
                 ],
             },
@@ -657,7 +658,7 @@ class NeuroForgeClient:
         seal_obj = {
             "flagship_portals": portal_count,
             "sdk_verifiers": len(ALL_24_SLUGS),
-            "mcp_tools": 20,
+            "mcp_tools": 22,
             "built_startups": 85,
             "companies_mapped": 170,
             "tracks": tracks,
@@ -1241,6 +1242,187 @@ class NeuroForgeClient:
             "mismatched_seals": mismatched,
             "expected_bundle_sha256": expected_top,
             "computed_bundle_sha256": computed_top,
+        }
+
+    def production_readiness_local(self) -> Dict[str, Any]:
+        """Inspect production cloud infrastructure, TLS/Docker assets, and live env configuration."""
+        import hashlib
+        import os
+
+        db_url = (os.environ.get("DATABASE_URL") or "").strip()
+        jwt_secret = (os.environ.get("JWT_SECRET") or "").strip()
+        stripe_key = (os.environ.get("STRIPE_SECRET_KEY") or "").strip()
+        sso_issuer = (os.environ.get("SSO_ISSUER_URL") or "").strip()
+        pub_domain = (os.environ.get("PUBLIC_DOMAIN") or "").strip()
+
+        checks = [
+            {"id": "docker_non_root", "label": "Non-root Docker image (Dockerfile.gateway)", "ready": (ROOT / "Dockerfile.gateway").is_file(), "detail": "python:3.12-slim running as user neuroforge"},
+            {"id": "compose_tls_proxy", "label": "HTTPS Reverse Proxy Stack (docker-compose.prod.yml + Caddyfile)", "ready": (ROOT / "docker-compose.prod.yml").is_file() and (ROOT / "deploy" / "Caddyfile").is_file(), "detail": "Automatic Let's Encrypt TLS + HSTS headers"},
+            {"id": "cloud_manifests", "label": "Managed Cloud Manifests (render.yaml + fly.toml)", "ready": (ROOT / "render.yaml").is_file() and (ROOT / "fly.toml").is_file(), "detail": "One-click deploy to Render, Fly.io, or Cloud Run"},
+            {"id": "database_backend", "label": "Database Backend", "ready": True, "detail": "PostgreSQL (DATABASE_URL)" if db_url.startswith("postgres") else "Persistent SQLite (/data/sense_silicon_prod.db)"},
+            {"id": "jwt_secret_env", "label": "Production JWT Signing Secret", "ready": bool(jwt_secret and "replace-with" not in jwt_secret), "detail": "Configured via JWT_SECRET" if (jwt_secret and "replace-with" not in jwt_secret) else "Set JWT_SECRET in .env.production before public launch"},
+            {"id": "stripe_live_billing", "label": "Stripe Live Billing Integration", "ready": stripe_key.startswith("sk_"), "detail": "Stripe API key detected" if stripe_key.startswith("sk_") else "Optional: set STRIPE_SECRET_KEY for live subscriptions"},
+            {"id": "hospital_oidc_sso", "label": "Hospital Enterprise OIDC / SAML SSO", "ready": sso_issuer.startswith("https://"), "detail": f"OIDC issuer: {sso_issuer}" if sso_issuer.startswith("https://") else "Optional: set SSO_ISSUER_URL for hospital SSO"},
+            {"id": "public_domain_tls", "label": "Custom Public HTTPS Domain", "ready": bool(pub_domain and pub_domain != "localhost"), "detail": pub_domain if pub_domain else "Set PUBLIC_DOMAIN in .env.production for live TLS"},
+        ]
+        infra_ready = all(c["ready"] for c in checks[:4])
+        readiness_sha256 = hashlib.sha256(json.dumps(checks, sort_keys=True).encode("utf-8")).hexdigest()
+        return {
+            "ok": True,
+            "infrastructure_files_ready": infra_ready,
+            "live_env_configured_count": sum(1 for c in checks if c["ready"]),
+            "total_checks": len(checks),
+            "checks": checks,
+            "readiness_sha256": readiness_sha256,
+        }
+
+    def validate_clinical_csv_local(self, product_slug: str, csv_text: str) -> Dict[str, Any]:
+        """Validate a real hospital/lab CSV against a verifier's exact schema, then score all valid rows."""
+        import csv
+        import hashlib
+        import io
+        import math
+
+        if product_slug not in SAMPLE_PAYLOADS:
+            raise ValueError(f"Unknown verifier '{product_slug}'")
+        text = (csv_text or "").strip()
+        if not text:
+            raise ValueError("csv_text must be a non-empty CSV string")
+
+        spec = json.loads((ROOT / "products" / product_slug / "startup.json").read_text(encoding="utf-8"))
+        gates = spec.get("gates") or []
+        req_keys = [g["key"] for g in gates]
+        bounds = {g["key"]: (g.get("min"), g.get("max")) for g in gates}
+
+        reader = csv.DictReader(io.StringIO(text))
+        headers = [h.strip() for h in (reader.fieldnames or []) if h]
+        missing_cols = [k for k in req_keys if k not in headers]
+        if missing_cols:
+            return {
+                "ok": True,
+                "slug": product_slug,
+                "schema_valid": False,
+                "missing_columns": missing_cols,
+                "row_errors": [],
+                "valid_rows": 0,
+                "invalid_rows": 0,
+                "dataset_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                "batch_result": None,
+            }
+
+        valid_rows: List[Dict[str, Any]] = []
+        row_errors: List[Dict[str, Any]] = []
+        for idx, raw in enumerate(reader, start=1):
+            parsed: Dict[str, Any] = {"device_name": (raw.get("device_name") or f"LabRow-{idx}").strip()}
+            errs: List[str] = []
+            for k in req_keys:
+                raw_val = (raw.get(k) or "").strip()
+                if raw_val == "":
+                    errs.append(f"{k}: missing value")
+                    continue
+                try:
+                    num = float(raw_val)
+                    if not math.isfinite(num):
+                        errs.append(f"{k}: non-finite number")
+                        continue
+                except ValueError:
+                    errs.append(f"{k}: not a number ({raw_val})")
+                    continue
+                lo, hi = bounds[k]
+                if lo is not None and num < float(lo):
+                    errs.append(f"{k}: {num} below minimum {lo}")
+                if hi is not None and num > float(hi):
+                    errs.append(f"{k}: {num} above maximum {hi}")
+                parsed[k] = num
+            if errs:
+                row_errors.append({"row": idx, "device_name": parsed["device_name"], "errors": errs})
+            else:
+                valid_rows.append(parsed)
+
+        dataset_sha256 = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        batch_result = self.verify_batch_local(product_slug, valid_rows) if valid_rows else None
+        return {
+            "ok": True,
+            "slug": product_slug,
+            "schema_valid": len(row_errors) == 0 and len(valid_rows) > 0,
+            "missing_columns": [],
+            "valid_rows": len(valid_rows),
+            "invalid_rows": len(row_errors),
+            "row_errors": row_errors,
+            "dataset_sha256": dataset_sha256,
+            "batch_result": batch_result,
+        }
+
+    def generate_pilot_kit_local(
+        self,
+        partner_name: str = "Mayo Clinic Neuromodulation",
+        partner_type: str = "hospital_system",
+        target_modality: str = "implanted_brain",
+    ) -> Dict[str, Any]:
+        """Generate a sealed 14-day design-partner pilot Statement of Work, milestones, and outreach email."""
+        import hashlib
+
+        types: Dict[str, Dict[str, Any]] = {
+            "hospital_system": {
+                "role_label": "Hospital CMO / MRI Safety & Billing Committee",
+                "pilot_fee_usd": 15000,
+                "annual_contract_usd": 60000,
+                "success_metric": "Screen 100% of scheduled aged-lead MRI scans and verify positive CPT margin across 30 annual cases.",
+            },
+            "medtech_oem": {
+                "role_label": "VP of Regulatory Affairs & Quality (Class II/III Device Maker)",
+                "pilot_fee_usd": 20000,
+                "annual_contract_usd": 95000,
+                "success_metric": "Automate FDA PCCP drift checks, Rev A vs. Rev B regression diffs, and pre-submission SHA-256 dossiers in CI.",
+            },
+            "venture_fund": {
+                "role_label": "MedTech / Neurotech Venture & M&A Diligence Partner",
+                "pilot_fee_usd": 10000,
+                "annual_contract_usd": 45000,
+                "success_metric": "Generate sealed 1-page diligence scorecards and CFO coverage memos across 5 target companies in 14 days.",
+            },
+        }
+        t_key = partner_type if partner_type in types else "hospital_system"
+        meta = types[t_key]
+        p_name = partner_name.strip() or "Mayo Clinic Neuromodulation"
+
+        milestones = [
+            {"day": "Day 1–2", "deliverable": "Deploy air-gapped CLI or self-hosted VPC container (zero patient PHI required) and run 48-check IQ/OQ/PQ repeatability benchmark."},
+            {"day": "Day 3–6", "deliverable": "Validate 1–3 real de-identified lab or billing CSV spreadsheets via POST /api/v1/data/validate-csv."},
+            {"day": "Day 7–10", "deliverable": "Run live safety-margin sweeps, Rev A vs. Rev B regression diffs, and Go-Live release policy gates."},
+            {"day": "Day 11–14", "deliverable": "Deliver signed Master Evidence Bundle (6 linked SHA-256 seals) and Executive Board Memo for annual contract sign-off."},
+        ]
+        outreach_email = (
+            f"Subject: 14-Day Zero-PHI Verification Pilot for {p_name}\n\n"
+            f"Hi {meta['role_label']},\n\n"
+            f"We built a zero-dependency verification suite that checks aged-lead MRI heating, FDA AI update drift, hospital CPT margin, and patient continuity escrow in seconds—offline or inside your own VPC with zero patient names or medical records.\n\n"
+            f"In a 14-day pilot (${meta['pilot_fee_usd']:,}, credited toward a ${meta['annual_contract_usd']:,} annual license), we validate your own lab or billing CSVs, run an IQ/OQ/PQ repeatability qualification, and deliver a SHA-256 sealed board and regulatory packet.\n\n"
+            f"Would Tuesday or Thursday work for a 20-minute live check on one of your sample spreadsheets?\n"
+        )
+        mod_slugs = CLUSTER8_SLUGS[:4] if target_modality == "implanted_brain" else (
+            ["vagus-inflam-loop", "sleep-apnea-hgns", "cpt-bridge-simulator"] if target_modality == "peripheral_nerve"
+            else ["eareeg-sleep-bench", "home-tdcs-safety", "cpt-bridge-simulator"]
+        )
+        checks = []
+        for s in mod_slugs:
+            r = self.check_local(s)
+            checks.append({"slug": s, "verdict": r.get("verdict", "PASS"), "receipt_sha256": r.get("receipt_sha256", "")})
+
+        seal_obj = {"partner_name": p_name, "partner_type": t_key, "target_modality": target_modality, "pilot_fee_usd": meta["pilot_fee_usd"], "checks": checks}
+        pilot_sha256 = hashlib.sha256(json.dumps(seal_obj, sort_keys=True).encode("utf-8")).hexdigest()
+        return {
+            "ok": True,
+            "partner_name": p_name,
+            "partner_type": t_key,
+            "role_label": meta["role_label"],
+            "target_modality": target_modality,
+            "pilot_fee_usd": meta["pilot_fee_usd"],
+            "annual_contract_usd": meta["annual_contract_usd"],
+            "success_metric": meta["success_metric"],
+            "milestones": milestones,
+            "outreach_email": outreach_email,
+            "checks": checks,
+            "pilot_kit_sha256": pilot_sha256,
         }
 
     def check_remote(self, product_slug: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:

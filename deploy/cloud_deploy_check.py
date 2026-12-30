@@ -16,6 +16,9 @@ if str(ROOT) not in sys.path:
 def main() -> None:
     required = [
         "Dockerfile.gateway",
+        "docker-compose.prod.yml",
+        "deploy/Caddyfile",
+        ".env.production.example",
         "render.yaml",
         "fly.toml",
         "docs/CLOUD_DEPLOYMENT_GUIDE.md",
@@ -47,14 +50,18 @@ def main() -> None:
         with opener.open(f"http://127.0.0.1:{port}/api/v1/health", timeout=15) as r:
             health = json.loads(r.read().decode("utf-8"))
         assert health.get("ok") is True and health.get("db_ready") is True
+        with opener.open(f"http://127.0.0.1:{port}/api/v1/production/readiness", timeout=15) as r_pr:
+            prod_ready = json.loads(r_pr.read().decode("utf-8"))
+        assert prod_ready.get("ok") is True and len(prod_ready.get("readiness_sha256", "")) == 64
         with opener.open(f"http://127.0.0.1:{port}/docs/BCI_NORTH_STAR_COMMAND_CENTER.html", timeout=15) as r2:
             assert r2.status == 200
         print(json.dumps({
             "status": "PASS",
-            "cloud_targets_verified": ["Render (render.yaml)", "Fly.io (fly.toml)", "Google Cloud Run (Dockerfile.gateway)"],
+            "cloud_targets_verified": ["Render (render.yaml)", "Fly.io (fly.toml)", "Google Cloud Run (Dockerfile.gateway)", "Docker Compose + Caddy HTTPS (docker-compose.prod.yml)"],
             "non_root_docker_user": True,
             "persistent_sqlite_mount": "/data/sense_silicon_prod.db",
             "live_health_endpoint": health,
+            "production_readiness_checks": len(prod_ready.get("checks", [])),
         }, indent=2))
     finally:
         srv.shutdown()

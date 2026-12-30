@@ -134,6 +134,18 @@ def main(argv: list[str] | None = None) -> int:
     p_vbnd = sub.add_parser("verify-bundle", help="Verify a saved Master Evidence Bundle JSON file against all 6 linked SHA-256 seals")
     p_vbnd.add_argument("bundle_file", help="Path to exported Master Evidence Bundle JSON file")
 
+    p_prod = sub.add_parser("prod-check", help="Inspect production cloud infrastructure, Docker/TLS assets, and live env readiness")
+    p_prod.set_defaults(cmd="prod-check")
+
+    p_vcsv = sub.add_parser("validate-data", help="Validate a real hospital or lab CSV against a verifier schema and score all valid rows")
+    p_vcsv.add_argument("product", choices=sorted(SAMPLE_PAYLOADS.keys()))
+    p_vcsv.add_argument("csv_file", help="Path to hospital or bench CSV file")
+
+    p_pkit = sub.add_parser("pilot-kit", help="Generate a sealed 14-day design-partner pilot SOW, milestones, and outreach email")
+    p_pkit.add_argument("--partner", default="Mayo Clinic Neuromodulation", help="Partner hospital, device maker, or fund name")
+    p_pkit.add_argument("--type", dest="partner_type", choices=["hospital_system", "medtech_oem", "venture_fund"], default="hospital_system")
+    p_pkit.add_argument("--modality", choices=["implanted_brain", "peripheral_nerve", "non_invasive"], default="implanted_brain")
+
     p_search = sub.add_parser("search", help="Search all 170 companies, verifiers, and portals offline")
     p_search.add_argument("query", help="Search keyword (e.g. MRI, Inspire, graphene, CPT)")
 
@@ -250,6 +262,19 @@ def main(argv: list[str] | None = None) -> int:
         out = client.verify_evidence_bundle_local(bundle_obj)
         print(json.dumps(out, indent=2))
         return 0 if out["verified"] else 1
+    if args.cmd == "prod-check":
+        out = client.production_readiness_local()
+        print(json.dumps(out, indent=2))
+        return 0 if out["infrastructure_files_ready"] else 1
+    if args.cmd == "validate-data":
+        csv_text = Path(args.csv_file).read_text(encoding="utf-8-sig")
+        out = client.validate_clinical_csv_local(args.product, csv_text)
+        print(json.dumps(out, indent=2))
+        return 0 if out["schema_valid"] else 1
+    if args.cmd == "pilot-kit":
+        out = client.generate_pilot_kit_local(args.partner, args.partner_type, args.modality)
+        print(json.dumps(out, indent=2))
+        return 0
     if args.cmd == "search":
         idx_path = Path(__file__).resolve().parents[1] / "docs" / "atlas_data" / "universal_search_index.json"
         items = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else []

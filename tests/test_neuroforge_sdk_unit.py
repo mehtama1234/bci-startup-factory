@@ -71,18 +71,19 @@ def main() -> None:
         out = json.loads(p_s.stdout)
         assert out["total"] == expected and out["passed"] == expected and out["all_passed"] is True
 
-    # 5. Full 20-tool JSON-RPC 2.0 MCP contract + boundary error handling
+    # 5. Full 22-tool JSON-RPC 2.0 MCP contract + boundary error handling
     from neuroforge_sdk.mcp_server import handle_rpc_request  # noqa: E402
 
     init_r = handle_rpc_request({"jsonrpc": "2.0", "id": 1, "method": "initialize"})
     assert init_r["result"]["serverInfo"]["name"] == "neuroforge-mcp"
     tools_r = handle_rpc_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
     tools = tools_r["result"]["tools"]
-    assert len(tools) == 20, f"Expected 20 MCP tools, got {len(tools)}"
+    assert len(tools) == 22, f"Expected 22 MCP tools, got {len(tools)}"
 
     mri_safe = SAMPLE_PAYLOADS["aged-lead-mri-guard"]
     mri_sha = client.check_local("aged-lead-mri-guard")["receipt_sha256"]
     sample_bundle = client.export_evidence_bundle_local("Neuralink", "Test Hospital")
+    sample_csv = "device_name,lead_tip_temp_rise_c,impedance_drift_pct,mri_b1_rms_ut,min_bend_radius_mm\nLab-1,1.1,8.5,1.4,7.5\n"
     mcp_smoke_args = {
         "neuroforge_list_verifiers": {},
         "neuroforge_verify_device": {"product_slug": "aged-lead-mri-guard"},
@@ -104,6 +105,8 @@ def main() -> None:
         "neuroforge_board_memo": {"company_query": "Neuralink"},
         "neuroforge_export_evidence_bundle": {"company_query": "Neuralink", "hospital_name": "Test Hospital"},
         "neuroforge_verify_evidence_bundle": {"bundle": sample_bundle},
+        "neuroforge_validate_clinical_csv": {"product_slug": "aged-lead-mri-guard", "csv_text": sample_csv},
+        "neuroforge_generate_pilot_kit": {"partner_name": "Mayo Test", "partner_type": "hospital_system"},
     }
     assert set(mcp_smoke_args.keys()) == {t["name"] for t in tools}
     for idx, (tname, targs) in enumerate(mcp_smoke_args.items(), start=10):
@@ -139,6 +142,13 @@ def main() -> None:
     tampered["manifest"]["manifest_sha256"] = "0" * 64
     v_bad = client.verify_evidence_bundle_local(tampered)
     assert v_bad["verified"] is False and v_bad["tampered"] is True and "manifest_sha256" in v_bad["mismatched_seals"]
+
+    # Dirty CSV catches invalid rows before scoring
+    dirty_res = client.validate_clinical_csv_local(
+        "aged-lead-mri-guard",
+        "device_name,lead_tip_temp_rise_c,impedance_drift_pct,mri_b1_rms_ut,min_bend_radius_mm\nGood,1.1,8.5,1.4,7.5\nBad,,NaN,1.4,7.5\n",
+    )
+    assert dirty_res["schema_valid"] is False and dirty_res["valid_rows"] == 1 and dirty_res["invalid_rows"] == 1
 
     print(json.dumps({
         "status": "PASS",

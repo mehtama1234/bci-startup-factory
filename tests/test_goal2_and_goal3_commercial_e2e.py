@@ -157,6 +157,9 @@ def main() -> None:
         assert "/api/v1/board/memo" in oa.get("paths", {})
         assert "/api/v1/exports/evidence-bundle.json" in oa.get("paths", {})
         assert "/api/v1/exports/verify-bundle" in oa.get("paths", {})
+        assert "/api/v1/production/readiness" in oa.get("paths", {})
+        assert "/api/v1/data/validate-csv" in oa.get("paths", {})
+        assert "/api/v1/pilot/kit" in oa.get("paths", {})
         assert "/api/v1/mcp/rpc" in oa.get("paths", {})
 
         st_ac, raw_ac = _req(f"{base}/api/v1/agent-card.json")
@@ -174,7 +177,7 @@ def main() -> None:
         st_cat, raw_cat = _req(f"{base}/api/v1/catalog/summary")
         assert st_cat == 200, f"Catalog summary failed: {st_cat}"
         cat = json.loads(raw_cat)
-        assert cat.get("sdk_verifiers") == 24 and cat.get("flagship_commercial_portals") == 30
+        assert cat.get("sdk_verifiers") == 24 and cat.get("flagship_commercial_portals") == 31
 
         st_batch, raw_batch = _req(
             f"{base}/api/v1/verify/aged-lead-mri-guard/batch",
@@ -268,7 +271,7 @@ def main() -> None:
         st_mcp1, raw_mcp1 = _req(f"{base}/api/v1/mcp/rpc", "POST", {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         assert st_mcp1 == 200, f"MCP tools/list failed: {st_mcp1} {raw_mcp1}"
         mcp_tools = json.loads(raw_mcp1)["result"]["tools"]
-        assert len(mcp_tools) == 20
+        assert len(mcp_tools) == 22
 
         st_mcp2, raw_mcp2 = _req(
             f"{base}/api/v1/mcp/rpc",
@@ -340,7 +343,7 @@ def main() -> None:
         stdio_lines = [json.loads(ln) for ln in p_mcp.stdout.strip().splitlines() if ln.strip()]
         assert len(stdio_lines) == 3
         assert stdio_lines[0]["result"]["serverInfo"]["name"] == "neuroforge-mcp"
-        assert len(stdio_lines[1]["result"]["tools"]) == 20
+        assert len(stdio_lines[1]["result"]["tools"]) == 22
         assert stdio_lines[2]["result"]["structuredContent"]["all_passed"] is True
 
         # Live Regulatory Compliance Matrix endpoint + CLI matrix
@@ -411,7 +414,7 @@ def main() -> None:
         st_man, raw_man = _req(f"{base}/api/v1/manifest")
         assert st_man == 200, f"Manifest failed: {st_man} {raw_man}"
         man_obj = json.loads(raw_man)
-        assert man_obj.get("flagship_portals") == 30 and man_obj.get("mcp_tools") == 20 and len(man_obj.get("manifest_sha256", "")) == 64
+        assert man_obj.get("flagship_portals") == 31 and man_obj.get("mcp_tools") == 22 and len(man_obj.get("manifest_sha256", "")) == 64
 
         p_man = subprocess.run(
             [sys.executable, "-m", "neuroforge_sdk.cli", "manifest"],
@@ -420,7 +423,7 @@ def main() -> None:
             text=True,
         )
         assert p_man.returncode == 0, f"CLI manifest failed: {p_man.stderr}"
-        assert json.loads(p_man.stdout).get("flagship_portals") == 30
+        assert json.loads(p_man.stdout).get("flagship_portals") == 31
 
         # Live Go-Live Policy Gate endpoint (GO + NO-GO override) + CLI policy
         st_pol_go, raw_pol_go = _req(f"{base}/api/v1/policy/evaluate", "POST", {"pack": "hospital_golive"})
@@ -562,6 +565,20 @@ def main() -> None:
         st_cert, raw_cert = _req(f"{base}/api/v1/certification/latest")
         assert st_cert == 200, f"Certification latest failed: {st_cert} {raw_cert}"
         assert "release_status" in json.loads(raw_cert)
+
+        # Live Production Readiness, Clinical CSV Validator & 14-Day Pilot Kit endpoints
+        st_pr, raw_pr2 = _req(f"{base}/api/v1/production/readiness")
+        assert st_pr == 200 and json.loads(raw_pr2).get("infrastructure_files_ready") is True
+
+        st_vcsv, raw_vcsv = _req(
+            f"{base}/api/v1/data/validate-csv",
+            "POST",
+            {"product_slug": "aged-lead-mri-guard", "csv_text": "device_name,lead_tip_temp_rise_c,impedance_drift_pct,mri_b1_rms_ut,min_bend_radius_mm\nLab-1,1.1,8.5,1.4,7.5\n"},
+        )
+        assert st_vcsv == 200 and json.loads(raw_vcsv).get("schema_valid") is True
+
+        st_pk, raw_pk = _req(f"{base}/api/v1/pilot/kit", "POST", {"partner_name": "Mayo Test", "partner_type": "hospital_system"})
+        assert st_pk == 200 and len(json.loads(raw_pk).get("pilot_kit_sha256", "")) == 64
 
         print(json.dumps({
             "status": "PASS",

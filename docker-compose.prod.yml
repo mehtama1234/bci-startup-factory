@@ -1,0 +1,41 @@
+services:
+  neuroforge-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    container_name: neuroforge-gateway
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      - PORT=8200
+      - SENSE_SILICON_DB_PATH=/data/sense_silicon_prod.db
+    volumes:
+      - neuroforge_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; r = urllib.request.urlopen('http://127.0.0.1:8200/api/v1/health', timeout=4); assert r.status == 200"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: neuroforge-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - PUBLIC_DOMAIN=${PUBLIC_DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      neuroforge-gateway:
+        condition: service_healthy
+
+volumes:
+  neuroforge_data:
+  caddy_data:
+  caddy_config:

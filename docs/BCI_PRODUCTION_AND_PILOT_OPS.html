@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroForge Production Launch, Lab CSV Validator &amp; 14-Day Pilot Hub</title>
+<meta name="description" content="Inspect production Docker/TLS/DB/SSO readiness, validate real hospital or bench-lab CSV spreadsheets against verifier schemas, and generate sealed 14-day design-partner pilot SOWs and outreach emails.">
+<link rel="stylesheet" href="sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="sd-kit/house-kit/premium.css">
+<style>
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-read); line-height:1.58; }
+  header.bar { background:var(--bar); color:var(--on-bar); padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header.bar a { color:var(--on-bar); text-decoration:none; font-family:var(--font-ui); font-size:13.5px; padding:8px 12px; border:1px solid var(--bar-line); border-radius:var(--r); min-height:44px; display:inline-flex; align-items:center; }
+  main { max-width:1060px; margin:0 auto; padding:28px 18px 72px; }
+  .kicker { font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--rust); font-weight:700; }
+  h1,h2 { font-family:var(--font-display); color:var(--espresso); }
+  h1 { font-size:clamp(28px,4vw,40px); margin:6px 0 12px; }
+  h2 { font-size:21px; margin:0 0 10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:18px; box-shadow:var(--shadow-sheet); }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+  label { display:block; font-family:var(--font-ui); font-size:13px; font-weight:700; color:var(--espresso); margin-bottom:4px; }
+  input, select, textarea { width:100%; max-width:100%; min-width:0; box-sizing:border-box; padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font-family:var(--font-ui); font-size:14px; }
+  input, select { min-height:44px; }
+  textarea { min-height:110px; font-family:var(--font-mono); font-size:12.5px; resize:vertical; }
+  button { min-height:44px; padding:9px 15px; border-radius:6px; border:1px solid var(--espresso); background:var(--espresso); color:#fbf8f2; font-family:var(--font-ui); font-size:13.5px; font-weight:700; cursor:pointer; max-width:100%; }
+  button.alt { background:var(--rust); border-color:var(--rust); }
+  .banner { background:var(--sand); border:1px solid var(--line); border-left:4px solid var(--rust); border-radius:8px; padding:12px 14px; font-family:var(--font-ui); font-size:14px; margin:10px 0; word-break:break-word; }
+  .banner.ok { border-left-color:#1f6f43; }
+  .banner.bad { border-left-color:#8b2e1f; }
+  pre { background:var(--sand); border:1px solid var(--line); border-radius:8px; padding:12px; font-family:var(--font-mono); font-size:12.5px; white-space:pre-wrap; word-break:break-word; overflow-x:auto; }
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-family:var(--font-ui); font-size:13.5px; background:var(--card); border:1px solid var(--line); }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); word-break:break-word; }
+  th { background:var(--sand); color:var(--espresso); }
+  @media print { header.bar, .no-print { display:none !important; } body { background:#fff; } .card { box-shadow:none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><strong>NeuroForge</strong> &middot; Production Launch, Lab CSV &amp; Pilot Hub</div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="BCI_ENTERPRISE_LAUNCHPAD.html">31-Portal Launchpad</a>
+    <a href="BCI_SYSTEM_STATUS.html">System Status</a>
+    <a href="BCI_PROCUREMENT_PACKET.html">Procurement</a>
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <div class="kicker">PRODUCTION DEPLOY · REAL LAB DATA VALIDATION · 14-DAY DESIGN-PARTNER PILOTS</div>
+  <h1>Deploy to Production, Validate Real Lab CSVs, and Launch 14-Day Paid Pilots From One Hub</h1>
+
+  <section class="card">
+    <h2>1. Live Production Infrastructure &amp; Environment Readiness</h2>
+    <p style="font-size:15px;color:var(--mute);margin:0 0 10px">Checks non-root Docker, Caddy HTTPS reverse proxy, Render/Fly manifests, database mode, JWT signing secret, Stripe billing, and hospital SSO via <code>GET /api/v1/production/readiness</code>.</p>
+    <div id="prodBanner" class="banner" aria-live="polite">Checking live production readiness...</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead>
+        <tbody id="prodRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Real Clinical &amp; Bench-Lab CSV Schema Validator</h2>
+    <p style="font-size:15px;color:var(--mute);margin:0 0 10px">Validate column names, missing values, and numeric bounds BEFORE scoring through <code>POST /api/v1/data/validate-csv</code>.</p>
+    <div class="row no-print">
+      <button type="button" class="alt" id="btnCleanCsv">Test Clean Lab CSV</button>
+      <button type="button" id="btnDirtyCsv">Test Dirty CSV (Catches Missing/Bad Rows)</button>
+      <input type="file" id="labFile" accept=".csv" aria-label="Upload lab CSV" style="max-width:260px">
+    </div>
+    <label for="labText">Lab CSV Input (aged-lead-mri-guard)</label>
+    <textarea id="labText">device_name,lead_tip_temp_rise_c,impedance_drift_pct,mri_b1_rms_ut,min_bend_radius_mm
+Bench-Lead-A,1.1,8.5,1.4,7.5
+Bench-Lead-B,1.6,14.2,1.5,6.0</textarea>
+    <div class="row no-print"><button type="button" class="alt" id="btnValidateCsv">Validate &amp; Score Lab CSV</button></div>
+    <div id="csvBanner" class="banner" aria-live="polite">Click "Validate &amp; Score Lab CSV" or upload a hospital/lab spreadsheet.</div>
+  </section>
+
+  <section class="card">
+    <h2>3. 14-Day Design-Partner Pilot SOW &amp; Outreach Email Builder</h2>
+    <p style="font-size:15px;color:var(--mute);margin:0 0 10px">Generate a sealed 14-day pilot statement of work, day-by-day deliverables, and ready-to-send outreach note via <code>POST /api/v1/pilot/kit</code>.</p>
+    <div class="row no-print">
+      <button type="button" class="alt" id="pHosp">Preset: Hospital CMO ($15k Pilot)</button>
+      <button type="button" id="pOem">Preset: MedTech VP Quality ($20k Pilot)</button>
+      <button type="button" id="pVc">Preset: Venture Partner ($10k Pilot)</button>
+    </div>
+    <div class="grid no-print">
+      <div><label for="kPartner">Partner Organization</label><input id="kPartner" type="text" value="Mayo Clinic Neuromodulation"></div>
+      <div><label for="kType">Buyer Role</label>
+        <select id="kType">
+          <option value="hospital_system">Hospital System / CMO</option>
+          <option value="medtech_oem">MedTech Device Maker / VP Quality</option>
+          <option value="venture_fund">Venture / M&amp;A Diligence Partner</option>
+        </select>
+      </div>
+      <div><label for="kMod">Target Device Type</label>
+        <select id="kMod">
+          <option value="implanted_brain">Implanted Brain Device</option>
+          <option value="peripheral_nerve">Peripheral Nerve Implant</option>
+          <option value="non_invasive">Non-Invasive Wearable</option>
+        </select>
+      </div>
+    </div>
+    <div class="row no-print">
+      <button type="button" class="alt" id="btnBuildPilot">Generate 14-Day Pilot Kit</button>
+      <button type="button" id="btnPrintPilot" hidden>Print / Save PDF SOW</button>
+    </div>
+    <div id="pilotBanner" class="banner" aria-live="polite">Click "Generate 14-Day Pilot Kit" or choose a buyer preset above.</div>
+    <pre id="pilotEmail" hidden></pre>
+  </section>
+</main>
+<script>
+(function(){
+  // 1. Production Readiness
+  fetch('/api/v1/production/readiness').then(function(r){ return r.json(); }).then(function(d){
+    if (!d || !d.ok) return;
+    var b = document.getElementById('prodBanner');
+    b.className = 'banner ok';
+    b.innerHTML = '<strong>PRODUCTION INFRASTRUCTURE READY:</strong> ' + d.live_env_configured_count + '/' + d.total_checks + ' checks active &middot; Seal SHA-256: <code>' + (d.readiness_sha256 || '').slice(0, 22) + '...</code>';
+    document.getElementById('prodRows').innerHTML = (d.checks || []).map(function(c){
+      return '<tr><td><strong>' + c.label + '</strong></td><td>' + (c.ready ? 'READY' : 'ENV NEEDED') + '</td><td>' + c.detail + '</td></tr>';
+    }).join('');
+  }).catch(function(){
+    document.getElementById('prodBanner').textContent = 'Start gateway.py locally or deploy docker-compose.prod.yml for live readiness probes.';
+  });
+
+  // 2. Clinical CSV Validator
+  async function runCsv() {
+    var b = document.getElementById('csvBanner');
+    b.className = 'banner';
+    b.textContent = 'Validating CSV schema, units, and numeric bounds...';
+    try {
+      var r = await fetch('/api/v1/data/validate-csv', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({product_slug: 'aged-lead-mri-guard', csv_text: document.getElementById('labText').value})
+      });
+      var d = await r.json();
+      if (!r.ok || !d.ok) { b.className = 'banner bad'; b.textContent = d.error || 'Validation failed.'; return; }
+      b.className = d.schema_valid ? 'banner ok' : 'banner bad';
+      var passedTxt = d.batch_result ? (d.batch_result.passed + '/' + d.batch_result.total + ' safety PASS') : '0 rows scored';
+      b.innerHTML = '<strong>' + (d.schema_valid ? 'LAB CSV SCHEMA VALID' : 'DATA ISSUES CAUGHT BEFORE SCORING') + ':</strong> ' + d.valid_rows + ' valid rows &middot; ' + d.invalid_rows + ' invalid rows &middot; ' + passedTxt + ' &middot; Dataset SHA-256: <code>' + (d.dataset_sha256 || '').slice(0, 20) + '...</code>';
+    } catch (e) {
+      b.textContent = 'Start gateway.py locally to run live lab CSV validation.';
+    }
+  }
+  document.getElementById('btnValidateCsv').onclick = runCsv;
+  document.getElementById('btnCleanCsv').onclick = function() {
+    document.getElementById('labText').value = 'device_name,lead_tip_temp_rise_c,impedance_drift_pct,mri_b1_rms_ut,min_bend_radius_mm\nBench-Lead-A,1.1,8.5,1.4,7.5\nBench-Lead-B,1.6,14.2,1.5,6.0';
+    runCsv();
+  };
+  document.getElementById('btnDirtyCsv').onclick = function() {
+    document.getElementById('labText').value = 'device_name,lead_tip_temp_rise_c,impedance_drift_pct,mri_b1_rms_ut,min_bend_radius_mm\nBench-Lead-A,1.1,8.5,1.4,7.5\nBad-Row-Missing,,not_a_number,1.5,6.0';
+    runCsv();
+  };
+  document.getElementById('labFile').onchange = function(ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){ document.getElementById('labText').value = String(rd.result || ''); runCsv(); };
+    rd.readAsText(f);
+  };
+
+  // 3. 14-Day Pilot Kit
+  async function runPilot() {
+    var b = document.getElementById('pilotBanner');
+    b.className = 'banner';
+    b.textContent = 'Generating sealed 14-day pilot SOW and outreach email...';
+    try {
+      var r = await fetch('/api/v1/pilot/kit', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          partner_name: document.getElementById('kPartner').value.trim(),
+          partner_type: document.getElementById('kType').value,
+          target_modality: document.getElementById('kMod').value
+        })
+      });
+      var d = await r.json();
+      if (!r.ok || !d.ok) { b.className = 'banner bad'; b.textContent = d.error || 'Pilot kit failed.'; return; }
+      b.className = 'banner ok';
+      b.innerHTML = '<strong>14-DAY PILOT KIT SEALED (' + d.partner_name + '):</strong> Pilot Fee: $' + d.pilot_fee_usd.toLocaleString() + ' &middot; Annual License: $' + d.annual_contract_usd.toLocaleString() + ' &middot; Seal SHA-256: <code>' + (d.pilot_kit_sha256 || '').slice(0, 20) + '...</code>';
+      var pre = document.getElementById('pilotEmail');
+      pre.textContent = d.outreach_email + '\n--- 14-DAY MILESTONES ---\n' + (d.milestones || []).map(function(m){ return m.day + ': ' + m.deliverable; }).join('\n');
+      pre.hidden = false;
+      document.getElementById('btnPrintPilot').hidden = false;
+    } catch (e) {
+      b.textContent = 'Start gateway.py locally to generate a live 14-day pilot kit.';
+    }
+  }
+  document.getElementById('btnBuildPilot').onclick = runPilot;
+  document.getElementById('btnPrintPilot').onclick = function(){ window.print(); };
+  document.getElementById('pHosp').onclick = function(){ document.getElementById('kPartner').value = 'Mayo Clinic Neuromodulation'; document.getElementById('kType').value = 'hospital_system'; runPilot(); };
+  document.getElementById('pOem').onclick = function(){ document.getElementById('kPartner').value = 'Precision Neuroscience Quality Team'; document.getElementById('kType').value = 'medtech_oem'; runPilot(); };
+  document.getElementById('pVc').onclick = function(){ document.getElementById('kPartner').value = 'ARCH Neurotech Diligence'; document.getElementById('kType').value = 'venture_fund'; runPilot(); };
+})();
+</script>
+</body>
+</html>

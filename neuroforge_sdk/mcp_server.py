@@ -229,6 +229,30 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "required": ["bundle"],
         },
     },
+    {
+        "name": "neuroforge_validate_clinical_csv",
+        "description": "Validate a real hospital or bench-lab CSV string against a verifier's exact column schema and bounds, compute dataset_sha256, and score all valid rows.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "product_slug": {"type": "string", "enum": ALL_24_SLUGS},
+                "csv_text": {"type": "string", "description": "Raw CSV text with header row"},
+            },
+            "required": ["product_slug", "csv_text"],
+        },
+    },
+    {
+        "name": "neuroforge_generate_pilot_kit",
+        "description": "Generate a sealed 14-day design-partner pilot Statement of Work, milestones, live verifier receipts, and executive outreach email.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "partner_name": {"type": "string", "default": "Mayo Clinic Neuromodulation"},
+                "partner_type": {"type": "string", "enum": ["hospital_system", "medtech_oem", "venture_fund"], "default": "hospital_system"},
+                "target_modality": {"type": "string", "enum": ["implanted_brain", "peripheral_nerve", "non_invasive"], "default": "implanted_brain"},
+            },
+        },
+    },
 ]
 
 
@@ -353,6 +377,14 @@ def handle_rpc_request(req: Dict[str, Any]) -> Dict[str, Any]:
                 )
             elif name == "neuroforge_verify_evidence_bundle":
                 data = client.verify_evidence_bundle_local(args.get("bundle") or {})
+            elif name == "neuroforge_validate_clinical_csv":
+                data = client.validate_clinical_csv_local(str(args.get("product_slug", "")), str(args.get("csv_text", "")))
+            elif name == "neuroforge_generate_pilot_kit":
+                data = client.generate_pilot_kit_local(
+                    partner_name=str(args.get("partner_name", "Mayo Clinic Neuromodulation")),
+                    partner_type=str(args.get("partner_type", "hospital_system")),
+                    target_modality=str(args.get("target_modality", "implanted_brain")),
+                )
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
             return {
