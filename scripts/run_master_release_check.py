@@ -1,4 +1,4 @@
-"""One-command Master Release Certification runner executing all 8 flagship verification & audit gates."""
+"""One-command Master Release Certification runner executing all 9 flagship verification & audit gates."""
 from __future__ import annotations
 
 import json
@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 GATES = [
     ("sdk_24x2_unit", [sys.executable, "tests/test_neuroforge_sdk_unit.py"]),
+    ("gateway_load_and_security_gate", [sys.executable, "tests/test_gateway_load_and_security_gate.py"]),
     ("commercial_api_webhooks_e2e", [sys.executable, "tests/test_goal2_and_goal3_commercial_e2e.py"]),
     ("all_85_apps_and_portals_e2e", [sys.executable, "tests/test_all_85_live_gateway_apps_e2e.py"]),
     ("portals_playwright_clickthrough", [sys.executable, "tests/test_commercial_portals_interactive_e2e.py"]),

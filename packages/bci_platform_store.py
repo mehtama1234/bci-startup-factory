@@ -925,13 +925,26 @@ def export_diligence_csv(user: Optional[Dict[str, Any]]) -> Tuple[int, str]:
 
 def register_webhook(user: Optional[Dict[str, Any]], target_url: str, event_type: str = "verify.hold") -> Dict[str, Any]:
     """Register an SSRF-checked org-scoped webhook URL for automated HOLD safety alerts."""
+    import ipaddress
+    from urllib.parse import urlparse
+
     if not user:
         return {"ok": False, "status": 401, "error": "Sign in to register a webhook."}
     url = (target_url or "").strip()
-    if not (url.startswith("https://") or url.startswith("http://127.0.0.1")):
-        return {"ok": False, "status": 400, "error": "Webhook URL must start with https:// (or http://127.0.0.1 for local testing)."}
     if len(url) > 300:
         return {"ok": False, "status": 400, "error": "Webhook URL is too long."}
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").strip().lower()
+    if parsed.scheme != "https" or not host:
+        return {"ok": False, "status": 400, "error": "Webhook URL must use https:// with a public hostname."}
+    if host in ("localhost", "localhost.localdomain") or host.endswith(".local") or host.endswith(".internal"):
+        return {"ok": False, "status": 400, "error": "Private or loopback webhook hosts are blocked."}
+    try:
+        ip_obj = ipaddress.ip_address(host)
+        if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_multicast or ip_obj.is_reserved or ip_obj.is_unspecified:
+            return {"ok": False, "status": 400, "error": "Private, loopback, or link-local IP addresses are blocked."}
+    except ValueError:
+        pass
     ev = (event_type or "verify.hold").strip()[:48] or "verify.hold"
     wid = f"whk_{secrets.token_hex(8)}"
     now = time.time()
