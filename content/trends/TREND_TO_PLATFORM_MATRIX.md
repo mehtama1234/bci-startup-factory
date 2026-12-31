@@ -1,8 +1,8 @@
-# 24-Sub-Trend-to-Platform Coverage Matrix: How NeuroForge Turns Research Into Live Software
+# 27-Sub-Trend-to-Platform Coverage Matrix: How NeuroForge Turns Research Into Live Software
 
-> **Summary:** This table maps every single one of our 24 brain-interface sub-trends (1A through 8C) directly to the live startups, safety verifiers, AI MCP tools, and browser portals already running inside NeuroForge — plus the exact three-step path from reading a keynote deck to downloading a signed `21 CFR Part 11` record.
+> **Summary:** This table maps every single one of our 27 brain-interface sub-trends (1A through 9C) directly to the live startups, safety verifiers, AI MCP tools, and browser portals already running inside NeuroForge — plus the exact three-step path from reading a keynote deck to downloading a signed `21 CFR Part 11` record.
 
-## 1. Full 24-Sub-Trend Coverage Matrix
+## 1. Full 27-Sub-Trend Coverage Matrix
 
 | Sub-Trend | Keynote Deck & Report | Matching Live Startups (`products/` & `apps/`) | Live Verifier & MCP Tool (`neuroforge_verify_device`) | Browser Portal & Honest Status |
 |---|---|---|---|---|
@@ -30,6 +30,9 @@
 | **8A. Brain Privacy, Neurorights & FDA 524B** | [Report](8a-brain-privacy-neurorights-cybersecurity.md) · [Deck](../../docs/trends/8a-brain-privacy-neurorights-cybersecurity-deck.html) | `neuroredteam-sec`, `neuroethics-shield` | `neuroforge_vendor_procurement_packet` | `BCI_SECURITY_AND_TRUST_CENTER.html` & `BCI_PROCUREMENT_PACKET.html` — **Live Products + Compliance Portals** |
 | **8B. Shared Brain Data (`NWB`/`BIDS`/`LSL`) & AI** | [Report](8b-shared-brain-data-standards-ai-models.md) · [Deck](../../docs/trends/8b-shared-brain-data-standards-ai-models-deck.html) | `neuroos-interop`, `neurofederate-data`, `neurodata-coop` | `neuroforge_validate_clinical_csv` | `BCI_BATCH_VERIFIER.html` & `BCI_PRODUCTION_AND_PILOT_OPS.html` — **Live Products + Validator** |
 | **8C. Home Sleep, Memory & Depression Wearables** | [Report](8c-home-sleep-memory-depression-wearables.md) · [Deck](../../docs/trends/8c-home-sleep-memory-depression-wearables-deck.html) | `eareeg-sleep-bench`, `home-tdcs-safety`, `neurosleep-dream`, `neurowellness-claims`, `neurotms-clinic` | `eareeg-sleep-bench`, `home-tdcs-safety` | `BCI_PRESUB_AUDIT_RUNNER.html` — **Live Products + 2 Verifiers** |
+| **9A. Medical Manufacturing & Sterilization** | [Report](9a-medical-manufacturing-and-sterilization.md) · [Deck](../../docs/trends/9a-medical-manufacturing-and-sterilization-deck.html) | `neurofab-yield`, `neurosterile-hil`, `ide-pilot-qms` (app) | `neuroforge_platform_benchmark` | `BCI_PLATFORM_BENCHMARK.html` — **Live Manufacturing & HIL Products + Studio** |
+| **9B. Global Regulatory & Trial Geography** | [Report](9b-global-regulatory-and-trial-geography.md) · [Deck](../../docs/trends/9b-global-regulatory-and-trial-geography-deck.html) | `neurotrial-ops`, `neuroreg-copilot`, `ide-pilot-qms` (app) | `neuroforge_trial_readiness_plan` | `BCI_TRIAL_READINESS_PLANNER.html` — **Live Multi-Site Trial & Regulatory Products** |
+| **9C. Brain Biomarkers for Pharma Drug Trials** | [Report](9c-brain-biomarkers-for-pharma-drug-trials.md) · [Deck](../../docs/trends/9c-brain-biomarkers-for-pharma-drug-trials-deck.html) | `signalqc-cloud`, `eareeg-sleep-bench`, `opmmeg-shield`, `neurodata-coop` | `eareeg-sleep-bench`, `opmmeg-shield` | `BCI_BATCH_VERIFIER.html` — **Live Products + 2 Verifiers** |
 
 ## 2. Three-Click Walkthrough: From Trend Research to Signed `21 CFR Part 11` Proof
 
